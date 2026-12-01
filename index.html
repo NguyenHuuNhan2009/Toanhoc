@@ -3521,66 +3521,150 @@ function getMusicPulse() {
 /* =========================================================================
    4. BỘ ĐIỀU KHIỂN ÁNH NHÌN, CHỚP MẮT & ĐỒNG TỬ (DÙNG CHUNG CHO MỌI CON MẮT)
 ========================================================================= */
-function createGaze() {
-    let gx = 0, gy = 0, tx = 0, ty = 0, nextSaccade = 0;
+/** Ánh nhìn tự nhiên như mắt người thật (không nhìn chằm chằm):
+ *  - Dừng nhìn (fixation) 0,3–3,5 giây, trong lúc đó mắt vẫn trôi & rung cực nhẹ
+ *  - Liếc nhanh (saccade) theo đường cong tăng-giảm tốc, liếc càng xa càng lâu (20–110ms)
+ *  - Có con trỏ: theo dõi mềm có độ trễ, lệch xa thì liếc bắt kịp, thỉnh thoảng liếc đi chỗ khác
+ *  - Không có con trỏ: nhìn quanh, lúc nhìn người xem, lúc nhìn xuống như đang suy nghĩ */
+function createGaze(opts = {}) {
+    const rangeX = opts.rangeX || 0.65;
+    const rangeY = opts.rangeY || 0.42;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    let gx = 0, gy = 0;
+    let sx = 0, sy = 0, tx = 0, ty = 0;
+    let sacT = 1, sacDur = 0.05;
+    let t = 0;
+    let fixUntil = rnd(0.3, 1.2);
+    let glanceUntil = 0;
+    let driftX = 0, driftY = 0;
+    let microX = 0, microY = 0, microTX = 0, microTY = 0, nextMicro = rnd(0.4, 1.2);
+
+    const fixDuration = (tracking) => tracking
+        ? rnd(0.35, 1.5)
+        : Math.random() < 0.72 ? rnd(0.45, 1.7) : rnd(1.8, 3.6);
+
+    function startSaccade(nx, ny) {
+        nx = clamp(nx, -1, 1);
+        ny = clamp(ny, -1, 1);
+        const amp = Math.hypot(nx - gx, ny - gy);
+        if (amp < 0.02) return 0;
+        sx = gx;
+        sy = gy;
+        // Liếc xa thường hụt/đè nhẹ rồi chỉnh lại (glissade)
+        const over = amp > 0.35 ? rnd(-0.04, 0.06) : 0;
+        tx = nx + (nx - gx) * over;
+        ty = ny + (ny - gy) * over;
+        sacT = 0;
+        sacDur = 0.022 + 0.075 * Math.min(1.2, amp);
+        return amp;
+    }
+
+    function idleTarget() {
+        const r = Math.random();
+        const side = () => (Math.random() < 0.5 ? -1 : 1);
+        if (r < 0.17) return [rnd(-0.07, 0.07), rnd(-0.06, 0.05)]; // thỉnh thoảng nhìn thẳng người xem, không lâu
+        if (r < 0.34) return [gx + side() * rnd(0.12, 0.25), gy + rnd(-0.12, 0.12)]; // dời mắt khẽ sang điểm gần
+        if (r < 0.52) return [rnd(-0.6, 0.6), rnd(0.25, 0.55)]; // nhìn xuống như đang nghĩ
+        return [side() * rnd(0.25, 1) * rangeX, rnd(-1, 1) * rangeY]; // nhìn quanh, tránh nhìn thẳng
+    }
+
     return {
         update(dt, now, eyeX, eyeY, range) {
-            const idle = now - pointer.lastMove > 2800;
-            if (!idle) {
+            t += dt;
+            let event = 0;
+            const tracking = now - pointer.lastMove < 1600;
+            if (sacT < 1) {
+                sacT = Math.min(1, sacT + dt / sacDur);
+                const e = sacT * sacT * sacT * (10 - 15 * sacT + 6 * sacT * sacT); // quỹ đạo giật tối thiểu
+                gx = sx + (tx - sx) * e;
+                gy = sy + (ty - sy) * e;
+            } else if (tracking && t >= glanceUntil) {
                 const D = range || Math.max(window.innerWidth, window.innerHeight) * 0.5;
-                tx = Math.tanh(((pointer.x - eyeX) / D) * 1.25);
-                ty = Math.tanh(((pointer.y - eyeY) / D) * 1.25);
-            } else if (now > nextSaccade) {
-                // Liếc ngẫu nhiên tự nhiên khi không có con trỏ (điện thoại / để yên chuột)
-                if (Math.random() < 0.32) {
-                    tx = 0;
-                    ty = 0;
-                } else {
-                    tx = (Math.random() - 0.5) * 1.15;
-                    ty = (Math.random() - 0.5) * 0.75;
+                const px = Math.tanh(((pointer.x - eyeX) / D) * 1.25) * 0.95;
+                const py = Math.tanh(((pointer.y - eyeY) / D) * 1.25) * 0.95;
+                const err = Math.hypot(px - gx, py - gy);
+                if (err > 0.16) {
+                    event = startSaccade(px, py);
+                    fixUntil = t + fixDuration(true);
+                } else if (err > 0.03) {
+                    const k = 1 - Math.exp(-dt * 4.5); // bám mềm có độ trễ
+                    gx += (px - gx) * k;
+                    gy += (py - gy) * k;
                 }
-                nextSaccade = now + (prefersReducedMotion() ? 2600 : 650) + Math.random() * 2400;
+                if (t > fixUntil && Math.random() < dt * 0.2) {
+                    const [ax, ay] = idleTarget();
+                    event = startSaccade(ax, ay) || event;
+                    glanceUntil = t + rnd(0.3, 0.9);
+                    fixUntil = glanceUntil + fixDuration(true);
+                }
+            } else if (!tracking && t > fixUntil) {
+                const [nx, ny] = idleTarget();
+                event = startSaccade(nx, ny);
+                fixUntil = t + fixDuration(false) * (prefersReducedMotion() ? 2 : 1);
             }
-            const k = 1 - Math.exp(-dt * (idle ? 16 : 11));
-            gx += (tx - gx) * k;
-            gy += (ty - gy) * k;
-            return { gx, gy };
+
+            // Chuyển động khi đang nhìn: trôi chậm ngẫu nhiên + vi liếc nhỏ
+            const decay = Math.exp(-dt * 1.6);
+            const sigma = 0.018 * Math.sqrt(dt);
+            driftX = driftX * decay + (Math.random() - 0.5) * 2 * sigma;
+            driftY = driftY * decay + (Math.random() - 0.5) * 2 * sigma;
+            if (t > nextMicro) {
+                microTX = rnd(-0.025, 0.025);
+                microTY = rnd(-0.018, 0.018);
+                nextMicro = t + rnd(0.45, 1.4);
+            }
+            const mk = 1 - Math.exp(-dt * 45);
+            microX += (microTX - microX) * mk;
+            microY += (microTY - microY) * mk;
+
+            return {
+                gx: clamp(gx + driftX + microX, -1, 1),
+                gy: clamp(gy + driftY + microY, -1, 1),
+                saccade: event
+            };
         }
     };
 }
 
+/** Chớp mắt tự nhiên: nhịp 2–7 giây không đều, đôi khi chớp đôi, đôi khi chỉ khép hờ. */
 function createBlinker(firstDelay = 2) {
+    const rnd = (a, b) => a + Math.random() * (b - a);
     let phase = 0; // 0 nghỉ, 1 nhắm, 2 mở
     let v = 0;
+    let depth = 1;
     let t = 0;
     let next = firstDelay + Math.random() * 2.5;
     let doubleBlink = false;
+    const start = (d) => {
+        phase = 1;
+        depth = d;
+    };
     return {
-        trigger() {
-            if (phase === 0) phase = 1;
+        trigger(d = 1) {
+            if (phase === 0) start(d);
         },
         update(dt) {
             t += dt;
             if (phase === 0 && t > next) {
-                phase = 1;
-                doubleBlink = Math.random() < 0.18;
+                doubleBlink = Math.random() < 0.15;
+                start(Math.random() < 0.18 ? rnd(0.45, 0.75) : 1);
             }
             if (phase === 1) {
                 v += dt / 0.075;
-                if (v >= 1) {
-                    v = 1;
+                if (v >= depth) {
+                    v = depth;
                     phase = 2;
                 }
             } else if (phase === 2) {
-                v -= dt / 0.17;
+                v -= dt / 0.19;
                 if (v <= 0) {
                     v = 0;
                     if (doubleBlink) {
                         doubleBlink = false;
-                        phase = 1;
+                        start(1);
                     } else {
                         phase = 0;
-                        next = t + 2.4 + Math.random() * 4.6;
+                        next = t + (Math.random() < 0.12 ? rnd(0.6, 1.4) : rnd(2.2, 6.8));
                     }
                 }
             }
@@ -3588,6 +3672,17 @@ function createBlinker(firstDelay = 2) {
             return 1 - e;
         }
     };
+}
+
+/** Mi mắt thả lỏng: không mở trợn tròn, khép/mở rất nhẹ theo thời gian, mở to khi có xung. */
+function relaxedLid(time, phase = 0) {
+    const n = Math.sin(time * 0.31 + phase) * 0.6 + Math.sin(time * 0.83 + phase * 2.1) * 0.4;
+    return clamp(0.9 + n * 0.05 + eyeSurgeEnergy * 0.12, 0.8, 1);
+}
+
+/** Liếc xa thì hay chớp mắt kèm theo (như mắt người). */
+function blinkOnSaccade(g, blink) {
+    if (g.saccade > 0.45 && Math.random() < 0.32) blink.trigger(1);
 }
 
 function computePupil(time) {
@@ -3752,7 +3847,8 @@ function createBackgroundEye(canvasId) {
         const { cx, cy, eyeW, a } = geometry();
         const pulse = Math.min(1.25, beatEnergy * 0.78 + eyeSurgeEnergy);
         const g = gaze.update(dt, now, cx, cy);
-        const open = blink.update(dt);
+        blinkOnSaccade(g, blink);
+        const open = blink.update(dt) * relaxedLid(time, 0.4);
 
         // Hào quang nhịp đập (chỉ vẽ thêm khi có xung, phần tĩnh đã nằm trong lớp nền)
         if (pulse > 0.06) {
@@ -3888,11 +3984,12 @@ function createEntryEye(canvasId) {
         let gx = 0, gy = 0;
         if (rect) {
             const g = gaze.update(dt, now, rect.left + cx, rect.top + cy, Math.max(window.innerWidth, window.innerHeight) * 0.45);
+            if (time > 2.35) blinkOnSaccade(g, blink);
             gx = g.gx;
             gy = g.gy;
         }
         const wake = wakeOpenness(time);
-        const open = time > 2.35 ? blink.update(dt) : wake;
+        const open = time > 2.35 ? blink.update(dt) * relaxedLid(time, 1.7) : wake * (0.92 + 0.08 * clamp(2.35 - time, 0, 1));
         EyeArtist.drawEye(ctx, {
             x: cx, y: cy, w: eyeW, pal, sclera: 'dark', gx, gy, open,
             pupil: computePupil(time) + (1 - intro) * 0.3, pulse, time, aura: false, dpr, seed: 2
@@ -4093,12 +4190,13 @@ function createHeroEyeRenderer(canvasId) {
         // 4. Con mắt nghiêng cận cảnh
         if (!rect) rect = canvas.getBoundingClientRect();
         const g = gaze.update(dt, now, rect.left + cx, rect.top + cy, Math.max(window.innerWidth, window.innerHeight) * 0.45);
+        if (openT > 1.1) blinkOnSaccade(g, blink);
         // Đổi hướng nhìn sang hệ tọa độ đã xoay của con mắt
         const cs = Math.cos(-EYE_ROT), sn = Math.sin(-EYE_ROT);
         const lgx = g.gx * cs - g.gy * sn;
         const lgy = g.gx * sn + g.gy * cs;
         const intro = rm ? 1 : openT < 0.25 ? 0 : openT < 1.1 ? easeOutBack((openT - 0.25) / 0.85) : 1;
-        const open = clamp(intro, 0, 1.05) * blink.update(dt);
+        const open = clamp(intro, 0, 1.05) * blink.update(dt) * (openT > 1.1 ? relaxedLid(time, 3.1) : 1);
         EyeArtist.drawEye(ctx, {
             x: cx, y: cy, w: eyeW, rot: EYE_ROT, pal, sclera: 'cool', gx: lgx, gy: lgy, open: clamp(open, 0, 1),
             pupil: computePupil(time + 0.3), pulse, time, dpr, seed: 5,
@@ -4482,7 +4580,10 @@ function initPointerTracking() {
         pointerNormX = (x / Math.max(1, window.innerWidth) - 0.5) * 2;
         pointerNormY = (y / Math.max(1, window.innerHeight) - 0.5) * 2;
     };
-    window.addEventListener('pointermove', (e) => updatePointer(e.clientX, e.clientY), { passive: true });
+    window.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return; // vuốt cuộn trang không phải là "chỗ để nhìn"
+        updatePointer(e.clientX, e.clientY);
+    }, { passive: true });
     window.addEventListener('pointerdown', (e) => updatePointer(e.clientX, e.clientY), { passive: true });
 }
 
