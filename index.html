@@ -288,11 +288,11 @@ body.theme-red .glass-card.is-active {
     object-position: center top;
 }
 
-/* Khung trình diễn Video / Con mắt cận cảnh: vuông 1:1 để thấy trọn con mắt trong video dọc */
+/* Khung trình diễn Video / Đôi mắt: hình chữ nhật ngang 16:9 */
 .showcase-frame {
     position: relative;
     width: 100%;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 16 / 9;
     border-radius: 1.15rem;
     overflow: hidden;
     background: #02050d;
@@ -680,7 +680,7 @@ body.theme-red .math-btn-active {
         <p class="font-display text-[11px] tracking-[0.3em] uppercase text-cyan-300/80 mb-2">CYBER MIDNIGHT PROFILE</p>
         <p id="entryTitle" class="text-2xl sm:text-3xl font-extrabold tracking-wide text-white mb-2">Hữu Nhân</p>
         <p id="entryDesc" class="text-xs sm:text-sm text-slate-300 max-w-xs mb-6 leading-relaxed">
-            Chạm bất kỳ đâu để vào hồ sơ, kích hoạt đôi mắt cử động &amp; phát nhạc <span class="text-neoncyan font-semibold">Tình Vệ</span>
+            Chạm bất kỳ đâu để vào hồ sơ, kích hoạt đôi mắt cử động &amp; phát nhạc <span class="text-neoncyan font-semibold">Tinh Vệ</span>
         </p>
         <button id="entryEnterBtn" type="button" class="cyber-btn px-6 py-2.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold text-xs tracking-wider uppercase shadow-[0_0_25px_rgba(0,240,255,0.45)] flex items-center gap-2">
             <i class="fa-solid fa-play" aria-hidden="true"></i> Chạm để vào ngay
@@ -760,11 +760,11 @@ body.theme-red .math-btn-active {
             <!-- ==================== KHUNG VIDEO / ĐÔI MẮT MANGA CỬ ĐỘNG ==================== -->
             <div id="eyeShowcaseFrame" class="showcase-frame mb-4 group">
                 <!-- Canvas hoạt ảnh đôi mắt Manga vết chém phát sáng -->
-                <canvas id="heroEyeCanvas" class="cursor-pointer" role="img" aria-label="Hoạt ảnh con mắt cyber 3D cận cảnh, chạm để kích xung"></canvas>
+                <canvas id="heroEyeCanvas" class="cursor-pointer" role="img" aria-label="Hoạt ảnh đôi mắt 3D liếc &amp; chớp tự nhiên, chạm để kích xung"></canvas>
 
-                <!-- Video con mắt cận cảnh (media/eye-video.mp4, đã cắt vuông & nén nhẹ, không tiếng) -->
+                <!-- Video con mắt (media/eye-video-ngang.mp4: đã xoay về đúng chiều, khung ngang 16:9, không tiếng) -->
                 <video id="customVideoLayer"
-                       src="media/eye-video.mp4" poster="media/eye-video-poster.jpg"
+                       src="media/eye-video-ngang.mp4" poster="media/eye-video-ngang-poster.jpg"
                        autoplay loop muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
 
                 <!-- Hàng điều khiển kính mờ góc trên khung -->
@@ -1092,15 +1092,15 @@ body.theme-red .math-btn-active {
                                 allowfullscreen></iframe>
                     </div>
 
-                    <!-- Bài 1: Tình Vệ (bài mở đầu, phát ngay khi vào trang) -->
-                    <div id="trackCard0" data-track="0" role="button" tabindex="0" aria-pressed="true" aria-label="Phát bài Tình Vệ"
+                    <!-- Bài 1: Tinh Vệ (bài mở đầu, phát ngay khi vào trang) -->
+                    <div id="trackCard0" data-track="0" role="button" tabindex="0" aria-pressed="true" aria-label="Phát bài Tinh Vệ"
                          class="track-card glass-card is-active rounded-2xl p-2.5 flex items-center justify-between gap-2.5 cursor-pointer">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <div class="w-9 h-9 rounded-xl bg-pink-500/20 border border-pink-400/35 text-pink-400 flex items-center justify-center shrink-0">
                                 <i class="fa-solid fa-heart text-sm" aria-hidden="true"></i>
                             </div>
                             <div class="min-w-0">
-                                <p class="text-xs font-bold text-white truncate">Tình Vệ</p>
+                                <p class="text-xs font-bold text-white truncate">Tinh Vệ</p>
                                 <p class="text-[10px] text-slate-400 truncate">Bài mở đầu • Phát ngay khi vào trang</p>
                             </div>
                         </div>
@@ -1154,7 +1154,7 @@ body.theme-red .math-btn-active {
                                 <span class="eq-bar"></span>
                             </div>
                             <div class="min-w-0">
-                                <p id="nowPlayingTitle" class="text-xs font-bold text-white truncate">Tình Vệ</p>
+                                <p id="nowPlayingTitle" class="text-xs font-bold text-white truncate">Tinh Vệ</p>
                                 <p id="nowPlayingArtist" class="text-[10px] text-cyan-300/80 truncate">Nhạc mở đầu • Chạm ▶ để phát</p>
                             </div>
                         </div>
@@ -2247,16 +2247,17 @@ const EyeArtist = (() => {
     }
 
     /* ---------- 2. Hình học mí mắt (khe mắt hạnh nhân, khóe ngoài vút lên) ---------- */
-    function lidGeometry(a, open, gy) {
-        const inner = { x: -a, y: a * 0.07 };
-        const outer = { x: a, y: -a * 0.13 };
-        const L = a * 0.58;
-        const l1 = { x: a * 0.42, y: L * 0.94 };
-        const l2 = { x: -a * 0.46, y: L };
+    function lidGeometry(a, open, gy, shape) {
+        const soft = shape === 'soft';
+        const inner = soft ? { x: -a, y: a * 0.12 } : { x: -a, y: a * 0.07 };
+        const outer = soft ? { x: a, y: a * 0.06 } : { x: a, y: -a * 0.13 };
+        const L = a * (soft ? 0.6 : 0.58);
+        const l1 = soft ? { x: a * 0.5, y: L * 0.9 } : { x: a * 0.42, y: L * 0.94 };
+        const l2 = soft ? { x: -a * 0.45, y: L * 0.95 } : { x: -a * 0.46, y: L };
         const lift = 1 - clamp(gy, -1, 1) * 0.12;
-        const U = a * 0.7 * lift;
-        const u1o = { x: -a * 0.5, y: -U * 0.9 };
-        const u2o = { x: a * 0.36, y: -U * 1.04 };
+        const U = a * (soft ? 0.62 : 0.7) * lift;
+        const u1o = soft ? { x: -a * 0.5, y: -U } : { x: -a * 0.5, y: -U * 0.9 };
+        const u2o = soft ? { x: a * 0.42, y: -U * 0.95 } : { x: a * 0.36, y: -U * 1.04 };
         const t = 1 - clamp(open, 0, 1);
         return {
             inner,
@@ -2341,7 +2342,8 @@ const EyeArtist = (() => {
         const time = o.time || 0;
         const dark = o.sclera === 'dark';
         const dpr = o.dpr || 1;
-        const G = lidGeometry(a, open, gy);
+        const soft = o.shape === 'soft';
+        const G = lidGeometry(a, open, gy, o.shape);
 
         ctx.save();
         ctx.translate(o.x, o.y);
@@ -2358,6 +2360,24 @@ const EyeArtist = (() => {
             ctx.fillRect(-a * 1.8, -a * 1.8, a * 3.6, a * 3.6);
         }
 
+        // Phấn mắt hồng tán mịn trên mí (kiểu trang điểm trong ảnh mẫu), vẽ trước nhãn cầu
+        if (soft && open > 0.1) {
+            const apexY = bez(G.inner, G.u1, G.u2, G.outer, 0.5).y;
+            ctx.save();
+            ctx.translate(a * 0.05, apexY + a * 0.02);
+            ctx.scale(1, 0.42);
+            const es = ctx.createRadialGradient(0, 0, a * 0.1, 0, 0, a * 1.15);
+            const col = o.shadowColor || '#ff7aa2';
+            es.addColorStop(0, rgba(col, 0.34 * open));
+            es.addColorStop(0.55, rgba(col, 0.14 * open));
+            es.addColorStop(1, rgba(col, 0));
+            ctx.fillStyle = es;
+            ctx.beginPath();
+            ctx.arc(0, 0, a * 1.15, 0, TAU);
+            ctx.fill();
+            ctx.restore();
+        }
+
         const ri = a * (o.irisScale || 0.5);
         const Rb = a * 0.9;
         const yaw = gx * 0.46;
@@ -2365,7 +2385,7 @@ const EyeArtist = (() => {
         const sx = Math.sin(yaw);
         const sy = Math.sin(pitch);
         const ix = Rb * sx;
-        const iy = a * 0.03 + Rb * sy * 0.8;
+        const iy = a * (soft ? 0.06 : 0.03) + Rb * sy * 0.8;
         // Co phối cảnh theo trục (nhanh hơn xoay ảnh, mắt người không phân biệt được)
         const squashX = Math.cos(yaw * 0.95);
         const squashY = Math.cos(pitch * 0.95);
@@ -2615,11 +2635,12 @@ const EyeArtist = (() => {
         const openK = 0.55 + 0.45 * open;
         const thick = (t) => a * (0.014 + 0.05 * smoothstep(0.02, 0.95, t)) * openK;
         // Cánh én: kéo dài đường mí dưới vút lên phía đuôi mày (kiểu cat-eye)
-        const wdx = G.outer.x - G.l1.x, wdy = G.outer.y - G.l1.y;
+        const wdx = soft ? G.outer.x - G.u2.x : G.outer.x - G.l1.x;
+        const wdy = soft ? G.outer.y - G.u2.y : G.outer.y - G.l1.y;
         const wdl = Math.hypot(wdx, wdy) || 1;
         const wingLen = a * (0.15 + 0.07 * open) * (o.wing == null ? 1 : o.wing);
         const wux = wdx / wdl, wuy = wdy / wdl;
-        const wingTip = { x: G.outer.x + wux * wingLen, y: G.outer.y + wuy * wingLen - a * 0.02 };
+        const wingTip = { x: G.outer.x + wux * wingLen, y: G.outer.y + wuy * wingLen - a * (soft ? 0 : 0.02) };
         const wingCtrl = { x: G.outer.x + wux * wingLen * 0.5, y: G.outer.y + wuy * wingLen * 0.5 + a * 0.004 };
         const lastTh = thick(1);
         const topEnd = { x: pts[N].x + pts[N].nx * lastTh, y: pts[N].y + pts[N].ny * lastTh };
@@ -2655,15 +2676,16 @@ const EyeArtist = (() => {
         tracePath(false);
         // Quầng neon giả lập bằng các nét mờ chồng nhau (nhẹ hơn shadowBlur rất nhiều)
         const glowW = Math.max(3, a * (dark ? 0.075 : 0.04)) * (1 + pulse * 0.5);
+        const neonK = dark ? 1 : soft ? 0.3 : 0.7;
         [[1, 0.06], [0.6, 0.09], [0.32, 0.14]].forEach(([wf, al]) => {
-            ctx.strokeStyle = rgba(pal.glow, (al + pulse * 0.04) * (dark ? 1 : 0.7));
+            ctx.strokeStyle = rgba(pal.glow, (al + pulse * 0.04) * neonK);
             ctx.lineWidth = glowW * wf;
             ctx.stroke();
         });
         const lineGrad = ctx.createLinearGradient(G.inner.x, 0, wingTip.x, 0);
-        lineGrad.addColorStop(0, rgba(pal.glow, dark ? 0.35 : 0.25));
-        lineGrad.addColorStop(0.45, rgba(dark ? pal.fiber : pal.glow, dark ? 0.95 : 0.55));
-        lineGrad.addColorStop(1, rgba(pal.glow, dark ? 0.9 : 0.6));
+        lineGrad.addColorStop(0, rgba(pal.glow, dark ? 0.35 : soft ? 0.08 : 0.25));
+        lineGrad.addColorStop(0.45, rgba(dark ? pal.fiber : pal.glow, dark ? 0.95 : soft ? 0.18 : 0.55));
+        lineGrad.addColorStop(1, rgba(pal.glow, dark ? 0.9 : soft ? 0.22 : 0.6));
         ctx.strokeStyle = lineGrad;
         ctx.lineWidth = Math.max(1, a * (dark ? 0.013 : 0.009));
         ctx.stroke();
@@ -2712,15 +2734,16 @@ const EyeArtist = (() => {
                         a * (0.0045 + 0.006 * tt), -1.3);
                 }
             }
-            for (let k = 0; k < 8; k++) {
+            const lowerN = soft ? 10 : 8;
+            for (let k = 0; k < lowerN; k++) {
                 const j = lr();
-                const tt = 0.03 + 0.62 * (k / 7);
+                const tt = 0.03 + (soft ? 0.75 : 0.62) * (k / (lowerN - 1));
                 const p = bez(G.outer, G.l1, G.l2, G.inner, tt);
                 const d = bezD(G.outer, G.l1, G.l2, G.inner, tt);
                 const len0 = Math.hypot(d.x, d.y) || 1;
                 const nx = d.y / len0, ny = -d.x / len0;
                 lash(p.x, p.y, nx, ny, -(0.45 + 0.5 * (1 - tt)) - (j - 0.5) * 0.15,
-                    a * (0.03 + 0.07 * (1 - tt)) * (0.8 + j * 0.4) * open, a * 0.004, 1);
+                    a * (soft ? 0.05 + 0.06 * (1 - tt) : 0.03 + 0.07 * (1 - tt)) * (0.8 + j * 0.4) * open, a * (soft ? 0.005 : 0.004), 1);
             }
             ctx.fill();
             ctx.restore();
@@ -2801,16 +2824,41 @@ const EyeArtist = (() => {
         ctx.stroke();
         ctx.restore();
 
+        // Bọng mắt (aegyo-sal): dải sáng mềm ngay dưới mí dưới + đường bóng mảnh
+        if (soft && open > 0.2) {
+            ctx.save();
+            ctx.lineCap = 'round';
+            traceLower(ctx, G);
+            ctx.translate(0, a * 0.075);
+            ctx.strokeStyle = 'rgba(255,226,236,0.13)';
+            ctx.lineWidth = a * 0.11;
+            ctx.stroke();
+            ctx.restore();
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.translate(0, a * 0.15);
+            ctx.beginPath();
+            const q0 = bez(G.outer, G.l1, G.l2, G.inner, 0.15);
+            const q1 = bez(G.outer, G.l1, G.l2, G.inner, 0.5);
+            const q2 = bez(G.outer, G.l1, G.l2, G.inner, 0.82);
+            ctx.moveTo(q0.x, q0.y);
+            ctx.quadraticCurveTo(q1.x, q1.y + a * 0.02, q2.x, q2.y);
+            ctx.strokeStyle = 'rgba(20,10,25,0.22)';
+            ctx.lineWidth = Math.max(1, a * 0.012);
+            ctx.stroke();
+            ctx.restore();
+        }
+
         // Nếp mí đôi mảnh, mờ dần hai đầu
         if (open > 0.3) {
             ctx.save();
             ctx.lineCap = 'round';
             const i0 = Math.round(N * 0.22), i1 = Math.round(N * 0.86);
             const first = pts[i0], last = pts[i1];
-            const off = (p) => thick(p.t) + a * 0.085 * open;
+            const off = (p) => thick(p.t) + a * (soft ? 0.15 : 0.085) * open;
             const cg = ctx.createLinearGradient(first.x, 0, last.x, 0);
-            const ca = (dark ? 0.32 : 0.4) * smoothstep(0.3, 0.8, open);
-            const col = dark ? pal.glow : '#1e293b';
+            const ca = (dark ? 0.32 : soft ? 0.6 : 0.4) * smoothstep(0.3, 0.8, open);
+            const col = dark ? pal.glow : soft ? '#1a0f1c' : '#1e293b';
             cg.addColorStop(0, rgba(col, 0));
             cg.addColorStop(0.35, rgba(col, ca));
             cg.addColorStop(0.8, rgba(col, ca));
@@ -3047,7 +3095,7 @@ async function copyTextSafe(text, label) {
 ========================================================================= */
 const PLAYLIST = [
     {
-        title: 'Tình Vệ',
+        title: 'Tinh Vệ',
         artist: 'Nhạc mở đầu',
         src: 'media/tinh-ve.mp3',
         youtubeId: null,
@@ -4009,8 +4057,8 @@ function createEntryEye(canvasId) {
 }
 
 /* =========================================================================
-   7. CANVAS 3: CON MẮT CYBER CẬN CẢNH (CHẾ ĐỘ "MẮT 3D") — NGHIÊNG, MỐNG MẮT CƠ KHÍ,
-      LÔNG MI DÀY, SỢI TÓC LẤT PHẤT & CÁNH HOA BAY
+   7. CANVAS 3: ĐÔI MẮT "MẮT 3D" — DÁNG HẠNH NHÂN DỊU (ĐUÔI MẮT HƠI CỤP), BỌNG MẮT,
+      MÁ HỒNG, PHẤN MẮT HỒNG, HAI MẮT LIẾC & CHỚP CÙNG NHAU NHƯ NGƯỜI THẬT
 ========================================================================= */
 function createHeroEyeRenderer(canvasId) {
     const canvas = $(canvasId);
@@ -4021,51 +4069,26 @@ function createHeroEyeRenderer(canvasId) {
     let openT = 0;
     let onScreen = true;
     let rect = null;
-    const gaze = createGaze();
+    const gaze = createGaze({ rangeX: 0.6, rangeY: 0.4 });
     const blink = createBlinker(2.2);
-    const EYE_ROT = -0.36;
-
-    // Sợi tóc cố định (sinh tất định để bố cục luôn đẹp như nhau)
-    const seeded = (seed) => {
-        let s = seed >>> 0;
-        return () => {
-            s = (s * 1664525 + 1013904223) >>> 0;
-            return s / 4294967296;
-        };
-    };
-    const hr = seeded(20250);
-    const backStrands = Array.from({ length: 11 }, (_, i) => {
-        const x0 = 0.3 + i * 0.085 + hr() * 0.05;
-        return {
-            x0, y0: -0.1 - hr() * 0.08,
-            x1: x0 - 0.5 - hr() * 0.45, y1: 0.8 + hr() * 0.35,
-            bend: (hr() - 0.3) * 0.3, width: 0.025 + hr() * 0.035, phase: hr() * TAU
-        };
-    });
-    // Vài lọn tóc phía trước rủ qua góc trên mí mắt (không che đồng tử)
-    const frontStrands = [
-        { x0: 0.62, y0: -0.08, x1: 0.08, y1: 0.4, bend: 0.1, width: 0.022, phase: 0.4 },
-        { x0: 0.78, y0: -0.08, x1: 0.2, y1: 0.3, bend: 0.12, width: 0.016, phase: 1.7 },
-        { x0: 0.95, y0: -0.06, x1: 0.62, y1: 0.24, bend: 0.06, width: 0.014, phase: 2.9 }
-    ];
 
     const petals = [];
     const makePetal = (initial) => {
         const depth = Math.random();
         return {
-            x: Math.random() * 1.3 - 0.05,
-            y: initial ? Math.random() * 1.1 - 0.05 : -0.08 - Math.random() * 0.25,
+            x: initial ? Math.random() * 1.1 : -0.06 - Math.random() * 0.2,
+            y: Math.random() * 1.05 - 0.05,
             depth,
-            size: 0.014 + depth * 0.03,
-            vx: -(0.025 + Math.random() * 0.035),
-            vy: 0.045 + depth * 0.06,
+            size: 0.022 + depth * 0.04,
+            vx: 0.05 + depth * 0.06,
+            vy: 0.015 + Math.random() * 0.03,
             rot: Math.random() * TAU,
             vr: (Math.random() - 0.5) * 1.6,
             wob: Math.random() * TAU,
             ci: Math.floor(Math.random() * 3)
         };
     };
-    for (let i = 0; i < 18; i++) petals.push(makePetal(true));
+    for (let i = 0; i < 12; i++) petals.push(makePetal(true));
 
     function resize() {
         const host = canvas.parentElement || canvas;
@@ -4090,38 +4113,10 @@ function createHeroEyeRenderer(canvasId) {
         }).observe(canvas);
     }
 
-    // Lọn tóc thon hai đầu (dày ở giữa), có viền sáng mảnh một bên
-    function lock(st, S, sway, fill, rim) {
-        const x0 = st.x0 * S, y0 = st.y0 * S, x1 = st.x1 * S + sway, y1 = st.y1 * S;
-        const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-        const dx = x1 - x0, dy = y1 - y0;
-        const len = Math.hypot(dx, dy) || 1;
-        const nx = -dy / len, ny = dx / len;
-        const cx = mx + nx * st.bend * S + sway * 0.6;
-        const cy = my + ny * st.bend * S;
-        const wd = st.width * S;
-        ctx.beginPath();
-        ctx.moveTo(x0 - nx * wd * 0.4, y0 - ny * wd * 0.4);
-        ctx.quadraticCurveTo(cx - nx * wd, cy - ny * wd, x1, y1);
-        ctx.quadraticCurveTo(cx + nx * wd, cy + ny * wd, x0 + nx * wd * 0.4, y0 + ny * wd * 0.4);
-        ctx.closePath();
-        ctx.fillStyle = fill;
-        ctx.fill();
-        if (rim) {
-            ctx.beginPath();
-            ctx.moveTo(x0 + nx * wd * 0.4, y0 + ny * wd * 0.4);
-            ctx.quadraticCurveTo(cx + nx * wd, cy + ny * wd, x1, y1);
-            ctx.strokeStyle = rim;
-            ctx.lineWidth = Math.max(0.8, wd * 0.12);
-            ctx.stroke();
-        }
-    }
-
-    function drawPetal(p, S, colors, alphaK) {
-        const r = p.size * S;
-        const px = p.x * S, py = p.y * S;
+    function drawPetal(p, colors, alphaK) {
+        const r = p.size * h;
         ctx.save();
-        ctx.translate(px, py);
+        ctx.translate(p.x * w, p.y * h);
         ctx.rotate(p.rot);
         ctx.scale(1, 0.55 + 0.35 * Math.abs(Math.sin(p.wob)));
         const col = colors[p.ci % colors.length];
@@ -4137,13 +4132,15 @@ function createHeroEyeRenderer(canvasId) {
         ctx.lineTo(-r * 0.3, r * 0.95);
         ctx.bezierCurveTo(-r * 0.78, r * 0.5, -r * 0.85, -r * 0.6, 0, -r);
         ctx.fill();
-        ctx.strokeStyle = EyeArtist.rgba('#ffffff', 0.25 * alphaK);
-        ctx.lineWidth = Math.max(0.6, r * 0.08);
-        ctx.beginPath();
-        ctx.moveTo(0, -r * 0.75);
-        ctx.lineTo(0, r * 0.55);
-        ctx.stroke();
         ctx.restore();
+    }
+
+    function softGlow(x, y, r, color, alpha) {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, EyeArtist.rgba(color, alpha));
+        g.addColorStop(1, EyeArtist.rgba(color, 0));
+        ctx.fillStyle = g;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
 
     Animator.add((dt, now) => {
@@ -4157,68 +4154,55 @@ function createHeroEyeRenderer(canvasId) {
         openT += dt;
         const theme = EYE_THEMES[activeEyeTheme];
         const pal = theme.eye;
-        const S = Math.min(w, h);
         const pulse = Math.min(1.25, beatEnergy * 0.8 + eyeSurgeEnergy);
         const rm = prefersReducedMotion();
 
+        // Bố cục: 2 mắt ngang hàng như ảnh mẫu
+        const eyeW = Math.min(w * 0.38, h * 1.0);
+        const a = eyeW / 2;
+        const cy = h * 0.5;
+        const lx = w * 0.255, rx = w * 0.745;
+
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        // 1. Nền tối có chiều sâu, ánh theo tông màu
-        const bg = ctx.createRadialGradient(w * 0.46, h * 0.5, S * 0.05, w * 0.5, h * 0.5, S * 0.85);
-        bg.addColorStop(0, '#111a33');
-        bg.addColorStop(0.55, '#060a16');
-        bg.addColorStop(1, '#010204');
-        ctx.fillStyle = bg;
+        // 1. Da mặt trong ánh đêm (tông lạnh, ánh theo màu chủ đạo)
+        const skin = ctx.createLinearGradient(0, 0, 0, h);
+        skin.addColorStop(0, '#2c2133');
+        skin.addColorStop(0.5, '#4a3747');
+        skin.addColorStop(1, '#2e2131');
+        ctx.fillStyle = skin;
         ctx.fillRect(0, 0, w, h);
-
-        // 2. Lớp tóc phía sau
-        ctx.lineCap = 'round';
-        backStrands.forEach((st) => {
-            const sway = rm ? 0 : Math.sin(time * 0.7 + st.phase) * S * 0.008;
-            lock(st, S, sway, '#0a1020', EyeArtist.rgba(pal.glow, 0.1));
+        softGlow(w * 0.5, h * 0.62, h * 0.55, '#ffd9e6', 0.07); // sống mũi hắt sáng
+        softGlow(w * 0.5, h * 0.95, h * 0.28, '#ffc2d4', 0.05); // đầu mũi
+        // Hốc mắt hơi tối quanh mỗi mắt
+        [lx, rx].forEach((x) => softGlow(x, cy - a * 0.05, a * 1.3, '#140b16', 0.4));
+        // Má hồng dưới mắt (theo ảnh mẫu) + ánh màu chủ đạo
+        [lx, rx].forEach((x) => {
+            softGlow(x + (x < w / 2 ? -a * 0.1 : a * 0.1), cy + a * 0.72, a * 1.05, '#ff6f9c', 0.24 + pulse * 0.06);
+            softGlow(x, cy, a * 1.25, pal.glow, 0.06 + pulse * 0.08);
         });
 
-        // 3. Hốc mắt: vùng da tối hắt sáng nhẹ quanh mắt
-        const cx = w * 0.5, cy = h * 0.53;
-        const eyeW = S * 0.98;
-        const socket = ctx.createRadialGradient(cx, cy, S * 0.05, cx, cy, S * 0.62);
-        socket.addColorStop(0, EyeArtist.rgba(pal.glow, 0.16 + pulse * 0.08));
-        socket.addColorStop(0.45, 'rgba(26,36,70,0.45)');
-        socket.addColorStop(1, 'rgba(6,10,22,0)');
-        ctx.fillStyle = socket;
-        ctx.fillRect(0, 0, w, h);
-
-        // 4. Con mắt nghiêng cận cảnh
+        // 2. Đôi mắt: cùng 1 ánh nhìn & 1 nhịp chớp (mắt người luôn liếc cùng nhau)
         if (!rect) rect = canvas.getBoundingClientRect();
-        const g = gaze.update(dt, now, rect.left + cx, rect.top + cy, Math.max(window.innerWidth, window.innerHeight) * 0.45);
+        const g = gaze.update(dt, now, rect.left + w / 2, rect.top + cy, Math.max(window.innerWidth, window.innerHeight) * 0.45);
         if (openT > 1.1) blinkOnSaccade(g, blink);
-        // Đổi hướng nhìn sang hệ tọa độ đã xoay của con mắt
-        const cs = Math.cos(-EYE_ROT), sn = Math.sin(-EYE_ROT);
-        const lgx = g.gx * cs - g.gy * sn;
-        const lgy = g.gx * sn + g.gy * cs;
         const intro = rm ? 1 : openT < 0.25 ? 0 : openT < 1.1 ? easeOutBack((openT - 0.25) / 0.85) : 1;
-        const open = clamp(intro, 0, 1.05) * blink.update(dt) * (openT > 1.1 ? relaxedLid(time, 3.1) : 1);
-        EyeArtist.drawEye(ctx, {
-            x: cx, y: cy, w: eyeW, rot: EYE_ROT, pal, sclera: 'cool', gx: lgx, gy: lgy, open: clamp(open, 0, 1),
-            pupil: computePupil(time + 0.3), pulse, time, dpr, seed: 5,
-            irisScale: 0.55, mech: true, glare: true, hud: false, lashes: 'dense', wing: 0.45
-        });
+        const open = clamp(clamp(intro, 0, 1.05) * blink.update(dt) * (openT > 1.1 ? relaxedLid(time, 3.1) : 1), 0, 1);
+        const pupil = computePupil(time + 0.3);
+        const common = {
+            w: eyeW, pal, sclera: 'light', shape: 'soft', gx: g.gx, gy: g.gy, open, pupil, pulse, time, dpr,
+            irisScale: 0.48, hud: false, lashes: 'dense', wing: 0.5, shadowColor: '#ff7aa2'
+        };
+        EyeArtist.drawEye(ctx, { ...common, x: lx, y: cy, flip: true, rot: 0.03, seed: 3 });
+        EyeArtist.drawEye(ctx, { ...common, x: rx, y: cy, rot: -0.03, seed: 4 });
 
-        // 5. Sợi tóc phía trước lướt ngang mí trên
-        frontStrands.forEach((st) => {
-            const sway = rm ? 0 : Math.sin(time * 0.9 + st.phase) * S * 0.01;
-            lock(st, S, sway, '#04060d', EyeArtist.rgba(pal.glow, 0.3));
-        });
+        // 3. Bóng tóc mái mờ ở mép trên khung (thay cho các lọn tóc nhọn)
+        const hairShade = ctx.createLinearGradient(0, 0, 0, h * 0.24);
+        hairShade.addColorStop(0, 'rgba(5,3,9,0.85)');
+        hairShade.addColorStop(1, 'rgba(5,3,9,0)');
+        ctx.fillStyle = hairShade;
+        ctx.fillRect(0, 0, w, h * 0.24);
 
-        // 6. Quầng sáng nở theo nhịp nhạc
-        ctx.globalCompositeOperation = 'lighter';
-        const bloom = ctx.createRadialGradient(cx, cy, 0, cx, cy, S * 0.42);
-        bloom.addColorStop(0, EyeArtist.rgba(pal.glow, 0.08 + pulse * 0.16));
-        bloom.addColorStop(1, EyeArtist.rgba(pal.glow, 0));
-        ctx.fillStyle = bloom;
-        ctx.fillRect(0, 0, w, h);
-        ctx.globalCompositeOperation = 'source-over';
-
-        // 7. Cánh hoa rơi chéo, cánh gần to & mờ như có chiều sâu
+        // 4. Cánh hoa bay theo gió
         const colors = theme.petalColors;
         const f = rm ? 0.25 : 1;
         petals.forEach((p, i) => {
@@ -4226,12 +4210,12 @@ function createHeroEyeRenderer(canvasId) {
             p.y += p.vy * dt * f * (1 + pulse * 0.6);
             p.rot += p.vr * dt * f;
             p.wob += dt * (1.2 + p.depth) * f;
-            if (p.y > 1.12 || p.x < -0.12) petals[i] = makePetal(false);
-            drawPetal(p, S, colors, 0.35 + p.depth * 0.6);
+            if (p.x > 1.08 || p.y > 1.1) petals[i] = makePetal(false);
+            drawPetal(p, colors, 0.3 + p.depth * 0.6);
         });
 
-        // 8. Viền tối điện ảnh
-        const vig = ctx.createRadialGradient(w / 2, h / 2, S * 0.35, w / 2, h / 2, S * 0.78);
+        // 5. Viền tối điện ảnh
+        const vig = ctx.createRadialGradient(w / 2, h / 2, h * 0.35, w / 2, h / 2, w * 0.62);
         vig.addColorStop(0, 'rgba(0,0,0,0)');
         vig.addColorStop(1, 'rgba(0,0,0,0.72)');
         ctx.fillStyle = vig;
@@ -4504,7 +4488,7 @@ function initTypewriter() {
         const currentName = nameEl ? nameEl.textContent.trim() : 'Hữu Nhân';
         return [
             `${currentName} • Cyber Eye Live Profile`,
-            'Đang nghe: Tình Vệ • Khiêm Nhường DJ • Bát Phương Lai Tài',
+            'Đang nghe: Tinh Vệ • Khiêm Nhường DJ • Bát Phương Lai Tài',
             'Toán học 3D • Mô phỏng trực quan & Cyber Xanh Đen'
         ];
     };
@@ -5207,9 +5191,9 @@ function initUpgradedFeatures() {
 
     const TRACK_QUOTES = [
         [
-            'Tình Vệ — giai điệu mở màn cho đêm Cyber Midnight.',
+            'Tinh Vệ — giai điệu mở màn cho đêm Cyber Midnight.',
             'Bật nhạc lên, để ánh mắt cyber dẫn lối.',
-            'Chill cùng Tình Vệ • Lặp lại hay chuyển bài tùy bạn.'
+            'Chill cùng Tinh Vệ • Lặp lại hay chuyển bài tùy bạn.'
         ],
         [
             'Khiêm Nhường (谦让 DJ) — Nhường một bước, lòng nhẹ tênh giữa đêm khuya.',
