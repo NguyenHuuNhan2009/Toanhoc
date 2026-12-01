@@ -1,0 +1,17 @@
+{
+  "name": "Hữu Nhân • Cyber Midnight",
+  "short_name": "Hữu Nhân",
+  "description": "Con mắt cyber 3D, nhạc DJ chill và mô phỏng Toán học 3D trực quan.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020612",
+  "theme_color": "#020612",
+  "icons": [
+    { "src": "media/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "media/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "media/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
