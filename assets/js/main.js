@@ -593,8 +593,6 @@ async function init3D(requestScroll) {
     try {
         const { createOrbital } = await import('./orbital.js');
         setLoadProgress(72);
-        const hud = $('#hudAngle');
-        let lastHud = 0;
         const small = Math.min(window.innerWidth, window.innerHeight) < 700;
         const lowPower = !finePointer || small || (navigator.hardwareConcurrency || 8) <= 4;
 
@@ -603,13 +601,7 @@ async function init3D(requestScroll) {
             reducedMotion: reduceMotion,
             lowPower,
             beacons: BEACONS,
-            onFrame: (deg) => {
-                const now = performance.now();
-                if (hud && now - lastHud > 120) {
-                    hud.textContent = deg.toFixed(1).padStart(5, '0');
-                    lastHud = now;
-                }
-            }
+            clockOffsetMs: CLOCK_OFFSET
         });
         updateFocus();
         requestScroll();
@@ -644,8 +636,44 @@ async function init3D(requestScroll) {
    9a. Bản đồ quỹ đạo: mỗi điểm sáng là lối tắt tới một khu vực,
        bấm vào lõi cầu thì các chữ số của π tuôn ra
    --------------------------------------------------------------------- */
+/* Đồng hồ quỹ đạo: xem thử một giờ khác bằng địa chỉ ?gio=05:40 (mặc định là giờ thật) */
+const CLOCK_OFFSET = (() => {
+    const m = /[?&]gio=(\d{1,2})[:h.-]?(\d{2})?/i.exec(location.search);
+    if (!m) return 0;
+    const now = new Date();
+    const want = new Date(now);
+    want.setHours(Math.min(23, Number(m[1])), Math.min(59, Number(m[2] || 0)), now.getSeconds(), now.getMilliseconds());
+    return want.getTime() - now.getTime();
+})();
+
+function dayPhase(h) {
+    if (h < 4) return 'Đêm sâu';
+    if (h < 5.5) return 'Rạng đông';
+    if (h < 7.5) return 'Bình minh';
+    if (h < 11) return 'Buổi sáng';
+    if (h < 13) return 'Ban trưa';
+    if (h < 17) return 'Buổi chiều';
+    if (h < 19) return 'Hoàng hôn';
+    if (h < 22) return 'Buổi tối';
+    return 'Đêm';
+}
+
+function initClockHud() {
+    const clockEl = $('#hudClock');
+    const phaseEl = $('#hudPhase');
+    if (!clockEl) return;
+    const pad = (n) => String(n).padStart(2, '0');
+    const tick = () => {
+        const d = new Date(Date.now() + CLOCK_OFFSET);
+        clockEl.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        phaseEl.textContent = dayPhase(d.getHours() + d.getMinutes() / 60);
+    };
+    tick();
+    window.setInterval(tick, 1000);
+}
+
 // chỉ số vòng (trong RINGS của orbital.js) → khu vực
-const BEACONS = { 0: 'about', 1: 'interests', 2: 'skills', 3: 'projects', 6: 'contact' };
+const BEACONS ={ 0: 'about', 1: 'interests', 2: 'skills', 3: 'projects', 6: 'contact' };
 const SECTION_LABEL = {
     about: ['01', 'Giới thiệu'],
     interests: ['02', 'Sở thích'],
@@ -1348,6 +1376,7 @@ renderProjects();
 renderContact();
 initLab();
 initMath3D();
+initClockHud();
 splitLines();
 prepScramble();
 
