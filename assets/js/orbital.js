@@ -289,6 +289,77 @@ function buildConstellation(rand) {
 }
 
 /* =====================================================================
+   Ánh sáng theo buổi trong ngày (giờ địa phương của người xem)
+   key: đèn chính · rim: đèn viền · halo: quầng lõi · streak: vệt sáng trên vòng
+   ===================================================================== */
+const SKY = [
+    { h: 0, key: 0x8fa9e6, ki: 1.0, rim: 0x6f8fe0, ri: 2.6, halo: 0x86b0ff, streak: [0.72, 0.84, 1.0], neb: 0x8fa6d8 }, // đêm sâu
+    { h: 4.5, key: 0x9ea6e8, ki: 1.0, rim: 0x8f86e0, ri: 2.3, halo: 0x9fa2ff, streak: [0.82, 0.8, 1.0], neb: 0x9a96d6 }, // trước rạng đông
+    { h: 6, key: 0xffb59a, ki: 1.5, rim: 0xc0a6ff, ri: 2.0, halo: 0xffb8a0, streak: [1.0, 0.76, 0.62], neb: 0xd9a2a8 }, // bình minh hồng đào
+    { h: 8.5, key: 0xffe2bf, ki: 1.6, rim: 0xcfe0ff, ri: 2.0, halo: 0xf2dcc0, streak: [1.0, 0.86, 0.6], neb: 0xc8b49c }, // buổi sáng
+    { h: 12.5, key: 0xfff6e8, ki: 1.8, rim: 0xdfeaff, ri: 1.8, halo: 0xe8ecf2, streak: [1.0, 0.92, 0.72], neb: 0xb8bcc8 }, // ban trưa
+    { h: 16, key: 0xffd9a0, ki: 1.6, rim: 0xd8d0ff, ri: 1.9, halo: 0xf4d2a0, streak: [1.0, 0.82, 0.52], neb: 0xc8a888 }, // chiều
+    { h: 18, key: 0xffa45c, ki: 1.6, rim: 0xff8a7a, ri: 2.2, halo: 0xffa070, streak: [1.0, 0.66, 0.4], neb: 0xd08a70 }, // hoàng hôn hổ phách
+    { h: 20, key: 0xb7a0ff, ki: 1.2, rim: 0x7f9cff, ri: 2.5, halo: 0xa898ff, streak: [0.86, 0.78, 1.0], neb: 0x9a8ed8 }, // buổi tối tím than
+    { h: 22.5, key: 0x93aae8, ki: 1.05, rim: 0x6f8fe0, ri: 2.6, halo: 0x8ab2ff, streak: [0.74, 0.85, 1.0], neb: 0x8fa6d8 }, // đêm
+    { h: 24, key: 0x8fa9e6, ki: 1.0, rim: 0x6f8fe0, ri: 2.6, halo: 0x86b0ff, streak: [0.72, 0.84, 1.0], neb: 0x8fa6d8 }
+];
+const _ca = new THREE.Color(), _cb = new THREE.Color();
+function skyAt(hour, out) {
+    let i = 0;
+    while (i < SKY.length - 2 && hour >= SKY[i + 1].h) i++;
+    const a = SKY[i], b = SKY[i + 1];
+    let t = (hour - a.h) / (b.h - a.h);
+    t = t * t * (3 - 2 * t);
+    const mix = (ka, kb, target) => target.copy(_ca.set(ka)).lerp(_cb.set(kb), t);
+    mix(a.key, b.key, out.key);
+    mix(a.rim, b.rim, out.rim);
+    mix(a.halo, b.halo, out.halo);
+    mix(a.neb, b.neb, out.neb);
+    out.ki = a.ki + (b.ki - a.ki) * t;
+    out.ri = a.ri + (b.ri - a.ri) * t;
+    out.streak.setRGB(
+        a.streak[0] + (b.streak[0] - a.streak[0]) * t,
+        a.streak[1] + (b.streak[1] - a.streak[1]) * t,
+        a.streak[2] + (b.streak[2] - a.streak[2]) * t
+    );
+    return out;
+}
+
+/* Cung sáng trên vòng tròn mặt đồng hồ (toạ độ "đồng hồ": 0 = 12 giờ, tăng theo chiều kim).
+   mode 0: cung tiến trình từ 12 giờ tới uArc · mode 1: vệt đuôi phía sau uHead */
+function clockArcMaterial(color, mode) {
+    return new THREE.ShaderMaterial({
+        uniforms: {
+            uColor: { value: new THREE.Color(color) },
+            uArc: { value: 0 },
+            uHead: { value: 0 },
+            uBase: { value: mode === 0 ? 0.1 : 0.0 },
+            uGain: { value: 1 }
+        },
+        vertexShader: /* glsl */ `
+            varying float vU;
+            void main() { vU = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: /* glsl */ `
+            uniform vec3 uColor; uniform float uArc; uniform float uHead; uniform float uBase; uniform float uGain;
+            varying float vU;
+            void main() {
+                float t = fract(0.25 - vU); // vị trí theo chiều kim đồng hồ, bắt đầu từ 12 giờ
+                float a;
+                ${mode === 0
+                    ? 'float on = step(t, uArc); a = uBase + on * (0.25 + 0.75 * smoothstep(0.0, max(uArc, 0.001), t));'
+                    : 'float d = fract(uHead - t); a = pow(1.0 - d, 26.0) * step(0.0005, d) * 1.6;'}
+                gl_FragColor = vec4(uColor * a * uGain, clamp(a, 0.0, 1.0));
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+            }`,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+    });
+}
+
+/* =====================================================================
    Vật liệu
    ===================================================================== */
 
@@ -474,7 +545,8 @@ function dustMaterial(pixelRatio) {
    Khởi tạo
    ===================================================================== */
 export function createOrbital(canvas, options = {}) {
-    const opts = Object.assign({ theme: 'dark', reducedMotion: false, lowPower: false, onFrame: null, beacons: {} }, options);
+    const opts = Object.assign({ theme: 'dark', reducedMotion: false, lowPower: false, onFrame: null, beacons: {}, clockOffsetMs: 0 }, options);
+    const clockNow = () => new Date(Date.now() + opts.clockOffsetMs);
     const rand = mulberry32(20090);
     const low = opts.lowPower;
 
@@ -703,6 +775,78 @@ export function createOrbital(canvas, options = {}) {
     consGroup.renderOrder = 6;
     consLines.renderOrder = 6;
     consPoints.renderOrder = 7;
+    /* ---- ĐỒNG HỒ QUỸ ĐẠO ----
+       Mặt đồng hồ nghiêng nhẹ ra sau, bao quanh lõi; ba thiên thể chạy theo giờ thật:
+       hành tinh vàng = kim giờ, mặt trăng bạch kim = kim phút, tia sáng = kim giây (quét đều) */
+    const clock = new THREE.Group();
+    scene.add(clock);
+    const R_DIAL = 2.32, R_MIN = 2.02, R_HOUR = 1.7;
+    const clockMetal = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.12, envMapIntensity: 1.3 });
+    // vành mặt đồng hồ
+    const dialRing = new THREE.Mesh(new THREE.TorusGeometry(R_DIAL, 0.007, 10, 360), new THREE.MeshPhysicalMaterial({ color: 0xd9dce2, metalness: 1, roughness: 0.2, envMapIntensity: 1.2 }));
+    clock.add(dialRing);
+    // 60 vạch khắc nổi: vạch giờ dài màu champagne, vạch phút ngắn màu bạc, 12 giờ là vạch đôi
+    const ticks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), clockMetal, 61);
+    const tm = new THREE.Matrix4(), tq = new THREE.Quaternion(), tp = new THREE.Vector3(), ts = new THREE.Vector3(), tz = new THREE.Vector3(0, 0, 1);
+    const gold = new THREE.Color(0xe6cf9c), silver = new THREE.Color(0xb9c0c9);
+    let ti = 0;
+    const tick = (theta, len, w, d, col, offset = 0) => {
+        const r = R_DIAL - 0.05 - len / 2;
+        tp.set(r * Math.sin(theta) + offset * Math.cos(theta), r * Math.cos(theta) - offset * Math.sin(theta), 0);
+        tq.setFromAxisAngle(tz, -theta);
+        ts.set(w, len, d);
+        tm.compose(tp, tq, ts);
+        ticks.setMatrixAt(ti, tm);
+        ticks.setColorAt(ti, col);
+        ti++;
+    };
+    for (let i = 0; i < 60; i++) {
+        const th = (i / 60) * TAU;
+        if (i === 0) {
+            tick(th, 0.2, 0.02, 0.03, gold, -0.028);
+            tick(th, 0.2, 0.02, 0.03, gold, 0.028);
+        } else if (i % 5 === 0) tick(th, 0.16, 0.024, 0.03, gold);
+        else tick(th, 0.065, 0.011, 0.016, silver);
+    }
+    ticks.instanceMatrix.needsUpdate = true;
+    clock.add(ticks);
+    // quỹ đạo mảnh của kim giờ / kim phút + cung tiến trình từ 12 giờ
+    const trackMat = new THREE.MeshBasicMaterial({ color: 0xcfd6e0, transparent: true, opacity: 0.16, depthWrite: false });
+    clock.add(new THREE.Mesh(new THREE.TorusGeometry(R_HOUR, 0.0035, 6, 300), trackMat));
+    clock.add(new THREE.Mesh(new THREE.TorusGeometry(R_MIN, 0.0035, 6, 300), trackMat));
+    const hourArcMat = clockArcMaterial(0xe6cf9c, 0);
+    const minArcMat = clockArcMaterial(0xdfe6f0, 0);
+    const secTrailMat = clockArcMaterial(0xcfe4ff, 1);
+    clock.add(new THREE.Mesh(new THREE.TorusGeometry(R_HOUR, 0.012, 8, 360), hourArcMat));
+    clock.add(new THREE.Mesh(new THREE.TorusGeometry(R_MIN, 0.01, 8, 360), minArcMat));
+    clock.add(new THREE.Mesh(new THREE.TorusGeometry(R_DIAL, 0.016, 8, 480), secTrailMat));
+    // kim giờ: hành tinh vàng có vành riêng
+    const hourBody = new THREE.Group();
+    const hourPlanet = new THREE.Mesh(new THREE.SphereGeometry(0.12, 40, 28), new THREE.MeshPhysicalMaterial({ color: 0xd9bf88, metalness: 1, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.4 }));
+    const hourRing = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.007, 8, 96), new THREE.MeshPhysicalMaterial({ color: 0xe9e6e0, metalness: 1, roughness: 0.18 }));
+    hourRing.rotation.set(1.15, 0.3, 0);
+    const hourGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xf6dca2, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55 }));
+    hourGlow.scale.setScalar(0.62);
+    hourBody.add(hourGlow, hourPlanet, hourRing);
+    clock.add(hourBody);
+    // kim phút: mặt trăng bạch kim
+    const minBody = new THREE.Group();
+    const minMoon = new THREE.Mesh(new THREE.SphereGeometry(0.08, 32, 22), new THREE.MeshPhysicalMaterial({ color: 0xeceae6, metalness: 1, roughness: 0.16, clearcoat: 1, envMapIntensity: 1.5 }));
+    const minGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xdfe8f5, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.5 }));
+    minGlow.scale.setScalar(0.42);
+    minBody.add(minGlow, minMoon);
+    clock.add(minBody);
+    // kim giây: tia sáng
+    const secBody = new THREE.Group();
+    const secGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xe4f0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    secGlow.scale.setScalar(0.34);
+    const secCore = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.3, 2.6) }));
+    secBody.add(secGlow, secCore);
+    clock.add(secBody);
+    const onDial = (obj, r, t) => obj.position.set(r * Math.sin(t * TAU), r * Math.cos(t * TAU), 0.02);
+    const skyLight = { key: new THREE.Color(), rim: new THREE.Color(), halo: new THREE.Color(), neb: new THREE.Color(), streak: new THREE.Color(), ki: 1, ri: 2 };
+    const streakTmp = new THREE.Color();
+
     const CONS_D = 12;
     consGroup.position.z = -CONS_D;
     camera.add(consGroup);
@@ -793,6 +937,19 @@ export function createOrbital(canvas, options = {}) {
         solidMat.color.set(p.solids);
         solidMat.opacity = p.solidsOpacity;
         nebula.visible = p.nebula;
+        const lightTheme = themeName === 'light';
+        trackMat.color.set(lightTheme ? 0x3a3832 : 0xcfd6e0);
+        trackMat.opacity = lightTheme ? 0.22 : 0.16;
+        [hourArcMat, minArcMat, secTrailMat].forEach((m) => {
+            m.blending = lightTheme ? THREE.NormalBlending : THREE.AdditiveBlending;
+            m.needsUpdate = true;
+        });
+        hourArcMat.uniforms.uColor.value.set(lightTheme ? 0x8a6a2e : 0xe6cf9c);
+        minArcMat.uniforms.uColor.value.set(lightTheme ? 0x4a4741 : 0xdfe6f0);
+        secTrailMat.uniforms.uColor.value.set(lightTheme ? 0x3f6f9e : 0xcfe4ff);
+        dialRing.material.color.set(lightTheme ? 0x8c8f96 : 0xd9dce2);
+        [hourGlow, minGlow, secGlow].forEach((g) => (g.visible = !lightTheme));
+        secCore.material.color.set(lightTheme ? 0x3f6f9e : new THREE.Color(2.2, 2.3, 2.6));
         halo.visible = p.halo;
         coreLight.intensity = themeName === 'light' ? 2 : 6;
 
@@ -865,7 +1022,8 @@ export function createOrbital(canvas, options = {}) {
     }
 
     /* ---- Vòng lặp ---- */
-    let time = opts.reducedMotion ? 18 : 0; // giảm chuyển động: đứng yên ở một khung đẹp
+    // Mỗi lần ghé một khác: các vòng khởi đầu ở vị trí ứng với thời điểm ghé thăm
+    let time = (Date.now() / 1000) % 3600;
     let last = performance.now();
     let running = false, rafId = 0, needsRender = true;
     let degraded = false;
@@ -945,6 +1103,37 @@ export function createOrbital(canvas, options = {}) {
         dustMat.uniforms.uTime.value = time;
         dust.rotation.y = time * 0.006 + target.stage * 0.08;
         dust.rotation.x = target.stage * 0.025;
+
+        // Đồng hồ quỹ đạo: đi cùng vị trí / tỉ lệ của hệ, mặt luôn hướng về người xem và hơi ngả ra sau
+        clock.position.copy(system.position);
+        clock.scale.copy(system.scale);
+        clock.rotation.set(-0.34 + cur.py * 0.14, cur.px * 0.22, 0);
+        const now = clockNow();
+        const sec = now.getSeconds() + now.getMilliseconds() / 1000;
+        const min = now.getMinutes() + sec / 60;
+        const hr = (now.getHours() % 12) + min / 60;
+        onDial(hourBody, R_HOUR, hr / 12);
+        onDial(minBody, R_MIN, min / 60);
+        onDial(secBody, R_DIAL, sec / 60);
+        hourBody.rotation.y = time * 0.4;
+        hourArcMat.uniforms.uArc.value = hr / 12;
+        minArcMat.uniforms.uArc.value = min / 60;
+        secTrailMat.uniforms.uHead.value = sec / 60;
+        secBody.visible = !opts.reducedMotion; // giảm chuyển động: không có kim giây quét liên tục
+
+        // Ánh sáng theo buổi trong ngày
+        skyAt(now.getHours() + min / 60, skyLight);
+        key.color.copy(skyLight.key);
+        key.intensity = skyLight.ki;
+        rim.color.copy(skyLight.rim);
+        rim.intensity = skyLight.ri;
+        coreLight.color.copy(skyLight.halo);
+        if (themeName === 'dark') {
+            halo.material.uniforms.uColor.value.copy(skyLight.halo).multiplyScalar(0.8);
+            nebula.material.color.copy(skyLight.neb);
+            streakTmp.copy(skyLight.streak).multiplyScalar(THEMES.dark.streakGain);
+            rings.forEach((ring) => ring.uniforms && ring.uniforms.uStreakColor.value.copy(streakTmp));
+        }
 
         // Chòm sao "NHN" tụ lại ở phần Liên hệ
         const lastStage = STAGES.length - 1;
@@ -1026,6 +1215,8 @@ export function createOrbital(canvas, options = {}) {
     }
 
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    // giảm chuyển động: hệ đứng yên nhưng đồng hồ vẫn đúng giờ (vẽ lại mỗi 30 giây)
+    if (opts.reducedMotion) window.setInterval(() => requestRender(), 30000);
     window.addEventListener('resize', () => resize(false), { passive: true });
 
     /* ---- Khởi động ---- */

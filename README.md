@@ -40,6 +40,8 @@ python3 -m http.server 8000
   - `RINGS`: bán kính, độ dày, màu, góc nghiêng, tốc độ của từng vòng.
   - `STAGES`: vị trí, góc nhìn và độ mờ của cả hệ ở từng khu vực khi cuộn.
   - `THEMES`: bảng màu 3D cho giao diện tối / sáng.
+  - `SKY`: màu ánh sáng theo từng buổi trong ngày (đồng hồ quỹ đạo).
+- **Xem thử đồng hồ quỹ đạo ở giờ khác:** thêm `?gio=05:40` vào cuối địa chỉ trang (ví dụ `…/Toanhoc/?gio=18:10` để xem hoàng hôn).
 
 ## Trải nghiệm & hiệu năng
 
