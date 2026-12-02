@@ -6939,7 +6939,7 @@ function initCyberMathEngine() {
         cau2Frame.addEventListener('load', () => { const l = $('cau2Loading'); if (l) l.classList.add('hidden'); });
         // trang Câu 2 báo chiều cao nội dung để khung tự co giãn (không bị hai thanh cuộn)
         window.addEventListener('message', (e) => {
-            if (e.origin !== window.location.origin || !e.data || e.data.type !== 'cau2:height') return;
+            if (e.source !== cau2Frame.contentWindow || !e.data || e.data.type !== 'cau2:height') return;   // chỉ nhận từ đúng khung Câu 2
             const h = Math.max(600, Math.min(20000, Math.ceil(Number(e.data.h) || 0)));
             if (h) cau2Frame.style.height = h + 'px';
         });

@@ -949,7 +949,7 @@ if (document.documentElement.classList.contains('embed') && window.parent !== wi
     const h = Math.ceil(wrap.getBoundingClientRect().height);
     if (Math.abs(h - lastH) < 2) return;
     lastH = h;
-    try { window.parent.postMessage({ type: 'cau2:height', h }, location.origin === 'null' ? '*' : location.origin); } catch (e) { /* bỏ qua */ }
+    try { window.parent.postMessage({ type: 'cau2:height', h }, (location.protocol === 'file:' || location.origin === 'null') ? '*' : location.origin); } catch (e) { /* bỏ qua */ }
   };
   new ResizeObserver(report).observe(wrap);
   window.addEventListener('load', report);
