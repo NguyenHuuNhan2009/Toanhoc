@@ -48,7 +48,7 @@ const THEMES = {
         bloom: false,
         envRoom: 0xbdb8ae,
         envFill: 1.4,
-        core: 0x7c7e85,
+        core: 0xe2e3e6, // bạc sáng: chữ tối ở Hero vẫn đọc rõ khi nằm trên lõi
         streak: [0.55, 0.40, 0.16],
         streakGain: 1.4,
         light: { additive: false, gain: 0.9 },
