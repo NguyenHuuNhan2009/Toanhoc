@@ -2,7 +2,7 @@
    - Trang chính: lấy bản mới từ mạng trước, mất mạng thì dùng bản đã lưu (không bao giờ kẹt bản cũ)
    - Ảnh/biểu tượng/bản đồ nhịp nhỏ: dùng bản lưu, cập nhật ngầm
    - Nhạc, video, thư viện CDN: KHÔNG can thiệp (giữ nguyên khả năng tua & phát trực tiếp) */
-const CACHE = 'huunhan-v20261202';
+const CACHE = 'huunhan-v20261202b';
 const CORE = ['./', './manifest.webmanifest', './media/icon-192.png', './media/icon-512.png', './media/beats.json', './media/eye-video-ngang-poster.jpg'];
 
 self.addEventListener('install', (event) => {
