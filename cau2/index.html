@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Câu 2 · Mô phỏng 3D |g(x)| nghịch biến</title>
+<meta name="description" content="Mô phỏng 3D tương tác: tìm m nguyên trong [−20;23] để f(x) = |−x³/3 + (2m+3)x²/2 − (m²+3m)x + 2/3| nghịch biến trên (1;2). Mặt cong g(x, m), gập trị tuyệt đối, cửa sổ tăng [m; m+3], dấu g(2), quét 44 giá trị." />
+<meta name="theme-color" content="#020612" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" type="image/png" href="../media/icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600;700&amp;family=Orbitron:wght@600;700;800&amp;display=swap" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+/* Bố cục: khung 3D bên trái (8/12), bảng điều khiển bên phải (4/12); điện thoại xếp dọc. Nền Cyber Midnight giống trang chính. */
+:root{
+  --bg:#020612; --panel:rgba(10,20,44,.72); --panel-2:rgba(6,14,32,.86); --line:rgba(120,170,255,.16);
+  --fg:#e6eefc; --muted:#93a3bf; --neon:#00f0ff;
+  --g:#5b9cff; --abs:#2dd4bf; --k:#ffd166; --win:#b794f6; --ok:#3ddc97; --bad:#ff7a5c;
+  --font-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --font-tech:"Orbitron","JetBrains Mono",monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.katex{position:relative}  /* giữ phần MathML ẩn của KaTeX bên trong khung cuộn, tránh tràn ngang trên điện thoại */
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.55;
+  background-image:radial-gradient(1200px 600px at 10% -10%,rgba(0,240,255,.07),transparent 60%),radial-gradient(900px 500px at 110% 10%,rgba(183,148,246,.08),transparent 60%);
+  background-attachment:fixed;min-height:100vh}
+.wrap{max-width:1280px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.eyebrow{font-family:var(--font-tech);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--neon)}
+.wrap h1{font-size:clamp(22px,3.4vw,32px);line-height:1.2;font-weight:800;margin:0;text-wrap:balance}
+.wrap h2{font-size:17px;font-weight:800;margin:0 0 8px;text-wrap:balance}
+.muted{color:var(--muted)}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:8px 12px;font-weight:700;font-size:13px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--fg);cursor:pointer;transition:background .15s,border-color .15s,transform .1s;user-select:none}
+.btn:hover{background:rgba(255,255,255,.08);border-color:rgba(0,240,255,.4)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.cell:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+.btn.primary{background:linear-gradient(90deg,#00d9ff,#3b82f6);color:#02101f;border-color:transparent}
+.btn.on{background:rgba(0,240,255,.14);border-color:rgba(0,240,255,.55);color:#bff8ff}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+
+/* khung 3D */
+.stage{position:relative;width:100%;aspect-ratio:16/11;max-height:78vh;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#050a18;touch-action:none}
+@media (max-width:640px){.stage{aspect-ratio:4/5}}
+.stage canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.stage canvas#gl:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:12px;color:#dbe6ff;padding:1px 6px;border-radius:6px;background:rgba(5,10,24,.62);line-height:1.35}
+.lbl.k{color:var(--k)} .lbl.win{color:var(--win)} .lbl.ok{color:var(--ok);font-weight:700} .lbl.axis{color:#9fb3d9;background:transparent;font-weight:700} .lbl.tick{background:transparent;color:#7f90b3;font-size:11px}
+.lbl .katex{font-size:1em}
+.float{position:absolute;z-index:3;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;font-size:12px}
+.legend{top:10px;left:10px;max-width:min(270px,62%)}
+.hud{top:10px;right:10px;padding:8px 12px;text-align:right}
+.views{left:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;padding:8px;max-width:calc(100% - 20px)}
+.zoom{right:10px;bottom:10px;display:flex;gap:6px;padding:6px}
+.float .btn{padding:6px 9px;font-size:12px;border-radius:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-weight:800;font-size:12px}
+.pill.ok{background:rgba(61,220,151,.16);color:var(--ok);border:1px solid rgba(61,220,151,.45)}
+.pill.bad{background:rgba(255,122,92,.14);color:var(--bad);border:1px solid rgba(255,122,92,.45)}
+.collapse-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;cursor:pointer;font-weight:700}
+.collapse-body{padding:0 10px 10px}
+.collapsed .collapse-body{display:none}
+.leg-row{display:flex;align-items:center;gap:8px;margin-top:5px}
+
+/* điều khiển */
+input[type=range]{width:100%;accent-color:var(--neon);height:28px}
+.cells{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+@media (max-width:420px){.cells{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.cell{font-family:var(--font-mono);font-size:11px;padding:5px 0;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#9fb0cf;cursor:pointer;font-variant-numeric:tabular-nums}
+.cell.pass{background:rgba(61,220,151,.22);border-color:rgba(61,220,151,.7);color:#d9ffef;font-weight:800}
+.cell.fail{background:rgba(255,122,92,.08);border-color:rgba(255,122,92,.3);color:#c8909b}
+.cell.cur{outline:2px solid var(--neon);outline-offset:1px}
+.toggle{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;cursor:pointer}
+.toggle input{width:16px;height:16px;accent-color:var(--neon)}
+.steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scroll-snap-type:x mandatory}
+.steps .btn{flex:none;scroll-snap-align:start}
+.formula{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.formula .katex-display{margin:.4em 0}
+canvas#plot2d{width:100%;height:220px;display:block;border-radius:12px;background:#060c1d;border:1px solid var(--line)}
+table.bbt{border-collapse:collapse;margin:8px auto;font-size:14px}
+table.bbt td,table.bbt th{border:1px solid rgba(160,180,220,.35);padding:6px 12px;text-align:center}
+table.bbt th{color:var(--muted);font-weight:700}
+.quiz-opt{display:block;width:100%;text-align:left;margin-top:6px}
+.quiz-opt.right{background:rgba(61,220,151,.16);border-color:rgba(61,220,151,.6)}
+.quiz-opt.wrong{background:rgba(255,122,92,.12);border-color:rgba(255,122,92,.5)}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.prose p{margin:.5em 0}
+.prose{max-width:75ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ĐẦU TRANG -->
+  <header class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div class="min-w-0">
+      <a href="../" class="btn mb-2" aria-label="Về trang chính">← Trang chính</a>
+      <p class="eyebrow mb-1">Cyber-Math 3D · Câu 2</p>
+      <h1>Hàm trị tuyệt đối nghịch biến trên <span data-tex="(1;2)"></span></h1>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <span class="chip"><span class="sw" style="background:var(--g)"></span>Mặt cong <span data-tex="g(x,m)"></span></span>
+      <span class="chip"><span class="sw" style="background:var(--k)"></span>Dải <span data-tex="K=(1;2)"></span></span>
+      <span class="chip"><span class="sw" style="background:var(--ok)"></span>Đáp án: <b>2</b> giá trị</span>
+    </div>
+  </header>
+
+  <div class="card p-3 sm:p-4 mb-4 formula" aria-label="Đề bài">
+    <p class="muted text-sm mb-1">Đề bài</p>
+    <div data-tex="f(x)=\left|-\dfrac{1}{3}x^3+\dfrac{1}{2}(2m+3)x^2-\left(m^2+3m\right)x+\dfrac{2}{3}\right|" data-display></div>
+    <p class="text-sm">Có bao nhiêu giá trị nguyên của <span data-tex="m\in[-20;23]"></span> để hàm số nghịch biến trên <span data-tex="(1;2)"></span>? &nbsp;Đặt <span data-tex="g(x)"></span> là biểu thức bên trong trị tuyệt đối.</p>
+  </div>
+
+  <main class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <!-- KHUNG 3D + CÁC BƯỚC -->
+    <section class="lg:col-span-8 flex flex-col gap-4 min-w-0">
+      <div class="stage" id="stage">
+        <canvas id="gl" aria-label="Mô hình 3D mặt cong g(x, m)"></canvas>
+        <div id="labels"></div>
+
+        <div class="float legend" id="legend">
+          <div class="collapse-head" id="legendHead" role="button" tabindex="0" aria-expanded="true">
+            <span>Chú giải</span><span id="legendArrow" aria-hidden="true">▾</span>
+          </div>
+          <div class="collapse-body" id="legendBody"></div>
+        </div>
+
+        <div class="float hud">
+          <div class="mono" style="font-size:20px;font-weight:800" id="hudM">m = 0</div>
+          <div id="hudVerdict" class="pill bad mt-1">✗ Loại</div>
+        </div>
+
+        <div class="float views" id="views">
+          <div class="collapse-head" id="viewsHead" role="button" tabindex="0" aria-expanded="true" style="padding:2px 4px">
+            <span>Góc nhìn</span><span id="viewsArrow" aria-hidden="true">▾</span>
+          </div>
+          <div class="collapse-body flex flex-wrap gap-1" id="viewsBody" style="padding:0">
+            <button class="btn" data-view="std" type="button">Góc chuẩn</button>
+            <button class="btn" data-view="top" type="button">Nhìn từ trên</button>
+            <button class="btn" data-view="side" type="button">Dọc trục m</button>
+            <button class="btn" data-view="zoom" type="button">Cận cảnh K</button>
+          </div>
+        </div>
+
+        <div class="float zoom">
+          <button class="btn" id="zoomIn" type="button" aria-label="Phóng to">+</button>
+          <button class="btn" id="zoomOut" type="button" aria-label="Thu nhỏ">−</button>
+          <button class="btn" id="autoRot" type="button" aria-pressed="false">Xoay tự động</button>
+        </div>
+        <div id="glFail" hidden class="absolute inset-0 flex items-center justify-center p-6 text-center muted">Trình duyệt này không hỗ trợ WebGL nên không vẽ được mô hình 3D. Phần đồ thị 2D, bảng quét 44 giá trị và lời giải bên dưới vẫn dùng được.</div>
+      </div>
+
+      <div class="card p-3 sm:p-4">
+        <div class="steps mb-3" role="tablist" aria-label="Chế độ xem theo bước">
+          <button class="btn" data-step="1" type="button" role="tab">1 · Tổng quan</button>
+          <button class="btn" data-step="2" type="button" role="tab">2 · Gập <span data-tex="|g|"></span></button>
+          <button class="btn" data-step="3" type="button" role="tab">3 · Cửa sổ tăng</button>
+          <button class="btn" data-step="4" type="button" role="tab">4 · Dấu <span data-tex="g(2)"></span></button>
+          <button class="btn" data-step="5" type="button" role="tab">5 · Kết luận</button>
+        </div>
+        <h2 id="stepTitle"></h2>
+        <div id="stepBody" class="prose formula"></div>
+      </div>
+    </section>
+
+    <!-- BẢNG ĐIỀU KHIỂN -->
+    <aside class="lg:col-span-4 flex flex-col gap-4 min-w-0">
+      <div class="card p-3 sm:p-4">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <h2 style="margin:0">Tham số <span data-tex="m"></span></h2>
+          <span class="mono" style="font-size:22px;font-weight:800;color:var(--neon)" id="mValue">0</span>
+        </div>
+        <label for="mSlider" class="muted text-sm">Kéo để đổi <span data-tex="m"></span> (số nguyên từ <span data-tex="-20"></span> đến <span data-tex="23"></span>)</label>
+        <div class="flex items-center gap-2">
+          <button class="btn" id="mMinus" type="button" aria-label="Giảm m">−</button>
+          <input type="range" id="mSlider" min="-20" max="23" step="1" value="0" />
+          <button class="btn" id="mPlus" type="button" aria-label="Tăng m">+</button>
+        </div>
+        <div class="flex flex-wrap gap-1 mt-2">
+          <span class="muted text-sm self-center mr-1">Thử nhanh:</span>
+          <button class="btn" data-m="-2" type="button">m = −2</button>
+          <button class="btn" data-m="1" type="button">m = 1</button>
+          <button class="btn" data-m="0" type="button">m = 0</button>
+          <button class="btn" data-m="5" type="button">m = 5</button>
+        </div>
+        <div id="live" class="mt-3 formula text-sm"></div>
+      </div>
+
+      <div class="card p-3 sm:p-4">
+        <h2>Lát cắt 2D tại <span data-tex="m"></span> đang chọn</h2>
+        <canvas id="plot2d" aria-label="Đồ thị y = |g(x)| và y = g(x) trên đoạn [0;3]"></canvas>
+        <p class="muted text-sm mt-2">Nét liền: <span data-tex="y=|g(x)|"></span> · Nét đứt: <span data-tex="y=g(x)"></span> · Đoạn đậm là phần trên <span data-tex="K"></span>.</p>
+      </div>
+
+      <div class="card p-3 sm:p-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <h2 style="margin:0">Quét 44 giá trị</h2>
+          <span class="mono text-sm" id="score">Đạt 0 / 0</span>
+        </div>
+        <div class="cells" id="cells"></div>
+        <div class="flex gap-2 mt-3">
+          <button class="btn primary flex-1" id="scanBtn" type="button">▶ Quét từ −20 đến 23</button>
+          <button class="btn" id="scanReset" type="button">Đặt lại</button>
+        </div>
+        <p class="muted text-sm mt-2" id="scanNote">Bấm một ô để xem giá trị đó, hoặc quét tự động cả 44 giá trị.</p>
+      </div>
+
+      <div class="card p-3 sm:p-4">
+        <h2>Tùy chọn hiển thị</h2>
+        <label class="toggle"><input type="checkbox" id="tFold" />Chế độ <span data-tex="|g|"></span> (gập phần âm lên)</label>
+        <label class="toggle"><input type="checkbox" id="tMono" />Tô màu theo chiều biến thiên</label>
+        <label class="toggle"><input type="checkbox" id="tSurface" checked />Mặt cong</label>
+        <label class="toggle"><input type="checkbox" id="tK" checked />Dải <span data-tex="K=(1;2)"></span></label>
+        <label class="toggle"><input type="checkbox" id="tCrit" />Đường <span data-tex="x=m"></span> và <span data-tex="x=m+3"></span></label>
+        <label class="toggle"><input type="checkbox" id="tZero" checked />Mặt <span data-tex="y=0"></span> và đường <span data-tex="g=0"></span></label>
+        <label class="toggle"><input type="checkbox" id="tRows" checked />Lưới các <span data-tex="m"></span> nguyên</label>
+        <label class="toggle"><input type="checkbox" id="tSlice" checked />Lát cắt tại <span data-tex="m"></span> đang chọn</label>
+        <label class="toggle"><input type="checkbox" id="tAns" />Tô sáng hai đáp án</label>
+        <label class="toggle"><input type="checkbox" id="tLabels" checked />Hiện nhãn</label>
+        <label class="toggle"><input type="checkbox" id="tCompress" checked />Thang nén (giữ nguyên dấu và chiều biến thiên)</label>
+        <label class="toggle"><input type="checkbox" id="tLite" />Chế độ nhẹ cho máy yếu</label>
+      </div>
+    </aside>
+  </main>
+
+  <!-- LỜI GIẢI -->
+  <section class="card p-4 sm:p-5 mt-4 prose formula" id="loigiai" style="max-width:none">
+    <p class="eyebrow">Lời giải chi tiết</p>
+    <h2 style="font-size:20px">Cách 1 · Tự luận</h2>
+    <p><b>Bước 1. Điều kiện để <span data-tex="|g|"></span> nghịch biến.</b> Trên <span data-tex="K=(1;2)"></span>, hàm <span data-tex="f=|g|"></span> nghịch biến khi và chỉ khi xảy ra một trong hai trường hợp:</p>
+    <div data-tex="\text{(A) } \begin{cases} g \text{ nghịch biến trên } K\\ g(x)\ge 0,\ \forall x\in K\end{cases} \qquad\text{hoặc}\qquad \text{(B) } \begin{cases} g \text{ đồng biến trên } K\\ g(x)\le 0,\ \forall x\in K\end{cases}" data-display></div>
+    <p>Nếu <span data-tex="g"></span> đổi dấu trong <span data-tex="K"></span>, đồ thị <span data-tex="|g|"></span> gãy hình chữ V nên không nghịch biến.</p>
+    <p><b>Bước 2. Đạo hàm.</b></p>
+    <div data-tex="\begin{aligned} g'(x)&=-x^2+(2m+3)x-\left(m^2+3m\right)\\ \Delta&=(2m+3)^2-4\left(m^2+3m\right)=9\\ x_{1,2}&=\dfrac{(2m+3)\pm 3}{2}\ \Rightarrow\ x_1=m,\ x_2=m+3\\ g'(x)&=-(x-m)(x-m-3) \end{aligned}" data-display></div>
+    <p><b>Bước 3. Bảng biến thiên.</b></p>
+    <div style="overflow-x:auto">
+      <table class="bbt">
+        <tr><th><span data-tex="x"></span></th><td><span data-tex="-\infty"></span></td><td></td><td><span data-tex="m"></span></td><td></td><td><span data-tex="m+3"></span></td><td></td><td><span data-tex="+\infty"></span></td></tr>
+        <tr><th><span data-tex="g'(x)"></span></th><td></td><td style="color:var(--bad)"><span data-tex="-"></span></td><td><span data-tex="0"></span></td><td style="color:var(--ok)"><span data-tex="+"></span></td><td><span data-tex="0"></span></td><td style="color:var(--bad)"><span data-tex="-"></span></td><td></td></tr>
+        <tr><th><span data-tex="g(x)"></span></th><td><span data-tex="+\infty"></span></td><td style="color:var(--bad)">↘</td><td><span data-tex="g(m)"></span></td><td style="color:var(--ok)">↗</td><td><span data-tex="g(m+3)"></span></td><td style="color:var(--bad)">↘</td><td><span data-tex="-\infty"></span></td></tr>
+      </table>
+    </div>
+    <p>Vậy <span data-tex="g"></span> đồng biến trên “cửa sổ” <span data-tex="[m;m+3]"></span> dài đúng <span data-tex="3"></span>, nghịch biến ở hai bên. Vì <span data-tex="K"></span> dài <span data-tex="1<3"></span>:</p>
+    <div data-tex="\begin{aligned} g \text{ đồng biến trên } K &\Leftrightarrow \begin{cases} m\le 1\\ m+3\ge 2\end{cases}\Leftrightarrow -1\le m\le 1\\ g \text{ nghịch biến trên } K &\Leftrightarrow \left[\begin{array}{l} m\ge 2\\ m+3\le 1\end{array}\right.\Leftrightarrow \left[\begin{array}{l} m\ge 2\\ m\le -2\end{array}\right. \end{aligned}" data-display></div>
+    <p>Mọi <span data-tex="m"></span> nguyên đều làm <span data-tex="g"></span> đơn điệu trên <span data-tex="K"></span> (cả 44 giá trị), nên phải xét thêm dấu.</p>
+    <p><b>Bước 4. Dấu của <span data-tex="g"></span> trên <span data-tex="K"></span>.</b> Vì <span data-tex="g"></span> đơn điệu trên <span data-tex="K"></span>, giá trị gần <span data-tex="0"></span> nhất nằm ở mút <span data-tex="x=2"></span>:</p>
+    <div data-tex="\begin{aligned} g(2)&=-\dfrac{8}{3}+2(2m+3)-2\left(m^2+3m\right)+\dfrac{2}{3}\\ &=-2m^2-2m+4\\ &=-2(m+2)(m-1) \end{aligned}" data-display></div>
+    <p><b>Bước 5. Ghép điều kiện.</b></p>
+    <div data-tex="\text{(A)}:\ \begin{cases} m\le -2 \text{ hoặc } m\ge 2\\ g(2)\ge 0\Leftrightarrow -2\le m\le 1\end{cases}\Rightarrow m=-2 \qquad \text{(B)}:\ \begin{cases} -1\le m\le 1\\ g(2)\le 0\Leftrightarrow m\le -2 \text{ hoặc } m\ge 1\end{cases}\Rightarrow m=1" data-display></div>
+    <p><b>Kết luận:</b> có <b>2</b> giá trị <span data-tex="m\in\{-2;\,1\}"></span>. Chọn <b>(B)</b>.</p>
+    <h2 style="font-size:20px;margin-top:18px">Cách 2 · Casio (trắc nghiệm, khoảng 30 giây)</h2>
+    <p>Chọn <span data-tex="x_1=1{,}1<x_2=1{,}9"></span>. Hàm nghịch biến nên <span data-tex="f(1{,}1)-f(1{,}9)>0"></span>. Vào chế độ TABLE, nhập <span data-tex="F(X)=f(1{,}1)-f(1{,}9)"></span> với <span data-tex="X"></span> đóng vai trò <span data-tex="m"></span>. Lần 1 cho <span data-tex="X"></span> chạy từ <span data-tex="-20"></span> đến <span data-tex="0"></span>, lần 2 từ <span data-tex="1"></span> đến <span data-tex="23"></span>: chỉ <span data-tex="X=-2"></span> và <span data-tex="X=1"></span> cho <span data-tex="F(X)>0"></span>. Lưu ý: đây chỉ là điều kiện cần, dùng để chọn nhanh khi làm trắc nghiệm.</p>
+  </section>
+
+  <!-- VIDEO -->
+  <section class="card p-4 sm:p-5 mt-4">
+    <p class="eyebrow">Video giảng</p>
+    <h2 style="font-size:20px">Xem lời giải bằng hoạt hình</h2>
+    <video controls preload="none" playsinline poster="cau2-poster.jpg" style="width:100%;border-radius:14px;border:1px solid var(--line);background:#000">
+      <source src="cau2-video.mp4" type="video/mp4" />
+      Trình duyệt không phát được video. Tải tại <a href="cau2-video.mp4">cau2-video.mp4</a>.
+    </video>
+    <p class="muted text-sm mt-2">Bản dọc 9:16 cho điện thoại: <a href="cau2-video-doc.mp4" style="color:var(--neon)">cau2-video-doc.mp4</a></p>
+  </section>
+
+  <!-- KIỂM TRA -->
+  <section class="card p-4 sm:p-5 mt-4" id="quiz">
+    <p class="eyebrow">Tự kiểm tra</p>
+    <h2 style="font-size:20px">4 câu hỏi dựa trên mô hình</h2>
+    <div id="quizBody" class="grid gap-4 md:grid-cols-2"></div>
+  </section>
+
+  <footer class="muted text-sm mt-6 text-center">Hữu Nhân · Cyber-Math 3D · <a href="../" style="color:var(--neon)">Về trang chính</a></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ======================= TOÁN ======================= */
+const g = (x, m) => -x * x * x / 3 + (2 * m + 3) * x * x / 2 - (m * m + 3 * m) * x + 2 / 3;
+const gp = (x, m) => -(x - m) * (x - m - 3);
+const g2 = (m) => -2 * (m + 2) * (m - 1);
+function verdict(m) {
+  const inc = m >= -1 && m <= 1, dec = m >= 2 || m <= -2, v2 = g2(m);
+  if (dec) return { pass: v2 >= 0, mono: 'dec', v2 };
+  if (inc) return { pass: v2 <= 0, mono: 'inc', v2 };
+  return { pass: false, mono: 'mix', v2 };
+}
+function num(v, d = 2) {               // định dạng số kiểu Việt: dấu trừ chuẩn, dấu phẩy thập phân
+  if (Math.abs(v) < 5e-12) v = 0;
+  let s = Number.isInteger(v) ? String(v) : v.toFixed(d).replace(/0+$/, '').replace(/\.$/, '');
+  return s.replace('.', '{,}');
+}
+const factor = (a) => (a === 0 ? 'x' : a > 0 ? `(x-${a})` : `(x+${-a})`);
+
+/* ======================= KaTeX ======================= */
+function tex(el, s, display) {
+  el.dataset.tex = s;
+  if (window.katex) {
+    try { window.katex.render(s, el, { throwOnError: false, displayMode: !!display }); return; } catch (e) { /* rơi xuống chữ thường */ }
+  }
+  el.textContent = s;
+}
+function renderTexIn(root) {
+  root.querySelectorAll('[data-tex]').forEach((el) => tex(el, el.dataset.tex, el.hasAttribute('data-display')));
+}
+
+/* ======================= TRẠNG THÁI ======================= */
+const XMIN = -0.5, XMAX = 3.5, MH = 4, SX = 1.5, SZ = 0.72;
+const state = {
+  m: 0, C: -0.5, fold: 0, foldTarget: 0, mono: false, compress: true,
+  layers: { surface: true, k: true, crit: false, zero: true, rows: true, slice: true, ans: false, labels: true },
+  lite: false, step: 1, autoRotate: false, tested: new Map(), scanning: false
+};
+const X = (x) => (x - 1.5) * SX;
+const Z = (m) => -(m - state.C) * SZ;
+let KC = 0.95, LS = 0.1, YMAX = 4;
+const disp = (v) => (v >= 0 ? v : v * (1 - 2 * state.fold));
+const yv = (v) => (state.compress ? Math.sign(v) * KC * Math.log1p(Math.abs(v)) : v * LS);
+
+/* ======================= THREE.JS ======================= */
+const stage = $('stage'), canvas = $('gl'), labelLayer = $('labels');
+let renderer = null;
+const hasThree = typeof window.THREE !== 'undefined';
+if (hasThree) {
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  } catch (e) { renderer = null; }
+}
+if (!renderer) { $('glFail').hidden = false; }
+
+const scene = hasThree ? new THREE.Scene() : null;
+const camera = hasThree ? new THREE.PerspectiveCamera(42, 1, 0.1, 200) : null;
+const COL = hasThree ? {
+  g: new THREE.Color(0x5b9cff), abs: new THREE.Color(0x2dd4bf), bad: new THREE.Color(0xff7a5c), ok: new THREE.Color(0x3ddc97),
+  neutral: new THREE.Color(0x7d8aa8), k: new THREE.Color(0xffd166), win: new THREE.Color(0xb794f6), white: new THREE.Color(0xffffff)
+} : {};
+const groups = {};
+if (renderer) {
+  renderer.setClearColor(0x050a18, 1);
+  scene.fog = new THREE.Fog(0x050a18, 26, 55);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.58));
+  const d1 = new THREE.DirectionalLight(0xffffff, 0.72); d1.position.set(6, 12, 9); scene.add(d1);
+  const d2 = new THREE.DirectionalLight(0x7fb0ff, 0.32); d2.position.set(-9, 5, -7); scene.add(d2);
+  ['surface', 'floor', 'k', 'zero', 'axes', 'rows', 'crit', 'slice', 'ans'].forEach((n) => { groups[n] = new THREE.Group(); scene.add(groups[n]); });
+}
+function clearGroup(gr) {
+  while (gr.children.length) {
+    const o = gr.children.pop();
+    o.traverse((c) => { if (c.geometry) c.geometry.dispose(); if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach((mt) => mt.dispose()); });
+  }
+}
+function tube(points, radius, color, opacity = 1) {
+  if (points.length < 2) return null;
+  const curve = new THREE.CatmullRomCurve3(points);
+  const geo = new THREE.TubeGeometry(curve, Math.max(8, points.length * (state.lite ? 1 : 2)), radius, state.lite ? 5 : 8, false);
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
+  return new THREE.Mesh(geo, mat);
+}
+function line(points, color, opacity = 1) {
+  const geo = new THREE.BufferGeometry().setFromPoints(points);
+  return new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: opacity < 1, opacity }));
+}
+function sphere(p, r, color) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshBasicMaterial({ color }));
+  m.position.copy(p); return m;
+}
+
+/* ---------- mặt cong ---------- */
+let NX = 100, NM = 72, vals = null, surfMesh = null, surfGeo = null, SV = null;
+function gridX(i) { return XMIN + (XMAX - XMIN) * i / NX; }
+function gridM(j) { return state.C - MH + 2 * MH * j / NM; }
+function buildWindow() {
+  if (!renderer) return;
+  const small = window.matchMedia('(max-width: 640px)').matches;
+  NX = state.lite ? 46 : small ? 72 : 100;
+  NM = state.lite ? 34 : small ? 52 : 72;
+  vals = new Float32Array((NX + 1) * (NM + 1));
+  let maxAbs = 1;
+  for (let j = 0; j <= NM; j++) for (let i = 0; i <= NX; i++) {
+    const v = g(gridX(i), gridM(j)); vals[j * (NX + 1) + i] = v; if (Math.abs(v) > maxAbs) maxAbs = Math.abs(v);
+  }
+  KC = Math.min(0.9, 3.3 / Math.log1p(maxAbs));
+  LS = 3.3 / maxAbs;
+  YMAX = 3.6;
+  clearGroup(groups.surface);
+  const gx = [], gm = [], gv = [], gs = [];
+  for (let j = 0; j <= NM; j++) for (let i = 0; i <= NX; i++) { const v = vals[j * (NX + 1) + i]; gx.push(gridX(i)); gm.push(gridM(j)); gv.push(v); gs.push(v < 0 ? -1 : 1); }
+  const tris = [], edgeMap = new Map();
+  // mỗi điểm trên g = 0 có 2 bản (phía âm / phía dương) để màu và pháp tuyến không lẫn sang nhau
+  const cross = (a, b, side) => {
+    const key = (a < b ? a * 1e6 + b : b * 1e6 + a) * 2 + (side < 0 ? 1 : 0);
+    if (edgeMap.has(key)) return edgeMap.get(key);
+    const t = gv[a] / (gv[a] - gv[b]);
+    gx.push(gx[a] + (gx[b] - gx[a]) * t); gm.push(gm[a] + (gm[b] - gm[a]) * t); gv.push(0); gs.push(side);
+    edgeMap.set(key, gx.length - 1); return gx.length - 1;
+  };
+  const tri = (a, b, c) => {
+    const sa = gv[a] < 0, sb = gv[b] < 0, sc = gv[c] < 0;
+    if (sa === sb && sb === sc) { tris.push(a, b, c); return; }
+    let o, p, q;
+    if (sa !== sb && sa !== sc) { o = a; p = b; q = c; } else if (sb !== sa && sb !== sc) { o = b; p = c; q = a; } else { o = c; p = a; q = b; }
+    const so = gs[o], sp = gs[p];
+    const opO = cross(o, p, so), oqO = cross(o, q, so), opP = cross(o, p, sp), oqP = cross(o, q, sp);
+    tris.push(o, opO, oqO, opP, p, q, opP, q, oqP);
+  };
+  for (let j = 0; j < NM; j++) for (let i = 0; i < NX; i++) {
+    const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1;
+    tri(a, c, b); tri(b, c, d);
+  }
+  SV = { x: Float32Array.from(gx), m: Float32Array.from(gm), v: Float32Array.from(gv), s: Int8Array.from(gs), n: gx.length };
+  surfGeo = new THREE.BufferGeometry();
+  surfGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SV.n * 3), 3));
+  surfGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(SV.n * 3), 3));
+  surfGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(SV.n * 3), 3));
+  surfGeo.setIndex(tris);
+  surfMesh = new THREE.Mesh(surfGeo, new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 38 }));
+  groups.surface.add(surfMesh);
+  updateSurface();
+  buildFloor(); buildK(); buildZero(); buildAxes();
+  rebuildDynamic();
+}
+const tmpC = hasThree ? new THREE.Color() : null;
+function updateSurface() {
+  if (!surfGeo) return;
+  const pos = surfGeo.attributes.position.array, col = surfGeo.attributes.color.array, nor = surfGeo.attributes.normal.array;
+  for (let k = 0; k < SV.n; k++) {
+    const x = SV.x[k], m = SV.m[k], v = SV.v[k], neg = v < 0 || (v === 0 && SV.s[k] < 0), d = disp(v), y = yv(d);
+    pos[k * 3] = X(x); pos[k * 3 + 1] = y; pos[k * 3 + 2] = Z(m);
+    // pháp tuyến giải tích: Y = yv(disp(g)), dùng g_x = g'(x), g_m = x^2 - (2m+3)x
+    const dy = (state.compress ? KC / (1 + Math.abs(d)) : LS) * (neg ? 1 - 2 * state.fold : 1);
+    const dYdX = dy * gp(x, m) / SX, dYdZ = dy * (x * x - (2 * m + 3) * x) / -SZ;
+    const inv = 1 / Math.hypot(dYdX, 1, dYdZ);
+    nor[k * 3] = -dYdX * inv; nor[k * 3 + 1] = inv; nor[k * 3 + 2] = -dYdZ * inv;
+    if (state.mono) {
+      const s = neg ? 1 - 2 * state.fold : 1;
+      const t = Math.tanh(s * gp(x, m) * 1.2);
+      tmpC.copy(COL.neutral).lerp(t < 0 ? COL.ok : COL.bad, Math.abs(t));
+    } else if (!neg) {
+      tmpC.copy(COL.g).lerp(COL.white, Math.min(0.25, y / 14));
+    } else {
+      tmpC.copy(COL.bad).lerp(COL.abs, state.fold);
+    }
+    const f = x >= 1 && x <= 2 ? 1.0 : (state.mono ? 0.55 : 0.78);
+    col[k * 3] = tmpC.r * f; col[k * 3 + 1] = tmpC.g * f; col[k * 3 + 2] = tmpC.b * f;
+  }
+  surfGeo.attributes.position.needsUpdate = true;
+  surfGeo.attributes.color.needsUpdate = true;
+  surfGeo.attributes.normal.needsUpdate = true;
+  surfGeo.computeBoundingSphere();
+}
+
+/* ---------- mặt y = 0, dải K, đường g = 0, trục ---------- */
+function buildFloor() {
+  clearGroup(groups.floor);
+  const w = X(XMAX) - X(XMIN), d = 2 * MH * SZ;
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: 0x0c1836, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+  plane.rotation.x = -Math.PI / 2; plane.position.set((X(XMAX) + X(XMIN)) / 2, 0, 0);
+  groups.floor.add(plane);
+  const mMin = state.C - MH, mMax = state.C + MH;
+  for (let x = Math.ceil(XMIN); x <= Math.floor(XMAX); x++) groups.floor.add(line([new THREE.Vector3(X(x), 0.002, Z(mMin)), new THREE.Vector3(X(x), 0.002, Z(mMax))], 0x2a3a66, 0.6));
+  for (let m = Math.ceil(mMin); m <= mMax; m++) groups.floor.add(line([new THREE.Vector3(X(XMIN), 0.002, Z(m)), new THREE.Vector3(X(XMAX), 0.002, Z(m))], 0x2a3a66, 0.45));
+}
+function buildK() {
+  clearGroup(groups.k);
+  const d = 2 * MH * SZ, h = 2 * YMAX;
+  [1, 2].forEach((x) => {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(d, h), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false }));
+    p.rotation.y = Math.PI / 2; p.position.set(X(x), 0, 0); groups.k.add(p);
+    groups.k.add(line([new THREE.Vector3(X(x), -YMAX, Z(state.C - MH)), new THREE.Vector3(X(x), -YMAX, Z(state.C + MH)), new THREE.Vector3(X(x), YMAX, Z(state.C + MH)), new THREE.Vector3(X(x), YMAX, Z(state.C - MH)), new THREE.Vector3(X(x), -YMAX, Z(state.C - MH))], 0xffd166, 0.55));
+  });
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(X(2) - X(1), d), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }));
+  strip.rotation.x = -Math.PI / 2; strip.position.set(X(1.5), 0.004, 0); groups.k.add(strip);
+}
+function buildZero() {
+  clearGroup(groups.zero);
+  const pts = [];
+  const P = (i, j) => [gridX(i), gridM(j)];
+  for (let j = 0; j < NM; j++) for (let i = 0; i < NX; i++) {
+    const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]];
+    const v = c.map(([a, b]) => vals[b * (NX + 1) + a]);
+    const hits = [];
+    for (let e = 0; e < 4; e++) {
+      const a = v[e], b = v[(e + 1) % 4];
+      if ((a < 0) !== (b < 0)) {
+        const t = a / (a - b), [x0, m0] = P(...c[e]), [x1, m1] = P(...c[(e + 1) % 4]);
+        hits.push(new THREE.Vector3(X(x0 + (x1 - x0) * t), 0.012, Z(m0 + (m1 - m0) * t)));
+      }
+    }
+    if (hits.length >= 2) { pts.push(hits[0], hits[1]); if (hits.length === 4) pts.push(hits[2], hits[3]); }
+  }
+  if (pts.length) {
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    groups.zero.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })));
+  }
+}
+function buildAxes() {
+  clearGroup(groups.axes);
+  const mMin = state.C - MH, mMax = state.C + MH, c = 0x9fb3d9;
+  const ax = (a, b) => {
+    groups.axes.add(line([a, b], c, 0.9));
+    const dir = new THREE.Vector3().subVectors(b, a).normalize();
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.3, 12), new THREE.MeshBasicMaterial({ color: c }));
+    cone.position.copy(b); cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); groups.axes.add(cone);
+  };
+  ax(new THREE.Vector3(X(XMIN), 0, Z(mMin)), new THREE.Vector3(X(XMAX) + 0.6, 0, Z(mMin)));
+  ax(new THREE.Vector3(X(XMIN), 0, Z(mMin)), new THREE.Vector3(X(XMIN), 0, Z(mMax) - 0.6));
+  ax(new THREE.Vector3(X(XMIN), -YMAX * 0.6, Z(mMin)), new THREE.Vector3(X(XMIN), YMAX + 0.5, Z(mMin)));
+  buildStaticLabels();
+}
+
+/* ---------- các phần phụ thuộc m / chế độ gập ---------- */
+function curvePoints(fn, x0, x1, n) {
+  const out = [];
+  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; out.push(fn(x)); }
+  return out;
+}
+function rebuildDynamic() {
+  if (!renderer) return;
+  const mMin = state.C - MH, mMax = state.C + MH, lift = 0.02;
+  // lưới m nguyên
+  clearGroup(groups.rows);
+  for (let m = Math.ceil(mMin); m <= Math.floor(mMax); m++) {
+    const ok = verdict(m).pass;
+    groups.rows.add(line(curvePoints((x) => new THREE.Vector3(X(x), yv(disp(g(x, m))) + lift, Z(m)), XMIN, XMAX, state.lite ? 40 : 90), ok ? 0x3ddc97 : 0xffffff, ok ? 0.95 : 0.22));
+  }
+  // đường cực trị x = m, x = m + 3
+  clearGroup(groups.crit);
+  [0, 3].forEach((off) => {
+    const pts = [];
+    for (let i = 0; i <= 80; i++) {
+      const m = mMin + 2 * MH * i / 80, x = m + off;
+      if (x >= XMIN && x <= XMAX) pts.push(new THREE.Vector3(X(x), yv(disp(g(x, m))) + lift * 2, Z(m)));
+    }
+    const t = tube(pts, 0.035, 0xb794f6); if (t) groups.crit.add(t);
+  });
+  // lát cắt tại m
+  clearGroup(groups.slice);
+  const m = state.m;
+  if (m >= mMin && m <= mMax) {
+    const f = (x) => new THREE.Vector3(X(x), yv(disp(g(x, m))) + lift * 2, Z(m));
+    const v = verdict(m);
+    [[XMIN, 1, 0xe8f0ff, 0.035], [1, 2, v.pass ? 0x3ddc97 : 0xff7a5c, 0.06], [2, XMAX, 0xe8f0ff, 0.035]].forEach(([a, b, c, r]) => {
+      const t = tube(curvePoints(f, a, b, state.lite ? 18 : 40), r, c); if (t) groups.slice.add(t);
+    });
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(X(XMAX) - X(XMIN), 2 * YMAX), new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.05, side: THREE.DoubleSide, depthWrite: false }));
+    plane.position.set((X(XMAX) + X(XMIN)) / 2, 0, Z(m)); groups.slice.add(plane);
+    groups.slice.add(sphere(f(2), 0.1, 0xffd166));
+    [m, m + 3].forEach((x) => { if (x >= XMIN && x <= XMAX) groups.slice.add(sphere(f(x), 0.08, 0xb794f6)); });
+  }
+  // hai đáp án
+  clearGroup(groups.ans);
+  [-2, 1].forEach((mm) => {
+    if (mm < mMin || mm > mMax) return;
+    const pts = curvePoints((x) => new THREE.Vector3(X(x), yv(disp(g(x, mm))) + lift * 3, Z(mm)), 1, 2, 24);
+    const a = tube(pts, 0.07, 0x3ddc97); const b = tube(pts, 0.16, 0x3ddc97, 0.25);
+    if (a) groups.ans.add(a); if (b) groups.ans.add(b);
+  });
+  applyLayers();
+  buildDynamicLabels();
+}
+function applyLayers() {
+  if (!renderer) return;
+  const L = state.layers;
+  groups.surface.visible = L.surface; groups.k.visible = L.k; groups.crit.visible = L.crit;
+  groups.zero.visible = L.zero; groups.floor.visible = L.zero; groups.rows.visible = L.rows;
+  groups.slice.visible = L.slice; groups.ans.visible = L.ans;
+  labelLayer.style.display = L.labels ? '' : 'none';
+}
+
+/* ======================= NHÃN HTML ======================= */
+let staticLabels = [], dynLabels = [];
+function mkLabel(texStr, cls, getPos) {
+  const el = document.createElement('div');
+  el.className = 'lbl ' + (cls || '');
+  tex(el, texStr);
+  labelLayer.appendChild(el);
+  return { el, getPos };
+}
+function dropLabels(arr) { arr.forEach((l) => l.el.remove()); arr.length = 0; }
+function buildStaticLabels() {
+  dropLabels(staticLabels);
+  const mMin = state.C - MH, mMax = state.C + MH;
+  for (let x = Math.ceil(XMIN); x <= Math.floor(XMAX); x++) staticLabels.push(mkLabel(String(x), 'tick', () => new THREE.Vector3(X(x), 0, Z(mMin) + 0.4)));
+  const narrow = stage.clientWidth < 520;
+  for (let m = Math.ceil(mMin); m <= Math.floor(mMax); m++) {
+    if (narrow && m % 2) continue;
+    staticLabels.push(mkLabel(String(m), 'tick', () => new THREE.Vector3(X(XMIN) - 0.45, 0, Z(m))));
+  }
+  staticLabels.push(mkLabel('x', 'axis', () => new THREE.Vector3(X(XMAX) + 0.95, 0, Z(mMin))));
+  staticLabels.push(mkLabel('m', 'axis', () => new THREE.Vector3(X(XMIN), 0, Z(mMax) - 0.95)));
+  staticLabels.push(mkLabel('y', 'axis', () => new THREE.Vector3(X(XMIN), YMAX + 0.85, Z(mMin))));
+  staticLabels.push(mkLabel('K=(1;2)', 'k', () => (state.layers.k ? new THREE.Vector3(X(1.5), YMAX + 0.35, Z(mMax)) : null)));
+}
+function buildDynamicLabels() {
+  dropLabels(dynLabels);
+  const m = state.m, mMin = state.C - MH, mMax = state.C + MH;
+  const at = (x, mm, dy = 0.45) => new THREE.Vector3(X(x), yv(disp(g(x, mm))) + dy, Z(mm));
+  if (m >= mMin && m <= mMax) {
+    dynLabels.push(mkLabel('m=' + num(m), '', () => (state.layers.slice ? at(XMAX, m, 0.5) : null)));
+    dynLabels.push(mkLabel('x=2', 'k', () => (state.layers.slice ? at(2, m, 0.55) : null)));
+  }
+  const critEnd = (off) => {
+    for (let i = 80; i >= 0; i--) { const mm = mMin + 2 * MH * i / 80, x = mm + off; if (x >= XMIN && x <= XMAX) return [x, mm]; }
+    return null;
+  };
+  [[0, 'x=m'], [3, 'x=m+3']].forEach(([off, s]) => {
+    const e = critEnd(off);
+    if (e) dynLabels.push(mkLabel(s, 'win', () => (state.layers.crit ? at(e[0], e[1], 0.5) : null)));
+  });
+  [-2, 1].forEach((mm) => {
+    if (mm >= mMin && mm <= mMax) dynLabels.push(mkLabel('m=' + num(mm) + '\\ \\checkmark', 'ok', () => (state.layers.ans ? at(1.5, mm, 0.6) : null)));
+  });
+}
+const vtmp = hasThree ? new THREE.Vector3() : null;
+function placeLabels() {
+  if (!renderer || !state.layers.labels) return;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  [...staticLabels, ...dynLabels].forEach((l) => {
+    const p = l.getPos();
+    if (!p) { l.el.style.display = 'none'; return; }
+    vtmp.copy(p).project(camera);
+    if (vtmp.z > 1 || vtmp.x < -1.15 || vtmp.x > 1.15 || vtmp.y < -1.15 || vtmp.y > 1.15) { l.el.style.display = 'none'; return; }
+    l.el.style.display = '';
+    l.el.style.left = ((vtmp.x + 1) / 2 * w).toFixed(1) + 'px';
+    l.el.style.top = ((1 - vtmp.y) / 2 * h).toFixed(1) + 'px';
+  });
+}
+
+/* ======================= CAMERA QUỸ ĐẠO ======================= */
+const orbit = { theta: 0.72, phi: 1.0, r: 15, tx: 0, ty: 0, tz: 0 };
+const goal = { ...orbit };
+const VIEWS = {
+  std: () => ({ theta: 0.72, phi: 1.0, r: 15, tx: 0, ty: 0, tz: 0 }),
+  top: () => ({ theta: 0.0001, phi: 0.05, r: 14.5, tx: 0, ty: 0, tz: 0 }),
+  side: () => ({ theta: 0.0001, phi: 1.5, r: 15.5, tx: 0, ty: 0, tz: 0 }),
+  zoom: () => ({ theta: 0.55, phi: 0.95, r: 7, tx: X(1.5), ty: yv(disp(g(1.5, state.m))), tz: Z(state.m) })
+};
+function setView(name) {
+  Object.assign(goal, VIEWS[name]());
+  document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === name));
+}
+function aspectBoost() { const a = stage.clientWidth / Math.max(1, stage.clientHeight); return a < 1 ? 1.45 : a < 1.3 ? 1.15 : 1; }
+function updateCamera(dt) {
+  const k = REDUCE ? 1 : 1 - Math.pow(0.0015, dt);
+  if (state.autoRotate && !dragging) goal.theta += dt * 0.25;
+  for (const key of Object.keys(orbit)) orbit[key] += (goal[key] - orbit[key]) * k;
+  const r = orbit.r * aspectBoost();
+  camera.position.set(orbit.tx + r * Math.sin(orbit.phi) * Math.sin(orbit.theta), orbit.ty + r * Math.cos(orbit.phi), orbit.tz + r * Math.sin(orbit.phi) * Math.cos(orbit.theta));
+  camera.lookAt(orbit.tx, orbit.ty, orbit.tz);
+}
+let dragging = false;
+const pointers = new Map();
+let lastPinch = 0;
+canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); dragging = true; });
+canvas.addEventListener('pointermove', (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  const prev = pointers.get(e.pointerId); const cur = { x: e.clientX, y: e.clientY };
+  pointers.set(e.pointerId, cur);
+  if (pointers.size === 1) {
+    goal.theta -= (cur.x - prev.x) * 0.008;
+    goal.phi = Math.min(1.55, Math.max(0.05, goal.phi - (cur.y - prev.y) * 0.008));
+  } else if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()]; const dist = Math.hypot(a.x - b.x, a.y - b.y);
+    if (lastPinch) goal.r = Math.min(40, Math.max(4, goal.r * lastPinch / dist));
+    lastPinch = dist;
+  }
+});
+const endPtr = (e) => { pointers.delete(e.pointerId); if (pointers.size < 2) lastPinch = 0; if (!pointers.size) dragging = false; };
+canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); goal.r = Math.min(40, Math.max(4, goal.r * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
+document.querySelectorAll('.float').forEach((el) => el.addEventListener('pointerdown', (e) => e.stopPropagation()));
+
+/* ======================= VÒNG LẶP ======================= */
+function resize() {
+  if (!renderer) return;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, state.lite ? 1 : 1.75));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
+}
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (Math.abs(state.fold - state.foldTarget) > 1e-4) {
+    const step = REDUCE ? 1 : dt / 1.1;
+    state.fold = state.foldTarget > state.fold ? Math.min(state.foldTarget, state.fold + step) : Math.max(state.foldTarget, state.fold - step);
+    updateSurface(); rebuildDynamic();
+  }
+  updateCamera(dt);
+  renderer.render(scene, camera);
+  placeLabels();
+  requestAnimationFrame(frame);
+}
+
+/* ======================= CHÚ GIẢI ======================= */
+function renderLegend() {
+  const rows = state.mono
+    ? [['var(--ok)', 'Đang <b>giảm</b> theo <span data-tex="x"></span>'], ['var(--bad)', 'Đang <b>tăng</b> theo <span data-tex="x"></span>']]
+    : [['var(--g)', '<span data-tex="g\\ge 0"></span>'], ['var(--bad)', '<span data-tex="g<0"></span> (phần âm)'], ['var(--abs)', 'Phần đã gập của <span data-tex="|g|"></span>']];
+  rows.push(['var(--k)', 'Dải <span data-tex="K=(1;2)"></span>'], ['var(--win)', 'Đường <span data-tex="x=m,\\ x=m+3"></span>'], ['#fff', 'Đường <span data-tex="g=0"></span>'], ['var(--ok)', 'Hàng <span data-tex="m"></span> thỏa mãn']);
+  const body = $('legendBody');
+  body.innerHTML = rows.map(([c, t]) => `<div class="leg-row"><span class="sw" style="background:${c}"></span><span>${t}</span></div>`).join('');
+  renderTexIn(body);
+}
+function collapsible(headId, boxId, arrowId) {
+  const head = $(headId), box = $(boxId), arrow = $(arrowId);
+  const set = (closed) => { box.classList.toggle('collapsed', closed); head.setAttribute('aria-expanded', String(!closed)); arrow.textContent = closed ? '▸' : '▾'; };
+  head.addEventListener('click', () => set(!box.classList.contains('collapsed')));
+  head.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); head.click(); } });
+  if (window.innerWidth < 640) set(true);
+}
+
+/* ======================= m: CẬP NHẬT GIAO DIỆN ======================= */
+function setM(m, opts = {}) {
+  m = Math.max(-20, Math.min(23, Math.round(m)));
+  state.m = m;
+  $('mSlider').value = m; $('mValue').textContent = String(m).replace('-', '−');
+  const v = verdict(m);
+  state.tested.set(m, v.pass);
+  $('hudM').textContent = 'm = ' + String(m).replace('-', '−');
+  const pill = $('hudVerdict');
+  pill.className = 'pill mt-1 ' + (v.pass ? 'ok' : 'bad');
+  pill.textContent = v.pass ? '✓ Thỏa mãn' : '✗ Loại';
+  if (renderer && (m < state.C - MH + 0.5 || m > state.C + MH - 0.5)) {
+    state.C = Math.max(-16.5, Math.min(19.5, m));
+    buildWindow();
+  } else rebuildDynamic();
+  if (!opts.keepView && renderer && goal.r < 9) Object.assign(goal, VIEWS.zoom());
+  renderLive(); drawPlot(); renderCells();
+}
+function renderLive() {
+  const m = state.m, v = verdict(m), a = m, b = m + 3;
+  const monoTxt = v.mono === 'inc' ? 'đồng biến' : 'nghịch biến';
+  const cond = v.mono === 'inc' ? 'g(2)\\le 0' : 'g(2)\\ge 0';
+  let reason;
+  if (v.pass) reason = v.mono === 'dec'
+    ? `Vì $g$ nghịch biến trên $K$ và $g(2)=${num(v.v2)}\\ge 0$ nên $g\\ge 0$ trên $K$, do đó $|g|=g$ nghịch biến.`
+    : `Vì $g$ đồng biến trên $K$ và $g(2)=${num(v.v2)}\\le 0$ nên $g\\le 0$ trên $K$, do đó $|g|=-g$ nghịch biến.`;
+  else reason = v.mono === 'dec'
+    ? `$g$ nghịch biến trên $K$ nhưng $g(2)=${num(v.v2)}<0$: gần $x=2$ có $g<0$ nên $|g|=-g$ lại tăng.`
+    : `$g$ đồng biến trên $K$ nhưng $g(2)=${num(v.v2)}>0$: gần $x=2$ có $g>0$ nên $|g|=g$ tăng.`;
+  const html = `
+    <div data-tex="g'(x)=-${factor(a)}${factor(b)}" data-display></div>
+    <p>Cửa sổ tăng: <span data-tex="[${num(a)};${num(b)}]"></span> ⇒ <span data-tex="g"></span> <b>${monoTxt}</b> trên <span data-tex="K=(1;2)"></span>.</p>
+    <div data-tex="g(2)=-2(m+2)(m-1)=${num(v.v2)}" data-display></div>
+    <p>Cần ${v.mono === 'inc' ? '(B)' : '(A)'}: <span data-tex="${cond}"></span>.</p>
+    <p class="mt-1"><span class="pill ${v.pass ? 'ok' : 'bad'}">${v.pass ? '✓ Thỏa mãn' : '✗ Loại'}</span></p>
+    <p class="mt-1">${reason.replace(/\$([^$]+)\$/g, (s, t) => `<span data-tex="${t.replace(/"/g, '&quot;')}"></span>`)}</p>`;
+  const box = $('live'); box.innerHTML = html; renderTexIn(box);
+}
+
+/* ======================= ĐỒ THỊ 2D ======================= */
+function drawPlot() {
+  const cv = $('plot2d'), ctx = cv.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const m = state.m, x0 = 0, x1 = 3, N = 240;
+  let lo = 0, hi = 0;
+  for (let i = 0; i <= N; i++) { const x = x0 + (x1 - x0) * i / N, v = g(x, m); lo = Math.min(lo, v); hi = Math.max(hi, Math.abs(v)); }
+  const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+  const L = 44, R = 12, T = 12, B = 26;
+  const px = (x) => L + (x - x0) / (x1 - x0) * (W - L - R);
+  const py = (y) => T + (hi - y) / (hi - lo) * (H - T - B);
+  // dải K
+  ctx.fillStyle = 'rgba(255,209,102,0.12)'; ctx.fillRect(px(1), T, px(2) - px(1), H - T - B);
+  // trục
+  ctx.strokeStyle = 'rgba(159,179,217,0.55)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(L, py(0)); ctx.lineTo(W - R, py(0)); ctx.moveTo(px(0), T); ctx.lineTo(px(0), H - B); ctx.stroke();
+  ctx.fillStyle = '#7f90b3'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+  [0, 1, 2, 3].forEach((x) => { ctx.fillText(String(x), px(x), H - 8); });
+  ctx.textAlign = 'right';
+  const yl = (v) => num(Math.round(v * 10) / 10, 1).replace('{,}', ',').replace('-', '−');
+  ctx.fillText(yl(hi - pad), L - 6, py(hi - pad) + 4); ctx.fillText('0', L - 6, py(0) + 4);
+  if (lo + pad < -0.05) ctx.fillText(yl(lo + pad), L - 6, py(lo + pad) + 4);
+  const path = (fn, a, b, style, width, dash) => {
+    ctx.strokeStyle = style; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) { const x = a + (b - a) * i / N, y = fn(x); i ? ctx.lineTo(px(x), py(y)) : ctx.moveTo(px(x), py(y)); }
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  path((x) => g(x, m), x0, x1, 'rgba(91,156,255,0.85)', 1.6, [5, 4]);
+  path((x) => Math.abs(g(x, m)), x0, x1, '#2dd4bf', 2.2);
+  const ok = verdict(m).pass;
+  path((x) => Math.abs(g(x, m)), 1, 2, ok ? '#3ddc97' : '#ff7a5c', 4.5);
+  ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(px(2), py(Math.abs(g(2, m))), 4.5, 0, Math.PI * 2); ctx.fill();
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ffd166'; ctx.font = 'italic 12px "Be Vietnam Pro", sans-serif';
+  ctx.fillText('x = 2', px(2) + 6, Math.max(T + 12, py(Math.abs(g(2, m))) - 6));
+}
+
+/* ======================= 44 Ô ======================= */
+function renderCells() {
+  const box = $('cells');
+  if (!box.children.length) {
+    for (let m = -20; m <= 23; m++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'cell'; b.textContent = String(m).replace('-', '−'); b.dataset.m = m;
+      b.setAttribute('aria-label', 'm = ' + m);
+      b.addEventListener('click', () => { scanPos = null; stopScan(); setM(m); });
+      box.appendChild(b);
+    }
+  }
+  let pass = 0;
+  [...box.children].forEach((b) => {
+    const m = +b.dataset.m, t = state.tested.has(m);
+    b.classList.toggle('pass', t && state.tested.get(m)); b.classList.toggle('fail', t && !state.tested.get(m));
+    b.classList.toggle('cur', m === state.m);
+    if (t && state.tested.get(m)) pass++;
+  });
+  $('score').textContent = `Đạt ${pass} / ${state.tested.size}`;
+  if (state.tested.size === 44) $('scanNote').innerHTML = 'Hoàn tất: chỉ <b>2</b> trong 44 giá trị thỏa mãn, là <b>m = −2</b> và <b>m = 1</b>.';
+}
+let scanTimer = null, scanPos = null;
+function stopScan() { if (scanTimer) clearInterval(scanTimer); scanTimer = null; state.scanning = false; $('scanBtn').textContent = scanPos !== null ? '▶ Quét tiếp' : '▶ Quét từ −20 đến 23'; }
+$('scanBtn').addEventListener('click', () => {
+  if (state.scanning) { stopScan(); return; }
+  if (scanPos === null) { state.tested.clear(); scanPos = -20; }
+  state.scanning = true; $('scanBtn').textContent = '⏸ Tạm dừng';
+  setM(scanPos, { keepView: true });
+  scanTimer = setInterval(() => {
+    if (scanPos >= 23) { scanPos = null; stopScan(); return; }
+    scanPos++; setM(scanPos, { keepView: true });
+  }, REDUCE ? 120 : 280);
+});
+$('scanReset').addEventListener('click', () => { scanPos = null; stopScan(); state.tested.clear(); $('scanNote').textContent = 'Bấm một ô để xem giá trị đó, hoặc quét tự động cả 44 giá trị.'; setM(0); });
+
+/* ======================= CÁC BƯỚC ======================= */
+const STEPS = {
+  1: { title: 'Tổng quan: mặt cong y = g(x, m)', fold: 0, mono: false, layers: { crit: false, ans: false, zero: true, rows: true }, view: 'std',
+    body: `<p>Mỗi lát cắt song song mặt phẳng <span data-tex="xOy"></span> tại một giá trị <span data-tex="m"></span> chính là đồ thị <span data-tex="y=g(x)"></span> của bài toán. Màu xanh dương là phần <span data-tex="g\\ge 0"></span>, màu cam là phần <span data-tex="g<0"></span>. Dải vàng là <span data-tex="K=(1;2)"></span>.</p><p>Kéo thanh <span data-tex="m"></span> để lát cắt chạy dọc trục sâu. Đoạn lát cắt nằm trên <span data-tex="K"></span> tô xanh lá khi <span data-tex="m"></span> thỏa mãn, tô cam khi bị loại.</p>` },
+  2: { title: 'Gập phần âm: từ g sang |g|', fold: 1, mono: false, layers: { crit: false, ans: false }, view: 'std',
+    body: `<p>Lấy trị tuyệt đối nghĩa là giữ phần <span data-tex="g\\ge 0"></span> và gập phần <span data-tex="g<0"></span> lên trên (màu xanh ngọc). Phần bị gập đổi chiều biến thiên, nên:</p><div data-tex="|g| \\text{ nghịch biến trên } K \\Leftrightarrow \\begin{cases} g \\text{ nghịch biến}\\\\ g\\ge 0\\end{cases} \\text{ hoặc } \\begin{cases} g \\text{ đồng biến}\\\\ g\\le 0\\end{cases}" data-display></div>` },
+  3: { title: 'Cửa sổ tăng [m; m+3]', fold: 0, mono: true, layers: { crit: true, ans: false }, view: 'top',
+    body: `<div data-tex="g'(x)=-(x-m)(x-m-3)" data-display></div><p>Nhìn từ trên xuống: giữa hai đường tím <span data-tex="x=m"></span> và <span data-tex="x=m+3"></span> là dải <span data-tex="g"></span> <b>tăng</b> (cam), hai bên là <span data-tex="g"></span> <b>giảm</b> (xanh lá). Dải vàng <span data-tex="K"></span> nằm gọn trong dải tăng khi <span data-tex="-1\\le m\\le 1"></span>, nằm hẳn bên ngoài khi <span data-tex="m\\le -2"></span> hoặc <span data-tex="m\\ge 2"></span>. Mọi <span data-tex="m"></span> nguyên đều làm <span data-tex="g"></span> đơn điệu trên <span data-tex="K"></span>: đơn điệu thôi là chưa đủ.</p>` },
+  4: { title: 'Dấu của g tại mút x = 2', fold: 1, mono: true, layers: { crit: true, ans: false, zero: true }, view: 'top',
+    body: `<div data-tex="g(2)=-2(m+2)(m-1)" data-display></div><p>Bật chế độ <span data-tex="|g|"></span>: màu bây giờ cho biết <span data-tex="|g|"></span> tăng hay giảm. Đường trắng <span data-tex="g=0"></span> cắt mút <span data-tex="x=2"></span> đúng tại <span data-tex="m=-2"></span> và <span data-tex="m=1"></span>. Chỉ hai hàng này có dải <span data-tex="K"></span> xanh lá kín từ đầu đến cuối.</p>` },
+  5: { title: 'Kết luận: 2 giá trị', fold: 1, mono: true, layers: { crit: false, ans: true }, view: 'std',
+    body: `<div data-tex="m\\in\\{-2;\\,1\\}\\ \\Rightarrow\\ \\text{có } 2 \\text{ giá trị (chọn B)}" data-display></div><p>Hai hàng đáp án được tô sáng trên mặt cong. Bấm <b>Quét từ −20 đến 23</b> để tự kiểm tra cả 44 giá trị.</p>` }
+};
+function setStep(n) {
+  const s = STEPS[n]; state.step = n;
+  state.foldTarget = s.fold; state.mono = s.mono;
+  Object.assign(state.layers, s.layers);
+  syncToggles(); updateSurface(); renderLegend(); applyLayers();
+  if (renderer) setView(s.view);
+  $('stepTitle').textContent = s.title;
+  const body = $('stepBody'); body.innerHTML = s.body; renderTexIn(body);
+  document.querySelectorAll('[data-step]').forEach((b) => { const on = +b.dataset.step === n; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+}
+
+/* ======================= Ô CHỌN ======================= */
+const TOG = { tSurface: 'surface', tK: 'k', tCrit: 'crit', tZero: 'zero', tRows: 'rows', tSlice: 'slice', tAns: 'ans', tLabels: 'labels' };
+function syncToggles() {
+  for (const [id, key] of Object.entries(TOG)) $(id).checked = state.layers[key];
+  $('tFold').checked = state.foldTarget > 0.5; $('tMono').checked = state.mono; $('tCompress').checked = state.compress; $('tLite').checked = state.lite;
+}
+for (const [id, key] of Object.entries(TOG)) $(id).addEventListener('change', (e) => { state.layers[key] = e.target.checked; applyLayers(); });
+$('tFold').addEventListener('change', (e) => { state.foldTarget = e.target.checked ? 1 : 0; });
+$('tMono').addEventListener('change', (e) => { state.mono = e.target.checked; updateSurface(); renderLegend(); });
+$('tCompress').addEventListener('change', (e) => { state.compress = e.target.checked; buildWindow(); });
+$('tLite').addEventListener('change', (e) => { state.lite = e.target.checked; resize(); buildWindow(); });
+
+/* ======================= SỰ KIỆN ======================= */
+$('mSlider').addEventListener('input', (e) => { stopScan(); setM(+e.target.value, { keepView: true }); });
+$('mMinus').addEventListener('click', () => { stopScan(); setM(state.m - 1, { keepView: true }); });
+$('mPlus').addEventListener('click', () => { stopScan(); setM(state.m + 1, { keepView: true }); });
+document.querySelectorAll('[data-m]').forEach((b) => { if (!b.classList.contains('cell')) b.addEventListener('click', () => { stopScan(); setM(+b.dataset.m, { keepView: true }); }); });
+document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => setStep(+b.dataset.step)));
+$('zoomIn').addEventListener('click', () => { goal.r = Math.max(4, goal.r * 0.85); });
+$('zoomOut').addEventListener('click', () => { goal.r = Math.min(40, goal.r * 1.18); });
+$('autoRot').addEventListener('click', (e) => { state.autoRotate = !state.autoRotate; e.currentTarget.classList.toggle('on', state.autoRotate); e.currentTarget.setAttribute('aria-pressed', String(state.autoRotate)); });
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input,button,textarea,select,summary,[role=button]')) return;
+  if (e.key === 'ArrowLeft') setM(state.m - 1, { keepView: true });
+  if (e.key === 'ArrowRight') setM(state.m + 1, { keepView: true });
+});
+
+/* ======================= TRẮC NGHIỆM ======================= */
+const QUIZ = [
+  { q: 'Đạo hàm $g\'(x)$ bằng biểu thức nào?', opts: ['$-(x-m)(x-m-3)$', '$(x-m)(x-m-3)$', '$-(x+m)(x+m+3)$', '$-(x-m)(x-m+3)$'], a: 0,
+    why: '$\\Delta=9$ nên hai nghiệm là $m$ và $m+3$; hệ số $x^2$ của $g\'$ là $-1$.' },
+  { q: 'Với $m=0$, trên $(1;2)$ hàm $|g|$ thế nào? (Kéo $m=0$ để xem.)', opts: ['Nghịch biến', 'Đồng biến', 'Không đơn điệu', 'Là hàm hằng'], a: 1,
+    why: 'Khi $m=0$, $g$ đồng biến trên $K$ và $g(2)=4>0$ nên $|g|=g$ đồng biến.' },
+  { q: 'Nếu chỉ yêu cầu $g$ đơn điệu trên $(1;2)$ (bỏ dấu trị tuyệt đối) thì có bao nhiêu $m$ nguyên trong $[-20;23]$?', opts: ['$2$', '$3$', '$41$', '$44$'], a: 3,
+    why: 'Cửa sổ dài $3$, $K$ dài $1$ nên mọi $m$ nguyên đều làm $g$ đơn điệu trên $K$: đủ $44$ giá trị.' },
+  { q: 'Thử thách: nếu đề đổi thành $f$ <b>đồng biến</b> trên $(1;2)$ thì có bao nhiêu $m$ nguyên trong $[-20;23]$?', opts: ['$2$', '$40$', '$42$', '$44$'], a: 2,
+    why: 'Lúc này xét dấu tại mút $x=1$: $g(1)=-m^2-2m+\\dfrac{11}{6}$. Ghép điều kiện được $m\\in\\{-1;0\\}$ hoặc $m\\le -3$ hoặc $m\\ge 2$, tổng cộng $42$ giá trị.' }
+];
+const texify = (s) => s.replace(/\$([^$]+)\$/g, (_, t) => `<span data-tex="${t.replace(/"/g, '&quot;')}"></span>`);
+function renderQuiz() {
+  const box = $('quizBody');
+  box.innerHTML = QUIZ.map((it, i) => `<div class="card p-3" style="background:rgba(255,255,255,.02)">
+      <p><b>Câu ${i + 1}.</b> ${texify(it.q)}</p>
+      ${it.opts.map((o, j) => `<button type="button" class="btn quiz-opt" data-q="${i}" data-o="${j}">${'ABCD'[j]}. ${texify(o)}</button>`).join('')}
+      <p class="muted text-sm mt-2" id="why${i}" hidden>${texify(it.why)}</p></div>`).join('');
+  renderTexIn(box);
+  box.querySelectorAll('.quiz-opt').forEach((b) => b.addEventListener('click', () => {
+    const i = +b.dataset.q, j = +b.dataset.o, right = QUIZ[i].a === j;
+    box.querySelectorAll(`[data-q="${i}"]`).forEach((x) => x.classList.remove('right', 'wrong'));
+    b.classList.add(right ? 'right' : 'wrong');
+    if (!right) box.querySelector(`[data-q="${i}"][data-o="${QUIZ[i].a}"]`).classList.add('right');
+    $('why' + i).hidden = false;
+  }));
+}
+
+/* ======================= KHỞI ĐỘNG ======================= */
+renderTexIn(document);
+collapsible('legendHead', 'legend', 'legendArrow');
+collapsible('viewsHead', 'views', 'viewsArrow');
+renderQuiz();
+if (renderer) {
+  resize(); buildWindow();
+  new ResizeObserver(() => { resize(); drawPlot(); }).observe(stage);
+  requestAnimationFrame(frame);
+}
+setStep(1);
+setM(0, { keepView: true });
+if (renderer) { Object.assign(orbit, VIEWS.std()); setView('std'); }
+window.addEventListener('resize', drawPlot);
+})();
+</script>
+</body>
+</html>
