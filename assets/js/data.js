@@ -1,0 +1,80 @@
+/* =====================================================================
+   NỘI DUNG CÓ THỂ CHỈNH SỬA
+   ---------------------------------------------------------------------
+   Sửa file này để thay đổi Kỹ năng, Dự án và kênh Liên hệ mà không
+   cần đụng vào giao diện. Mọi giá trị là văn bản thường.
+   ===================================================================== */
+
+export const site = {
+    name: 'Nguyễn Hữu Nhân',
+    url: 'https://nguyenhuunhan2009.github.io/Toanhoc/',
+    shareText: 'Portfolio của Nguyễn Hữu Nhân — Think logically. Create beautifully.'
+};
+
+/* Kỹ năng & công nghệ: là những lĩnh vực đang quan tâm và phát triển.
+   Không ghi phần trăm hay cấp độ thành thạo.
+   icon: code | layers | braces | pen | box | sigma */
+export const skills = [
+    { name: 'HTML', icon: 'code', text: 'Cấu trúc ngữ nghĩa — nền móng của mọi trang web.' },
+    { name: 'CSS', icon: 'layers', text: 'Bố cục, typography, chuyển động và chiều sâu thị giác.' },
+    { name: 'JavaScript', icon: 'braces', text: 'Logic tương tác, biến giao diện tĩnh thành trải nghiệm sống.' },
+    { name: 'UI/UX Design', icon: 'pen', text: 'Thiết kế giao diện rõ ràng, dễ dùng và có cảm xúc.' },
+    { name: '3D Web Design', icon: 'box', text: 'Không gian 3D trên web với WebGL và Three.js.' },
+    { name: 'Mathematics & Logical Thinking', icon: 'sigma', text: 'Toán học và tư duy logic — cách nhìn có cấu trúc cho mọi vấn đề.' }
+];
+
+/* Dự án.
+   - Các dự án có "href" là trang thật nằm ngay trong kho mã của website này.
+   - Mục có sample: true là VỊ TRÍ MẪU: thay bằng dự án thật của bạn
+     (điền title, description, image, href, tags và xoá dòng sample: true).
+   links: các liên kết phụ (tuỳ chọn). */
+export const projects = [
+    {
+        title: 'Câu 2 — |g(x)| nghịch biến trên (1; 2)',
+        kind: 'Mô phỏng Toán học 3D',
+        description: 'Mặt cong g(x, m), dải K = (1; 2) và lời giải trực quan cho bài toán tìm tham số m — kèm video giảng giải dạng dọc 9:16.',
+        image: 'cau2/cau2-poster.jpg',
+        imageAlt: 'Ảnh xem trước mô phỏng 3D Câu 2',
+        href: 'cau2/',
+        links: [{ label: 'Xem video', href: 'cau2/cau2-video-doc.mp4' }],
+        tags: ['Three.js', 'KaTeX', 'Toán THPT']
+    },
+    {
+        title: 'Phòng Toán học 3D',
+        kind: 'Công cụ học Toán trên web',
+        description: 'Bề mặt 3D y = |x⁴ − 4x² + m| theo (x, m), đồ thị 2D, giả lập Casio và trắc nghiệm — tất cả chạy ngay trong trình duyệt.',
+        image: 'assets/img/project-math-lab.jpg',
+        imageAlt: 'Ảnh chụp màn hình Phòng Toán học 3D',
+        href: 'cyber-midnight.html#/toan-hoc',
+        tags: ['WebGL', 'Đồ thị', 'Casio']
+    },
+    {
+        title: 'Cyber Midnight',
+        kind: 'Phiên bản trước của trang cá nhân',
+        description: 'Con mắt cyber 3D cử động theo con trỏ, nhạc DJ chill và các liên kết mạng xã hội — phong cách neon nửa đêm.',
+        image: 'assets/img/project-cyber-midnight.jpg',
+        imageAlt: 'Ảnh chụp màn hình trang Cyber Midnight',
+        href: 'cyber-midnight.html',
+        tags: ['Three.js', 'Tailwind CSS', 'PWA']
+    },
+    {
+        sample: true,
+        title: 'Dự án tiếp theo',
+        kind: 'Vị trí mẫu',
+        description: 'Khung trưng bày dành cho dự án sắp tới. Chỉnh trong assets/js/data.js để thêm ảnh, mô tả và liên kết thật.',
+        tags: ['Đang ấp ủ']
+    }
+];
+
+/* Liên hệ — chỉ hiển thị kênh có "href".
+   primary: id của kênh dùng cho nút liên hệ lớn. Để trống email nếu chưa muốn công khai. */
+export const contact = {
+    primary: 'facebook',
+    channels: [
+        { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/share/154gX7mSNge/' },
+        { id: 'tiktok', label: 'TikTok', handle: '@mathisthebest100', href: 'https://www.tiktok.com/@mathisthebest100' },
+        { id: 'zalo', label: 'Zalo', href: 'https://zalo.me/nguyenhuunhan' },
+        { id: 'github', label: 'GitHub', href: 'https://github.com/NguyenHuuNhan2009' },
+        { id: 'email', label: 'Email', href: '' } // ví dụ: 'mailto:ten@vidu.com'
+    ]
+};

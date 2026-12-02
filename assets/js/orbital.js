@@ -1,0 +1,875 @@
+/* =====================================================================
+   COSMIC ORBITAL SYSTEM — hệ vành đai vũ trụ 3D (Three.js)
+   ---------------------------------------------------------------------
+   Lõi kim loại titan + quầng sáng lạnh, các vành đai kim loại & dải sáng
+   nghiêng theo nhiều hướng, điểm sáng chạy dọc quỹ đạo kéo theo vệt sáng,
+   bụi vũ trụ, khối hình học trôi phía sau và một lớp tinh vân rất mờ.
+
+   API (dùng trong main.js):
+     const orbit = createOrbital(canvas, { theme, reducedMotion, lowPower, onFrame })
+     orbit.ready            → Promise, xong khi khung hình đầu tiên đã vẽ
+     orbit.setStage(s)      → s = 0 (Hero) … 5 (Liên hệ), số thực theo vị trí cuộn
+     orbit.setPointer(x, y) → con trỏ chuẩn hoá −1…1
+     orbit.setTheme('dark' | 'light')
+     orbit.setFocus(ndcY)   → đặt tâm hệ ngang với tên ở Hero (toạ độ −1…1)
+   ===================================================================== */
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ---------- Bảng màu theo giao diện ---------- */
+const THEMES = {
+    dark: {
+        clear: 0x0a0a0b,
+        exposure: 1.0,
+        bloom: true,
+        envRoom: 0x040405,
+        envFill: 0.55,
+        core: 0x9a9ca3,
+        streak: [1.0, 0.84, 0.58],
+        streakGain: 2.6,
+        light: { additive: true, gain: 1.0 },
+        dustA: 0xcfdcec,
+        dustB: 0xe9d6ab,
+        dustOpacity: 0.9,
+        band: [0.86, 0.80, 0.68],
+        bandOpacity: 0.16,
+        solids: 0xb9c0c9,
+        solidsOpacity: 0.13,
+        sat: 0xfff4de,
+        nebula: true,
+        halo: true
+    },
+    light: {
+        clear: 0xf3efe7,
+        exposure: 1.05,
+        bloom: false,
+        envRoom: 0xbdb8ae,
+        envFill: 1.4,
+        core: 0x7c7e85,
+        streak: [0.55, 0.40, 0.16],
+        streakGain: 1.4,
+        light: { additive: false, gain: 0.9 },
+        dustA: 0x5d5a54,
+        dustB: 0x9a7a3e,
+        dustOpacity: 0.55,
+        band: [0.42, 0.34, 0.20],
+        bandOpacity: 0.22,
+        solids: 0x5a5852,
+        solidsOpacity: 0.16,
+        sat: 0x8a6a2e,
+        nebula: false,
+        halo: false
+    }
+};
+
+/* ---------- Cấu hình các vành đai ----------
+   r: bán kính · tube: độ dày · kind: metal (kim loại) | light (dải sáng) | band (vành bụi phẳng)
+   tilt: [nghiêng X, nghiêng Z] · precess: tốc độ xoay của mặt phẳng quỹ đạo quanh trục đứng
+   streak: tốc độ điểm sáng chạy dọc vòng (vòng/giây) · sats: số điểm sáng · arc: tỉ lệ cung (1 = vòng kín) */
+const RINGS = [
+    { kind: 'metal', r: 1.62, tube: 0.017, color: 0xd9bf88, rough: 0.2, tilt: [0.06, 0.0], precess: 0.018, streak: 0.055, sats: 1, phase: 0.1 },
+    { kind: 'metal', r: 2.06, tube: 0.006, color: 0xc9ced6, rough: 0.16, tilt: [0.66, 0.3], precess: -0.032, streak: 0.04, sats: 2, phase: 1.7 },
+    { kind: 'metal', r: 2.56, tube: 0.024, color: 0xe9e6e0, rough: 0.12, tilt: [-0.34, -0.44], precess: 0.014, streak: 0.03, sats: 1, phase: 3.1 },
+    { kind: 'light', r: 3.05, tube: 0.0036, color: 0xcfe0f5, tilt: [1.14, 0.12], precess: 0.024, streak: 0.048, sats: 1, phase: 0.6 },
+    { kind: 'metal', r: 3.5, tube: 0.009, color: 0xbfc4cb, rough: 0.24, tilt: [0.24, 0.88], precess: -0.011, streak: 0.022, sats: 0, phase: 2.2, arc: 0.76, spin: 0.045 },
+    { kind: 'band', inner: 3.86, outer: 4.46, tilt: [0.02, -0.06], precess: 0.006, phase: 0.0 },
+    { kind: 'light', r: 4.92, tube: 0.003, color: 0xe6d3a8, tilt: [0.1, -0.22], precess: 0.007, streak: 0.016, sats: 2, phase: 4.0 }
+];
+
+/* ---------- Khung hình theo từng khu vực khi cuộn ----------
+   x, y: vị trí · rx, rz: góc nghiêng cả hệ · s: tỉ lệ · dim: độ mờ của canvas (0 = rõ nhất) */
+const STAGES = [
+    { x: 0.0, y: 0.0, rx: 0.42, rz: 0.0, s: 0.8, dim: 0.0 }, // Hero
+    { x: 3.5, y: 0.3, rx: 1.0, rz: -0.2, s: 0.72, dim: 0.5 }, // Giới thiệu
+    { x: -4.3, y: 0.0, rx: 1.36, rz: 0.26, s: 0.9, dim: 0.68 }, // Sở thích
+    { x: 4.3, y: 0.4, rx: 1.28, rz: -0.12, s: 0.8, dim: 0.66 }, // Kỹ năng
+    { x: 0.0, y: -0.2, rx: 1.5, rz: 0.04, s: 1.5, dim: 0.74 }, // Dự án
+    { x: 0.0, y: 0.0, rx: 0.5, rz: -0.06, s: 0.56, dim: 0.0 } // Liên hệ: lõi nằm sau nút "Kết nối" 
+];
+
+const TAU = Math.PI * 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const dampTo = (a, b, lambda, dt) => lerp(a, b, 1 - Math.exp(-lambda * dt));
+const smooth = (t) => t * t * (3 - 2 * t);
+
+/* =====================================================================
+   Kết cấu (texture) vẽ bằng canvas — không cần tải file ảnh
+   ===================================================================== */
+function glowTexture() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grd.addColorStop(0, 'rgba(255,255,255,1)');
+    grd.addColorStop(0.12, 'rgba(255,255,255,0.75)');
+    grd.addColorStop(0.35, 'rgba(255,255,255,0.16)');
+    grd.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+}
+
+/* Bề mặt "hành tinh kim loại": các dải vĩ độ chải xước + vệt nhiễu nhẹ để thấy được chuyển động quay */
+function coreTextures(rand) {
+    const W = 512, H = 256;
+    const col = document.createElement('canvas');
+    const rough = document.createElement('canvas');
+    col.width = rough.width = W;
+    col.height = rough.height = H;
+    const gc = col.getContext('2d');
+    const gr = rough.getContext('2d');
+    for (let y = 0; y < H; y++) {
+        const lat = y / H;
+        const band = Math.sin(lat * 46) * 0.5 + Math.sin(lat * 131 + 1.3) * 0.3 + (rand() - 0.5) * 0.35;
+        const v = 176 + band * 16;
+        gc.fillStyle = `rgb(${v | 0},${(v - 1) | 0},${(v - 3) | 0})`;
+        gc.fillRect(0, y, W, 1);
+        const rv = 128 + band * 22;
+        gr.fillStyle = `rgb(${rv | 0},${rv | 0},${rv | 0})`;
+        gr.fillRect(0, y, W, 1);
+    }
+    // vài đường khắc mảnh theo kinh độ — giúp nhận ra lõi đang tự quay
+    for (let i = 0; i < 6; i++) {
+        const x = (i / 6) * W + rand() * 20;
+        gc.fillStyle = 'rgba(255,250,240,0.035)';
+        gc.fillRect(x, 0, 1, H);
+    }
+    // đường xích đạo màu champagne rất mảnh
+    gc.fillStyle = 'rgba(232,206,150,0.55)';
+    gc.fillRect(0, H / 2 - 1, W, 1.5);
+    gr.fillStyle = 'rgb(40,40,40)';
+    gr.fillRect(0, H / 2 - 1, W, 1.5);
+
+    const map = new THREE.CanvasTexture(col);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+    const roughMap = new THREE.CanvasTexture(rough);
+    return { map, roughMap };
+}
+
+/* Tinh vân hậu cảnh: vài đám sáng xanh lạnh / tím than / vàng ấm cực mờ */
+function nebulaTexture(rand) {
+    const W = 1024, H = 512;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter';
+    const blobs = [
+        [0.28, 0.40, 0.40, '60,92,150', 0.028],
+        [0.74, 0.62, 0.44, '84,64,132', 0.022],
+        [0.52, 0.48, 0.24, '214,185,124', 0.012],
+        [0.14, 0.74, 0.28, '50,80,120', 0.016],
+        [0.88, 0.26, 0.30, '110,130,170', 0.014]
+    ];
+    for (const [x, y, r, rgb, a] of blobs) {
+        for (let k = 0; k < 6; k++) {
+            const ox = (rand() - 0.5) * 0.12, oy = (rand() - 0.5) * 0.12, rr = r * (0.55 + rand() * 0.6);
+            const grd = g.createRadialGradient((x + ox) * W, (y + oy) * H, 0, (x + ox) * W, (y + oy) * H, rr * W);
+            grd.addColorStop(0, `rgba(${rgb},${a})`);
+            grd.addColorStop(1, `rgba(${rgb},0)`);
+            g.fillStyle = grd;
+            g.fillRect(0, 0, W, H);
+        }
+    }
+    // hạt nhiễu để tránh vệt bậc thang màu
+    g.globalCompositeOperation = 'source-over';
+    const img = g.getImageData(0, 0, W, H);
+    for (let i = 0; i < img.data.length; i += 4) {
+        const n = (rand() - 0.5) * 2;
+        img.data[i] += n;
+        img.data[i + 1] += n;
+        img.data[i + 2] += n;
+    }
+    g.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+}
+
+/* Bộ tạo số ngẫu nhiên có hạt giống — bố cục giống nhau mỗi lần mở trang */
+function mulberry32(seed) {
+    return function () {
+        seed |= 0;
+        seed = (seed + 0x6d2b79f5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+/* Môi trường phản chiếu: căn phòng tối với vài tấm đèn dải — kim loại có điểm sáng sắc nét, sang trọng */
+function buildEnvScene(theme) {
+    const p = THEMES[theme];
+    const s = new THREE.Scene();
+    s.add(new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16), new THREE.MeshBasicMaterial({ color: p.envRoom, side: THREE.BackSide })));
+    const panel = (w, h, color, k, pos) => {
+        const m = new THREE.Mesh(
+            new THREE.PlaneGeometry(w, h),
+            new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), side: THREE.DoubleSide })
+        );
+        m.position.set(pos[0], pos[1], pos[2]);
+        m.lookAt(0, 0, 0);
+        s.add(m);
+    };
+    panel(16, 1.1, 0xffffff, 7, [0, 10, 5]); // dải đèn lạnh trên cao
+    panel(1.0, 12, 0xf1dcb0, 4.5, [-11, 1, 4]); // dải champagne bên trái
+    panel(7, 7, 0xbcd2ea, 1.6, [9, -1, -7]); // ánh sáng lạnh phía sau
+    panel(1.4, 9, 0xffffff, 2.2, [10, 2, 6]); // viền sáng bên phải
+    panel(22, 4, 0xffffff, p.envFill * 0.5, [0, -11, 0]); // ánh sáng dội từ dưới
+    if (theme === 'light') panel(26, 26, 0xf6f1e8, 1.1, [0, 0, 18]);
+    return s;
+}
+
+/* =====================================================================
+   Vật liệu
+   ===================================================================== */
+
+/* Kim loại có vệt sáng chạy dọc vòng (vRingU = vị trí theo chu vi 0…1) */
+function metalRingMaterial(color, roughness, uniforms) {
+    const m = new THREE.MeshPhysicalMaterial({
+        color,
+        metalness: 1,
+        roughness,
+        clearcoat: 0.6,
+        clearcoatRoughness: 0.18,
+        envMapIntensity: 1.25
+    });
+    m.onBeforeCompile = (shader) => {
+        shader.uniforms.uHead = uniforms.uHead;
+        shader.uniforms.uStreakColor = uniforms.uStreakColor;
+        shader.uniforms.uLen = uniforms.uLen;
+        shader.vertexShader = 'varying float vRingU;\n' + shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\n\tvRingU = uv.x;'
+        );
+        shader.fragmentShader =
+            'varying float vRingU;\nuniform float uHead;\nuniform float uLen;\nuniform vec3 uStreakColor;\n' +
+            shader.fragmentShader.replace(
+                '#include <emissivemap_fragment>',
+                `#include <emissivemap_fragment>
+                float ringD = fract(uHead - vRingU);
+                float ringS = pow(1.0 - ringD, uLen) * step(0.0005, ringD);
+                totalEmissiveRadiance += uStreakColor * ringS;`
+            );
+    };
+    m.customProgramCacheKey = () => 'nhn-metal-ring';
+    return m;
+}
+
+/* Dải sáng mảnh: màu nền mờ + vệt sáng chạy */
+function lightRingMaterial(color, uniforms) {
+    return new THREE.ShaderMaterial({
+        uniforms: {
+            uColor: { value: new THREE.Color(color) },
+            uHead: uniforms.uHead,
+            uLen: uniforms.uLen,
+            uBase: { value: 0.22 },
+            uGain: { value: 1.0 }
+        },
+        vertexShader: /* glsl */ `
+            varying float vU;
+            void main() {
+                vU = uv.x;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }`,
+        fragmentShader: /* glsl */ `
+            uniform vec3 uColor; uniform float uHead; uniform float uLen; uniform float uBase; uniform float uGain;
+            varying float vU;
+            void main() {
+                float d = fract(uHead - vU);
+                float s = pow(1.0 - d, uLen) * step(0.0005, d);
+                float a = clamp(uBase + s * 1.4, 0.0, 1.0);
+                gl_FragColor = vec4(uColor * (uBase + s * 2.4) * uGain, a);
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+            }`,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+    });
+}
+
+/* Vành bụi phẳng kiểu Thổ tinh: vân đồng tâm + gợn sáng quay chậm */
+function bandMaterial(inner, outer) {
+    return new THREE.ShaderMaterial({
+        uniforms: {
+            uInner: { value: inner },
+            uOuter: { value: outer },
+            uTime: { value: 0 },
+            uColor: { value: new THREE.Color(0.86, 0.8, 0.68) },
+            uOpacity: { value: 0.16 }
+        },
+        vertexShader: /* glsl */ `
+            varying vec2 vP;
+            void main() {
+                vP = position.xy;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }`,
+        fragmentShader: /* glsl */ `
+            uniform float uInner; uniform float uOuter; uniform float uTime; uniform vec3 uColor; uniform float uOpacity;
+            varying vec2 vP;
+            void main() {
+                float r = length(vP);
+                float t = (r - uInner) / (uOuter - uInner);
+                float edge = smoothstep(0.0, 0.18, t) * smoothstep(1.0, 0.7, t);
+                float stripes = 0.55 + 0.45 * sin(t * 150.0 + sin(t * 21.0) * 2.4);
+                float fine = 0.75 + 0.25 * sin(t * 520.0);
+                float gap = 1.0 - 0.85 * smoothstep(0.035, 0.0, abs(t - 0.62));
+                float ang = atan(vP.y, vP.x);
+                float wave = 0.78 + 0.22 * sin(ang * 3.0 - uTime * 0.25);
+                float a = edge * stripes * fine * gap * wave * uOpacity;
+                gl_FragColor = vec4(uColor, a);
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+            }`,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending
+    });
+}
+
+/* Quầng sáng khí quyển quanh lõi */
+function haloMaterial() {
+    return new THREE.ShaderMaterial({
+        uniforms: { uColor: { value: new THREE.Color(0.62, 0.76, 0.95) }, uStrength: { value: 0.55 } },
+        vertexShader: /* glsl */ `
+            varying vec3 vN; varying vec3 vV;
+            void main() {
+                vec4 mv = modelViewMatrix * vec4(position, 1.0);
+                vN = normalize(normalMatrix * normal);
+                vV = normalize(-mv.xyz);
+                gl_Position = projectionMatrix * mv;
+            }`,
+        fragmentShader: /* glsl */ `
+            uniform vec3 uColor; uniform float uStrength;
+            varying vec3 vN; varying vec3 vV;
+            void main() {
+                float k = abs(dot(normalize(vN), normalize(vV)));
+                float x = sqrt(max(0.0, 1.0 - k * k));          // khoảng cách tới tâm / bán kính vỏ
+                float g = pow(clamp((1.0 - x) / 0.2, 0.0, 1.0), 2.2);
+                gl_FragColor = vec4(uColor * g * uStrength, g);
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+            }`,
+        side: THREE.BackSide,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+    });
+}
+
+/* Bụi vũ trụ: hạt mềm, nhấp nháy rất chậm */
+function dustMaterial(pixelRatio) {
+    return new THREE.ShaderMaterial({
+        uniforms: {
+            uTime: { value: 0 },
+            uPR: { value: pixelRatio },
+            uScale: { value: 46 },
+            uOpacity: { value: 0.9 },
+            uA: { value: new THREE.Color(0xcfdcec) },
+            uB: { value: new THREE.Color(0xe9d6ab) }
+        },
+        vertexShader: /* glsl */ `
+            uniform float uTime; uniform float uPR; uniform float uScale;
+            uniform vec3 uA; uniform vec3 uB;
+            attribute float aSize; attribute float aPhase; attribute float aTint;
+            varying float vAlpha; varying vec3 vColor;
+            void main() {
+                vec3 p = position;
+                p.y += sin(uTime * 0.12 + aPhase * 6.2831) * 0.18;
+                p.x += cos(uTime * 0.09 + aPhase * 4.0) * 0.12;
+                vec4 mv = modelViewMatrix * vec4(p, 1.0);
+                gl_Position = projectionMatrix * mv;
+                gl_PointSize = aSize * uPR * uScale / -mv.z;
+                vAlpha = 0.45 + 0.55 * (0.5 + 0.5 * sin(uTime * (0.5 + aPhase) + aPhase * 40.0));
+                vColor = mix(uA, uB, aTint);
+            }`,
+        fragmentShader: /* glsl */ `
+            uniform float uOpacity;
+            varying float vAlpha; varying vec3 vColor;
+            void main() {
+                float d = length(gl_PointCoord - 0.5);
+                float a = smoothstep(0.5, 0.0, d);
+                a *= a;
+                gl_FragColor = vec4(vColor, a * vAlpha * uOpacity);
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+            }`,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+    });
+}
+
+/* =====================================================================
+   Khởi tạo
+   ===================================================================== */
+export function createOrbital(canvas, options = {}) {
+    const opts = Object.assign({ theme: 'dark', reducedMotion: false, lowPower: false, onFrame: null }, options);
+    const rand = mulberry32(20090);
+    const low = opts.lowPower;
+
+    /* ---- Renderer ---- */
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    let pixelRatio = Math.min(window.devicePixelRatio || 1, low ? 1.5 : 1.75);
+    let width = 0, height = 0;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 120);
+    camera.position.set(0, 0, 12);
+    scene.add(camera);
+
+    /* ---- Môi trường phản chiếu ---- */
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    let envRT = null;
+    function setEnvironment(theme) {
+        const envScene = buildEnvScene(theme);
+        const rt = pmrem.fromScene(envScene, 0.035);
+        envScene.traverse((o) => {
+            if (o.geometry) o.geometry.dispose();
+            if (o.material) o.material.dispose();
+        });
+        if (envRT) envRT.dispose();
+        envRT = rt;
+        scene.environment = rt.texture;
+    }
+
+    /* ---- Ánh sáng: phím ấm, viền lạnh, và một nguồn sáng nhỏ ở lõi ---- */
+    const key = new THREE.DirectionalLight(0xfff1dc, 1.4);
+    key.position.set(-5, 6, 7);
+    const rim = new THREE.DirectionalLight(0xbcd4ff, 2.2);
+    rim.position.set(4, 3, -8);
+    const coreLight = new THREE.PointLight(0xa9c4e0, 6, 0, 2);
+    scene.add(key, rim);
+
+    /* ---- Hệ quỹ đạo ---- */
+    const system = new THREE.Group();
+    scene.add(system);
+    system.add(coreLight);
+
+    // Lõi
+    const { map, roughMap } = coreTextures(rand);
+    const coreMat = new THREE.MeshPhysicalMaterial({
+        color: 0x9a9ca3,
+        map,
+        metalness: 1,
+        roughness: 0.78,
+        roughnessMap: roughMap,
+        clearcoat: 0.7,
+        clearcoatRoughness: 0.1,
+        envMapIntensity: 1.15
+    });
+    const core = new THREE.Mesh(new THREE.SphereGeometry(1, low ? 64 : 112, low ? 40 : 72), coreMat);
+    core.rotation.z = 0.32;
+    system.add(core);
+
+    const halo = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 40), haloMaterial());
+    halo.scale.setScalar(1.2);
+    system.add(halo);
+
+    // Vành đai
+    const glowTex = glowTexture();
+    const rings = [];
+    const tubular = low ? 260 : 420;
+    RINGS.forEach((cfg, index) => {
+        if (low && index === 4) return; // điện thoại: bớt một vòng cho nhẹ
+        const precess = new THREE.Group();
+        const tilt = new THREE.Group();
+        const spin = new THREE.Group();
+        precess.rotation.y = cfg.phase;
+        tilt.rotation.set(cfg.tilt[0], 0, cfg.tilt[1]);
+        precess.add(tilt);
+        tilt.add(spin);
+        system.add(precess);
+
+        const ring = { cfg, precess, tilt, spin, mesh: null, mat: null, sats: [], uniforms: null };
+
+        if (cfg.kind === 'band') {
+            const mat = bandMaterial(cfg.inner, cfg.outer);
+            const mesh = new THREE.Mesh(new THREE.RingGeometry(cfg.inner, cfg.outer, low ? 160 : 256, 1), mat);
+            mesh.rotation.x = Math.PI / 2;
+            spin.add(mesh);
+            ring.mesh = mesh;
+            ring.mat = mat;
+        } else {
+            const uniforms = {
+                uHead: { value: 0 },
+                uLen: { value: cfg.kind === 'light' ? 22 : 30 },
+                uStreakColor: { value: new THREE.Color() }
+            };
+            const arc = (cfg.arc || 1) * TAU;
+            const geo = new THREE.TorusGeometry(cfg.r, cfg.tube, cfg.kind === 'light' ? 6 : 14, Math.round(tubular * (cfg.arc || 1)), arc);
+            const mat = cfg.kind === 'metal' ? metalRingMaterial(cfg.color, cfg.rough, uniforms) : lightRingMaterial(cfg.color, uniforms);
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.rotation.x = Math.PI / 2; // nằm trong mặt phẳng XZ, pháp tuyến là trục Y
+            spin.add(mesh);
+            ring.mesh = mesh;
+            ring.mat = mat;
+            ring.uniforms = uniforms;
+
+            for (let k = 0; k < cfg.sats; k++) {
+                const sm = new THREE.SpriteMaterial({
+                    map: glowTex,
+                    color: new THREE.Color(0xfff4de),
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                    transparent: true
+                });
+                const sprite = new THREE.Sprite(sm);
+                const size = cfg.kind === 'light' ? 0.2 : 0.26;
+                sprite.scale.setScalar(size);
+                spin.add(sprite);
+                ring.sats.push({ sprite, offset: k / cfg.sats });
+            }
+        }
+        rings.push(ring);
+    });
+
+    // Bụi vũ trụ
+    const dustCount = low ? 520 : 1500;
+    const dustGeo = new THREE.BufferGeometry();
+    const pos = new Float32Array(dustCount * 3);
+    const aSize = new Float32Array(dustCount);
+    const aPhase = new Float32Array(dustCount);
+    const aTint = new Float32Array(dustCount);
+    for (let i = 0; i < dustCount; i++) {
+        const near = rand() < 0.35;
+        const radius = near ? 2.2 + rand() * 4.5 : 6 + Math.pow(rand(), 0.7) * 22;
+        const th = rand() * TAU;
+        const ph = Math.acos(2 * rand() - 1);
+        pos[i * 3] = radius * Math.sin(ph) * Math.cos(th);
+        pos[i * 3 + 1] = radius * Math.cos(ph) * (near ? 0.35 : 0.7);
+        pos[i * 3 + 2] = radius * Math.sin(ph) * Math.sin(th) - (near ? 0 : 6);
+        aSize[i] = near ? 0.35 + rand() * 0.6 : 0.6 + rand() * 1.6;
+        aPhase[i] = rand();
+        aTint[i] = rand() < 0.18 ? 1 : rand() * 0.25;
+    }
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    dustGeo.setAttribute('aSize', new THREE.BufferAttribute(aSize, 1));
+    dustGeo.setAttribute('aPhase', new THREE.BufferAttribute(aPhase, 1));
+    dustGeo.setAttribute('aTint', new THREE.BufferAttribute(aTint, 1));
+    const dustMat = dustMaterial(pixelRatio);
+    const dust = new THREE.Points(dustGeo, dustMat);
+    scene.add(dust);
+
+    // Khối hình học toán học trôi phía sau (chỉ vẽ cạnh)
+    const solidDefs = [
+        [new THREE.IcosahedronGeometry(0.95), [-8.2, 3.6, -9], 0.9],
+        [new THREE.OctahedronGeometry(0.85), [8.6, -3.2, -11], 0.7],
+        [new THREE.TetrahedronGeometry(0.9), [-6.4, -4.4, -5], 1.25],
+        [new THREE.DodecahedronGeometry(0.8), [7.2, 4.4, -7], 1.0],
+        [new THREE.IcosahedronGeometry(1.4, 1), [1.5, -6.5, -16], 0.5]
+    ].slice(0, low ? 3 : 5);
+    const solidMat = new THREE.LineBasicMaterial({ color: 0xb9c0c9, transparent: true, opacity: 0.13, depthWrite: false });
+    const solids = solidDefs.map(([geo, p, depth]) => {
+        const line = new THREE.LineSegments(new THREE.EdgesGeometry(geo), solidMat);
+        geo.dispose();
+        line.position.set(p[0], p[1], p[2]);
+        line.rotation.set(rand() * TAU, rand() * TAU, 0);
+        scene.add(line);
+        return { line, base: new THREE.Vector3(p[0], p[1], p[2]), depth, spin: (rand() - 0.5) * 0.12 };
+    });
+
+    // Tinh vân — tấm nền gắn với camera
+    const nebula = new THREE.Mesh(
+        new THREE.PlaneGeometry(1, 1),
+        new THREE.MeshBasicMaterial({ map: nebulaTexture(rand), depthWrite: false, toneMapped: false })
+    );
+    nebula.position.z = -60;
+    nebula.renderOrder = -10;
+    camera.add(nebula);
+
+    /* ---- Hậu kỳ: bloom nhẹ cho điểm sáng (chỉ máy mạnh, giao diện tối) ---- */
+    let composer = null, bloomPass = null;
+    function ensureComposer() {
+        if (composer || low) return;
+        const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 });
+        composer = new EffectComposer(renderer, rt);
+        composer.addPass(new RenderPass(scene, camera));
+        bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.62, 0.55, 0.8);
+        composer.addPass(bloomPass);
+        composer.addPass(new OutputPass());
+        resize(true);
+    }
+
+    /* ---- Giao diện sáng / tối ---- */
+    let themeName = opts.theme;
+    let bloomEnabled = false;
+    function applyTheme(name) {
+        themeName = THEMES[name] ? name : 'dark';
+        const p = THEMES[themeName];
+        renderer.setClearColor(p.clear, 1);
+        renderer.toneMappingExposure = p.exposure;
+        setEnvironment(themeName);
+        coreMat.color.set(p.core);
+
+        const streak = new THREE.Color(p.streak[0], p.streak[1], p.streak[2]).multiplyScalar(p.streakGain);
+        rings.forEach((ring) => {
+            if (ring.uniforms) ring.uniforms.uStreakColor.value.copy(streak);
+            if (ring.cfg.kind === 'light') {
+                ring.mat.blending = p.light.additive ? THREE.AdditiveBlending : THREE.NormalBlending;
+                ring.mat.uniforms.uColor.value.set(themeName === 'light' ? 0x6f6a61 : ring.cfg.color);
+                ring.mat.uniforms.uGain.value = p.light.gain;
+                ring.mat.needsUpdate = true;
+            }
+            if (ring.cfg.kind === 'band') {
+                ring.mat.uniforms.uColor.value.setRGB(p.band[0], p.band[1], p.band[2]);
+                ring.mat.uniforms.uOpacity.value = p.bandOpacity;
+                ring.mat.blending = themeName === 'light' ? THREE.NormalBlending : THREE.AdditiveBlending;
+                ring.mat.needsUpdate = true;
+            }
+            ring.sats.forEach(({ sprite }) => {
+                sprite.material.color.set(p.sat);
+                sprite.material.blending = themeName === 'light' ? THREE.NormalBlending : THREE.AdditiveBlending;
+                sprite.material.needsUpdate = true;
+            });
+        });
+
+        dustMat.uniforms.uA.value.set(p.dustA);
+        dustMat.uniforms.uB.value.set(p.dustB);
+        dustMat.uniforms.uOpacity.value = p.dustOpacity;
+        dustMat.blending = themeName === 'light' ? THREE.NormalBlending : THREE.AdditiveBlending;
+        dustMat.needsUpdate = true;
+
+        solidMat.color.set(p.solids);
+        solidMat.opacity = p.solidsOpacity;
+        nebula.visible = p.nebula;
+        halo.visible = p.halo;
+        coreLight.intensity = themeName === 'light' ? 2 : 6;
+
+        bloomEnabled = p.bloom && !low && !degraded;
+        if (bloomEnabled) ensureComposer();
+        requestRender();
+    }
+
+    /* ---- Kích thước ---- */
+    let viewDist = 12;
+    function resize(force) {
+        const w = Math.max(1, canvas.clientWidth || window.innerWidth);
+        const h = Math.max(1, canvas.clientHeight || window.innerHeight);
+        if (!force && w === width && Math.abs(h - height) < 2) return;
+        width = w;
+        height = h;
+        // giới hạn tổng số điểm ảnh để giữ mượt trên màn hình lớn
+        let pr = Math.min(window.devicePixelRatio || 1, low ? 1.5 : 1.75);
+        if (w * h * pr * pr > 3.4e6) pr = Math.sqrt(3.4e6 / (w * h));
+        if (degraded) pr = Math.min(pr, 1);
+        pixelRatio = pr;
+        renderer.setPixelRatio(pr);
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        // khoảng cách camera: vừa khung trên máy tính, tràn nhẹ trên điện thoại cho lõi đủ lớn
+        const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        const fitWidth = 4.9 / (tanHalf * camera.aspect * 0.98);
+        viewDist = camera.aspect >= 1 ? Math.max(9.6, fitWidth) : Math.min(fitWidth * 0.44, 16);
+        camera.updateProjectionMatrix();
+        const nh = 2 * 60 * tanHalf * 1.25;
+        nebula.scale.set(nh * Math.max(camera.aspect, 1), nh, 1);
+        dustMat.uniforms.uPR.value = pr;
+        if (composer) {
+            composer.setPixelRatio(pr);
+            composer.setSize(w, h);
+        }
+        requestRender();
+    }
+
+    /* ---- Trạng thái tương tác ---- */
+    const target = { stage: 0, px: 0, py: 0, focusY: 0, focusEndY: 0 };
+    const cur = { x: 0, y: 0, rx: STAGES[0].rx, rz: 0, s: 1, dim: 0, px: 0, py: 0 };
+    let lastDim = -1;
+    let snapNext = true; // khung đầu tiên: đặt thẳng vào vị trí, không trượt
+
+    function sampleStage(s) {
+        const n = STAGES.length - 1;
+        const c = Math.min(Math.max(s, 0), n);
+        const i = Math.min(Math.floor(c), n - 1);
+        const t = smooth(c - i);
+        const a = STAGES[i], b = STAGES[i + 1];
+        const out = {};
+        for (const k in a) out[k] = lerp(a[k], b[k], t);
+        return out;
+    }
+
+    /* ---- Vòng lặp ---- */
+    let time = opts.reducedMotion ? 18 : 0; // giảm chuyển động: đứng yên ở một khung đẹp
+    let last = performance.now();
+    let running = false, rafId = 0, needsRender = true;
+    let degraded = false;
+    const frameTimes = [];
+    let warmup = 0;
+
+    function update(dt) {
+        if (!opts.reducedMotion) time += dt;
+
+        // Khung hình theo vị trí cuộn (giảm chuyển động: hệ đứng yên ở khung Hero, chỉ đổi độ mờ)
+        const stDim = sampleStage(target.stage).dim;
+        const st = opts.reducedMotion ? sampleStage(0) : sampleStage(target.stage);
+        const snap = snapNext || opts.reducedMotion;
+        snapNext = false;
+        const damp = (a, b, lambda, d) => (snap ? b : dampTo(a, b, lambda, d));
+        const narrow = camera.aspect < 0.9;
+        const xScale = narrow ? 0.3 : 1;
+        const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        // Hero: tâm hệ ngang hàng với tên; Liên hệ: tâm hệ nằm sau nút "Kết nối"
+        const stageNow = opts.reducedMotion ? 0 : target.stage;
+        const heroWeight = Math.max(0, 1 - Math.min(stageNow, 1));
+        const endWeight = Math.max(0, stageNow - (STAGES.length - 2));
+        const focusWorldY = (target.focusY * heroWeight + target.focusEndY * endWeight) * tanHalf * viewDist;
+        const lam = 3.2;
+        cur.x = damp(cur.x, st.x * xScale, lam, dt);
+        cur.y = damp(cur.y, st.y + focusWorldY, lam, dt);
+        cur.rx = damp(cur.rx, st.rx, lam, dt);
+        cur.rz = damp(cur.rz, st.rz, lam, dt);
+        cur.s = damp(cur.s, st.s * (narrow ? 0.92 : 1), lam, dt);
+        cur.dim = damp(cur.dim, Math.min(0.85, stDim + (narrow && target.stage > 0.5 ? 0.12 : 0)), lam, dt);
+        const pl = 2.4;
+        cur.px = damp(cur.px, opts.reducedMotion ? 0 : target.px, pl, dt);
+        cur.py = damp(cur.py, opts.reducedMotion ? 0 : target.py, pl, dt);
+
+        system.position.set(cur.x, cur.y, 0);
+        system.scale.setScalar(cur.s);
+        // Cả hệ nghiêng nhẹ theo con trỏ
+        system.rotation.set(cur.rx + cur.py * 0.16, cur.px * 0.28, cur.rz + cur.px * -0.05);
+
+        camera.position.set(cur.px * 0.45, cur.py * 0.3, viewDist);
+        camera.lookAt(0, 0, 0);
+
+        core.rotation.y = time * 0.07;
+
+        rings.forEach((ring) => {
+            const c = ring.cfg;
+            ring.precess.rotation.y = c.phase + time * c.precess;
+            if (c.spin) ring.spin.rotation.y = time * c.spin;
+            if (c.kind === 'band') {
+                ring.mat.uniforms.uTime.value = time;
+                return;
+            }
+            const head = (time * c.streak + c.phase * 0.13) % 1;
+            ring.uniforms.uHead.value = head;
+            ring.sats.forEach((sat) => {
+                const u = ((head + sat.offset) % 1) * TAU * (c.arc || 1);
+                sat.sprite.position.set(c.r * Math.cos(u), 0, c.r * Math.sin(u));
+                const pulse = 0.85 + 0.15 * Math.sin(time * 2.1 + c.phase * 3);
+                const base = c.kind === 'light' ? 0.2 : 0.26;
+                sat.sprite.scale.setScalar(base * pulse);
+            });
+        });
+
+        dustMat.uniforms.uTime.value = time;
+        dust.rotation.y = time * 0.006 + target.stage * 0.08;
+        dust.rotation.x = target.stage * 0.025;
+
+        // Khối hình học: thị sai theo chiều sâu khi cuộn
+        solids.forEach((s) => {
+            s.line.rotation.x += s.spin * dt;
+            s.line.rotation.y += s.spin * 0.7 * dt;
+            s.line.position.set(
+                s.base.x - cur.px * 0.4 * s.depth,
+                s.base.y + target.stage * 1.6 * s.depth - cur.py * 0.25 * s.depth,
+                s.base.z
+            );
+        });
+
+        // Độ mờ của canvas theo khu vực (đọc nội dung dễ hơn)
+        const opacity = 1 - cur.dim;
+        if (Math.abs(opacity - lastDim) > 0.004) {
+            canvas.style.opacity = opacity.toFixed(3);
+            lastDim = opacity;
+        }
+    }
+
+    function render() {
+        if (bloomEnabled && composer) composer.render();
+        else renderer.render(scene, camera);
+    }
+
+    function frame(now) {
+        rafId = 0;
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        update(dt);
+        render();
+        needsRender = false;
+
+        // Tự giảm chất lượng nếu máy chậm (đo 90 khung đầu tiên sau khi khởi động)
+        if (!degraded && !opts.reducedMotion) {
+            warmup++;
+            if (warmup > 20 && warmup <= 110) frameTimes.push(dt);
+            if (warmup === 110) {
+                frameTimes.sort((a, b) => a - b);
+                const median = frameTimes[frameTimes.length >> 1];
+                if (median > 0.026) {
+                    degraded = true;
+                    bloomEnabled = false;
+                    resize(true);
+                }
+            }
+        }
+
+        if (opts.onFrame) opts.onFrame(rings[0] ? ((rings[0].uniforms.uHead.value * 360) % 360) : 0);
+        if (running && !opts.reducedMotion) rafId = requestAnimationFrame(frame);
+        else if (running && needsRender) rafId = requestAnimationFrame(frame);
+    }
+
+    function requestRender() {
+        needsRender = true;
+        if (running && !rafId) rafId = requestAnimationFrame(frame);
+    }
+
+    function start() {
+        if (running) return;
+        running = true;
+        last = performance.now();
+        rafId = requestAnimationFrame(frame);
+    }
+    function stop() {
+        running = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+    }
+
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    window.addEventListener('resize', () => resize(false), { passive: true });
+
+    /* ---- Khởi động ---- */
+    applyTheme(themeName);
+    resize(true);
+    const ready = new Promise((resolve) => {
+        start();
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+
+    return {
+        ready,
+        setStage(s) {
+            target.stage = s;
+            requestRender();
+        },
+        setPointer(x, y) {
+            target.px = x;
+            target.py = y;
+        },
+        setFocus(ndcY, endNdcY = 0) {
+            target.focusY = ndcY;
+            target.focusEndY = endNdcY;
+            requestRender();
+        },
+        setTheme(name) {
+            applyTheme(name);
+        },
+        start,
+        stop
+    };
+}
