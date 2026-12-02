@@ -482,8 +482,16 @@ function clockArcMaterial(color, mode) {
    ===================================================================== */
 
 /* Kim loại có vệt sáng chạy dọc vòng (vRingU = vị trí theo chu vi 0…1) */
-function metalRingMaterial(color, roughness, uniforms) {
-    const m = new THREE.MeshPhysicalMaterial({
+/* Kim loại: máy mạnh có thêm lớp phủ bóng (clearcoat); điện thoại bỏ lớp này —
+   vẫn PBR + phản chiếu môi trường nhưng mỗi điểm ảnh chỉ tính ánh sáng một lần */
+function metalMat(low, params) {
+    if (!low) return new THREE.MeshPhysicalMaterial(params);
+    const { clearcoat, clearcoatRoughness, ...rest } = params;
+    return new THREE.MeshStandardMaterial(rest);
+}
+
+function metalRingMaterial(color, roughness, uniforms, low = false) {
+    const m = metalMat(low, {
         color,
         metalness: 1,
         roughness,
@@ -676,7 +684,7 @@ export function createOrbital(canvas, options = {}) {
     // Độ phân giải động: máy mạnh vẽ tới ~4K (8,3 triệu điểm ảnh), máy yếu tự hạ để luôn mượt
     const DPR = window.devicePixelRatio || 1;
     // điện thoại: mật độ điểm ảnh tối đa 1,75 (mắt khó phân biệt hơn nữa ở màn hình nhỏ), ~2 triệu điểm ảnh
-    const PR_MAX = Math.min(DPR, low ? 1.75 : 2.5);
+    const PR_MAX = Math.min(DPR, low ? 1.6 : 2.5);
     const PX_BUDGET = low ? 2.1e6 : 8.4e6;
     // bloom trên điện thoại chỉ khi máy mạnh (≥ 8 nhân và ≥ 6 GB RAM); máy khác dùng quầng sáng sẵn có
     const strongPhone = (navigator.hardwareConcurrency || 4) >= 8 && (navigator.deviceMemory || 4) >= 6;
@@ -721,7 +729,7 @@ export function createOrbital(canvas, options = {}) {
     // Lõi
     const { map, roughMap } = coreTextures(rand, !low);
     map.anisotropy = roughMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    const coreMat = new THREE.MeshPhysicalMaterial({
+    const coreMat = metalMat(low, {
         color: 0x9a9ca3,
         map,
         metalness: 1,
@@ -742,7 +750,7 @@ export function createOrbital(canvas, options = {}) {
     // Vành đai
     const glowTex = glowTexture();
     const rings = [];
-    const tubular = low ? 280 : 720; // vòng mịn, không lộ cạnh gãy ở 4K
+    const tubular = low ? 220 : 720; // vòng mịn, không lộ cạnh gãy ở 4K (điện thoại: màn nhỏ, ít đoạn hơn)
     RINGS.forEach((cfg, index) => {
         if (low && index === 4) return; // điện thoại: bớt một vòng cho nhẹ
         const precess = new THREE.Group();
@@ -771,7 +779,7 @@ export function createOrbital(canvas, options = {}) {
             };
             const arc = (cfg.arc || 1) * TAU;
             const geo = new THREE.TorusGeometry(cfg.r, cfg.tube, cfg.kind === 'light' ? 6 : low ? 14 : 22, Math.round(tubular * (cfg.arc || 1)), arc);
-            const mat = cfg.kind === 'metal' ? metalRingMaterial(cfg.color, cfg.rough, uniforms) : lightRingMaterial(cfg.color, uniforms);
+            const mat = cfg.kind === 'metal' ? metalRingMaterial(cfg.color, cfg.rough, uniforms, low) : lightRingMaterial(cfg.color, uniforms);
             const mesh = new THREE.Mesh(geo, mat);
             mesh.rotation.x = Math.PI / 2; // nằm trong mặt phẳng XZ, pháp tuyến là trục Y
             spin.add(mesh);
@@ -909,9 +917,9 @@ export function createOrbital(canvas, options = {}) {
     const clock = new THREE.Group();
     scene.add(clock);
     const R_DIAL = 2.32, R_MIN = 2.02, R_HOUR = 1.7;
-    const clockMetal = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.12, envMapIntensity: 1.3 });
+    const clockMetal = metalMat(low, { color: 0xffffff, metalness: 1, roughness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.12, envMapIntensity: 1.3 });
     // vành mặt đồng hồ
-    const dialRing = new THREE.Mesh(new THREE.TorusGeometry(R_DIAL, 0.007, 10, 360), new THREE.MeshPhysicalMaterial({ color: 0xd9dce2, metalness: 1, roughness: 0.2, envMapIntensity: 1.2 }));
+    const dialRing = new THREE.Mesh(new THREE.TorusGeometry(R_DIAL, 0.007, 10, low ? 240 : 360), metalMat(low, { color: 0xd9dce2, metalness: 1, roughness: 0.2, envMapIntensity: 1.2 }));
     clock.add(dialRing);
     // 60 vạch khắc nổi: vạch giờ dài màu champagne, vạch phút ngắn màu bạc, 12 giờ là vạch đôi
     const ticks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), clockMetal, 61);
@@ -940,18 +948,18 @@ export function createOrbital(canvas, options = {}) {
     clock.add(ticks);
     // quỹ đạo mảnh của kim giờ / kim phút + cung tiến trình từ 12 giờ
     const trackMat = new THREE.MeshBasicMaterial({ color: 0xcfd6e0, transparent: true, opacity: 0.16, depthWrite: false });
-    clock.add(new THREE.Mesh(new THREE.TorusGeometry(R_HOUR, 0.0035, 6, 300), trackMat));
-    clock.add(new THREE.Mesh(new THREE.TorusGeometry(R_MIN, 0.0035, 6, 300), trackMat));
+    clock.add(new THREE.Mesh(new THREE.TorusGeometry(R_HOUR, 0.0035, 6, low ? 160 : 300), trackMat));
+    clock.add(new THREE.Mesh(new THREE.TorusGeometry(R_MIN, 0.0035, 6, low ? 160 : 300), trackMat));
     const hourArcMat = clockArcMaterial(0xe6cf9c, 0);
     const minArcMat = clockArcMaterial(0xdfe6f0, 0);
     const secTrailMat = clockArcMaterial(0xcfe4ff, 1);
-    clock.add(new THREE.Mesh(new THREE.TorusGeometry(R_HOUR, 0.012, 8, 360), hourArcMat));
-    clock.add(new THREE.Mesh(new THREE.TorusGeometry(R_MIN, 0.01, 8, 360), minArcMat));
-    clock.add(new THREE.Mesh(new THREE.TorusGeometry(R_DIAL, 0.016, 8, 480), secTrailMat));
+    clock.add(new THREE.Mesh(new THREE.TorusGeometry(R_HOUR, 0.012, low ? 6 : 8, low ? 200 : 360), hourArcMat));
+    clock.add(new THREE.Mesh(new THREE.TorusGeometry(R_MIN, 0.01, low ? 6 : 8, low ? 200 : 360), minArcMat));
+    clock.add(new THREE.Mesh(new THREE.TorusGeometry(R_DIAL, 0.016, low ? 6 : 8, low ? 260 : 480), secTrailMat));
     // kim giờ: hành tinh vàng có vành riêng
     const hourBody = new THREE.Group();
-    const hourPlanet = new THREE.Mesh(new THREE.SphereGeometry(0.12, 40, 28), new THREE.MeshPhysicalMaterial({ color: 0xd9bf88, metalness: 1, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.4 }));
-    const hourRing = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.007, 8, 96), new THREE.MeshPhysicalMaterial({ color: 0xe9e6e0, metalness: 1, roughness: 0.18 }));
+    const hourPlanet = new THREE.Mesh(new THREE.SphereGeometry(0.12, 40, 28), metalMat(low, { color: 0xd9bf88, metalness: 1, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.4 }));
+    const hourRing = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.007, 8, 96), metalMat(low, { color: 0xe9e6e0, metalness: 1, roughness: 0.18 }));
     hourRing.rotation.set(1.15, 0.3, 0);
     const hourGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xf6dca2, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55 }));
     hourGlow.scale.setScalar(0.62);
@@ -959,7 +967,7 @@ export function createOrbital(canvas, options = {}) {
     clock.add(hourBody);
     // kim phút: mặt trăng bạch kim
     const minBody = new THREE.Group();
-    const minMoon = new THREE.Mesh(new THREE.SphereGeometry(0.08, 32, 22), new THREE.MeshPhysicalMaterial({ color: 0xeceae6, metalness: 1, roughness: 0.16, clearcoat: 1, envMapIntensity: 1.5 }));
+    const minMoon = new THREE.Mesh(new THREE.SphereGeometry(0.08, 32, 22), metalMat(low, { color: 0xeceae6, metalness: 1, roughness: 0.16, clearcoat: 1, envMapIntensity: 1.5 }));
     const minGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xdfe8f5, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.5 }));
     minGlow.scale.setScalar(0.42);
     minBody.add(minGlow, minMoon);
@@ -1505,10 +1513,13 @@ export function createOrbital(canvas, options = {}) {
     }
 
     let throttled = false;
+    // Điện thoại đã hạ tới độ nét tối thiểu mà vẫn không đủ ~50 hình/giây: giữ nhịp đều 30 hình/giây
+    // (nhịp đều 30 trông mượt hơn hẳn 40–55 lúc lên lúc xuống)
+    let steady30 = false;
     function frame(now) {
         rafId = 0;
         // Giữa trang (cảnh đã mờ làm nền) và không có tương tác: 30 hình/giây
-        throttled = !opts.reducedMotion && target.stage > 0.85 && target.stage < STAGES.length - 1.6 && !hovered && boost <= 0;
+        throttled = !opts.reducedMotion && ((target.stage > 0.85 && target.stage < STAGES.length - 1.6 && !hovered && boost <= 0) || steady30);
         if (throttled && now - lastDraw < 30) {
             if (running) rafId = requestAnimationFrame(frame);
             return;
@@ -1530,15 +1541,18 @@ export function createOrbital(canvas, options = {}) {
                     const avg = drs.acc / drs.n;
                     drs.acc = drs.n = 0;
                     drs.checks++;
-                    if (avg > 0.024 * (throttled ? 2 : 1)) {
+                    if (avg > (low ? 0.0195 : 0.024) * (throttled ? 2 : 1)) {
                         drs.lockUntil = now + 25000;
                         if (low && bloomEnabled) {
                             // điện thoại chậm: bỏ bloom trước, giữ độ nét
                             noBloom = true;
                             bloomEnabled = false;
-                        } else if (prScale > 0.5) {
-                            prScale = Math.max(0.45, prScale - 0.15);
+                        } else if (prScale > (low ? 0.66 : 0.5)) {
+                            // điện thoại không hạ độ nét quá thấp (giữ hình sắc)
+                            prScale = Math.max(low ? 0.65 : 0.45, prScale - 0.15);
                             resize(true);
+                        } else if (low && !steady30) {
+                            steady30 = true;
                         } else if (bloomEnabled) {
                             noBloom = true;
                             bloomEnabled = false;
