@@ -2495,6 +2495,539 @@ html:not(.js) .graph__curve {
     translate: -50% 0;
 }
 
+/* ---------- SÂN CHƠI TOÁN (y = x³ − 3x + m) ---------- */
+.lab {
+    position: relative;
+    margin-top: clamp(110px, 16vh, 180px);
+    border-radius: 28px;
+}
+
+.lab__glass {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(150deg, var(--glass-a), var(--glass-b));
+    border: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 var(--glass-hi), var(--shadow-lg);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    backdrop-filter: blur(18px) saturate(130%);
+}
+
+.lab__inner {
+    position: relative;
+    padding: clamp(22px, 4vw, 56px);
+}
+
+.lab__head {
+    display: grid;
+    gap: 14px;
+    max-width: 46rem;
+    margin-bottom: clamp(26px, 4vw, 44px);
+}
+
+.lab__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.lab__title {
+    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    font-weight: 200;
+    line-height: 1.12;
+}
+
+.lab__title em {
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.15em;
+    color: var(--gold);
+}
+
+.lab__lead {
+    color: var(--ink-2);
+    font-size: 16px;
+}
+
+.math,
+.lab__formula {
+    /* số kiểu thẳng hàng: tránh số 0 của phông có chân trông như chữ "o" */
+    font-variant-numeric: lining-nums;
+    font-feature-settings: 'lnum' 1;
+}
+
+.math {
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: 1.14em;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.lab__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: clamp(24px, 3.5vw, 52px);
+    align-items: start;
+}
+
+.lab__plot {
+    margin: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.lab__svg {
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: radial-gradient(80% 70% at 50% 50%, color-mix(in srgb, var(--bg) 30%, transparent), color-mix(in srgb, var(--bg) 70%, transparent));
+    touch-action: pan-y;
+    cursor: crosshair;
+    overflow: hidden;
+}
+
+.lab__grid line {
+    stroke: var(--line);
+    stroke-width: 1;
+}
+
+.lab__grid line.axis {
+    stroke: var(--line-2);
+    stroke-width: 1.4;
+}
+
+.lab__grid text {
+    fill: var(--ink-3);
+    font-family: var(--f-mono);
+    font-size: 11px;
+}
+
+.lab__curve {
+    fill: none;
+    stroke: url(#labStroke);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+:root[data-theme='light'] .lab__curve {
+    stroke: var(--gold-strong);
+}
+
+.lab__curve-glow {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 10;
+    stroke-linecap: round;
+    opacity: 0.14;
+    filter: blur(5px);
+}
+
+.lab__level {
+    stroke: var(--gold);
+    stroke-opacity: 0.4;
+    stroke-width: 1;
+    stroke-dasharray: 2 7;
+}
+
+.lab__tangent {
+    fill: none;
+    stroke: var(--ice);
+    stroke-width: 1.4;
+    stroke-dasharray: 7 6;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.lab__ext circle {
+    fill: var(--bg);
+    stroke: var(--gold-strong);
+    stroke-width: 2;
+}
+
+.lab__ext text,
+.lab__root text {
+    fill: var(--gold);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-anchor: middle;
+}
+
+.lab__root circle {
+    fill: var(--ink);
+}
+
+.lab__root .halo {
+    fill: none;
+    stroke: var(--ink);
+    stroke-opacity: 0.35;
+}
+
+.lab__root.is-double .halo {
+    stroke: var(--gold);
+    stroke-opacity: 0.9;
+    stroke-dasharray: 3 3;
+}
+
+.lab__root text {
+    fill: var(--ink-2);
+}
+
+.lab__tracer {
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.lab__tracer circle {
+    fill: var(--ice);
+    stroke: var(--bg);
+    stroke-width: 2;
+}
+
+.lab__guide {
+    stroke: var(--ice);
+    stroke-opacity: 0.45;
+    stroke-dasharray: 3 4;
+}
+
+.lab__plot.is-tracing .lab__tangent,
+.lab__plot.is-tracing .lab__tracer {
+    opacity: 1;
+}
+
+.lab__readout {
+    min-height: 1.7em;
+    font-family: var(--f-mono);
+    font-size: 12px;
+    letter-spacing: 0.03em;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+}
+
+.lab__readout b {
+    font-weight: 400;
+    color: var(--ink);
+}
+
+.lab__panel {
+    display: grid;
+}
+
+.lab__formula {
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+    line-height: 1.2;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.lab__formula span {
+    color: var(--gold);
+}
+
+.lab__control {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 26px;
+    font-size: 14px;
+    color: var(--ink-2);
+}
+
+.lab__control i {
+    font-family: var(--f-serif);
+    font-size: 1.2em;
+    color: var(--ink);
+}
+
+.lab__control output {
+    font-family: var(--f-mono);
+    font-size: 22px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.lab__range {
+    --fill: 50%;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 32px;
+    margin: 8px 0 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.lab__range::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--gold) var(--fill), var(--line-2) var(--fill));
+}
+
+.lab__range::-moz-range-track {
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--gold) var(--fill), var(--line-2) var(--fill));
+}
+
+.lab__range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -10px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1.5px solid var(--gold-strong);
+    box-shadow: 0 0 0 5px var(--gold-soft), 0 0 18px rgba(214, 185, 124, 0.45);
+    transition: transform 0.3s var(--ease);
+}
+
+.lab__range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1.5px solid var(--gold-strong);
+    box-shadow: 0 0 0 5px var(--gold-soft), 0 0 18px rgba(214, 185, 124, 0.45);
+}
+
+.lab__range:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+}
+
+.lab__range:focus-visible {
+    outline: none;
+}
+
+.lab__range:focus-visible::-webkit-slider-thumb {
+    outline: 1px solid var(--gold);
+    outline-offset: 5px;
+}
+
+.lab__scale {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+    padding: 0 4px;
+}
+
+.lab__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.lab__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    font-size: 13.5px;
+    color: var(--ink);
+    transition: color 0.4s var(--ease), border-color 0.4s var(--ease), background-color 0.4s var(--ease);
+}
+
+.lab__btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
+.lab__btn[aria-pressed='true'] {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+}
+
+.lab__play-icon {
+    width: 10px;
+    height: 12px;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.lab__btn[aria-pressed='true'] .lab__play-icon {
+    clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0);
+}
+
+.lab__facts {
+    margin: 26px 0 0;
+    border-top: 1px solid var(--line);
+}
+
+.lab__facts div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.lab__facts dt {
+    font-size: 13px;
+    color: var(--ink-3);
+    white-space: nowrap;
+}
+
+.lab__facts dd {
+    margin: 0;
+    font-family: var(--f-mono);
+    font-size: 13px;
+    color: var(--ink);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.lab__facts sub {
+    font-size: 0.7em;
+}
+
+.lab__verdict {
+    margin-top: 22px;
+    padding: 18px 20px;
+    border-radius: 18px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+    background: var(--gold-soft);
+    border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+}
+
+.lab__count {
+    display: grid;
+    justify-items: center;
+    min-width: 64px;
+}
+
+.lab__count b {
+    font-size: 3.4rem;
+    font-weight: 200;
+    line-height: 1;
+    color: var(--gold-strong);
+    font-variant-numeric: tabular-nums;
+}
+
+.lab__count span {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+}
+
+.lab__count.is-bump b {
+    animation: bump 0.6s var(--ease);
+}
+
+@keyframes bump {
+    0% {
+        transform: scale(0.7);
+        opacity: 0.3;
+    }
+}
+
+.lab__why {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-2);
+}
+
+.lab__why sub {
+    font-size: 0.72em;
+}
+
+/* ---------- BẢN ĐỒ QUỸ ĐẠO (Hero) ---------- */
+.orbit-tip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 70;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 15px 8px 11px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 14px 40px -18px rgba(0, 0, 0, 0.7);
+    font-size: 13px;
+    color: var(--ink);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 30px)) scale(0.9);
+    transition: opacity 0.35s var(--ease), transform 0.45s var(--ease);
+}
+
+.orbit-tip.is-on {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 38px)) scale(1);
+}
+
+.orbit-tip b {
+    font-family: var(--f-mono);
+    font-weight: 400;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+}
+
+.orbit-pointer,
+.orbit-pointer * {
+    cursor: pointer;
+}
+
+.pi-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.pi-digit {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-family: var(--f-mono);
+    font-size: 17px;
+    color: var(--gold-strong);
+    text-shadow: 0 0 12px rgba(214, 185, 124, 0.55);
+    will-change: transform, opacity;
+}
+
+.pi-digit.is-ivory {
+    color: var(--ink);
+    font-size: 21px;
+}
+
+.only-touch {
+    display: none;
+}
+
+@media (hover: none) {
+    .only-hover {
+        display: none;
+    }
+
+    .only-touch {
+        display: inline;
+    }
+}
+
 /* H. Màn chuyển cảnh khi rời sang trang dự án */
 .wipe {
     position: fixed;
@@ -2718,6 +3251,10 @@ html:not(.js) .graph__curve {
         grid-template-columns: 1fr;
     }
 
+    .lab__body {
+        grid-template-columns: 1fr;
+    }
+
     .project:nth-child(n) {
         grid-column: auto;
         margin-top: 0;
@@ -2777,8 +3314,11 @@ html:not(.js) .graph__curve {
         max-width: 320px;
     }
 
-    .hud span:first-child {
-        display: none;
+    .hud__hint {
+        max-width: 170px;
+        text-align: right;
+        line-height: 1.55;
+        letter-spacing: 0.12em;
     }
 
     .skills__grid {
@@ -2828,6 +3368,25 @@ html:not(.js) .graph__curve {
 
     .loader__name {
         display: none;
+    }
+
+    /* đồ thị co nhỏ ~ một nửa trên điện thoại: phóng chữ và nét để vẫn đọc rõ */
+    .lab__grid text,
+    .lab__ext text,
+    .lab__root text {
+        font-size: 21px;
+    }
+
+    .lab__curve {
+        stroke-width: 4.4;
+    }
+
+    .lab__tangent {
+        stroke-width: 2.4;
+    }
+
+    .lab__formula {
+        font-size: 1.7rem;
     }
 
     .loader__foot {
