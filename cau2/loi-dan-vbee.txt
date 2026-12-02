@@ -1,0 +1,25 @@
+Câu hai: hàm trị tuyệt đối. Có bao nhiêu giá trị nguyên của m trong đoạn trừ hai mươi đến hai mươi ba để hàm số nghịch biến trên khoảng một hai? Bốn mươi tư ứng viên, nhưng chỉ vài giá trị sống sót. Xem đến cuối để có mẹo Casio ba mươi giây!
+
+Gọi g của x là biểu thức bên trong trị tuyệt đối. Đồ thị của trị tuyệt đối g có được bằng cách giữ phần nằm trên trục hoành, và gập phần nằm dưới trục hoành lên trên. Chú ý: phần bị gập sẽ đổi chiều biến thiên. g đang giảm thì trị tuyệt đối g lại tăng.
+
+Vậy khi nào trị tuyệt đối g nghịch biến trên khoảng K bằng một hai? Trường hợp A: g nghịch biến và không âm. Trường hợp B: g đồng biến và không dương, khi đó trị tuyệt đối g bằng trừ g nên nghịch biến. Còn nếu g đổi dấu trong K như hình C, đồ thị gãy hình chữ V, bị loại.
+
+Tính đạo hàm: g phẩy x bằng trừ x bình, cộng hai m cộng ba nhân x, trừ m bình cộng ba m. Biệt thức đen ta bằng chín, không phụ thuộc m. Hai nghiệm là x bằng m và x bằng m cộng ba, luôn cách nhau đúng ba đơn vị.
+
+Lập bảng biến thiên. g nghịch biến trên khoảng từ âm vô cực đến m, đồng biến trên đoạn từ m đến m cộng ba, rồi lại nghịch biến. Ta gọi đoạn từ m đến m cộng ba là cửa sổ tăng, dài đúng ba.
+
+Trượt cửa sổ này qua khoảng K. Khi K nằm trong cửa sổ, g đồng biến trên K, tức là m từ trừ một đến một. Khi K nằm ngoài cửa sổ, g nghịch biến trên K, tức là m lớn hơn hoặc bằng hai, hoặc m nhỏ hơn hoặc bằng trừ hai. Vì m nguyên nên cửa sổ không bao giờ cắt ngang K.
+
+Đây là cái bẫy. Cả bốn mươi tư giá trị m đều làm g đơn điệu trên K. Nếu chỉ xét đơn điệu, ta sẽ chọn bốn mươi tư, và đó là đáp án sai! Ta còn phải xét dấu của g.
+
+Vì g đơn điệu trên K, giá trị gần không nhất của g nằm ở đầu mút x bằng hai. Trường hợp A, g giảm nên g của x lớn hơn g của hai; vậy g không âm khi và chỉ khi g của hai lớn hơn hoặc bằng không. Trường hợp B, g tăng; g không dương khi và chỉ khi g của hai nhỏ hơn hoặc bằng không.
+
+Tính g của hai. Thay x bằng hai rồi rút gọn, ta được trừ hai nhân m cộng hai, nhân m trừ một. Bảng xét dấu cho thấy: g của hai không âm khi m từ trừ hai đến một, và không dương khi m nhỏ hơn hoặc bằng trừ hai, hoặc lớn hơn hoặc bằng một.
+
+Ghép hai điều kiện. Trường hợp A: g nghịch biến và g của hai không âm, giao nhau đúng tại m bằng trừ hai. Trường hợp B: g đồng biến và g của hai không dương, giao nhau đúng tại m bằng một.
+
+Kiểm chứng bằng đồ thị. Với m bằng trừ hai và m bằng một, trị tuyệt đối g đều đi xuống trên K và chạm không đúng tại x bằng hai. Còn m bằng không thì g dương và đồng biến, nên trị tuyệt đối g tăng, bị loại.
+
+Cách hai: bấm Casio trong ba mươi giây. Chọn hai số một phẩy một và một phẩy chín trong khoảng một hai. Hàm nghịch biến nên f của một phẩy một lớn hơn f của một phẩy chín. Vào chế độ bảng, nhập hiệu f của một phẩy một trừ f của một phẩy chín, với X đóng vai trò m. Lần một, cho X chạy từ trừ hai mươi đến không: chỉ X bằng trừ hai cho giá trị dương. Lần hai, cho X chạy từ một đến hai mươi ba: chỉ X bằng một. Vậy có hai giá trị, chọn đáp án B. Lưu ý, đây chỉ là điều kiện cần, dùng để chọn nhanh khi làm trắc nghiệm.
+
+Kết luận: có hai giá trị của m là trừ hai và một. Chọn đáp án B. Ghi nhớ: với hàm trị tuyệt đối, đơn điệu thôi là chưa đủ, luôn phải xét dấu tại đầu mút!
