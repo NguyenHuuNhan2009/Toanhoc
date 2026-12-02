@@ -78,3 +78,13 @@ export const contact = {
         { id: 'email', label: 'Email', href: '' } // ví dụ: 'mailto:ten@vidu.com'
     ]
 };
+
+/* Năm khối đa diện đều (khối Platon) — dùng cho phần "Năm khối hoàn hảo".
+   V: số đỉnh (Đ), E: số cạnh (C), F: số mặt (M), k: số mặt chung tại mỗi đỉnh. */
+export const solids = [
+    { key: 'tetra', name: 'Tứ diện đều', face: 'tam giác đều', V: 4, E: 6, F: 4, k: 3, dual: 'chính nó (tứ diện đều)' },
+    { key: 'cube', name: 'Lập phương', face: 'hình vuông', V: 8, E: 12, F: 6, k: 3, dual: 'bát diện đều' },
+    { key: 'octa', name: 'Bát diện đều', face: 'tam giác đều', V: 6, E: 12, F: 8, k: 4, dual: 'lập phương' },
+    { key: 'dodeca', name: 'Thập nhị diện đều', face: 'ngũ giác đều', V: 20, E: 30, F: 12, k: 3, dual: 'nhị thập diện đều' },
+    { key: 'icosa', name: 'Nhị thập diện đều', face: 'tam giác đều', V: 12, E: 30, F: 20, k: 5, dual: 'thập nhị diện đều' }
+];

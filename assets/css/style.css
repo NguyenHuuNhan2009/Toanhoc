@@ -2454,6 +2454,12 @@ html:not(.js) .graph__curve {
     color: var(--gold);
 }
 
+.contact__sky {
+    width: 100%;
+    height: clamp(190px, 32vh, 320px);
+    margin-bottom: calc(-1 * clamp(110px, 16vh, 180px) + 24px);
+}
+
 .footer {
     position: relative;
     z-index: 1;
@@ -2961,6 +2967,343 @@ html:not(.js) .graph__curve {
 
 .lab__why sub {
     font-size: 0.72em;
+}
+
+/* ---------- TOÁN 3D: mặt cong trong sân chơi + năm khối đa diện đều ---------- */
+.lab__views {
+    display: inline-flex;
+    justify-self: start;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: color-mix(in srgb, var(--bg) 40%, transparent);
+}
+
+.lab__views button {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: color 0.4s var(--ease), background-color 0.4s var(--ease);
+}
+
+.lab__views button:hover {
+    color: var(--ink);
+}
+
+.lab__views button[aria-selected='true'] {
+    background: var(--gold-soft);
+    color: var(--gold-strong);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent);
+}
+
+.lab__stage {
+    position: relative;
+}
+
+.lab__3d {
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: radial-gradient(80% 70% at 50% 45%, color-mix(in srgb, var(--bg) 20%, transparent), color-mix(in srgb, var(--bg) 72%, transparent));
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.6s var(--ease), visibility 0.6s;
+}
+
+.lab__3d canvas,
+.solids__stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+}
+
+.lab__3d canvas:active,
+.solids__stage canvas:active {
+    cursor: grabbing;
+}
+
+.lab__stage .lab__svg {
+    transition: opacity 0.6s var(--ease);
+}
+
+.lab__stage[data-view='3d'] .lab__3d {
+    opacity: 1;
+    visibility: visible;
+}
+
+.lab__stage[data-view='3d'] .lab__svg {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.lab__3d-hint {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+    pointer-events: none;
+}
+
+/* Nút chuyển 2D/3D giữ chỗ ngay từ đầu (ẩn tới khi cảnh 3D sẵn sàng) để bố cục không nhảy */
+.lab__views[data-pending] {
+    visibility: hidden;
+}
+
+/* Dòng đọc số (2D) và chú thích (3D) chồng lên nhau: chiều cao luôn bằng cái cao hơn */
+.lab__caption {
+    display: grid;
+}
+
+.lab__caption > * {
+    grid-area: 1 / 1;
+}
+
+.lab__caption > .is-off {
+    visibility: hidden;
+}
+
+.lab__legend {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink-2);
+}
+
+.lab__legend li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.lg {
+    flex: none;
+    width: 18px;
+    height: 3px;
+    border-radius: 3px;
+    translate: 0 -3px;
+}
+
+.lg--gold {
+    background: var(--gold-strong);
+}
+
+.lg--ice {
+    background: var(--ice);
+}
+
+/* Năm khối đa diện đều */
+.solids {
+    position: relative;
+    margin-top: clamp(40px, 6vh, 64px);
+    border-radius: 28px;
+}
+
+.solids__inner {
+    position: relative;
+    padding: clamp(22px, 4vw, 56px);
+}
+
+.solids__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 18px 56px;
+}
+
+.solids__head .lab__title {
+    margin-top: 14px;
+}
+
+.solids__stage {
+    position: relative;
+    margin-top: clamp(18px, 3vw, 30px);
+    aspect-ratio: 2.4 / 1;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    background: radial-gradient(70% 90% at 50% 55%, color-mix(in srgb, var(--gold) 7%, transparent), transparent 70%), color-mix(in srgb, var(--bg) 45%, transparent);
+    overflow: hidden;
+}
+
+.solids.no-3d .solids__stage {
+    display: none;
+}
+
+.solids__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.solids__tabs button {
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: color 0.4s var(--ease), border-color 0.4s var(--ease), background-color 0.4s var(--ease);
+}
+
+.solids__tabs button:hover {
+    color: var(--ink);
+    border-color: var(--gold);
+}
+
+.solids__tabs button[aria-selected='true'] {
+    color: var(--gold-strong);
+    border-color: var(--gold);
+    background: var(--gold-soft);
+}
+
+.solids__info {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 24px 40px;
+    align-items: center;
+    margin-top: 26px;
+    padding-top: 26px;
+    border-top: 1px solid var(--line);
+}
+
+.solids__name h4 {
+    margin: 0;
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+    line-height: 1.15;
+    color: var(--ink);
+}
+
+.solids__name p {
+    margin-top: 8px;
+    font-size: 14.5px;
+    color: var(--ink-2);
+}
+
+.solids__nums {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 0;
+}
+
+.solids__nums div {
+    padding: 14px 10px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    text-align: center;
+}
+
+.solids__nums dt {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+}
+
+.solids__nums dt i {
+    font-style: normal;
+    color: var(--gold);
+}
+
+.solids__nums dd {
+    margin: 4px 0 0;
+    font-size: clamp(2rem, 3.4vw, 2.8rem);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.solids__euler {
+    padding: 16px 20px;
+    border-radius: 18px;
+    background: var(--gold-soft);
+    border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+}
+
+.solids__euler-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+}
+
+.solids__euler-eq {
+    margin-top: 6px;
+    font-size: clamp(1.35rem, 2vw, 1.65rem);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.solids__euler-eq b {
+    font-weight: 600;
+    color: var(--gold-strong);
+}
+
+.solids__dual {
+    margin-top: 6px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+}
+
+@media (max-width: 1080px) {
+    .solids__info {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .solids__name {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 760px) {
+    .solids__head {
+        grid-template-columns: 1fr;
+    }
+
+    .solids__stage {
+        aspect-ratio: 1.15 / 1;
+    }
+
+    .solids__info {
+        grid-template-columns: 1fr;
+    }
+
+    .solids__tabs {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        scrollbar-width: none;
+        margin-inline: -4px;
+        padding: 2px 4px 6px;
+    }
+
+    .solids__tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .solids__tabs button {
+        flex: none;
+    }
 }
 
 /* ---------- BẢN ĐỒ QUỸ ĐẠO (Hero) ---------- */
