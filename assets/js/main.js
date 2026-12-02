@@ -20,6 +20,16 @@ const isExternal = (href) => /^https?:\/\//i.test(href);
 
 let orbit = null;
 let cursorLabel = null; // con trỏ tuỳ biến: hiện nhãn chữ (vd. "Đi tới") khi trỏ vào vật thể 3D
+let nameTilt = null; // (fx, fy) ∈ [−0,5; 0,5]: nghiêng tên — dùng chung cho chuột và cảm biến nghiêng
+// rung rất nhẹ khi chạm vào thứ "có hồn" (Android; iPhone bỏ qua)
+const haptic = (ms = 10) => {
+    if (reduceMotion || !navigator.vibrate) return;
+    try {
+        navigator.vibrate(ms);
+    } catch (e) {
+        /* không hỗ trợ */
+    }
+};
 // sân chơi Toán phát giá trị m cho các cảnh 3D (mặt cong) lắng nghe
 const labListeners = [];
 let labM = 0;
@@ -456,6 +466,7 @@ function stageFromScroll(y) {
 function initScrollScene() {
     const layers = $$('[data-parallax]').map((el) => ({ el, speed: parseFloat(el.dataset.parallax) || 0, host: el.parentElement }));
     const railFill = $('#railFill');
+    const progressFill = $('#progressFill');
     const railDots = $$('.rail__dot');
     let ticking = false;
 
@@ -472,6 +483,10 @@ function initScrollScene() {
             });
         }
         orbit?.setStage(stageFromScroll(window.scrollY));
+        if (progressFill) {
+            const max = Math.max(1, document.documentElement.scrollHeight - vh);
+            progressFill.style.transform = `scaleX(${Math.min(1, window.scrollY / max).toFixed(4)})`;
+        }
         if (railFill) {
             const rs = rawStage(window.scrollY);
             railFill.style.transform = `scaleY(${(rs / (SECTION_IDS.length - 1)).toFixed(4)})`;
@@ -658,15 +673,233 @@ function dayPhase(h) {
     return 'Đêm';
 }
 
+/* Màu quầng sáng quanh tên theo buổi: đêm xanh, bình minh hồng đào, ngày ấm, hoàng hôn hổ phách, tối tím */
+function auraFor(h) {
+    if (h < 4.5 || h >= 22) return ['rgba(120, 160, 255, 0.24)', 'rgba(140, 120, 255, 0.14)'];
+    if (h < 7.5) return ['rgba(255, 170, 150, 0.24)', 'rgba(200, 150, 255, 0.14)'];
+    if (h < 16) return ['rgba(255, 236, 205, 0.18)', 'rgba(170, 200, 255, 0.12)'];
+    if (h < 19) return ['rgba(255, 165, 95, 0.26)', 'rgba(255, 120, 110, 0.14)'];
+    return ['rgba(175, 145, 255, 0.24)', 'rgba(120, 165, 255, 0.14)'];
+}
+
+/* Tên: sao 4 cánh lấp lánh (vị trí ngẫu nhiên mỗi lần ghé) + nghiêng 3D theo con trỏ */
+function initNameFx() {
+    const name = $('#hero-title');
+    if (!name) return;
+    const STAR = '<svg viewBox="0 0 24 24"><path d="M12 0 13.6 10.4 24 12 13.6 13.6 12 24 10.4 13.6 0 12 10.4 10.4Z"/></svg>';
+    const colors = ['#fff8ea', '#e6cf9c', '#cfe2ff', '#ffffff', '#f4e2b8'];
+    const box = document.createElement('span');
+    box.className = 'sparkles';
+    box.setAttribute('aria-hidden', 'true');
+    let html = '';
+    const count = reduceMotion ? 0 : window.innerWidth < 640 ? 9 : 15;
+    for (let i = 0; i < count; i++) {
+        // phần lớn sao nằm sát mép chữ (trên / dưới / hai bên), vài ngôi chạm vào nét chữ như ánh kim loé
+        const edge = Math.random();
+        const x = edge < 0.5 ? 4 + Math.random() * 92 : edge < 0.75 ? Math.random() * 10 : 90 + Math.random() * 10;
+        const y = edge < 0.5 ? (Math.random() < 0.5 ? Math.random() * 18 : 78 + Math.random() * 20) : 15 + Math.random() * 70;
+        const size = 8 + Math.pow(Math.random(), 2) * 16;
+        html += `<span class="sparkle" style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--s:${size.toFixed(0)}px;--c:${colors[i % colors.length]};--t:${(3.2 + Math.random() * 4).toFixed(2)}s;--dl:${(-Math.random() * 7).toFixed(2)}s">${STAR}</span>`;
+    }
+    box.innerHTML = html;
+    name.appendChild(box);
+
+    if (reduceMotion) return;
+    const cur = { nx: 0, ny: 0, px: 0 };
+    const tgt = { nx: 0, ny: 0, px: 0 };
+    let raf = 0;
+    const step = () => {
+        raf = 0;
+        cur.nx += (tgt.nx - cur.nx) * 0.08;
+        cur.ny += (tgt.ny - cur.ny) * 0.08;
+        cur.px += (tgt.px - cur.px) * 0.08;
+        name.style.setProperty('--nx', `${cur.nx.toFixed(2)}deg`);
+        name.style.setProperty('--ny', `${cur.ny.toFixed(2)}deg`);
+        name.style.setProperty('--px', `${cur.px.toFixed(1)}%`);
+        if (Math.abs(tgt.nx - cur.nx) + Math.abs(tgt.ny - cur.ny) + Math.abs(tgt.px - cur.px) > 0.02) raf = requestAnimationFrame(step);
+    };
+    nameTilt = (fx, fy) => {
+        tgt.nx = fx * 9;
+        tgt.ny = -fy * 7;
+        tgt.px = fx * 36; // dải ngân hà trong chữ trượt theo
+        if (!raf) raf = requestAnimationFrame(step);
+    };
+    if (!finePointer) return;
+    window.addEventListener(
+        'pointermove',
+        (e) => {
+            if (e.pointerType !== 'mouse' || window.scrollY > window.innerHeight) return;
+            nameTilt(e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5);
+        },
+        { passive: true }
+    );
+}
+
+/* =====================================================================
+   ĐIỆN THOẠI: cảm nhận đủ hiệu ứng không cần chuột
+   ===================================================================== */
+
+/* Cảm biến nghiêng: nghiêng máy → hệ quỹ đạo và tên nghiêng theo.
+   iPhone cần người dùng cho phép một lần (nút "Bật hiệu ứng nghiêng"). */
+function initMotion() {
+    if (finePointer || reduceMotion || !('DeviceOrientationEvent' in window)) return;
+    let base = null;
+    let last = 0;
+    const onOrient = (e) => {
+        if (e.beta == null || e.gamma == null) return;
+        const now = performance.now();
+        if (now - last < 33) return;
+        last = now;
+        if (base === null) base = e.beta;
+        base += (e.beta - base) * 0.012; // tự cân theo tư thế cầm máy
+        const fx = Math.max(-1, Math.min(1, e.gamma / 24));
+        const fy = Math.max(-1, Math.min(1, (e.beta - base) / 24));
+        orbit?.setPointer(fx * 0.85, fy * 0.85);
+        if (window.scrollY < window.innerHeight) nameTilt?.(fx * 0.5, fy * 0.5);
+    };
+    // Lắng nghe ngay (Android gửi tín hiệu không cần xin quyền)
+    let got = false;
+    window.addEventListener(
+        'deviceorientation',
+        (e) => {
+            if (e.beta != null && !got) {
+                got = true;
+                const chip = $('#motionChip');
+                if (chip) chip.hidden = true; // tín hiệu đến muộn: không cần xin quyền nữa
+            }
+            onOrient(e);
+        },
+        { passive: true }
+    );
+    // iPhone: chỉ có tín hiệu sau khi người dùng cho phép → hiện nút xin quyền nếu 1,5 giây vẫn im lặng
+    const DOE = window.DeviceOrientationEvent;
+    if (typeof DOE.requestPermission !== 'function') return;
+    window.setTimeout(() => {
+        const chip = $('#motionChip');
+        if (got || !chip) return;
+        chip.hidden = false;
+        chip.addEventListener('click', async () => {
+            try {
+                if ((await DOE.requestPermission()) === 'granted') {
+                    haptic(12);
+                    toast('Đã bật — thử nghiêng điện thoại xem');
+                }
+            } catch (err) {
+                /* người dùng từ chối */
+            }
+            chip.hidden = true;
+        });
+    }, 1500);
+}
+
+/* Cuộn tới đâu, thẻ ở giữa màn hình "bừng sáng" tới đó (thay cho rê chuột) */
+function initTouchFocus() {
+    if (finePointer || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => en.target.classList.toggle('is-focus', en.isIntersecting)), {
+        rootMargin: '-34% 0px -34% 0px'
+    });
+    $$('.card, .tile, .project, .interest__visual .scene').forEach((el) => io.observe(el));
+}
+
+/* Chạm vào thẻ: thẻ nghiêng 3D theo chỗ chạm, ánh sáng phản chiếu dưới ngón tay */
+function initTouchPress() {
+    if (finePointer || reduceMotion) return;
+    document.addEventListener(
+        'pointerdown',
+        (e) => {
+            if (e.pointerType === 'mouse') return;
+            const el = e.target.closest('[data-tilt]:not([data-tilt-scene])');
+            if (!el) return;
+            const r = el.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width;
+            const py = (e.clientY - r.top) / r.height;
+            const max = (parseFloat(el.dataset.tilt) || 8) * 0.9;
+            el.style.setProperty('--ry', `${((px - 0.5) * 2 * max).toFixed(2)}deg`);
+            el.style.setProperty('--rx', `${(-(py - 0.5) * 2 * max).toFixed(2)}deg`);
+            el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+            el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+            el.classList.add('is-press');
+            const release = () => {
+                el.classList.remove('is-press');
+                el.style.removeProperty('--rx');
+                el.style.removeProperty('--ry');
+                window.removeEventListener('pointerup', release);
+                window.removeEventListener('pointercancel', release);
+            };
+            window.addEventListener('pointerup', release);
+            window.addEventListener('pointercancel', release);
+        },
+        { passive: true }
+    );
+}
+
+/* Gợn sóng vàng lan ra từ chỗ chạm trên nút */
+function initRipple() {
+    if (finePointer || reduceMotion) return;
+    const SEL = '.btn, .orb-btn, .lab__btn, .channels a, .channels button, .solids__tabs button, .lab__views button, .icon-btn, .nav__burger, .project__extra, .motion-chip';
+    document.addEventListener(
+        'pointerdown',
+        (e) => {
+            if (e.pointerType === 'mouse') return;
+            const el = e.target.closest(SEL);
+            if (!el) return;
+            const r = el.getBoundingClientRect();
+            const wrap = document.createElement('span');
+            wrap.className = 'ripple';
+            const dot = document.createElement('i');
+            const size = Math.max(r.width, r.height) * 2.4;
+            dot.style.cssText = `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;width:${size}px;height:${size}px`;
+            wrap.appendChild(dot);
+            el.appendChild(wrap);
+            dot.addEventListener('animationend', () => wrap.remove());
+        },
+        { passive: true }
+    );
+}
+
+/* Quầng sáng mờ đi theo ngón tay (thay cho con trỏ tuỳ biến) */
+function initTouchGlow() {
+    if (finePointer || reduceMotion) return;
+    const g = document.createElement('div');
+    g.className = 'touch-glow';
+    g.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(g);
+    const move = (e) => {
+        if (e.pointerType === 'mouse') return;
+        g.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+    };
+    window.addEventListener(
+        'pointerdown',
+        (e) => {
+            if (e.pointerType === 'mouse') return;
+            move(e);
+            g.classList.add('is-on');
+        },
+        { passive: true }
+    );
+    window.addEventListener('pointermove', move, { passive: true });
+    const off = () => g.classList.remove('is-on');
+    window.addEventListener('pointerup', off);
+    window.addEventListener('pointercancel', off);
+}
+
 function initClockHud() {
     const clockEl = $('#hudClock');
     const phaseEl = $('#hudPhase');
     if (!clockEl) return;
     const pad = (n) => String(n).padStart(2, '0');
+    let lastAura = '';
     const tick = () => {
         const d = new Date(Date.now() + CLOCK_OFFSET);
         clockEl.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-        phaseEl.textContent = dayPhase(d.getHours() + d.getMinutes() / 60);
+        const h = d.getHours() + d.getMinutes() / 60;
+        phaseEl.textContent = dayPhase(h);
+        const [a1, a2] = auraFor(h);
+        if (a1 !== lastAura) {
+            root.style.setProperty('--aura-1', a1);
+            root.style.setProperty('--aura-2', a2);
+            lastAura = a1;
+        }
     };
     tick();
     window.setInterval(tick, 1000);
@@ -779,6 +1012,7 @@ function initOrbitMap() {
         const hit = orbit.pick(e.clientX, e.clientY, touch ? 36 : 26);
         if (!hit) return;
         if (hit.type === 'beacon') {
+            haptic(12);
             if (touch) {
                 // chạm: hiện tên khu vực trong chốc lát rồi bay tới
                 orbit.setHover(hit.id);
@@ -794,6 +1028,7 @@ function initOrbitMap() {
                 goTo(hit.id);
             }
         } else {
+            haptic(24);
             orbit.pulse();
             piBurst(hit.x, hit.y);
         }
@@ -1112,6 +1347,7 @@ function initSolidsUI() {
         el.dual.textContent = `Khối đối ngẫu: ${s.dual}`;
         countTo(s);
         if (view && !fromView) view.select(i);
+        if (show.ready) haptic(10);
     };
     tabs.addEventListener('click', (e) => {
         const b = e.target.closest('button[data-i]');
@@ -1126,6 +1362,7 @@ function initSolidsUI() {
         $(`#solidTab${i}`)?.focus();
     });
     show(2);
+    show.ready = true;
     return {
         attach(v) {
             view = v;
@@ -1377,6 +1614,12 @@ renderContact();
 initLab();
 initMath3D();
 initClockHud();
+initNameFx();
+initMotion();
+initTouchFocus();
+initTouchPress();
+initRipple();
+initTouchGlow();
 splitLines();
 prepScramble();
 

@@ -1161,8 +1161,8 @@ export function createOrbital(canvas, options = {}) {
     /* ---- Hậu kỳ: bloom nhẹ cho điểm sáng (chỉ máy mạnh, giao diện tối) ---- */
     let composer = null, bloomPass = null;
     function ensureComposer() {
-        if (composer || low) return;
-        const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 });
+        if (composer) return;
+        const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: low ? 2 : 4 });
         composer = new EffectComposer(renderer, rt);
         composer.addPass(new RenderPass(scene, camera));
         bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.62, 0.55, 0.8);
@@ -1236,7 +1236,7 @@ export function createOrbital(canvas, options = {}) {
         halo.visible = p.halo;
         coreLight.intensity = themeName === 'light' ? 2 : 6;
 
-        bloomEnabled = p.bloom && !low && !noBloom;
+        bloomEnabled = p.bloom && !noBloom;
         if (bloomEnabled) ensureComposer();
         requestRender();
     }
@@ -1517,7 +1517,11 @@ export function createOrbital(canvas, options = {}) {
                     drs.acc = drs.n = 0;
                     drs.checks++;
                     if (avg > 0.024) {
-                        if (prScale > 0.5) {
+                        if (low && bloomEnabled) {
+                            // điện thoại chậm: bỏ bloom trước, giữ độ nét
+                            noBloom = true;
+                            bloomEnabled = false;
+                        } else if (prScale > 0.5) {
                             prScale = Math.max(0.45, prScale - 0.15);
                             resize(true);
                         } else if (bloomEnabled) {

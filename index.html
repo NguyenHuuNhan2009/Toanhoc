@@ -41,7 +41,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Prata&family=Playfair+Display:ital,wght@0,400;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" />
     <link rel="stylesheet" href="assets/css/style.css" />
 
     <!-- Three.js (bản cố định) cho hệ vành đai vũ trụ -->
@@ -162,6 +162,9 @@
                     <span class="word"><span class="word__inner">Hữu</span></span>
                     <span class="word"><span class="word__inner">Nhân</span></span>
                 </h1>
+                <div class="hero__divider intro-item" style="--d: 2" aria-hidden="true">
+                    <i></i><svg viewBox="0 0 24 24"><path d="M12 0 13.8 10.2 24 12 13.8 13.8 12 24 10.2 13.8 0 12 10.2 10.2Z" /></svg><i></i>
+                </div>
                 <p class="hero__tagline intro-item" style="--d: 3">
                     <span>Think logically.</span> <em>Create beautifully.</em>
                 </p>
@@ -177,12 +180,16 @@
                         <span class="btn__label">Liên hệ</span>
                     </a>
                 </div>
+                <button class="motion-chip intro-item" id="motionChip" type="button" style="--d: 6" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0 13.8 10.2 24 12 13.8 13.8 12 24 10.2 13.8 0 12 10.2 10.2Z" /></svg>
+                    Bật hiệu ứng nghiêng
+                </button>
             </div>
 
             <div class="hero__foot intro-item" style="--d: 6">
                 <a href="#about" class="scroll-cue"><span class="scroll-cue__line" aria-hidden="true"></span>Cuộn để khám phá</a>
                 <p class="hud" aria-hidden="true">
-                    <span class="hud__hint"><span class="only-hover">Rê vào điểm sáng để mở lối tắt</span><span class="only-touch">Chạm điểm sáng để đi tới từng mục</span> · bấm lõi cầu</span>
+                    <span class="hud__hint"><span class="only-hover">Rê vào điểm sáng để mở lối tắt</span><span class="only-touch">Chạm điểm sáng để đi tới</span> · chạm lõi cầu</span>
                     <span class="hud__value"><b id="hudClock">--:--:--</b> · <span id="hudPhase">Đồng hồ quỹ đạo</span></span>
                 </p>
             </div>
@@ -550,6 +557,9 @@
             <a href="#top" class="footer__top">Lên đầu trang <span aria-hidden="true">↑</span></a>
         </div>
     </footer>
+
+    <!-- Thanh tiến trình mảnh trên đầu màn hình (điện thoại, máy tính bảng) -->
+    <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
 
     <!-- Thanh tiến trình dạng quỹ đạo (máy tính) -->
     <nav class="rail" aria-label="Tiến trình trang">
