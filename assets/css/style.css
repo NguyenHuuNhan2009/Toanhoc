@@ -859,12 +859,33 @@ main {
 }
 
 .pulse-dot {
+    position: relative;
+    flex: none;
     width: 6px;
     height: 6px;
     border-radius: 50%;
     background: var(--gold);
-    box-shadow: 0 0 0 0 rgba(214, 185, 124, 0.6);
-    animation: pulse 2.6s var(--ease) infinite;
+}
+
+.pulse-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: pulse-ring 2.6s var(--ease) infinite;
+}
+
+@keyframes pulse-ring {
+    0% {
+        transform: scale(1);
+        opacity: 0.55;
+    }
+    70%,
+    100% {
+        transform: scale(2.8);
+        opacity: 0;
+    }
 }
 
 @keyframes pulse {
@@ -956,7 +977,7 @@ main {
 .hero-off .sparkle,
 .hero-off .btn--beam::after,
 .hero-off .hero__divider svg,
-.hero-off .pulse-dot,
+.hero-off .pulse-dot::after,
 .hero-off .scroll-cue__line::after {
     animation-play-state: paused;
 }
@@ -1219,16 +1240,17 @@ html:not(.js) .hero__divider i {
     content: '';
     position: absolute;
     left: 0;
-    top: -40%;
+    top: 0;
     width: 1px;
     height: 40%;
     background: var(--gold);
+    transform: translateY(-100%);
     animation: drip 2.4s var(--ease-io) infinite;
 }
 
 @keyframes drip {
     to {
-        top: 110%;
+        transform: translateY(275%);
     }
 }
 
@@ -4105,6 +4127,18 @@ html:not(.js) .graph__curve {
 
 /* Thiết bị cảm ứng: bỏ kính mờ nặng, giữ nền bán trong suốt (mượt hơn) */
 @media (hover: none) {
+    .word {
+        filter: drop-shadow(0 0 12px var(--aura-1, rgba(130, 160, 255, 0.26)));
+    }
+
+    :root[data-theme='light'] .word {
+        filter: drop-shadow(0 10px 18px rgba(60, 48, 30, 0.16));
+    }
+
+    .grain {
+        display: none;
+    }
+
     .card__glass,
     .tile__glass,
     .project__frame,
