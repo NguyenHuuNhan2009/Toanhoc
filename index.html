@@ -360,6 +360,7 @@
                 </article>
 
                 <!-- Sân chơi Toán tương tác: y = x³ − 3x + m -->
+                <!-- (khối "Năm khối đa diện đều" nằm ngay sau) -->
                 <div class="lab" id="lab" data-reveal>
                     <div class="lab__glass" aria-hidden="true"></div>
                     <div class="lab__inner">
@@ -371,6 +372,15 @@
 
                         <div class="lab__body">
                             <figure class="lab__plot">
+                                <div class="lab__views" role="tablist" aria-label="Chế độ xem đồ thị" data-pending>
+                                    <button type="button" role="tab" id="tab3d" aria-selected="true" aria-controls="labStage" data-view="3d">Mặt cong 3D</button>
+                                    <button type="button" role="tab" id="tab2d" aria-selected="false" aria-controls="labStage" data-view="2d">Đồ thị 2D</button>
+                                </div>
+                                <div class="lab__stage" id="labStage" data-view="2d">
+                                <div class="lab__3d" id="lab3d" aria-hidden="true">
+                                    <canvas id="surfaceCanvas" aria-label="Mặt cong y = x³ − 3x + m theo hai biến x và m"></canvas>
+                                    <span class="lab__3d-hint">Kéo để xoay</span>
+                                </div>
                                 <svg class="lab__svg" id="labSvg" viewBox="0 0 640 440" role="img" aria-labelledby="labSvgTitle">
                                     <title id="labSvgTitle">Đồ thị hàm số y = x³ − 3x + m</title>
                                     <defs>
@@ -394,7 +404,14 @@
                                     <g class="lab__ext lab__ext--min" id="labExtMin"><circle r="6" /><text dy="2em">CT</text></g>
                                     <g class="lab__tracer" id="labTracer"><line class="lab__guide" id="labGuide" /><circle r="5" id="labDot" /></g>
                                 </svg>
-                                <figcaption class="lab__readout" id="labTrace">Rê chuột hoặc chạm lên đồ thị để xem tiếp tuyến</figcaption>
+                                </div>
+                                <div class="lab__caption">
+                                <p class="lab__readout" id="labTrace">Rê chuột hoặc chạm lên đồ thị để xem tiếp tuyến</p>
+                                <ul class="lab__legend is-off" id="labLegend">
+                                    <li><i class="lg lg--gold"></i>Mặt phẳng vàng cắt mặt cong tại m hiện tại → chính là đồ thị 2D</li>
+                                    <li><i class="lg lg--ice"></i>Đường xanh trên sàn: x³ − 3x + m = 0. Số điểm cắt với mặt phẳng = số nghiệm</li>
+                                </ul>
+                                </div>
                             </figure>
 
                             <div class="lab__panel">
@@ -423,6 +440,44 @@
                                     <p class="lab__count"><b id="labCount">3</b><span>nghiệm</span></p>
                                     <p class="lab__why" id="labWhy" aria-live="polite"></p>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Năm khối đa diện đều (khối Platon) -->
+                <div class="solids" id="solids" data-reveal>
+                    <div class="lab__glass" aria-hidden="true"></div>
+                    <div class="solids__inner">
+                        <header class="solids__head">
+                            <div>
+                                <p class="eyebrow lab__eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Hình học không gian · 3D</p>
+                                <h3 class="lab__title">Năm khối <em>hoàn hảo.</em></h3>
+                            </div>
+                            <p class="lab__lead">Chỉ có đúng năm khối đa diện lồi mà mọi mặt là cùng một đa giác đều và mọi đỉnh đều giống nhau. Chọn một khối để đếm đỉnh, cạnh, mặt — và kiểm chứng công thức Euler.</p>
+                        </header>
+
+                        <div class="solids__stage" id="solidsStage">
+                            <canvas id="solidsCanvas" aria-hidden="true"></canvas>
+                            <span class="lab__3d-hint">Chạm để chọn · kéo để xoay</span>
+                        </div>
+
+                        <div class="solids__tabs" role="tablist" aria-label="Chọn khối đa diện đều" id="solidsTabs"></div>
+
+                        <div class="solids__info" id="solidsInfo" role="tabpanel" aria-live="polite">
+                            <div class="solids__name">
+                                <h4 id="solidName">Bát diện đều</h4>
+                                <p id="solidDesc">8 mặt là tam giác đều · mỗi đỉnh chung 4 mặt</p>
+                            </div>
+                            <dl class="solids__nums">
+                                <div><dt>Đỉnh <i>Đ</i></dt><dd id="solidV">6</dd></div>
+                                <div><dt>Cạnh <i>C</i></dt><dd id="solidE">12</dd></div>
+                                <div><dt>Mặt <i>M</i></dt><dd id="solidF">8</dd></div>
+                            </dl>
+                            <div class="solids__euler">
+                                <p class="solids__euler-label">Công thức Euler</p>
+                                <p class="solids__euler-eq" id="solidEuler">6 − 12 + 8 = <b>2</b></p>
+                                <p class="solids__dual" id="solidDual">Khối đối ngẫu: lập phương</p>
                             </div>
                         </div>
                     </div>
@@ -482,6 +537,8 @@
                     </a>
                 </div>
                 <ul class="channels" id="channels" data-reveal style="--d: 4"></ul>
+                <!-- khoảng trời để chòm sao chữ ký "NHN" tụ lại khi cuộn tới cuối -->
+                <div class="contact__sky" id="contactSky" aria-hidden="true"></div>
             </div>
         </section>
     </main>

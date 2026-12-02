@@ -6,7 +6,7 @@
    • Scroll reveal, parallax, thẻ nghiêng 3D, nút từ tính, con trỏ riêng
    • Nạp hệ vành đai vũ trụ (orbital.js) và nối nó với cuộn / con trỏ
    ===================================================================== */
-import { site, skills, projects, contact } from './data.js';
+import { site, skills, projects, contact, solids } from './data.js';
 import { icon } from './icons.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -20,6 +20,9 @@ const isExternal = (href) => /^https?:\/\//i.test(href);
 
 let orbit = null;
 let cursorLabel = null; // con trỏ tuỳ biến: hiện nhãn chữ (vd. "Đi tới") khi trỏ vào vật thể 3D
+// sân chơi Toán phát giá trị m cho các cảnh 3D (mặt cong) lắng nghe
+const labListeners = [];
+let labM = 0;
 
 /* ---------------------------------------------------------------------
    1. Nội dung từ data.js
@@ -518,6 +521,14 @@ function updateFocus() {
         endY = 1 - ((o.top + window.scrollY + o.height / 2 - maxScroll) / vh) * 2;
     }
     orbit.setFocus(clamp(heroY), clamp(endY));
+    // vị trí khoảng trời cho chòm sao, tính tại lúc cuộn tới cuối trang
+    const skyEl = $('#contactSky');
+    if (skyEl && orbit.setSky) {
+        const k = skyEl.getBoundingClientRect();
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+        const cy = k.top + window.scrollY + k.height / 2 - maxScroll;
+        orbit.setSky(1 - (cy / vh) * 2, (k.height / vh) * 2);
+    }
 }
 
 /* ---------------------------------------------------------------------
@@ -907,6 +918,8 @@ function initLab() {
 
         syncDecor();
         if (traceX !== null) trace(traceX);
+        labM = m;
+        labListeners.forEach((fn) => fn(m));
     };
 
     // Đồ thị trang trí trong cảnh 3D phía trên cũng đổi theo m
@@ -1009,6 +1022,203 @@ function initLab() {
     }
 
     draw();
+}
+
+/* ---------------------------------------------------------------------
+   9d. Toán học 3D: mặt cong trong sân chơi + năm khối đa diện đều
+       (math3d.js chỉ được nạp khi người xem cuộn gần tới)
+   --------------------------------------------------------------------- */
+function initSolidsUI() {
+    const tabs = $('#solidsTabs');
+    if (!tabs) return null;
+    tabs.innerHTML = solids
+        .map((s, i) => `<button type="button" role="tab" id="solidTab${i}" aria-selected="${i === 2}" tabindex="${i === 2 ? 0 : -1}" data-i="${i}">${esc(s.name)}</button>`)
+        .join('');
+    const el = {
+        name: $('#solidName'),
+        desc: $('#solidDesc'),
+        V: $('#solidV'),
+        E: $('#solidE'),
+        F: $('#solidF'),
+        euler: $('#solidEuler'),
+        dual: $('#solidDual'),
+        panel: $('#solidsInfo')
+    };
+    const shown = { V: 6, E: 12, F: 8 };
+    let raf = 0;
+    // số chạy từ giá trị cũ tới giá trị mới
+    const countTo = (target) => {
+        cancelAnimationFrame(raf);
+        const from = { ...shown };
+        const start = performance.now();
+        const dur = reduceMotion ? 1 : 650;
+        const step = (now) => {
+            const t = Math.min(1, (now - start) / dur);
+            const e = 1 - Math.pow(1 - t, 3);
+            ['V', 'E', 'F'].forEach((k) => {
+                shown[k] = Math.round(from[k] + (target[k] - from[k]) * e);
+                el[k].textContent = shown[k];
+            });
+            if (t < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+    };
+    let current = 2;
+    let view = null;
+    const show = (i, fromView = false) => {
+        current = i;
+        const s = solids[i];
+        $$('button', tabs).forEach((b, j) => {
+            b.setAttribute('aria-selected', String(j === i));
+            b.tabIndex = j === i ? 0 : -1;
+        });
+        // hàng nút cuộn ngang trên điện thoại: kéo nút đang chọn vào giữa (không cuộn cả trang)
+        const tb = $(`#solidTab${i}`);
+        if (tb && tabs.scrollWidth > tabs.clientWidth) {
+            tabs.scrollTo({ left: tb.offsetLeft - (tabs.clientWidth - tb.offsetWidth) / 2, behavior: reduceMotion ? 'auto' : 'smooth' });
+        }
+        el.panel.setAttribute('aria-labelledby', `solidTab${i}`);
+        el.name.textContent = s.name;
+        el.desc.textContent = `${s.F} mặt là ${s.face} · mỗi đỉnh chung ${s.k} mặt`;
+        el.euler.innerHTML = `${s.V} − ${s.E} + ${s.F} = <b>${s.V - s.E + s.F}</b>`;
+        el.dual.textContent = `Khối đối ngẫu: ${s.dual}`;
+        countTo(s);
+        if (view && !fromView) view.select(i);
+    };
+    tabs.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-i]');
+        if (b) show(Number(b.dataset.i));
+    });
+    tabs.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const i = (current + d + solids.length) % solids.length;
+        show(i);
+        $(`#solidTab${i}`)?.focus();
+    });
+    show(2);
+    return {
+        attach(v) {
+            view = v;
+            v.select(current);
+        },
+        onViewSelect: (i) => show(i, true)
+    };
+}
+
+function initMath3D() {
+    const lab = $('#lab');
+    const solidsBox = $('#solids');
+    const solidsUI = initSolidsUI();
+    if (!lab && !solidsBox) return;
+    if (!webglAvailable()) {
+        // biết ngay từ đầu: gỡ chỗ giữ cho nút 2D/3D (lúc này trang chưa cuộn, không gây nhảy)
+        solidsBox?.classList.add('no-3d');
+        $('.lab__views')?.setAttribute('hidden', '');
+        return;
+    }
+    const small = Math.min(window.innerWidth, window.innerHeight) < 700;
+    const lowPower = !finePointer || small || (navigator.hardwareConcurrency || 8) <= 4;
+    let loaded = false;
+
+    const load = async () => {
+        let mod;
+        try {
+            mod = await import('./math3d.js');
+        } catch (err) {
+            console.warn('Không nạp được cảnh Toán 3D.', err);
+            solidsBox?.classList.add('no-3d');
+            return;
+        }
+        const views = [];
+
+        // Mặt cong trong sân chơi Toán
+        const surfCanvas = $('#surfaceCanvas');
+        const stage = $('#labStage');
+        if (surfCanvas && stage) {
+            try {
+                const surface = mod.createSurfaceView(surfCanvas, { theme: currentTheme(), reducedMotion: reduceMotion, lowPower });
+                views.push(surface);
+                surface.setM(labM);
+                labListeners.push((m) => surface.setM(m));
+                const tablist = $('.lab__views');
+                const legend = $('#labLegend');
+                const readout = $('#labTrace');
+                let visible = false;
+                const setView = (v) => {
+                    stage.dataset.view = v;
+                    $$('button', tablist).forEach((b) => {
+                        const on = b.dataset.view === v;
+                        b.setAttribute('aria-selected', String(on));
+                        b.tabIndex = on ? 0 : -1;
+                    });
+                    legend.classList.toggle('is-off', v !== '3d');
+                    readout.classList.toggle('is-off', v === '3d');
+                    $('#lab3d').setAttribute('aria-hidden', String(v !== '3d'));
+                    surface.setActive(visible && v === '3d');
+                };
+                tablist.removeAttribute('data-pending');
+                tablist.addEventListener('click', (e) => {
+                    const b = e.target.closest('button[data-view]');
+                    if (b) setView(b.dataset.view);
+                });
+                tablist.addEventListener('keydown', (e) => {
+                    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+                    e.preventDefault();
+                    const next = stage.dataset.view === '3d' ? '2d' : '3d';
+                    setView(next);
+                    $(`#tab${next}`)?.focus();
+                });
+                new IntersectionObserver((entries) =>
+                    entries.forEach((en) => {
+                        visible = en.isIntersecting;
+                        surface.setActive(visible && stage.dataset.view === '3d');
+                    })
+                ).observe(stage);
+                setView('3d');
+            } catch (err) {
+                console.warn('Mặt cong 3D không chạy được, giữ đồ thị 2D.', err);
+            }
+        }
+
+        // Năm khối đa diện đều
+        const solidsCanvas = $('#solidsCanvas');
+        if (solidsCanvas && solidsUI) {
+            try {
+                const sv = mod.createSolidsView(solidsCanvas, {
+                    theme: currentTheme(),
+                    reducedMotion: reduceMotion,
+                    lowPower,
+                    onSelect: (i) => solidsUI.onViewSelect(i)
+                });
+                views.push(sv);
+                solidsUI.attach(sv);
+                new IntersectionObserver((entries) => entries.forEach((en) => sv.setActive(en.isIntersecting))).observe(solidsCanvas);
+            } catch (err) {
+                console.warn('Khối đa diện 3D không chạy được.', err);
+                solidsBox?.classList.add('no-3d');
+            }
+        }
+
+        // Giao diện sáng / tối
+        new MutationObserver(() => views.forEach((v) => v.setTheme(currentTheme()))).observe(root, {
+            attributes: true,
+            attributeFilter: ['data-theme']
+        });
+    };
+
+    // Nạp sớm khi còn cách khoảng ~1 màn hình để lúc cuộn tới đã sẵn sàng
+    const io = new IntersectionObserver(
+        (entries) => {
+            if (loaded || !entries.some((e) => e.isIntersecting)) return;
+            loaded = true;
+            io.disconnect();
+            load();
+        },
+        { rootMargin: '900px 0px' }
+    );
+    [lab, solidsBox].forEach((el) => el && io.observe(el));
 }
 
 /* ---------------------------------------------------------------------
@@ -1137,6 +1347,7 @@ renderSkills();
 renderProjects();
 renderContact();
 initLab();
+initMath3D();
 splitLines();
 prepScramble();
 

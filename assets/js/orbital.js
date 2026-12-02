@@ -22,6 +22,9 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 
 /* ---------- Bảng màu theo giao diện ---------- */
 const THEMES = {
@@ -232,6 +235,57 @@ function buildEnvScene(theme) {
     panel(22, 4, 0xffffff, p.envFill * 0.5, [0, -11, 0]); // ánh sáng dội từ dưới
     if (theme === 'light') panel(26, 26, 0xf6f1e8, 1.1, [0, 0, 18]);
     return s;
+}
+
+/* Môi trường phản chiếu "studio tối" dùng chung cho các cảnh 3D khác (math3d.js) */
+export function createStudioEnvironment(renderer, theme = 'dark') {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = buildEnvScene(theme);
+    const rt = pmrem.fromScene(envScene, 0.035);
+    envScene.traverse((o) => {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) o.material.dispose();
+    });
+    pmrem.dispose();
+    return rt;
+}
+
+/* Chòm sao chữ ký "NHN": các sao đặt dọc nét chữ (toạ độ trong hộp cao 1),
+   nối nhau theo nét. Trả về sao [x, y, làSaoLớn] và các cặp chỉ số để vẽ đường nối. */
+function buildConstellation(rand) {
+    const N = [[[0, 0], [0, 1], [0.62, 0], [0.62, 1]]];
+    const H = [[[0, 0], [0, 1]], [[0, 0.5], [0.62, 0.5]], [[0.62, 0], [0.62, 1]]];
+    const letters = [[N, 0], [H, 1.0], [N, 2.0]];
+    const stars = [];
+    const segs = [];
+    const indexOf = (x, y, big) => {
+        const found = stars.findIndex((s) => Math.hypot(s[0] - x, s[1] - y) < 0.04);
+        if (found >= 0) {
+            if (big) stars[found][2] = true;
+            return found;
+        }
+        stars.push([x, y, big]);
+        return stars.length - 1;
+    };
+    letters.forEach(([strokes, ox]) =>
+        strokes.forEach((poly) => {
+            let prev = null;
+            for (let i = 0; i < poly.length - 1; i++) {
+                const [x0, y0] = poly[i];
+                const [x1, y1] = poly[i + 1];
+                const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 0.22));
+                for (let k = i === 0 ? 0 : 1; k <= n; k++) {
+                    const t = k / n;
+                    const corner = k === 0 || k === n;
+                    const j = corner ? 0 : 0.03; // sao giữa nét lệch nhẹ cho tự nhiên
+                    const idx = indexOf(ox + x0 + (x1 - x0) * t + (rand() - 0.5) * j, y0 + (y1 - y0) * t + (rand() - 0.5) * j, corner);
+                    if (prev !== null && prev !== idx) segs.push([prev, idx]);
+                    prev = idx;
+                }
+            }
+        })
+    );
+    return { stars, segs, width: 2.62 };
 }
 
 /* =====================================================================
@@ -572,6 +626,87 @@ export function createOrbital(canvas, options = {}) {
     const dust = new THREE.Points(dustGeo, dustMat);
     scene.add(dust);
 
+    // Chòm sao "NHN": trôi như bụi, tụ lại thành chữ ký khi tới phần Liên hệ (gắn với camera)
+    const cons = buildConstellation(rand);
+    const consN = cons.stars.length;
+    const cStart = new Float32Array(consN * 3);
+    const cTarget = new Float32Array(consN * 3);
+    const cSize = new Float32Array(consN);
+    const cPhase = new Float32Array(consN);
+    cons.stars.forEach(([x, y, big], i) => {
+        cTarget.set([x - cons.width / 2, y - 0.5, 0], i * 3);
+        cStart.set([(rand() - 0.5) * 5.4, (rand() - 0.5) * 3.6, (rand() - 0.5) * 1.5], i * 3);
+        cSize[i] = big ? 2.1 : 1.2 + rand() * 0.5;
+        cPhase[i] = rand();
+    });
+    const consGeo = new THREE.BufferGeometry();
+    consGeo.setAttribute('position', new THREE.BufferAttribute(cTarget, 3));
+    consGeo.setAttribute('aStart', new THREE.BufferAttribute(cStart, 3));
+    consGeo.setAttribute('aTarget', new THREE.BufferAttribute(cTarget.slice(), 3));
+    consGeo.setAttribute('aSize', new THREE.BufferAttribute(cSize, 1));
+    consGeo.setAttribute('aPhase', new THREE.BufferAttribute(cPhase, 1));
+    const consMat = new THREE.ShaderMaterial({
+        uniforms: {
+            uForm: { value: 0 },
+            uTime: { value: 0 },
+            uPR: { value: pixelRatio },
+            uColor: { value: new THREE.Color(0xf3dcaa) },
+            uOpacity: { value: 1 }
+        },
+        vertexShader: /* glsl */ `
+            uniform float uForm; uniform float uTime; uniform float uPR;
+            attribute vec3 aStart; attribute vec3 aTarget; attribute float aSize; attribute float aPhase;
+            varying float vA;
+            void main() {
+                float f = clamp(uForm * 1.35 - aPhase * 0.35, 0.0, 1.0);
+                f = f * f * (3.0 - 2.0 * f);
+                vec3 p = mix(aStart, aTarget, f);
+                p.y += sin(uTime * 0.35 + aPhase * 6.2831) * 0.03 * (1.0 - f);
+                vec4 mv = modelViewMatrix * vec4(p, 1.0);
+                gl_Position = projectionMatrix * mv;
+                gl_PointSize = aSize * uPR * (2.2 + 2.6 * f);
+                vA = (0.3 + 0.7 * f) * (0.72 + 0.28 * sin(uTime * (1.1 + aPhase) + aPhase * 30.0));
+            }`,
+        fragmentShader: /* glsl */ `
+            uniform vec3 uColor; uniform float uOpacity;
+            varying float vA;
+            void main() {
+                float d = length(gl_PointCoord - 0.5);
+                float a = smoothstep(0.5, 0.0, d);
+                a = a * a * 0.9 + smoothstep(0.16, 0.0, d) * 1.2;
+                gl_FragColor = vec4(uColor, a * vA * uOpacity);
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+            }`,
+        transparent: true,
+        depthWrite: false,
+        depthTest: false,
+        blending: THREE.AdditiveBlending
+    });
+    const consPoints = new THREE.Points(consGeo, consMat);
+    consPoints.frustumCulled = false;
+    const linePos = new Float32Array(cons.segs.length * 6);
+    cons.segs.forEach(([a, b], k) => {
+        linePos.set(cTarget.subarray(a * 3, a * 3 + 3), k * 6);
+        linePos.set(cTarget.subarray(b * 3, b * 3 + 3), k * 6 + 3);
+    });
+    const consLineGeo = new LineSegmentsGeometry();
+    consLineGeo.setPositions(linePos);
+    // nét nối dày ~1,6px (đường WebGL thường chỉ 1px, quá mờ)
+    const consLines = new LineSegments2(
+        consLineGeo,
+        new LineMaterial({ color: 0xd6b97c, linewidth: 1.6, transparent: true, opacity: 0, depthWrite: false, depthTest: false })
+    );
+    consLines.frustumCulled = false;
+    const consGroup = new THREE.Group();
+    consGroup.add(consLines, consPoints);
+    consGroup.renderOrder = 6;
+    consLines.renderOrder = 6;
+    consPoints.renderOrder = 7;
+    const CONS_D = 12;
+    consGroup.position.z = -CONS_D;
+    camera.add(consGroup);
+
     // Khối hình học toán học trôi phía sau (chỉ vẽ cạnh)
     const solidDefs = [
         [new THREE.IcosahedronGeometry(0.95), [-8.2, 3.6, -9], 0.9],
@@ -649,6 +784,10 @@ export function createOrbital(canvas, options = {}) {
         dustMat.uniforms.uB.value.set(p.dustB);
         dustMat.uniforms.uOpacity.value = p.dustOpacity;
         dustMat.blending = themeName === 'light' ? THREE.NormalBlending : THREE.AdditiveBlending;
+        consMat.uniforms.uColor.value.set(themeName === 'light' ? 0x7d5f29 : 0xf3dcaa);
+        consMat.blending = themeName === 'light' ? THREE.NormalBlending : THREE.AdditiveBlending;
+        consMat.needsUpdate = true;
+        consLines.material.color.set(themeName === 'light' ? 0x8a6a2e : 0xd6b97c);
         dustMat.needsUpdate = true;
 
         solidMat.color.set(p.solids);
@@ -664,6 +803,18 @@ export function createOrbital(canvas, options = {}) {
 
     /* ---- Kích thước ---- */
     let viewDist = 12;
+    // vùng "bầu trời" ở cuối trang (toạ độ −1…1 theo chiều dọc màn hình), do main.js đo từ bố cục
+    const sky = { y: -0.35, h: 0.55 };
+    function placeConstellation() {
+        const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        const viewH = 2 * CONS_D * tanHalf;
+        const viewW = viewH * camera.aspect;
+        const narrowView = camera.aspect < 0.9;
+        const byWidth = (viewW * (narrowView ? 0.8 : 0.42)) / cons.width;
+        const byHeight = ((sky.h * viewH) / 2) * 0.78; // chữ cao 1 đơn vị
+        consGroup.scale.setScalar(Math.min(byWidth, byHeight));
+        consGroup.position.y = (sky.y * viewH) / 2;
+    }
     function resize(force) {
         const w = Math.max(1, canvas.clientWidth || window.innerWidth);
         const h = Math.max(1, canvas.clientHeight || window.innerHeight);
@@ -685,6 +836,9 @@ export function createOrbital(canvas, options = {}) {
         camera.updateProjectionMatrix();
         const nh = 2 * 60 * tanHalf * 1.25;
         nebula.scale.set(nh * Math.max(camera.aspect, 1), nh, 1);
+        placeConstellation();
+        consMat.uniforms.uPR.value = pr;
+        consLines.material.resolution.set(w, h);
         dustMat.uniforms.uPR.value = pr;
         if (composer) {
             composer.setPixelRatio(pr);
@@ -695,7 +849,7 @@ export function createOrbital(canvas, options = {}) {
 
     /* ---- Trạng thái tương tác ---- */
     const target = { stage: 0, px: 0, py: 0, focusY: 0, focusEndY: 0 };
-    const cur = { x: 0, y: 0, rx: STAGES[0].rx, rz: 0, s: 1, dim: 0, px: 0, py: 0 };
+    const cur = { x: 0, y: 0, rx: STAGES[0].rx, rz: 0, s: 1, dim: 0, px: 0, py: 0, form: 0 };
     let lastDim = -1;
     let snapNext = true; // khung đầu tiên: đặt thẳng vào vị trí, không trượt
 
@@ -791,6 +945,16 @@ export function createOrbital(canvas, options = {}) {
         dustMat.uniforms.uTime.value = time;
         dust.rotation.y = time * 0.006 + target.stage * 0.08;
         dust.rotation.x = target.stage * 0.025;
+
+        // Chòm sao "NHN" tụ lại ở phần Liên hệ
+        const lastStage = STAGES.length - 1;
+        const fe = Math.min(1, Math.max(0, (target.stage - (lastStage - 0.55)) / 0.45));
+        const formTarget = fe * fe * (3 - 2 * fe);
+        cur.form = snap ? formTarget : dampTo(cur.form, formTarget, 1.7, dt);
+        consMat.uniforms.uForm.value = cur.form;
+        consMat.uniforms.uTime.value = time;
+        const lf = Math.min(1, Math.max(0, (cur.form - 0.72) / 0.28));
+        consLines.material.opacity = lf * (themeName === 'light' ? 0.7 : 0.62);
 
         // Khối hình học: thị sai theo chiều sâu khi cuộn
         solids.forEach((s) => {
@@ -945,6 +1109,12 @@ export function createOrbital(canvas, options = {}) {
         setPointer(x, y) {
             target.px = x;
             target.py = y;
+        },
+        setSky(ndcY, ndcH) {
+            sky.y = ndcY;
+            sky.h = ndcH;
+            placeConstellation();
+            requestRender();
         },
         setFocus(ndcY, endNdcY = 0) {
             target.focusY = ndcY;
