@@ -677,7 +677,7 @@ export function createOrbital(canvas, options = {}) {
     const DPR = window.devicePixelRatio || 1;
     const PR_MAX = Math.min(DPR, low ? 2.2 : 2.5);
     const PX_BUDGET = low ? 3.2e6 : 8.4e6;
-    let prScale = 1;
+    let prScale = 0.8; // bắt đầu vừa sức, máy mạnh sẽ tự nâng lên tới tối đa sau vài giây
     let noBloom = false;
     let pixelRatio = Math.min(DPR, PR_MAX);
     let width = 0, height = 0;
@@ -1162,7 +1162,7 @@ export function createOrbital(canvas, options = {}) {
     let composer = null, bloomPass = null;
     function ensureComposer() {
         if (composer) return;
-        const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: low ? 2 : 4 });
+        const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: low || DPR >= 1.5 ? 2 : 4 });
         composer = new EffectComposer(renderer, rt);
         composer.addPass(new RenderPass(scene, camera));
         bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.62, 0.55, 0.8);
@@ -1290,6 +1290,7 @@ export function createOrbital(canvas, options = {}) {
         if (composer) {
             composer.setPixelRatio(pr);
             composer.setSize(w, h);
+            bloomPass.setSize(Math.round((w * pr) / 2), Math.round((h * pr) / 2));
         }
         requestRender();
     }
@@ -1316,7 +1317,9 @@ export function createOrbital(canvas, options = {}) {
     let time = (Date.now() / 1000) % 3600;
     let last = performance.now();
     let running = false, rafId = 0, needsRender = true;
-    const drs = { acc: 0, n: 0, skip: 40, checks: 0 };
+    const drs = { acc: 0, n: 0, skip: 40, checks: 0, lockUntil: 0 };
+    // cảnh là nền mờ phía sau nội dung (giữa trang): vẽ 30 hình/giây là đủ mượt, nhường GPU cho trang
+    let lastDraw = 0;
 
     let hovered = null; // id điểm sáng đang được trỏ
     let timeScale = 1;
@@ -1498,8 +1501,16 @@ export function createOrbital(canvas, options = {}) {
         else renderer.render(scene, camera);
     }
 
+    let throttled = false;
     function frame(now) {
         rafId = 0;
+        // Giữa trang (cảnh đã mờ làm nền) và không có tương tác: 30 hình/giây
+        throttled = !opts.reducedMotion && target.stage > 0.85 && target.stage < STAGES.length - 1.6 && !hovered && boost <= 0;
+        if (throttled && now - lastDraw < 30) {
+            if (running) rafId = requestAnimationFrame(frame);
+            return;
+        }
+        lastDraw = now;
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         update(dt);
@@ -1512,11 +1523,12 @@ export function createOrbital(canvas, options = {}) {
             else {
                 drs.acc += dt;
                 drs.n++;
-                if (drs.n >= 90) {
+                if (drs.n >= 60) {
                     const avg = drs.acc / drs.n;
                     drs.acc = drs.n = 0;
                     drs.checks++;
-                    if (avg > 0.024) {
+                    if (avg > 0.024 * (throttled ? 2 : 1)) {
+                        drs.lockUntil = now + 25000;
                         if (low && bloomEnabled) {
                             // điện thoại chậm: bỏ bloom trước, giữ độ nét
                             noBloom = true;
@@ -1528,7 +1540,7 @@ export function createOrbital(canvas, options = {}) {
                             noBloom = true;
                             bloomEnabled = false;
                         }
-                    } else if (avg < 0.0175 && prScale < 1 && drs.checks > 2) {
+                    } else if (avg < 0.0175 * (throttled ? 2 : 1) && prScale < 1 && drs.checks > 1 && now > drs.lockUntil) {
                         prScale = Math.min(1, prScale + 0.1);
                         resize(true);
                     }

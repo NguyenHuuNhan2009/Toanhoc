@@ -1615,6 +1615,10 @@ initLab();
 initMath3D();
 initClockHud();
 initNameFx();
+// tạm dừng hoạt cảnh CSS của phần mở đầu khi không còn trên màn hình
+if ('IntersectionObserver' in window && $('#top')) {
+    new IntersectionObserver((en) => root.classList.toggle('hero-off', !en[0].isIntersecting)).observe($('#top'));
+}
 initMotion();
 initTouchFocus();
 initTouchPress();
