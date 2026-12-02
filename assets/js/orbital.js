@@ -675,10 +675,13 @@ export function createOrbital(canvas, options = {}) {
 
     // Độ phân giải động: máy mạnh vẽ tới ~4K (8,3 triệu điểm ảnh), máy yếu tự hạ để luôn mượt
     const DPR = window.devicePixelRatio || 1;
-    const PR_MAX = Math.min(DPR, low ? 2.2 : 2.5);
-    const PX_BUDGET = low ? 3.2e6 : 8.4e6;
+    // điện thoại: mật độ điểm ảnh tối đa 1,75 (mắt khó phân biệt hơn nữa ở màn hình nhỏ), ~2 triệu điểm ảnh
+    const PR_MAX = Math.min(DPR, low ? 1.75 : 2.5);
+    const PX_BUDGET = low ? 2.1e6 : 8.4e6;
+    // bloom trên điện thoại chỉ khi máy mạnh (≥ 8 nhân và ≥ 6 GB RAM); máy khác dùng quầng sáng sẵn có
+    const strongPhone = (navigator.hardwareConcurrency || 4) >= 8 && (navigator.deviceMemory || 4) >= 6;
     let prScale = 0.8; // bắt đầu vừa sức, máy mạnh sẽ tự nâng lên tới tối đa sau vài giây
-    let noBloom = false;
+    let noBloom = low && !strongPhone;
     let pixelRatio = Math.min(DPR, PR_MAX);
     let width = 0, height = 0;
 
@@ -1005,7 +1008,7 @@ export function createOrbital(canvas, options = {}) {
     camera.add(nebula);
 
     // Bầu trời sao: màu theo nhiệt độ, dày đặc dọc mặt phẳng Ngân Hà (nghiêng chéo khung nhìn)
-    const starCount = low ? 2000 : 4200;
+    const starCount = low ? 1600 : 4200;
     const galN = new THREE.Vector3(-0.52, 0.85, 0.08).normalize();
     const galU = new THREE.Vector3(0.85, 0.52, 0).normalize();
     const galV = new THREE.Vector3().crossVectors(galN, galU).normalize();
