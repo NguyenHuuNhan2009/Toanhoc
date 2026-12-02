@@ -12,6 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600;700&amp;family=Orbitron:wght@600;700;800&amp;display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
+<script>
+  (function () { try { if (new URLSearchParams(location.search).has('embed') || window.self !== window.top) document.documentElement.classList.add('embed'); } catch (e) { document.documentElement.classList.add('embed'); } })();
+</script>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
 /* Bố cục: khung 3D bên trái (8/12), bảng điều khiển bên phải (4/12); điện thoại xếp dọc. Nền Cyber Midnight giống trang chính. */
@@ -96,6 +99,11 @@ details>summary::-webkit-details-marker{display:none}
 .prose p{margin:.5em 0}
 .prose{max-width:75ch}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Chế độ nhúng trong trang chính: bỏ phần thừa và mọi kích thước theo vh (tránh khung tự phình) */
+.embed body{min-height:0;background-attachment:scroll}
+.embed .wrap{padding-block:6px 12px}
+.embed .stage{max-height:680px}
+.embed .back-link,.embed .site-footer{display:none}
 </style>
 </head>
 <body>
@@ -103,7 +111,7 @@ details>summary::-webkit-details-marker{display:none}
   <!-- ĐẦU TRANG -->
   <header class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <div class="min-w-0">
-      <a href="../" class="btn mb-2" aria-label="Về trang chính">← Trang chính</a>
+      <a href="../" class="btn mb-2 back-link" aria-label="Về trang chính">← Trang chính</a>
       <p class="eyebrow mb-1">Cyber-Math 3D · Câu 2</p>
       <h1>Hàm trị tuyệt đối nghịch biến trên <span data-tex="(1;2)"></span></h1>
     </div>
@@ -269,7 +277,7 @@ details>summary::-webkit-details-marker{display:none}
       <source src="cau2-video.mp4" type="video/mp4" />
       Trình duyệt không phát được video. Tải tại <a href="cau2-video.mp4">cau2-video.mp4</a>.
     </video>
-    <p class="muted text-sm mt-2">Bản dọc 9:16 cho điện thoại: <a href="cau2-video-doc.mp4" style="color:var(--neon)">cau2-video-doc.mp4</a></p>
+    <p class="muted text-sm mt-2">Bản dọc 9:16 cho điện thoại: <a href="cau2-video-doc.mp4" target="_blank" rel="noopener" style="color:var(--neon)">cau2-video-doc.mp4</a></p>
   </section>
 
   <!-- KIỂM TRA -->
@@ -279,7 +287,7 @@ details>summary::-webkit-details-marker{display:none}
     <div id="quizBody" class="grid gap-4 md:grid-cols-2"></div>
   </section>
 
-  <footer class="muted text-sm mt-6 text-center">Hữu Nhân · Cyber-Math 3D · <a href="../" style="color:var(--neon)">Về trang chính</a></footer>
+  <footer class="muted text-sm mt-6 text-center site-footer">Hữu Nhân · Cyber-Math 3D · <a href="../" style="color:var(--neon)">Về trang chính</a></footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
@@ -934,6 +942,19 @@ setStep(1);
 setM(0, { keepView: true });
 if (renderer) { Object.assign(orbit, VIEWS.std()); setView('std'); }
 window.addEventListener('resize', drawPlot);
+if (document.documentElement.classList.contains('embed') && window.parent !== window) {
+  const wrap = document.querySelector('.wrap');
+  let lastH = 0;
+  const report = () => {
+    const h = Math.ceil(wrap.getBoundingClientRect().height);
+    if (Math.abs(h - lastH) < 2) return;
+    lastH = h;
+    try { window.parent.postMessage({ type: 'cau2:height', h }, location.origin === 'null' ? '*' : location.origin); } catch (e) { /* bỏ qua */ }
+  };
+  new ResizeObserver(report).observe(wrap);
+  window.addEventListener('load', report);
+  report();
+}
 })();
 </script>
 </body>

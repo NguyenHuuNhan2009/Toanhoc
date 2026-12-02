@@ -1145,7 +1145,7 @@ body.theme-red .math-btn-active {
                         <p class="text-[11px] leading-relaxed text-slate-300 mb-3">
                             Mặt cong <span class="font-mono-tech text-cyan-300">g(x, m)</span>, gập trị tuyệt đối, cửa sổ tăng [m; m+3], quét đủ 44 giá trị m và mẹo <span class="font-mono-tech text-emerald-300">Casio 30 giây</span>.
                         </p>
-                        <a href="cau2/" class="cyber-btn py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-600 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(0,240,255,0.4)]">
+                        <a href="#/toan-hoc/cau2" class="cyber-btn py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-600 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(0,240,255,0.4)]">
                             <i class="fa-solid fa-cube" aria-hidden="true"></i>
                             <span>Mở mô phỏng Câu 2</span>
                         </a>
@@ -1323,7 +1323,7 @@ body.theme-red .math-btn-active {
                                 ĐGNL · ĐGTD
                             </span>
                         </div>
-                        <p class="text-[10.5px] sm:text-xs text-slate-400 truncate">
+                        <p id="mathSubtitle" class="text-[10.5px] sm:text-xs text-slate-400 truncate">
                             Mô phỏng <span class="text-cyan-300 font-mono-tech">f(x) = |x⁴ − 4x² + m|</span> trên <span class="text-amber-300 font-mono-tech">[−2; 1]</span> · Mẹo <span class="text-emerald-300 font-mono-tech">m = 100</span>
                         </p>
                     </div>
@@ -1344,6 +1344,9 @@ body.theme-red .math-btn-active {
                         <button id="tab-quiz" type="button" role="tab" aria-selected="false" class="math-btn px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap text-slate-300">
                             <i class="fa-solid fa-bolt text-[11px]" aria-hidden="true"></i> Trắc nghiệm
                         </button>
+                        <button id="tab-cau2" type="button" role="tab" aria-selected="false" class="math-btn px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap text-slate-300">
+                            <i class="fa-solid fa-layer-group text-[11px]" aria-hidden="true"></i> Câu 2 · |g(x)|
+                        </button>
                     </nav>
 
                     <div class="h-5 w-px bg-white/10 mx-0.5 hidden sm:block"></div>
@@ -1361,7 +1364,7 @@ body.theme-red .math-btn-active {
         </header>
 
         <!-- Nội dung mô phỏng Toán học 3D & 2D -->
-<div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+<div id="mathGrid" class="max-w-7xl mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
     <!-- Left Visual Stage (7-8 cols) -->
     <section class="lg:col-span-8 flex flex-col gap-4">
       <!-- VIEW 1: 2D Interactive Simulation -->
@@ -1693,6 +1696,20 @@ body.theme-red .math-btn-active {
       </div>
     </aside>
   </div>
+        <!-- VIEW 5: Câu 2 — |g(x)| nghịch biến trên (1;2), chạy ngay trong trang -->
+        <div id="view-cau2" class="hidden max-w-7xl mx-auto px-3 sm:px-5 py-4">
+            <div class="math-panel rounded-2xl p-2 sm:p-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-2">
+                    <p class="text-xs font-bold text-neoncyan font-mono-tech">CÂU 2 · f(x) = |g(x)| nghịch biến trên (1; 2) · m ∈ [−20; 23]</p>
+                    <a href="cau2/" target="_blank" rel="noopener" class="cyber-btn glass-bar h-8 px-3 rounded-full text-xs font-bold text-cyan-200 border border-cyan-400/35 flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-up-right-from-square text-neoncyan" aria-hidden="true"></i><span>Mở toàn màn hình</span>
+                    </a>
+                </div>
+                <div id="cau2Loading" class="text-xs text-slate-400 px-1 py-6 text-center">Đang tải mô phỏng Câu 2…</div>
+                <iframe id="cau2Frame" title="Mô phỏng 3D Câu 2: |g(x)| nghịch biến trên (1;2)" loading="lazy"
+                        allow="fullscreen" style="display:block;width:100%;height:1200px;border:0;border-radius:14px;background:#020612"></iframe>
+            </div>
+        </div>
     </section>
 
 
@@ -6913,7 +6930,20 @@ function initCyberMathEngine() {
     updateDailyBadge();
 
     // ===================== CHUYỂN CHẾ ĐỘ & SỰ KIỆN =====================
-    const TABS = ['2d', '3d', 'casio', 'quiz'];
+    const TABS = ['2d', '3d', 'casio', 'quiz', 'cau2'];
+    const cau2Frame = $('cau2Frame');
+    function loadCau2() {
+        if (cau2Frame && !cau2Frame.getAttribute('src')) cau2Frame.setAttribute('src', 'cau2/?embed=1');
+    }
+    if (cau2Frame) {
+        cau2Frame.addEventListener('load', () => { const l = $('cau2Loading'); if (l) l.classList.add('hidden'); });
+        // trang Câu 2 báo chiều cao nội dung để khung tự co giãn (không bị hai thanh cuộn)
+        window.addEventListener('message', (e) => {
+            if (e.origin !== window.location.origin || !e.data || e.data.type !== 'cau2:height') return;
+            const h = Math.max(600, Math.min(20000, Math.ceil(Number(e.data.h) || 0)));
+            if (h) cau2Frame.style.height = h + 'px';
+        });
+    }
     function switchTab(tab, { updateHash = true } = {}) {
         state.activeTab = tab;
         TABS.forEach((t) => {
@@ -6922,6 +6952,22 @@ function initCyberMathEngine() {
             tb.classList.toggle('math-btn-active', t === tab);
             tb.setAttribute('aria-selected', String(t === tab));
         });
+        const grid = $('mathGrid');
+        if (grid) grid.classList.toggle('hidden', tab === 'cau2');
+        // dòng mô tả dưới tiêu đề theo bài đang mở
+        const sub = $('mathSubtitle');
+        if (sub) {
+            if (!sub.dataset.orig) sub.dataset.orig = sub.innerHTML;
+            sub.innerHTML = tab === 'cau2'
+                ? 'Câu 2 · <span class="text-cyan-300 font-mono-tech">f(x) = |g(x)|</span> nghịch biến trên <span class="text-amber-300 font-mono-tech">(1; 2)</span> · Mẹo Casio 30 giây'
+                : sub.dataset.orig;
+        }
+        // cuộn thanh tab để tab đang chọn luôn nhìn thấy (điện thoại)
+        const activeBtn = $(`tab-${tab}`), scroller = activeBtn && activeBtn.closest('.overflow-x-auto');
+        if (scroller) {
+            const left = activeBtn.offsetLeft - scroller.offsetLeft - 12;
+            scroller.scrollTo({ left: Math.max(0, left), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        }
         if (updateHash && /^#\/toan-hoc/i.test(window.location.hash)) {
             const target = `#/toan-hoc/${tab}`;
             if (window.location.hash !== target) history.replaceState(null, '', target);
@@ -6943,6 +6989,8 @@ function initCyberMathEngine() {
         } else if (tab === 'quiz') {
             renderDaily();
             renderQuiz();
+        } else if (tab === 'cau2') {
+            loadCau2();
         }
     }
     TABS.forEach((t) => $(`tab-${t}`).addEventListener('click', () => switchTab(t)));
