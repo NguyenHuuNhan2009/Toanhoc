@@ -135,18 +135,41 @@ function syncThemeUI() {
 
 function initTheme() {
     syncThemeUI();
-    $('#themeToggle')?.addEventListener('click', () => {
+    const btn = $('#themeToggle');
+    btn?.addEventListener('click', (e) => {
         const next = currentTheme() === 'dark' ? 'light' : 'dark';
-        root.classList.add('theme-anim');
-        root.setAttribute('data-theme', next);
-        try {
-            localStorage.setItem('nhn-theme', next);
-        } catch (e) {
-            /* trình duyệt chặn lưu trữ: vẫn đổi giao diện cho phiên này */
+        const apply = () => {
+            root.setAttribute('data-theme', next);
+            try {
+                localStorage.setItem('nhn-theme', next);
+            } catch (err) {
+                /* trình duyệt chặn lưu trữ: vẫn đổi giao diện cho phiên này */
+            }
+            syncThemeUI();
+            orbit?.setTheme(next);
+        };
+
+        // Trình duyệt không hỗ trợ View Transitions (hoặc giảm chuyển động): chuyển màu mềm
+        if (!document.startViewTransition || reduceMotion) {
+            root.classList.add('theme-anim');
+            apply();
+            window.setTimeout(() => root.classList.remove('theme-anim'), 700);
+            return;
         }
-        syncThemeUI();
-        orbit?.setTheme(next);
-        window.setTimeout(() => root.classList.remove('theme-anim'), 700);
+        // Tâm vòng tròn: điểm bấm (bàn phím → giữa nút)
+        const r = btn.getBoundingClientRect();
+        const x = e.clientX || r.left + r.width / 2;
+        const y = e.clientY || r.top + r.height / 2;
+        const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+        const vt = document.startViewTransition(apply);
+        vt.ready
+            .then(() => {
+                root.animate(
+                    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+                    { duration: 800, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' }
+                );
+            })
+            .catch(() => {});
     });
 }
 
@@ -155,7 +178,7 @@ function initTheme() {
    --------------------------------------------------------------------- */
 function initNav() {
     const nav = $('#nav');
-    const links = $$('[data-nav]');
+    const links = $$('[data-nav], [data-rail]');
     let lastY = window.scrollY;
 
     const onScroll = () => {
@@ -182,7 +205,7 @@ function initNav() {
         (entries) => {
             entries.forEach((e) => {
                 if (!e.isIntersecting) return;
-                links.forEach((a) => a.setAttribute('aria-current', String(a.dataset.nav === e.target.id)));
+                links.forEach((a) => a.setAttribute('aria-current', String((a.dataset.nav || a.dataset.rail) === e.target.id)));
             });
         },
         { rootMargin: '-45% 0px -50% 0px' }
@@ -242,6 +265,7 @@ function initReveal() {
             entries.forEach((e) => {
                 if (!e.isIntersecting) return;
                 e.target.classList.add('is-in');
+                $$('[data-scramble]', e.target).forEach((el) => runScramble(el));
                 io.unobserve(e.target);
             });
         },
@@ -393,6 +417,15 @@ function measureAnchors() {
 /* Giữ yên khung hình trong phần lớn mỗi khu vực, chỉ chuyển cảnh ở gần ranh giới
    (hệ quỹ đạo không trôi ngang qua chữ khi đang đọc) */
 const HOLD = 0.5;
+/* Vị trí cuộn liên tục theo khu vực (0 = Hero … 5 = Liên hệ), dùng cho thanh tiến trình */
+function rawStage(y) {
+    for (let i = 0; i < anchors.length - 1; i++) {
+        const a = anchors[i], b = anchors[i + 1];
+        if (y < b) return i + Math.max(0, Math.min(1, (y - a) / Math.max(1, b - a)));
+    }
+    return anchors.length - 1;
+}
+
 function stageFromScroll(y) {
     for (let i = 0; i < anchors.length - 1; i++) {
         const a = anchors[i], b = anchors[i + 1];
@@ -409,6 +442,8 @@ function stageFromScroll(y) {
 
 function initScrollScene() {
     const layers = $$('[data-parallax]').map((el) => ({ el, speed: parseFloat(el.dataset.parallax) || 0, host: el.parentElement }));
+    const railFill = $('#railFill');
+    const railDots = $$('.rail__dot');
     let ticking = false;
 
     const update = () => {
@@ -424,6 +459,11 @@ function initScrollScene() {
             });
         }
         orbit?.setStage(stageFromScroll(window.scrollY));
+        if (railFill) {
+            const rs = rawStage(window.scrollY);
+            railFill.style.transform = `scaleY(${(rs / (SECTION_IDS.length - 1)).toFixed(4)})`;
+            railDots.forEach((d, i) => d.classList.toggle('is-passed', i <= rs + 0.001));
+        }
     };
     const request = () => {
         if (!ticking) {
@@ -482,12 +522,41 @@ function webglAvailable() {
     }
 }
 
+/* Màn chờ: con số chạy theo các mốc tải thật (phông chữ → thư viện 3D → khung hình đầu tiên),
+   đủ 100 thì kéo rèm lên */
+const loadUI = { count: $('#loaderCount'), bar: $('#loaderBar') };
+let loadTarget = 0, loadValue = 0, loadRaf = 0, onLoadFull = null;
+
+function setLoadProgress(p) {
+    loadTarget = Math.max(loadTarget, Math.min(100, p));
+    if (!loadRaf) loadRaf = requestAnimationFrame(stepLoader);
+}
+
+function stepLoader() {
+    loadRaf = 0;
+    if (loadValue < loadTarget) loadValue = Math.min(loadTarget, loadValue + (loadTarget - loadValue) * 0.12 + 0.4);
+    if (loadUI.count) loadUI.count.textContent = String(Math.round(loadValue)).padStart(3, '0');
+    if (loadUI.bar) loadUI.bar.style.transform = `scaleX(${(loadValue / 100).toFixed(3)})`;
+    if (loadValue < loadTarget) loadRaf = requestAnimationFrame(stepLoader);
+    else if (loadValue >= 100 && onLoadFull) {
+        const done = onLoadFull;
+        onLoadFull = null;
+        window.setTimeout(done, 180);
+    }
+}
+
 let loadedOnce = false;
 function finishLoading() {
     if (loadedOnce) return;
     loadedOnce = true;
-    root.classList.add('is-loaded');
-    window.setTimeout(() => $('#loader')?.remove(), 1200);
+    const reveal = () => {
+        root.classList.add('is-loaded');
+        window.setTimeout(() => $('.hero__eyebrow [data-scramble]') && runScramble($('.hero__eyebrow [data-scramble]'), 1100), 250);
+        window.setTimeout(() => $('#loader')?.remove(), 1500);
+    };
+    if (reduceMotion) return reveal();
+    onLoadFull = reveal;
+    setLoadProgress(100);
 }
 
 async function init3D(requestScroll) {
@@ -502,6 +571,7 @@ async function init3D(requestScroll) {
 
     try {
         const { createOrbital } = await import('./orbital.js');
+        setLoadProgress(72);
         const hud = $('#hudAngle');
         let lastHud = 0;
         const small = Math.min(window.innerWidth, window.innerHeight) < 700;
@@ -521,6 +591,7 @@ async function init3D(requestScroll) {
         });
         updateFocus();
         requestScroll();
+        setLoadProgress(88);
         await orbit.ready;
         root.classList.add('has-3d');
         window.clearTimeout(failsafe);
@@ -544,6 +615,73 @@ async function init3D(requestScroll) {
         console.warn('Không dựng được cảnh 3D, dùng bản dự phòng.', err);
         fail();
     }
+}
+
+/* ---------------------------------------------------------------------
+   9b. Chữ giải mã (scramble), tiêu đề hiện từng dòng, màn chuyển cảnh
+   --------------------------------------------------------------------- */
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>+=#*';
+
+function prepScramble() {
+    $$('[data-scramble]').forEach((el) => {
+        const text = el.textContent;
+        el.dataset.final = text;
+        // trình đọc màn hình luôn đọc chữ thật, phần nhảy ký tự chỉ để nhìn
+        el.innerHTML = `<span class="sr-only">${esc(text)}</span><span class="scr" aria-hidden="true">${esc(text)}</span>`;
+    });
+}
+
+function runScramble(el, duration = 900) {
+    const out = el.querySelector('.scr');
+    const final = el.dataset.final;
+    if (!out || !final || reduceMotion || el.dataset.scrambled) return;
+    el.dataset.scrambled = '1';
+    const chars = Array.from(final);
+    const start = performance.now();
+    let lastSwap = 0;
+    const frame = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        if (now - lastSwap > 45 || t === 1) {
+            lastSwap = now;
+            const solved = Math.floor(t * chars.length);
+            out.textContent = chars
+                .map((c, i) => (i < solved || /[\s·&—]/.test(c) ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]))
+                .join('');
+        }
+        if (t < 1) requestAnimationFrame(frame);
+        else out.textContent = final;
+    };
+    requestAnimationFrame(frame);
+}
+
+function splitLines() {
+    $$('.sec-title').forEach((el) => {
+        el.innerHTML = el.innerHTML
+            .split(/<br\s*\/?>/i)
+            .map((part, i) => `<span class="line"><span class="line__inner" style="--l:${i}">${part.trim()}</span></span>`)
+            .join('');
+    });
+    $$('.contact__title > span').forEach((span, i) => {
+        span.className = 'line';
+        span.innerHTML = `<span class="line__inner" style="--l:${i}">${span.innerHTML}</span>`;
+    });
+}
+
+function initWipe() {
+    if (reduceMotion) return;
+    document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest('a[href]');
+        if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+        const url = new URL(a.href, location.href);
+        if (url.origin !== location.origin || url.pathname === location.pathname) return; // neo trong trang: cuộn mượt như cũ
+        if (/\.(mp4|webm|jpg|jpeg|png|pdf)$/i.test(url.pathname)) return;
+        e.preventDefault();
+        root.classList.add('is-leaving');
+        window.setTimeout(() => (location.href = url.href), 650);
+    });
+    // Quay lại bằng nút Back: bỏ màn che
+    window.addEventListener('pageshow', () => root.classList.remove('is-leaving'));
 }
 
 /* ---------------------------------------------------------------------
@@ -596,10 +734,15 @@ function initMisc() {
 /* ---------------------------------------------------------------------
    Khởi động
    --------------------------------------------------------------------- */
+setLoadProgress(10);
+if (document.fonts?.ready) document.fonts.ready.then(() => setLoadProgress(40));
+
 renderIcons();
 renderSkills();
 renderProjects();
 renderContact();
+splitLines();
+prepScramble();
 
 initTheme();
 initNav();
@@ -609,6 +752,7 @@ initTilt();
 initMagnetic();
 initCursor();
 initShare();
+initWipe();
 initMisc();
 const requestScroll = initScrollScene();
 

@@ -161,6 +161,25 @@ ul {
     border-radius: 6px;
 }
 
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* B. Đổi sáng/tối: vòng tròn lan ra từ điểm bấm (View Transitions) */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
 .skip-link {
     position: fixed;
     left: 16px;
@@ -297,8 +316,89 @@ em {
     display: grid;
     place-items: center;
     background: var(--bg);
-    transition: opacity 0.9s var(--ease), visibility 0.9s;
-    animation: loader-failsafe 0.6s 8s forwards;
+    transition: transform 1.15s var(--ease-io), visibility 1.15s;
+    animation: loader-failsafe 0.9s 8s forwards;
+}
+
+/* mép dưới màn chờ: đường vàng mảnh lộ ra khi rèm kéo lên */
+.loader::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.loader__mark,
+.loader__foot {
+    transition: opacity 0.6s var(--ease), translate 0.9s var(--ease);
+}
+
+.is-loaded .loader__mark,
+.is-loaded .loader__foot {
+    opacity: 0;
+    translate: 0 -48px;
+}
+
+.loader__foot {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: max(32px, env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+    gap: clamp(18px, 3vw, 40px);
+}
+
+.loader__count {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: clamp(3.4rem, 9vw, 7rem);
+    font-weight: 200;
+    line-height: 0.82;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+}
+
+.loader__count b {
+    font-weight: 200;
+}
+
+.loader__count small {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    padding-top: 6px;
+}
+
+.loader__bar {
+    height: 1px;
+    margin-bottom: 10px;
+    background: var(--line);
+    overflow: hidden;
+}
+
+.loader__bar i {
+    display: block;
+    height: 100%;
+    background: var(--gold);
+    transform-origin: left;
+    transform: scaleX(0);
+}
+
+.loader__name {
+    margin-bottom: 4px;
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink-3);
 }
 
 html:not(.js) .loader {
@@ -306,13 +406,13 @@ html:not(.js) .loader {
 }
 
 .is-loaded .loader {
-    opacity: 0;
+    transform: translateY(-100%);
     visibility: hidden;
 }
 
 @keyframes loader-failsafe {
     to {
-        opacity: 0;
+        transform: translateY(-100%);
         visibility: hidden;
     }
 }
@@ -897,6 +997,34 @@ main {
     box-shadow: 0 0 0 0 rgba(214, 185, 124, 0);
 }
 
+@property --beam {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+.btn--beam::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: inherit;
+    padding: 1px;
+    background:
+        conic-gradient(from var(--beam), transparent 0deg 230deg, color-mix(in srgb, var(--gold) 35%, transparent) 285deg, var(--gold-strong) 330deg, #fff6df 346deg, transparent 360deg),
+        linear-gradient(var(--line), var(--line));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: beam 4.2s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes beam {
+    to {
+        --beam: 360deg;
+    }
+}
+
 .btn--primary:hover {
     background: var(--gold-strong);
     color: #0d0d0f;
@@ -1130,6 +1258,54 @@ html:not(.js) .sec-rule {
     border-left: 1px solid var(--line-2);
 }
 
+.line {
+    display: block;
+    overflow: hidden;
+    /* chừa chỗ cho dấu tiếng Việt và chân chữ (g, y, ạ) */
+    padding: 0.32em 0.06em 0.2em;
+    margin: -0.32em -0.06em -0.2em;
+}
+
+.line__inner {
+    display: inline-block;
+}
+
+.js .line__inner {
+    transform: translateY(150%);
+    transition: transform 1.3s var(--ease);
+    transition-delay: calc(var(--l, 0) * 130ms + 120ms);
+}
+
+.is-in .line__inner {
+    transform: none;
+}
+
+/* tiêu đề đã có hiệu ứng riêng từng dòng: khối chỉ mờ dần, không trượt */
+.js .sec-head[data-reveal],
+.js .contact__title[data-reveal] {
+    translate: none;
+}
+
+/* G. Bút dạ quang champagne lướt qua câu */
+.hl {
+    color: inherit;
+    padding: 0 0.06em;
+    background: linear-gradient(transparent 62%, rgba(214, 185, 124, 0.3) 62% 92%, transparent 92%) no-repeat 0 0 / 0% 100%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-size 1.4s var(--ease-io);
+    transition-delay: calc(0.55s + var(--hd, 0) * 0.7s);
+}
+
+:root[data-theme='light'] .hl {
+    background-image: linear-gradient(transparent 62%, rgba(148, 116, 58, 0.22) 62% 92%, transparent 92%);
+}
+
+.is-in .hl,
+html:not(.js) .hl {
+    background-size: 100% 100%;
+}
+
 /* Giới thiệu */
 .about__grid {
     display: grid;
@@ -1242,6 +1418,30 @@ html:not(.js) .sec-rule {
 :root[data-theme='light'] .card__glass::after,
 :root[data-theme='light'] .tile__glass::after {
     background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.95), transparent 45%);
+}
+
+.card__glass::before,
+.tile__glass::before,
+.project__frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--gold-strong), transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+    pointer-events: none;
+}
+
+.card:hover .card__glass::before,
+.tile:hover .tile__glass::before,
+.project:hover .project__frame::before {
+    opacity: 1;
 }
 
 .card:hover .card__glass,
@@ -2295,6 +2495,134 @@ html:not(.js) .graph__curve {
     translate: -50% 0;
 }
 
+/* H. Màn chuyển cảnh khi rời sang trang dự án */
+.wipe {
+    position: fixed;
+    inset: 0;
+    z-index: 240;
+    background: var(--bg);
+    transform: translateY(100%);
+    transition: transform 0.75s var(--ease-io);
+    pointer-events: none;
+}
+
+.wipe__line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.is-leaving .wipe {
+    transform: none;
+}
+
+/* I. Thanh tiến trình dạng quỹ đạo bên phải */
+.rail {
+    position: fixed;
+    right: clamp(14px, 1.8vw, 30px);
+    top: 50%;
+    z-index: 40;
+    width: 22px;
+    height: min(300px, 44vh);
+    translate: 0 -50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 1s var(--ease) 0.6s;
+}
+
+.is-loaded .rail {
+    opacity: 1;
+}
+
+.rail__track {
+    position: absolute;
+    top: 11px;
+    bottom: 11px;
+    left: 50%;
+    width: 1px;
+    translate: -50% 0;
+    background: var(--line-2);
+}
+
+.rail__fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(var(--gold), var(--gold-strong));
+    transform-origin: top;
+    transform: scaleY(0);
+}
+
+.rail__dot {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+}
+
+.rail__dot::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    border: 1px solid var(--ink-3);
+    background: var(--bg);
+    transition: width 0.5s var(--ease), height 0.5s var(--ease), border-color 0.5s var(--ease), background-color 0.5s var(--ease), box-shadow 0.5s var(--ease);
+}
+
+.rail__dot.is-passed::before {
+    border-color: var(--gold);
+    background: var(--gold);
+}
+
+.rail__dot[aria-current='true']::before {
+    width: 9px;
+    height: 9px;
+    border-color: var(--gold);
+    background: var(--bg);
+    box-shadow: 0 0 0 4px var(--gold-soft), 0 0 14px rgba(214, 185, 124, 0.45);
+}
+
+.rail__dot span {
+    position: absolute;
+    right: 28px;
+    top: 50%;
+    translate: 8px -50%;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink-2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease), translate 0.5s var(--ease);
+}
+
+.rail__dot:hover span,
+.rail__dot:focus-visible span {
+    opacity: 1;
+    translate: 0 -50%;
+}
+
+@media (max-width: 1100px) {
+    .rail {
+        display: none;
+    }
+}
+
 /* ---------- 11. HIỆU ỨNG XUẤT HIỆN KHI CUỘN ---------- */
 .js [data-reveal] {
     opacity: 0;
@@ -2498,6 +2826,14 @@ html:not(.js) .graph__curve {
         height: 150px;
     }
 
+    .loader__name {
+        display: none;
+    }
+
+    .loader__foot {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
     .graph__note {
         font-size: 8.5px;
     }
@@ -2547,5 +2883,17 @@ html:not(.js) .graph__curve {
 
     .graph__curve {
         stroke-dashoffset: 0;
+    }
+
+    .js .line__inner {
+        transform: none;
+    }
+
+    .hl {
+        background-size: 100% 100%;
+    }
+
+    .btn--beam::after {
+        animation: none;
     }
 }
