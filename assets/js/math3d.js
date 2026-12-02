@@ -56,7 +56,7 @@ function makeRenderer(canvas, lowPower) {
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 1.75));
     return renderer;
 }
 
@@ -384,6 +384,11 @@ export function createSurfaceView(canvas, options = {}) {
     let active = false, raf = 0, last = performance.now(), sway = 0, needs = true;
     function frame(now) {
         raf = 0;
+        // đang tự đung đưa chậm (không kéo, không đổi m): 30 hình/giây là đủ
+        if (!view.dragging && !needs && now - last < 30) {
+            if (active) raf = requestAnimationFrame(frame);
+            return;
+        }
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         const idle = !view.dragging && now - view.idleSince > 2500;
@@ -594,6 +599,11 @@ export function createSolidsView(canvas, options = {}) {
     const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
     function frame(now) {
         raf = 0;
+        // khối chỉ xoay chậm: 30 hình/giây là đủ (kéo tay thì vẽ đủ 60)
+        if (!drag && !needs && now - last < 30) {
+            if (active) raf = requestAnimationFrame(frame);
+            return;
+        }
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         const snap = opts.reducedMotion;
