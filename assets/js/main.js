@@ -658,15 +658,83 @@ function dayPhase(h) {
     return 'Đêm';
 }
 
+/* Màu quầng sáng quanh tên theo buổi: đêm xanh, bình minh hồng đào, ngày ấm, hoàng hôn hổ phách, tối tím */
+function auraFor(h) {
+    if (h < 4.5 || h >= 22) return ['rgba(120, 160, 255, 0.24)', 'rgba(140, 120, 255, 0.14)'];
+    if (h < 7.5) return ['rgba(255, 170, 150, 0.24)', 'rgba(200, 150, 255, 0.14)'];
+    if (h < 16) return ['rgba(255, 236, 205, 0.18)', 'rgba(170, 200, 255, 0.12)'];
+    if (h < 19) return ['rgba(255, 165, 95, 0.26)', 'rgba(255, 120, 110, 0.14)'];
+    return ['rgba(175, 145, 255, 0.24)', 'rgba(120, 165, 255, 0.14)'];
+}
+
+/* Tên: sao 4 cánh lấp lánh (vị trí ngẫu nhiên mỗi lần ghé) + nghiêng 3D theo con trỏ */
+function initNameFx() {
+    const name = $('#hero-title');
+    if (!name) return;
+    const STAR = '<svg viewBox="0 0 24 24"><path d="M12 0 13.6 10.4 24 12 13.6 13.6 12 24 10.4 13.6 0 12 10.4 10.4Z"/></svg>';
+    const colors = ['#fff8ea', '#e6cf9c', '#cfe2ff', '#ffffff', '#f4e2b8'];
+    const box = document.createElement('span');
+    box.className = 'sparkles';
+    box.setAttribute('aria-hidden', 'true');
+    let html = '';
+    const count = reduceMotion ? 0 : window.innerWidth < 640 ? 9 : 15;
+    for (let i = 0; i < count; i++) {
+        // phần lớn sao nằm sát mép chữ (trên / dưới / hai bên), vài ngôi chạm vào nét chữ như ánh kim loé
+        const edge = Math.random();
+        const x = edge < 0.5 ? 4 + Math.random() * 92 : edge < 0.75 ? Math.random() * 10 : 90 + Math.random() * 10;
+        const y = edge < 0.5 ? (Math.random() < 0.5 ? Math.random() * 18 : 78 + Math.random() * 20) : 15 + Math.random() * 70;
+        const size = 8 + Math.pow(Math.random(), 2) * 16;
+        html += `<span class="sparkle" style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--s:${size.toFixed(0)}px;--c:${colors[i % colors.length]};--t:${(3.2 + Math.random() * 4).toFixed(2)}s;--dl:${(-Math.random() * 7).toFixed(2)}s">${STAR}</span>`;
+    }
+    box.innerHTML = html;
+    name.appendChild(box);
+
+    if (!finePointer || reduceMotion) return;
+    const cur = { nx: 0, ny: 0, px: 0 };
+    const tgt = { nx: 0, ny: 0, px: 0 };
+    let raf = 0;
+    const step = () => {
+        raf = 0;
+        cur.nx += (tgt.nx - cur.nx) * 0.08;
+        cur.ny += (tgt.ny - cur.ny) * 0.08;
+        cur.px += (tgt.px - cur.px) * 0.08;
+        name.style.setProperty('--nx', `${cur.nx.toFixed(2)}deg`);
+        name.style.setProperty('--ny', `${cur.ny.toFixed(2)}deg`);
+        name.style.setProperty('--px', `${cur.px.toFixed(1)}%`);
+        if (Math.abs(tgt.nx - cur.nx) + Math.abs(tgt.ny - cur.ny) + Math.abs(tgt.px - cur.px) > 0.02) raf = requestAnimationFrame(step);
+    };
+    window.addEventListener(
+        'pointermove',
+        (e) => {
+            if (e.pointerType !== 'mouse' || window.scrollY > window.innerHeight) return;
+            const fx = e.clientX / window.innerWidth - 0.5;
+            const fy = e.clientY / window.innerHeight - 0.5;
+            tgt.nx = fx * 9;
+            tgt.ny = -fy * 7;
+            tgt.px = fx * 36; // dải ngân hà trong chữ trượt theo con trỏ
+            if (!raf) raf = requestAnimationFrame(step);
+        },
+        { passive: true }
+    );
+}
+
 function initClockHud() {
     const clockEl = $('#hudClock');
     const phaseEl = $('#hudPhase');
     if (!clockEl) return;
     const pad = (n) => String(n).padStart(2, '0');
+    let lastAura = '';
     const tick = () => {
         const d = new Date(Date.now() + CLOCK_OFFSET);
         clockEl.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-        phaseEl.textContent = dayPhase(d.getHours() + d.getMinutes() / 60);
+        const h = d.getHours() + d.getMinutes() / 60;
+        phaseEl.textContent = dayPhase(h);
+        const [a1, a2] = auraFor(h);
+        if (a1 !== lastAura) {
+            root.style.setProperty('--aura-1', a1);
+            root.style.setProperty('--aura-2', a2);
+            lastAura = a1;
+        }
     };
     tick();
     window.setInterval(tick, 1000);
@@ -1377,6 +1445,7 @@ renderContact();
 initLab();
 initMath3D();
 initClockHud();
+initNameFx();
 splitLines();
 prepScramble();
 

@@ -877,13 +877,19 @@ main {
     }
 }
 
+/* Tên: Prata — Didone cao cấp kiểu bìa tạp chí, dấu tiếng Việt đặt cân */
 .hero__name {
-    font-size: clamp(2.6rem, 8.6vw, 7.6rem);
-    font-weight: 300;
-    line-height: 1.02;
-    letter-spacing: 0.13em;
+    --ls: 0.1em;
+    position: relative;
+    font-family: 'Prata', 'Playfair Display', Georgia, serif;
+    font-size: clamp(2.5rem, 7.8vw, 7rem);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: var(--ls);
     text-transform: uppercase;
     max-width: 14em;
+    /* nghiêng 3D nhẹ theo con trỏ — main.js đặt --nx, --ny */
+    transform: perspective(1100px) rotateX(var(--ny, 0deg)) rotateY(var(--nx, 0deg));
 }
 
 .word {
@@ -893,26 +899,130 @@ main {
     padding: 0.6em 0.04em 0.14em;
     margin: -0.6em 0 -0.14em;
     vertical-align: top;
-    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.06)) drop-shadow(0 18px 34px rgba(0, 0, 0, 0.55));
+    /* quầng sáng vũ trụ quanh chữ — màu đổi theo buổi (main.js đặt --aura-1, --aura-2) */
+    filter: drop-shadow(0 0 14px var(--aura-1, rgba(130, 160, 255, 0.22))) drop-shadow(0 0 44px var(--aura-2, rgba(150, 120, 255, 0.13)))
+        drop-shadow(0 16px 30px rgba(0, 0, 0, 0.55));
 }
 
 :root[data-theme='light'] .word {
     filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.7)) drop-shadow(0 16px 28px rgba(60, 48, 30, 0.18));
 }
 
+/* Dải ngân hà trôi bên trong nét chữ: bụi sao + hai đám tinh vân tím / xanh trên nền ánh kim */
+@property --gx {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 0%;
+}
+
+@property --px {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 0%;
+}
+
 .word__inner {
+    --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120'%3E%3Cg fill='white'%3E%3Ccircle cx='12' cy='18' r='.9' opacity='.95'/%3E%3Ccircle cx='47' cy='74' r='.6' opacity='.7'/%3E%3Ccircle cx='83' cy='31' r='1.2'/%3E%3Ccircle cx='121' cy='92' r='.7' opacity='.8'/%3E%3Ccircle cx='156' cy='12' r='.8' opacity='.85'/%3E%3Ccircle cx='168' cy='63' r='.5' opacity='.6'/%3E%3Ccircle cx='29' cy='103' r='.7' opacity='.7'/%3E%3Ccircle cx='101' cy='58' r='.5' opacity='.6'/%3E%3Ccircle cx='138' cy='40' r='.6' opacity='.7'/%3E%3Ccircle cx='64' cy='6' r='.5' opacity='.6'/%3E%3C/g%3E%3C/svg%3E");
     display: inline-block;
-    /* nền kim loại phải phủ cả phần dấu nằm trên chữ hoa, nếu không dấu sẽ bị "tàng hình" */
+    /* nền phải phủ cả phần dấu nằm trên chữ hoa, nếu không dấu sẽ bị "tàng hình" */
     padding: 0.42em 0 0.1em;
-    margin: -0.42em -0.13em -0.1em 0;
-    background-image: var(--metal);
-    background-size: 240% 100%;
-    background-position: 0% 50%;
+    margin: -0.42em calc(-1 * var(--ls, 0.1em)) -0.1em 0;
+    background-image: var(--stars), radial-gradient(60% 120% at 30% 40%, rgba(168, 136, 255, 0.36), transparent 62%),
+        radial-gradient(55% 110% at 70% 65%, rgba(112, 182, 255, 0.3), transparent 60%), var(--metal);
+    background-size: 180px 120px, 210% 100%, 230% 100%, 240% 100%;
+    background-position: calc(var(--gx) * 2 + var(--px)) 0, calc(var(--gx) * -1 + var(--px)) 50%, calc(var(--gx) + var(--px) * 0.6) 50%,
+        calc(var(--gx) + var(--px)) 50%;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
     color: transparent;
-    animation: sheen 9s ease-in-out infinite alternate;
+    animation: galaxy 14s ease-in-out infinite alternate;
+}
+
+:root[data-theme='light'] .word__inner {
+    background-image: radial-gradient(60% 120% at 30% 40%, rgba(96, 64, 168, 0.32), transparent 62%),
+        radial-gradient(55% 110% at 70% 65%, rgba(48, 98, 150, 0.3), transparent 60%), var(--metal);
+    background-size: 210% 100%, 230% 100%, 240% 100%;
+    background-position: calc(var(--gx) * -1 + var(--px)) 50%, calc(var(--gx) + var(--px) * 0.6) 50%, calc(var(--gx) + var(--px)) 50%;
+}
+
+@keyframes galaxy {
+    to {
+        --gx: 100%;
+    }
+}
+
+/* Sao 4 cánh lấp lánh quanh tên (main.js rải ngẫu nhiên — mỗi lần ghé một khác) */
+.sparkles {
+    position: absolute;
+    inset: -16% -3% -8%;
+    pointer-events: none;
+}
+
+.sparkle {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--s);
+    height: var(--s);
+    color: var(--c);
+    opacity: 0;
+    filter: drop-shadow(0 0 6px currentColor);
+    animation: twinkle var(--t) ease-in-out var(--dl) infinite;
+}
+
+.sparkle svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+}
+
+@keyframes twinkle {
+    0%,
+    100% {
+        opacity: 0;
+        transform: scale(0.2) rotate(0deg);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1) rotate(45deg);
+    }
+}
+
+/* Đường chỉ vàng có ngôi sao giữa tên và khẩu hiệu */
+.hero__divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: clamp(16px, 2.6vh, 26px);
+    color: var(--gold);
+}
+
+.hero__divider i {
+    width: clamp(56px, 9vw, 132px);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold));
+    transform-origin: right;
+    transform: scaleX(0);
+    transition: transform 1.6s var(--ease) 1s;
+}
+
+.hero__divider i:last-child {
+    background: linear-gradient(90deg, var(--gold), transparent);
+    transform-origin: left;
+}
+
+.is-loaded .hero__divider i,
+html:not(.js) .hero__divider i {
+    transform: scaleX(1);
+}
+
+.hero__divider svg {
+    width: 13px;
+    height: 13px;
+    fill: currentColor;
+    filter: drop-shadow(0 0 6px rgba(214, 185, 124, 0.7));
+    animation: spin 18s linear infinite;
 }
 
 .word:nth-child(2) .word__inner {
@@ -930,7 +1040,7 @@ main {
 }
 
 .hero__tagline {
-    margin-top: clamp(22px, 3.6vh, 34px);
+    margin-top: clamp(14px, 2.4vh, 22px);
     font-family: var(--f-serif);
     font-size: clamp(1.3rem, 2.2vw, 1.8rem);
     font-weight: 400;
@@ -2335,12 +2445,13 @@ html:not(.js) .graph__curve {
 }
 
 .contact__title {
+    font-family: 'Prata', 'Playfair Display', Georgia, serif;
     display: grid;
     gap: 0.04em;
     font-size: clamp(2.3rem, 7.6vw, 7rem);
-    font-weight: 300;
+    font-weight: 400;
     line-height: 1.04;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
 }
 
@@ -3657,14 +3768,9 @@ html:not(.js) .graph__curve {
     }
 
     .hero__name {
-        font-size: clamp(2.35rem, 12.4vw, 3.6rem);
-        font-weight: 300;
-        letter-spacing: 0.09em;
-        line-height: 1.08;
-    }
-
-    .word__inner {
-        margin-right: -0.09em;
+        --ls: 0.06em;
+        font-size: clamp(2.2rem, 11.4vw, 3.4rem);
+        line-height: 1.12;
     }
 
     .hero__cta {
