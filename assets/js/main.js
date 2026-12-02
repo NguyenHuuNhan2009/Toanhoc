@@ -19,6 +19,7 @@ const esc = (v = '') => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<
 const isExternal = (href) => /^https?:\/\//i.test(href);
 
 let orbit = null;
+let cursorLabel = null; // con trỏ tuỳ biến: hiện nhãn chữ (vd. "Đi tới") khi trỏ vào vật thể 3D
 
 /* ---------------------------------------------------------------------
    1. Nội dung từ data.js
@@ -375,6 +376,15 @@ function initCursor() {
         { passive: true }
     );
     document.documentElement.addEventListener('pointerleave', () => wrap.classList.remove('is-visible'));
+    // mode 'link': vòng mở rộng (đã có ô chú thích riêng); có chữ: đĩa vàng kèm nhãn
+    cursorLabel = (text, mode) => {
+        wrap.classList.remove('is-label', 'is-link');
+        if (mode === 'link') wrap.classList.add('is-link');
+        else if (text) {
+            label.textContent = text;
+            wrap.classList.add('is-label');
+        }
+    };
     window.addEventListener('pointerdown', () => wrap.classList.add('is-down'));
     window.addEventListener('pointerup', () => wrap.classList.remove('is-down'));
 
@@ -581,6 +591,7 @@ async function init3D(requestScroll) {
             theme: currentTheme(),
             reducedMotion: reduceMotion,
             lowPower,
+            beacons: BEACONS,
             onFrame: (deg) => {
                 const now = performance.now();
                 if (hud && now - lastHud > 120) {
@@ -596,6 +607,7 @@ async function init3D(requestScroll) {
         root.classList.add('has-3d');
         window.clearTimeout(failsafe);
         finishLoading();
+        initOrbitMap();
 
         // Con trỏ / ngón tay làm cả hệ nghiêng nhẹ
         if (!reduceMotion) {
@@ -615,6 +627,388 @@ async function init3D(requestScroll) {
         console.warn('Không dựng được cảnh 3D, dùng bản dự phòng.', err);
         fail();
     }
+}
+
+/* ---------------------------------------------------------------------
+   9a. Bản đồ quỹ đạo: mỗi điểm sáng là lối tắt tới một khu vực,
+       bấm vào lõi cầu thì các chữ số của π tuôn ra
+   --------------------------------------------------------------------- */
+// chỉ số vòng (trong RINGS của orbital.js) → khu vực
+const BEACONS = { 0: 'about', 1: 'interests', 2: 'skills', 3: 'projects', 6: 'contact' };
+const SECTION_LABEL = {
+    about: ['01', 'Giới thiệu'],
+    interests: ['02', 'Sở thích'],
+    skills: ['03', 'Kỹ năng'],
+    projects: ['04', 'Dự án'],
+    contact: ['05', 'Liên hệ']
+};
+const PI_DIGITS = '3.14159265358979323846264338327950288419716939937510582097494459230781640628620899';
+
+function piBurst(x, y) {
+    toast('π = 3,14159 26535 89793 23846 26433 83279 50288…', 4200);
+    if (reduceMotion) return;
+    const layer = $('#piLayer');
+    if (!layer) return;
+    const chars = Array.from(PI_DIGITS);
+    chars.forEach((ch, i) => {
+        const el = document.createElement('span');
+        el.className = 'pi-digit' + (i === 0 || i % 7 === 0 ? ' is-ivory' : '');
+        el.textContent = ch;
+        layer.appendChild(el);
+        // các chữ số xoắn ốc ra ngoài từ tâm lõi, càng về sau càng xa
+        const a = i * 0.42 + Math.random() * 0.25;
+        const r = 70 + i * 6.5 + Math.random() * 40;
+        const dx = Math.cos(a) * r, dy = Math.sin(a) * r;
+        const anim = el.animate(
+            [
+                { transform: `translate(${x}px, ${y}px) translate(-50%, -50%) scale(0.3)`, opacity: 0 },
+                { opacity: 1, offset: 0.12 },
+                { transform: `translate(${x + dx}px, ${y + dy}px) translate(-50%, -50%) scale(1) rotate(${(Math.random() - 0.5) * 50}deg)`, opacity: 0 }
+            ],
+            { duration: 1700 + Math.random() * 900, delay: i * 22, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'both' }
+        );
+        anim.onfinish = () => el.remove();
+    });
+}
+
+function initOrbitMap() {
+    if (!orbit) return;
+    const tip = $('#orbitTip');
+    const tipIdx = $('#orbitTipIdx');
+    const tipText = $('#orbitTipText');
+    let hovered = null, onCore = false, raf = 0, tapTimer = 0;
+
+    // chỉ hoạt động ở màn mở đầu, và không giành thao tác của nút / liên kết / sân chơi
+    const heroActive = () => window.scrollY < window.innerHeight * 0.45 && !root.classList.contains('menu-open');
+    const free = (t) => t instanceof Element && !t.closest('a, button, input, label, select, textarea, .nav, .menu, .lab');
+
+    const follow = () => {
+        raf = 0;
+        if (!hovered) return;
+        const p = orbit.beaconScreen(hovered);
+        if (p) tip.style.translate = `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`;
+        raf = requestAnimationFrame(follow);
+    };
+    const showTip = (id) => {
+        const [n, text] = SECTION_LABEL[id];
+        tipIdx.textContent = n;
+        tipText.textContent = text;
+        tip.classList.add('is-on');
+        if (!raf) raf = requestAnimationFrame(follow);
+    };
+    const setHover = (id) => {
+        if (id === hovered) return;
+        hovered = id;
+        orbit.setHover(id);
+        if (id) showTip(id);
+        else tip.classList.remove('is-on');
+        document.body.classList.toggle('orbit-pointer', !!id || onCore);
+        if (id) cursorLabel?.(null, 'link');
+        else cursorLabel?.(onCore ? 'π ?' : null);
+    };
+    const setCore = (on) => {
+        if (on === onCore) return;
+        onCore = on;
+        document.body.classList.toggle('orbit-pointer', on || !!hovered);
+        if (!hovered) cursorLabel?.(on ? 'π ?' : null);
+    };
+    const goTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+
+    window.addEventListener(
+        'pointermove',
+        (e) => {
+            if (e.pointerType !== 'mouse') return; // cảm ứng: xử lý khi chạm
+            if (!heroActive() || !free(e.target)) {
+                setHover(null);
+                setCore(false);
+                return;
+            }
+            const hit = orbit.pick(e.clientX, e.clientY);
+            setHover(hit && hit.type === 'beacon' ? hit.id : null);
+            setCore(!!hit && hit.type === 'core');
+        },
+        { passive: true }
+    );
+    window.addEventListener('scroll', () => {
+        if (hovered && !heroActive()) setHover(null);
+    }, { passive: true });
+
+    window.addEventListener('click', (e) => {
+        if (!heroActive() || !free(e.target)) return;
+        // Safari iOS: sự kiện click không có pointerType → dựa vào loại màn hình
+        const touch = e.pointerType ? e.pointerType !== 'mouse' : !finePointer;
+        const hit = orbit.pick(e.clientX, e.clientY, touch ? 36 : 26);
+        if (!hit) return;
+        if (hit.type === 'beacon') {
+            if (touch) {
+                // chạm: hiện tên khu vực trong chốc lát rồi bay tới
+                orbit.setHover(hit.id);
+                showTip(hit.id);
+                hovered = hit.id;
+                window.clearTimeout(tapTimer);
+                tapTimer = window.setTimeout(() => {
+                    setHover(null);
+                    goTo(hit.id);
+                }, 420);
+            } else {
+                setHover(null);
+                goTo(hit.id);
+            }
+        } else {
+            orbit.pulse();
+            piBurst(hit.x, hit.y);
+        }
+    });
+}
+
+/* ---------------------------------------------------------------------
+   9c. Sân chơi Toán: y = x³ − 3x + m
+   --------------------------------------------------------------------- */
+function initLab() {
+    const svg = $('#labSvg');
+    if (!svg) return;
+    const W = 640, H = 440, X0 = -3, X1 = 3, Y0 = -6.5, Y1 = 6.5;
+    const sx = (x) => ((x - X0) / (X1 - X0)) * W;
+    const sy = (y) => H - ((y - Y0) / (Y1 - Y0)) * H;
+    const f = (x, m) => x * x * x - 3 * x + m;
+    const df = (x) => 3 * x * x - 3;
+    // số kiểu Việt Nam: dấu phẩy thập phân, dấu trừ thật
+    const fmt = (v, d = 1) => {
+        let r = Number(v.toFixed(d));
+        if (Object.is(r, -0)) r = 0;
+        return r.toFixed(d).replace('.', ',').replace('-', '−');
+    };
+    const sub = (t) => `y<sub>${t}</sub>`;
+
+    // Lưới toạ độ
+    let g = '';
+    for (let x = -3; x <= 3; x++) g += `<line x1="${sx(x)}" x2="${sx(x)}" y1="0" y2="${H}"${x === 0 ? ' class="axis"' : ''}/>`;
+    for (let y = -6; y <= 6; y += 2) g += `<line x1="0" x2="${W}" y1="${sy(y)}" y2="${sy(y)}"${y === 0 ? ' class="axis"' : ''}/>`;
+    for (let x = -2; x <= 2; x++) if (x) g += `<text x="${sx(x)}" y="${sy(0) + 17}" text-anchor="middle">${String(x).replace('-', '−')}</text>`;
+    for (let y = -6; y <= 6; y += 2) if (y) g += `<text x="${sx(0) - 8}" y="${sy(y) + 4}" text-anchor="end">${String(y).replace('-', '−')}</text>`;
+    g += `<text x="${W - 12}" y="${sy(0) - 9}" text-anchor="end">x</text><text x="${sx(0) + 10}" y="16">y</text><text x="${sx(0) - 8}" y="${sy(0) + 17}" text-anchor="end">O</text>`;
+    $('#labGrid').innerHTML = g;
+
+    // 3 điểm nghiệm dựng sẵn, bật/tắt theo m
+    const rootsG = $('#labRoots');
+    rootsG.innerHTML = [0, 1, 2]
+        .map(() => `<g class="lab__root"><circle class="halo" r="10"/><circle r="4.5"/><text dy="-1.3em"></text></g>`)
+        .join('');
+    const rootEls = $$('.lab__root', rootsG);
+
+    const el = {
+        range: $('#labM'),
+        out: $('#labMOut'),
+        term: $('#labMTerm'),
+        curve: $('#labCurve'),
+        glow: $('#labGlow'),
+        max: $('#labExtMax'),
+        min: $('#labExtMin'),
+        lvMax: $('#labLevelMax'),
+        lvMin: $('#labLevelMin'),
+        maxTxt: $('#labMax'),
+        minTxt: $('#labMin'),
+        count: $('#labCount'),
+        countWrap: $('.lab__count'),
+        why: $('#labWhy'),
+        plot: $('.lab__plot'),
+        tangent: $('#labTangent'),
+        dot: $('#labDot'),
+        guide: $('#labGuide'),
+        trace: $('#labTrace'),
+        play: $('#labPlay'),
+        playText: $('#labPlayText'),
+        reset: $('#labReset')
+    };
+
+    // Nghiệm của x³ − 3x + m = 0 (công thức lượng giác khi |m| ≤ 2, Cardano khi |m| > 2)
+    const solve = (m) => {
+        if (Math.abs(m) <= 2) {
+            const t = Math.acos(Math.max(-1, Math.min(1, -m / 2))) / 3;
+            const r = [0, 1, 2].map((k) => 2 * Math.cos(t - (2 * Math.PI * k) / 3)).sort((a, b) => a - b);
+            const uniq = [];
+            r.forEach((v) => {
+                const same = uniq.find((u) => Math.abs(u.x - v) < 1e-6);
+                if (same) same.double = true;
+                else uniq.push({ x: v, double: false });
+            });
+            return uniq;
+        }
+        const s = Math.sqrt((m * m) / 4 - 1);
+        return [{ x: Math.cbrt(-m / 2 + s) + Math.cbrt(-m / 2 - s), double: false }];
+    };
+
+    let m = 0, lastCount = 3, traceX = null;
+
+    const draw = () => {
+        // đường cong
+        let d = '';
+        for (let i = 0; i <= 240; i++) {
+            const x = X0 + ((X1 - X0) * i) / 240;
+            const y = Math.max(Y0 - 4, Math.min(Y1 + 4, f(x, m)));
+            d += `${i ? 'L' : 'M'}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`;
+        }
+        el.curve.setAttribute('d', d);
+        el.glow.setAttribute('d', d);
+
+        // cực trị + đường mức
+        const yMax = m + 2, yMin = m - 2;
+        el.max.setAttribute('transform', `translate(${sx(-1)} ${sy(yMax)})`);
+        el.min.setAttribute('transform', `translate(${sx(1)} ${sy(yMin)})`);
+        [[el.lvMax, yMax], [el.lvMin, yMin]].forEach(([ln, y]) => {
+            ln.setAttribute('x1', 0);
+            ln.setAttribute('x2', W);
+            ln.setAttribute('y1', sy(y));
+            ln.setAttribute('y2', sy(y));
+        });
+        el.maxTxt.textContent = `(−1; ${fmt(yMax)})`;
+        el.minTxt.textContent = `(1; ${fmt(yMin)})`;
+
+        // nghiệm trên trục hoành
+        const roots = solve(m);
+        rootEls.forEach((g, i) => {
+            const r = roots[i];
+            g.style.display = r ? '' : 'none';
+            if (!r) return;
+            g.setAttribute('transform', `translate(${sx(r.x)} ${sy(0)})`);
+            g.classList.toggle('is-double', r.double);
+            g.querySelector('text').textContent = fmt(r.x, 2);
+        });
+
+        // thanh trượt + công thức
+        el.out.textContent = fmt(m);
+        el.range.setAttribute('aria-valuetext', `m bằng ${fmt(m)}`);
+        el.range.style.setProperty('--fill', `${((m + 4) / 8) * 100}%`);
+        el.term.textContent = m === 0 ? '' : m > 0 ? `+ ${fmt(m)}` : `− ${fmt(-m)}`;
+
+        // kết luận số nghiệm
+        const a = Math.abs(m);
+        let count, why;
+        if (a < 2 - 1e-9) {
+            count = 3;
+            why = `${sub('CĐ')} = ${fmt(yMax)} &gt; 0 và ${sub('CT')} = ${fmt(yMin)} &lt; 0: hai cực trị nằm hai phía trục hoành nên đồ thị cắt Ox tại 3 điểm.`;
+        } else if (a <= 2 + 1e-9) {
+            count = 2;
+            why = m > 0
+                ? `${sub('CT')} = 0: đồ thị tiếp xúc Ox tại cực tiểu — nghiệm kép x = 1 và nghiệm x = −2.`
+                : `${sub('CĐ')} = 0: đồ thị tiếp xúc Ox tại cực đại — nghiệm kép x = −1 và nghiệm x = 2.`;
+        } else {
+            count = 1;
+            why = `Hai cực trị cùng nằm ${m > 0 ? 'phía trên' : 'phía dưới'} trục hoành (${sub('CĐ')} · ${sub('CT')} = ${fmt(yMax * yMin)} &gt; 0) nên đồ thị chỉ cắt Ox tại 1 điểm.`;
+        }
+        el.count.textContent = count;
+        el.why.innerHTML = why;
+        if (count !== lastCount) {
+            el.countWrap.classList.remove('is-bump');
+            void el.countWrap.offsetWidth;
+            el.countWrap.classList.add('is-bump');
+            lastCount = count;
+        }
+
+        syncDecor();
+        if (traceX !== null) trace(traceX);
+    };
+
+    // Đồ thị trang trí trong cảnh 3D phía trên cũng đổi theo m
+    const decorCurve = $('#curve');
+    const decorPts = $$('.graph__pt');
+    const decorNotes = [$('.graph__note--max'), $('.graph__note--min')];
+    const syncDecor = () => {
+        if (!decorCurve) return;
+        let d = '';
+        for (let i = 0; i <= 42; i++) {
+            const x = -2.1 + i * 0.1;
+            d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${(-f(x, m)).toFixed(3)}`;
+        }
+        decorCurve.setAttribute('d', d);
+        if (decorPts[0]) decorPts[0].setAttribute('cy', -(m + 2));
+        if (decorPts[1]) decorPts[1].setAttribute('cy', -(m - 2));
+        if (decorNotes[0]) decorNotes[0].textContent = `cực đại (−1; ${fmt(m + 2)})`;
+        if (decorNotes[1]) decorNotes[1].textContent = `cực tiểu (1; ${fmt(m - 2)})`;
+    };
+
+    // Tiếp tuyến theo con trỏ / ngón tay
+    const trace = (x) => {
+        traceX = x;
+        const y = f(x, m), k = df(x);
+        const yA = y + k * (X0 - x), yB = y + k * (X1 - x);
+        el.tangent.setAttribute('d', `M${sx(X0)} ${sy(yA).toFixed(1)}L${sx(X1)} ${sy(yB).toFixed(1)}`);
+        el.dot.setAttribute('cx', sx(x).toFixed(1));
+        el.dot.setAttribute('cy', sy(y).toFixed(1));
+        el.guide.setAttribute('x1', sx(x).toFixed(1));
+        el.guide.setAttribute('x2', sx(x).toFixed(1));
+        el.guide.setAttribute('y1', sy(0).toFixed(1));
+        el.guide.setAttribute('y2', sy(y).toFixed(1));
+        const trend = Math.abs(k) < 0.06 ? 'tiếp tuyến nằm ngang — điểm cực trị' : k > 0 ? 'hàm số đồng biến' : 'hàm số nghịch biến';
+        el.trace.innerHTML = `x = <b>${fmt(x, 2)}</b> · y = <b>${fmt(y, 2)}</b> · y′ = <b>${fmt(k, 2)}</b> → ${trend}`;
+    };
+    const fromPointer = (e) => {
+        const r = svg.getBoundingClientRect();
+        let x = X0 + ((e.clientX - r.left) / r.width) * (X1 - X0);
+        // hút nhẹ vào x = ±1 để dễ thấy tiếp tuyến nằm ngang
+        if (Math.abs(Math.abs(x) - 1) < 0.05) x = Math.sign(x);
+        return Math.max(X0, Math.min(X1, x));
+    };
+    svg.addEventListener('pointermove', (e) => {
+        el.plot.classList.add('is-tracing');
+        trace(fromPointer(e));
+    });
+    svg.addEventListener('pointerdown', (e) => {
+        el.plot.classList.add('is-tracing');
+        trace(fromPointer(e));
+    });
+    svg.addEventListener('pointerleave', (e) => {
+        // cảm ứng: nhấc ngón tay cũng phát pointerleave → giữ tiếp tuyến tới lần chạm sau
+        if (e.pointerType !== 'mouse') return;
+        el.plot.classList.remove('is-tracing');
+        traceX = null;
+        el.trace.textContent = 'Rê chuột hoặc chạm lên đồ thị để xem tiếp tuyến';
+    });
+
+    // Thanh trượt, tự chạy, đặt lại
+    let playing = false, playRaf = 0, t0 = 0, visible = true;
+    const setM = (v) => {
+        m = Math.round(v * 10) / 10;
+        if (Object.is(m, -0)) m = 0;
+        el.range.value = String(m);
+        draw();
+    };
+    const stopPlay = () => {
+        playing = false;
+        cancelAnimationFrame(playRaf);
+        el.play.setAttribute('aria-pressed', 'false');
+        el.playText.textContent = 'Tự chạy';
+    };
+    const loop = (now) => {
+        if (!playing) return;
+        if (visible) {
+            const v = 3.6 * Math.sin((now - t0) / 1000 * 0.7);
+            if (Math.round(v * 10) / 10 !== m) setM(v);
+        }
+        playRaf = requestAnimationFrame(loop);
+    };
+    el.play.addEventListener('click', () => {
+        if (playing) return stopPlay();
+        playing = true;
+        el.play.setAttribute('aria-pressed', 'true');
+        el.playText.textContent = 'Tạm dừng';
+        // bắt đầu từ đúng giá trị m hiện tại để không bị giật
+        t0 = performance.now() - (Math.asin(Math.max(-1, Math.min(1, m / 3.6))) / 0.7) * 1000;
+        playRaf = requestAnimationFrame(loop);
+    });
+    el.range.addEventListener('input', () => {
+        stopPlay();
+        setM(parseFloat(el.range.value));
+    });
+    el.reset.addEventListener('click', () => {
+        stopPlay();
+        setM(0);
+    });
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => entries.forEach((e) => (visible = e.isIntersecting))).observe($('#lab'));
+    }
+
+    draw();
 }
 
 /* ---------------------------------------------------------------------
@@ -688,13 +1082,13 @@ function initWipe() {
    10. Tiện ích nhỏ: chia sẻ, năm, SMIL, service worker
    --------------------------------------------------------------------- */
 let toastTimer = 0;
-function toast(msg) {
+function toast(msg, ms = 2400) {
     const el = $('#toast');
     if (!el) return;
     el.textContent = msg;
     el.classList.add('is-show');
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => el.classList.remove('is-show'), 2400);
+    toastTimer = window.setTimeout(() => el.classList.remove('is-show'), ms);
 }
 
 function initShare() {
@@ -741,6 +1135,7 @@ renderIcons();
 renderSkills();
 renderProjects();
 renderContact();
+initLab();
 splitLines();
 prepScramble();
 

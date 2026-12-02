@@ -182,7 +182,7 @@
             <div class="hero__foot intro-item" style="--d: 6">
                 <a href="#about" class="scroll-cue"><span class="scroll-cue__line" aria-hidden="true"></span>Cuộn để khám phá</a>
                 <p class="hud" aria-hidden="true">
-                    <span>NHN · Orbital System</span>
+                    <span class="hud__hint"><span class="only-hover">Rê vào điểm sáng để mở lối tắt</span><span class="only-touch">Chạm điểm sáng để đi tới từng mục</span> · bấm lõi cầu</span>
                     <span class="hud__value">θ = <b id="hudAngle">000.0</b>°</span>
                 </p>
             </div>
@@ -358,6 +358,75 @@
                         </div>
                     </div>
                 </article>
+
+                <!-- Sân chơi Toán tương tác: y = x³ − 3x + m -->
+                <div class="lab" id="lab" data-reveal>
+                    <div class="lab__glass" aria-hidden="true"></div>
+                    <div class="lab__inner">
+                        <header class="lab__head">
+                            <p class="eyebrow lab__eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Sân chơi Toán · tương tác</p>
+                            <h3 class="lab__title">Kéo <em>m</em> — đồ thị tự trả lời.</h3>
+                            <p class="lab__lead">Phương trình <span class="math">x³ − 3x + m = 0</span> có mấy nghiệm? Kéo thanh trượt và quan sát hai điểm cực trị so với trục hoành.</p>
+                        </header>
+
+                        <div class="lab__body">
+                            <figure class="lab__plot">
+                                <svg class="lab__svg" id="labSvg" viewBox="0 0 640 440" role="img" aria-labelledby="labSvgTitle">
+                                    <title id="labSvgTitle">Đồ thị hàm số y = x³ − 3x + m</title>
+                                    <defs>
+                                        <clipPath id="labClip"><rect width="640" height="440" /></clipPath>
+                                        <linearGradient id="labStroke" x1="0" x2="1">
+                                            <stop offset="0" stop-color="#a8894f" />
+                                            <stop offset="0.5" stop-color="#f4e2b8" />
+                                            <stop offset="1" stop-color="#b8975a" />
+                                        </linearGradient>
+                                    </defs>
+                                    <g class="lab__grid" id="labGrid"></g>
+                                    <g clip-path="url(#labClip)">
+                                        <line class="lab__level" id="labLevelMax" />
+                                        <line class="lab__level" id="labLevelMin" />
+                                        <path class="lab__tangent" id="labTangent" />
+                                        <path class="lab__curve-glow" id="labGlow" />
+                                        <path class="lab__curve" id="labCurve" />
+                                    </g>
+                                    <g id="labRoots"></g>
+                                    <g class="lab__ext" id="labExtMax"><circle r="6" /><text dy="-1.1em">CĐ</text></g>
+                                    <g class="lab__ext lab__ext--min" id="labExtMin"><circle r="6" /><text dy="2em">CT</text></g>
+                                    <g class="lab__tracer" id="labTracer"><line class="lab__guide" id="labGuide" /><circle r="5" id="labDot" /></g>
+                                </svg>
+                                <figcaption class="lab__readout" id="labTrace">Rê chuột hoặc chạm lên đồ thị để xem tiếp tuyến</figcaption>
+                            </figure>
+
+                            <div class="lab__panel">
+                                <p class="lab__formula" aria-live="off">y = x³ − 3x <span id="labMTerm">+ 0</span></p>
+
+                                <div class="lab__control">
+                                    <label for="labM">Tham số <i>m</i></label>
+                                    <output id="labMOut" for="labM">0,0</output>
+                                </div>
+                                <input class="lab__range" type="range" id="labM" min="-4" max="4" step="0.1" value="0" aria-valuetext="m bằng 0" />
+                                <div class="lab__scale" aria-hidden="true"><span>−4</span><span>−2</span><span>0</span><span>2</span><span>4</span></div>
+
+                                <div class="lab__buttons">
+                                    <button class="lab__btn" type="button" id="labPlay" aria-pressed="false"><span class="lab__play-icon" aria-hidden="true"></span><span id="labPlayText">Tự chạy</span></button>
+                                    <button class="lab__btn" type="button" id="labReset">Đặt lại</button>
+                                </div>
+
+                                <dl class="lab__facts">
+                                    <div><dt>Đạo hàm</dt><dd>y′ = 3x² − 3 = 0 ⇔ x = ±1</dd></div>
+                                    <div><dt>Cực đại</dt><dd id="labMax">(−1; 2)</dd></div>
+                                    <div><dt>Cực tiểu</dt><dd id="labMin">(1; −2)</dd></div>
+                                    <div><dt>3 nghiệm khi</dt><dd>y<sub>CĐ</sub> · y<sub>CT</sub> &lt; 0 ⇔ −2 &lt; m &lt; 2</dd></div>
+                                </dl>
+
+                                <div class="lab__verdict">
+                                    <p class="lab__count"><b id="labCount">3</b><span>nghiệm</span></p>
+                                    <p class="lab__why" id="labWhy" aria-live="polite"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -435,6 +504,10 @@
         <a class="rail__dot" href="#projects" data-rail="projects"><span>Dự án</span></a>
         <a class="rail__dot" href="#contact" data-rail="contact"><span>Liên hệ</span></a>
     </nav>
+
+    <!-- Bản đồ quỹ đạo: nhãn của điểm sáng + lớp chữ số π -->
+    <div class="orbit-tip" id="orbitTip" aria-hidden="true"><b id="orbitTipIdx">01</b><span id="orbitTipText"></span></div>
+    <div class="pi-layer" id="piLayer" aria-hidden="true"></div>
 
     <!-- Màn chuyển cảnh khi mở một trang dự án -->
     <div class="wipe" id="wipe" aria-hidden="true"><span class="wipe__line"></span></div>

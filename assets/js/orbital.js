@@ -12,6 +12,10 @@
      orbit.setPointer(x, y) → con trỏ chuẩn hoá −1…1
      orbit.setTheme('dark' | 'light')
      orbit.setFocus(ndcY)   → đặt tâm hệ ngang với tên ở Hero (toạ độ −1…1)
+     orbit.pick(x, y)       → điểm sáng / lõi dưới con trỏ (toạ độ màn hình), hoặc null
+     orbit.setHover(id)     → làm nổi điểm sáng đang được trỏ, thời gian chậm lại để dễ bấm
+     orbit.beaconScreen(id) → toạ độ màn hình của một điểm sáng
+     orbit.pulse()          → lõi loé sáng (dùng cho bất ngờ π)
    ===================================================================== */
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -39,6 +43,7 @@ const THEMES = {
         solids: 0xb9c0c9,
         solidsOpacity: 0.13,
         sat: 0xfff4de,
+        beacon: 0xf6dca2,
         nebula: true,
         halo: true
     },
@@ -60,6 +65,7 @@ const THEMES = {
         solids: 0x5a5852,
         solidsOpacity: 0.16,
         sat: 0x8a6a2e,
+        beacon: 0x7d5f29,
         nebula: false,
         halo: false
     }
@@ -414,7 +420,7 @@ function dustMaterial(pixelRatio) {
    Khởi tạo
    ===================================================================== */
 export function createOrbital(canvas, options = {}) {
-    const opts = Object.assign({ theme: 'dark', reducedMotion: false, lowPower: false, onFrame: null }, options);
+    const opts = Object.assign({ theme: 'dark', reducedMotion: false, lowPower: false, onFrame: null, beacons: {} }, options);
     const rand = mulberry32(20090);
     const low = opts.lowPower;
 
@@ -494,7 +500,7 @@ export function createOrbital(canvas, options = {}) {
         tilt.add(spin);
         system.add(precess);
 
-        const ring = { cfg, precess, tilt, spin, mesh: null, mat: null, sats: [], uniforms: null };
+        const ring = { cfg, index, precess, tilt, spin, mesh: null, mat: null, sats: [], uniforms: null };
 
         if (cfg.kind === 'band') {
             const mat = bandMaterial(cfg.inner, cfg.outer);
@@ -531,8 +537,10 @@ export function createOrbital(canvas, options = {}) {
                 const size = cfg.kind === 'light' ? 0.2 : 0.26;
                 sprite.scale.setScalar(size);
                 spin.add(sprite);
-                ring.sats.push({ sprite, offset: k / cfg.sats });
+                ring.sats.push({ sprite, offset: k / cfg.sats, beacon: null, grow: 1 });
             }
+            // Điểm sáng đầu tiên của vòng = lối tắt tới một khu vực của trang
+            if (opts.beacons[index] && ring.sats[0]) ring.sats[0].beacon = opts.beacons[index];
         }
         rings.push(ring);
     });
@@ -630,8 +638,8 @@ export function createOrbital(canvas, options = {}) {
                 ring.mat.blending = themeName === 'light' ? THREE.NormalBlending : THREE.AdditiveBlending;
                 ring.mat.needsUpdate = true;
             }
-            ring.sats.forEach(({ sprite }) => {
-                sprite.material.color.set(p.sat);
+            ring.sats.forEach(({ sprite, beacon }) => {
+                sprite.material.color.set(beacon ? p.beacon : p.sat);
                 sprite.material.blending = themeName === 'light' ? THREE.NormalBlending : THREE.AdditiveBlending;
                 sprite.material.needsUpdate = true;
             });
@@ -710,8 +718,15 @@ export function createOrbital(canvas, options = {}) {
     const frameTimes = [];
     let warmup = 0;
 
+    let hovered = null; // id điểm sáng đang được trỏ
+    let timeScale = 1;
+    let boost = 0; // độ loé của lõi khi bấm
+
     function update(dt) {
-        if (!opts.reducedMotion) time += dt;
+        // Đang trỏ vào một điểm sáng: thời gian chậm lại để dễ bấm trúng
+        timeScale = dampTo(timeScale, hovered ? 0.1 : 1, 5, dt);
+        if (!opts.reducedMotion) time += dt * timeScale;
+        boost = Math.max(0, boost - dt * 0.9);
 
         // Khung hình theo vị trí cuộn (giảm chuyển động: hệ đứng yên ở khung Hero, chỉ đổi độ mờ)
         const stDim = sampleStage(target.stage).dim;
@@ -747,6 +762,9 @@ export function createOrbital(canvas, options = {}) {
         camera.lookAt(0, 0, 0);
 
         core.rotation.y = time * 0.07;
+        const b = boost * boost;
+        core.scale.setScalar(1 + b * 0.05);
+        halo.material.uniforms.uStrength.value = 0.55 + b * 2.2;
 
         rings.forEach((ring) => {
             const c = ring.cfg;
@@ -762,8 +780,11 @@ export function createOrbital(canvas, options = {}) {
                 const u = ((head + sat.offset) % 1) * TAU * (c.arc || 1);
                 sat.sprite.position.set(c.r * Math.cos(u), 0, c.r * Math.sin(u));
                 const pulse = 0.85 + 0.15 * Math.sin(time * 2.1 + c.phase * 3);
-                const base = c.kind === 'light' ? 0.2 : 0.26;
-                sat.sprite.scale.setScalar(base * pulse);
+                const base = sat.beacon ? 0.34 : c.kind === 'light' ? 0.2 : 0.26;
+                sat.grow = snap ? (sat.beacon && sat.beacon === hovered ? 2 : 1) : dampTo(sat.grow, sat.beacon && sat.beacon === hovered ? 2 : 1, 8, dt);
+                // điểm sáng là lối tắt: nhịp đập rõ hơn một chút để mời bấm
+                const beat = sat.beacon ? 0.9 + 0.22 * Math.max(0, Math.sin(performance.now() / 520 + c.phase)) : pulse;
+                sat.sprite.scale.setScalar(base * beat * sat.grow);
             });
         });
 
@@ -820,7 +841,7 @@ export function createOrbital(canvas, options = {}) {
 
         if (opts.onFrame) opts.onFrame(rings[0] ? ((rings[0].uniforms.uHead.value * 360) % 360) : 0);
         if (running && !opts.reducedMotion) rafId = requestAnimationFrame(frame);
-        else if (running && needsRender) rafId = requestAnimationFrame(frame);
+        else if (running && (needsRender || boost > 0)) rafId = requestAnimationFrame(frame);
     }
 
     function requestRender() {
@@ -851,8 +872,72 @@ export function createOrbital(canvas, options = {}) {
         requestAnimationFrame(() => requestAnimationFrame(resolve));
     });
 
+    /* ---- Chọn bằng con trỏ: tính trong không gian màn hình (dễ trúng hơn raycast với điểm nhỏ) ---- */
+    const tmpV = new THREE.Vector3();
+    const coreV = new THREE.Vector3();
+    function toScreen(worldPos) {
+        tmpV.copy(worldPos).project(camera);
+        const r = canvas.getBoundingClientRect();
+        return { x: r.left + ((tmpV.x + 1) / 2) * r.width, y: r.top + ((1 - tmpV.y) / 2) * r.height, behind: tmpV.z > 1 };
+    }
+    function coreInfo() {
+        core.getWorldPosition(coreV);
+        const c = toScreen(coreV);
+        const dist = camera.position.distanceTo(coreV);
+        const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        const radius = (cur.s / (dist * tanHalf)) * (canvas.getBoundingClientRect().height / 2);
+        return { x: c.x, y: c.y, radius, dist };
+    }
+    function beaconList() {
+        const out = [];
+        rings.forEach((ring) =>
+            ring.sats.forEach((sat) => {
+                if (sat.beacon) out.push(sat);
+            })
+        );
+        return out;
+    }
+    function pick(x, y, tolerance = 26) {
+        const ci = coreInfo();
+        let best = null;
+        let bestD = tolerance;
+        beaconList().forEach((sat) => {
+            const wp = sat.sprite.getWorldPosition(new THREE.Vector3());
+            const sp = toScreen(wp);
+            if (sp.behind) return;
+            // bị lõi che: ở phía sau lõi và nằm trong đĩa của lõi
+            const hidden = camera.position.distanceTo(wp) > ci.dist && Math.hypot(sp.x - ci.x, sp.y - ci.y) < ci.radius * 0.95;
+            if (hidden) return;
+            const d = Math.hypot(sp.x - x, sp.y - y);
+            if (d < bestD) {
+                bestD = d;
+                best = { type: 'beacon', id: sat.beacon, x: sp.x, y: sp.y };
+            }
+        });
+        if (best) return best;
+        if (Math.hypot(x - ci.x, y - ci.y) < ci.radius) return { type: 'core', x: ci.x, y: ci.y };
+        return null;
+    }
+
     return {
         ready,
+        pick,
+        setHover(id) {
+            if (hovered === id) return;
+            hovered = id;
+            requestRender();
+        },
+        beaconScreen(id) {
+            const sat = beaconList().find((s) => s.beacon === id);
+            return sat ? toScreen(sat.sprite.getWorldPosition(new THREE.Vector3())) : null;
+        },
+        coreScreen() {
+            return coreInfo();
+        },
+        pulse() {
+            boost = 1;
+            requestRender();
+        },
         setStage(s) {
             target.stage = s;
             requestRender();
