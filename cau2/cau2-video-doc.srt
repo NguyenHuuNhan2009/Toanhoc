@@ -1,0 +1,256 @@
+1
+00:00:00,300 --> 00:00:00,821
+Câu hai:
+
+2
+00:00:00,821 --> 00:00:01,994
+hàm trị tuyệt đối.
+
+3
+00:00:01,994 --> 00:00:09,553
+Có bao nhiêu giá trị nguyên của m trong đoạn trừ hai mươi đến hai mươi ba để hàm số nghịch biến trên khoảng một hai?
+
+4
+00:00:09,553 --> 00:00:13,007
+Bốn mươi tư ứng viên, nhưng chỉ vài giá trị sống sót.
+
+5
+00:00:13,007 --> 00:00:15,744
+Xem đến cuối để có mẹo Casio ba mươi giây!
+
+6
+00:00:17,533 --> 00:00:20,701
+Gọi g của x là biểu thức bên trong trị tuyệt đối.
+
+7
+00:00:20,701 --> 00:00:28,201
+Đồ thị của trị tuyệt đối g có được bằng cách giữ phần nằm trên trục hoành, và gập phần nằm dưới trục hoành lên trên.
+
+8
+00:00:28,201 --> 00:00:28,589
+Chú ý:
+
+9
+00:00:28,589 --> 00:00:30,916
+phần bị gập sẽ đổi chiều biến thiên.
+
+10
+00:00:30,916 --> 00:00:33,567
+g đang giảm thì trị tuyệt đối g lại tăng.
+
+11
+00:00:37,333 --> 00:00:42,054
+Vậy khi nào trị tuyệt đối g nghịch biến trên khoảng K bằng một hai?
+
+12
+00:00:42,054 --> 00:00:42,971
+Trường hợp A:
+
+13
+00:00:42,971 --> 00:00:44,803
+g nghịch biến và không âm.
+
+14
+00:00:44,803 --> 00:00:45,719
+Trường hợp B:
+
+15
+00:00:45,719 --> 00:00:51,215
+g đồng biến và không dương, khi đó trị tuyệt đối g bằng trừ g nên nghịch biến.
+
+16
+00:00:51,215 --> 00:00:56,078
+Còn nếu g đổi dấu trong K như hình C, đồ thị gãy hình chữ V, bị loại.
+
+17
+00:00:57,700 --> 00:00:58,748
+Tính đạo hàm:
+
+18
+00:00:58,748 --> 00:01:04,714
+g phẩy x bằng trừ x bình, cộng hai m cộng ba nhân x, trừ m bình cộng ba m.
+
+19
+00:01:04,714 --> 00:01:08,423
+Biệt thức đen ta bằng chín, không phụ thuộc m.
+
+20
+00:01:08,423 --> 00:01:14,389
+Hai nghiệm là x bằng m và x bằng m cộng ba, luôn cách nhau đúng ba đơn vị.
+
+21
+00:01:16,133 --> 00:01:17,644
+Lập bảng biến thiên.
+
+22
+00:01:17,644 --> 00:01:25,654
+g nghịch biến trên khoảng từ âm vô cực đến m, đồng biến trên đoạn từ m đến m cộng ba, rồi lại nghịch biến.
+
+23
+00:01:25,654 --> 00:01:30,112
+Ta gọi đoạn từ m đến m cộng ba là cửa sổ tăng, dài đúng ba.
+
+24
+00:01:31,900 --> 00:01:34,264
+Trượt cửa sổ này qua khoảng K.
+
+25
+00:01:34,264 --> 00:01:39,937
+Khi K nằm trong cửa sổ, g đồng biến trên K, tức là m từ trừ một đến một.
+
+26
+00:01:39,937 --> 00:01:48,684
+Khi K nằm ngoài cửa sổ, g nghịch biến trên K, tức là m lớn hơn hoặc bằng hai, hoặc m nhỏ hơn hoặc bằng trừ hai.
+
+27
+00:01:48,684 --> 00:01:52,545
+Vì m nguyên nên cửa sổ không bao giờ cắt ngang K.
+
+28
+00:01:54,533 --> 00:01:55,676
+Đây là cái bẫy.
+
+29
+00:01:55,676 --> 00:01:59,564
+Cả bốn mươi tư giá trị m đều làm g đơn điệu trên K.
+
+30
+00:01:59,564 --> 00:02:04,595
+Nếu chỉ xét đơn điệu, ta sẽ chọn bốn mươi tư, và đó là đáp án sai!
+
+31
+00:02:04,595 --> 00:02:06,577
+Ta còn phải xét dấu của g.
+
+32
+00:02:08,533 --> 00:02:13,957
+Vì g đơn điệu trên K, giá trị gần không nhất của g nằm ở đầu mút x bằng hai.
+
+33
+00:02:13,957 --> 00:02:17,597
+Trường hợp A, g giảm nên g của x lớn hơn g của hai;
+
+34
+00:02:17,597 --> 00:02:22,165
+vậy g không âm khi và chỉ khi g của hai lớn hơn hoặc bằng không.
+
+35
+00:02:22,165 --> 00:02:23,663
+Trường hợp B, g tăng;
+
+36
+00:02:23,663 --> 00:02:28,160
+g không dương khi và chỉ khi g của hai nhỏ hơn hoặc bằng không.
+
+37
+00:02:29,867 --> 00:02:30,979
+Tính g của hai.
+
+38
+00:02:30,979 --> 00:02:36,684
+Thay x bằng hai rồi rút gọn, ta được trừ hai nhân m cộng hai, nhân m trừ một.
+
+39
+00:02:36,684 --> 00:02:38,315
+Bảng xét dấu cho thấy:
+
+40
+00:02:38,315 --> 00:02:47,207
+g của hai không âm khi m từ trừ hai đến một, và không dương khi m nhỏ hơn hoặc bằng trừ hai, hoặc lớn hơn hoặc bằng một.
+
+41
+00:02:49,000 --> 00:02:50,351
+Ghép hai điều kiện.
+
+42
+00:02:50,351 --> 00:02:51,275
+Trường hợp A:
+
+43
+00:02:51,275 --> 00:02:56,322
+g nghịch biến và g của hai không âm, giao nhau đúng tại m bằng trừ hai.
+
+44
+00:02:56,322 --> 00:02:57,246
+Trường hợp B:
+
+45
+00:02:57,246 --> 00:03:02,079
+g đồng biến và g của hai không dương, giao nhau đúng tại m bằng một.
+
+46
+00:03:05,600 --> 00:03:07,235
+Kiểm chứng bằng đồ thị.
+
+47
+00:03:07,235 --> 00:03:14,627
+Với m bằng trừ hai và m bằng một, trị tuyệt đối g đều đi xuống trên K và chạm không đúng tại x bằng hai.
+
+48
+00:03:14,627 --> 00:03:20,100
+Còn m bằng không thì g dương và đồng biến, nên trị tuyệt đối g tăng, bị loại.
+
+49
+00:03:21,900 --> 00:03:22,527
+Cách hai:
+
+50
+00:03:22,527 --> 00:03:24,546
+bấm Casio trong ba mươi giây.
+
+51
+00:03:24,546 --> 00:03:28,932
+Chọn hai số một phẩy một và một phẩy chín trong khoảng một hai.
+
+52
+00:03:28,932 --> 00:03:33,597
+Hàm nghịch biến nên f của một phẩy một lớn hơn f của một phẩy chín.
+
+53
+00:03:33,597 --> 00:03:40,003
+Vào chế độ bảng, nhập hiệu f của một phẩy một trừ f của một phẩy chín, với X đóng vai trò m.
+
+54
+00:03:40,003 --> 00:03:43,206
+Lần một, cho X chạy từ trừ hai mươi đến không:
+
+55
+00:03:43,206 --> 00:03:45,782
+chỉ X bằng trừ hai cho giá trị dương.
+
+56
+00:03:45,782 --> 00:03:48,776
+Lần hai, cho X chạy từ một đến hai mươi ba:
+
+57
+00:03:48,776 --> 00:03:49,821
+chỉ X bằng một.
+
+58
+00:03:49,821 --> 00:03:52,188
+Vậy có hai giá trị, chọn đáp án B.
+
+59
+00:03:52,188 --> 00:03:57,201
+Lưu ý, đây chỉ là điều kiện cần, dùng để chọn nhanh khi làm trắc nghiệm.
+
+60
+00:04:00,700 --> 00:04:01,370
+Kết luận:
+
+61
+00:04:01,370 --> 00:04:04,275
+có hai giá trị của m là trừ hai và một.
+
+62
+00:04:04,275 --> 00:04:05,318
+Chọn đáp án B.
+
+63
+00:04:05,318 --> 00:04:05,914
+Ghi nhớ:
+
+64
+00:04:05,914 --> 00:04:11,799
+với hàm trị tuyệt đối, đơn điệu thôi là chưa đủ, luôn phải xét dấu tại đầu mút!
+
