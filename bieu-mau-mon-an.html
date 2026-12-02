@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thông tin món ăn</title>
+  <style>
+    :root {
+      --nen: #fff7ed;
+      --the: #ffffff;
+      --chu: #3b2a1a;
+      --phu: #8a6d55;
+      --vien: #f1d9c2;
+      --nhan: #ea580c;
+      --nhan-dam: #c2410c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --nen: #1c1410;
+        --the: #2a1f18;
+        --chu: #fbe9d7;
+        --phu: #c9a98c;
+        --vien: #4a3628;
+        --nhan: #fb923c;
+        --nhan-dam: #f97316;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: var(--nen);
+      color: var(--chu);
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .the {
+      width: 100%;
+      max-width: 420px;
+      background: var(--the);
+      border: 1px solid var(--vien);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 30px rgba(120, 60, 20, 0.12);
+    }
+    h2 {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+      text-align: center;
+    }
+    .mo-ta {
+      margin: 0 0 24px;
+      text-align: center;
+      color: var(--phu);
+      font-size: 0.95rem;
+    }
+    .truong { margin-bottom: 18px; }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 1rem;
+      color: var(--chu);
+      background: transparent;
+      border: 1.5px solid var(--vien);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input::placeholder { color: var(--phu); opacity: 0.7; }
+    input:focus {
+      border-color: var(--nhan);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2);
+    }
+    .o-don-vi { position: relative; }
+    .o-don-vi input { padding-right: 52px; }
+    .o-don-vi span {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--phu);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+    .nut {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+    }
+    button {
+      flex: 1;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:active { transform: scale(0.98); }
+    button[type="submit"] {
+      background: var(--nhan);
+      color: #fff;
+      border: none;
+    }
+    button[type="submit"]:hover { background: var(--nhan-dam); }
+    button[type="reset"] {
+      background: transparent;
+      color: var(--chu);
+      border: 1.5px solid var(--vien);
+    }
+  </style>
+</head>
+<body>
+  <main class="the">
+    <!-- Bước 1: Tiêu đề biểu mẫu -->
+    <h2>🍜 Thông tin món ăn</h2>
+    <p class="mo-ta">Nhập thông tin món ăn vào các ô dưới đây</p>
+
+    <!-- Bước 2: Biểu mẫu -->
+    <form>
+      <!-- Bước 3: Ba cặp label và input, label liên kết với input qua for/id -->
+      <div class="truong">
+        <label for="monan">Tên món ăn</label>
+        <input id="monan" type="text" placeholder="Ví dụ: Phở bò" required>
+      </div>
+
+      <div class="truong">
+        <label for="dongia">Đơn giá</label>
+        <div class="o-don-vi">
+          <input id="dongia" type="number" min="0" step="1000" placeholder="45000" required>
+          <span>đồng</span>
+        </div>
+      </div>
+
+      <div class="truong">
+        <label for="soluong">Số lượng</label>
+        <input id="soluong" type="number" min="1" value="1" required>
+      </div>
+
+      <div class="nut">
+        <button type="reset">Nhập lại</button>
+        <button type="submit">Gửi</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>
