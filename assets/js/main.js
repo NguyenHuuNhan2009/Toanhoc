@@ -1014,7 +1014,8 @@ function initLab() {
 /* ---------------------------------------------------------------------
    9b. Chữ giải mã (scramble), tiêu đề hiện từng dòng, màn chuyển cảnh
    --------------------------------------------------------------------- */
-const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>+=#*';
+// ký tự có độ rộng gần nhau để dòng chữ không nhảy ngang khi giải mã
+const GLYPHS = 'ABCDEHKNOPRSUVXZ0123456789';
 
 function prepScramble() {
     $$('[data-scramble]').forEach((el) => {
