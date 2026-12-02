@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Nguyễn Hữu Nhân">
+  <title>Phiếu đăng kí dự thi</title>
+  <style>
+    :root {
+      --nen: #eef2ff;
+      --the: #ffffff;
+      --chu: #1e1b4b;
+      --phu: #6366a8;
+      --vien: #d7dcf5;
+      --nhan: #4f46e5;
+      --nhan-dam: #4338ca;
+      --nhat: #eef0ff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --nen: #0f1024;
+        --the: #1a1b36;
+        --chu: #e6e8ff;
+        --phu: #a5a9e0;
+        --vien: #33366a;
+        --nhan: #818cf8;
+        --nhan-dam: #6366f1;
+        --nhat: #24264a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--nen);
+      color: var(--chu);
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .the {
+      width: 100%;
+      max-width: 520px;
+      background: var(--the);
+      border: 1px solid var(--vien);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 14px 40px rgba(40, 40, 120, 0.15);
+    }
+    header {
+      padding: 26px 24px 22px;
+      text-align: center;
+      color: #fff;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    }
+    h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.5px; }
+    header p { margin: 6px 0 0; opacity: 0.9; font-size: 0.95rem; }
+    form { padding: 24px; }
+    .truong { margin-bottom: 18px; }
+    .nhan {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    input[type="text"], input[type="date"], select {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--chu);
+      background: var(--the);
+      border: 1.5px solid var(--vien);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[type="text"]:focus, input[type="date"]:focus, select:focus {
+      border-color: var(--nhan);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+    .lua-chon { display: flex; flex-wrap: wrap; gap: 10px; }
+    .lua-chon label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border: 1.5px solid var(--vien);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .lua-chon label:hover { background: var(--nhat); }
+    .lua-chon label:has(input:checked) {
+      border-color: var(--nhan);
+      background: var(--nhat);
+      font-weight: 600;
+    }
+    .lua-chon input { accent-color: var(--nhan); width: 17px; height: 17px; margin: 0; }
+    input[type="submit"] {
+      width: 100%;
+      margin-top: 8px;
+      padding: 13px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--nhan);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    input[type="submit"]:hover { background: var(--nhan-dam); }
+    input[type="submit"]:active { transform: scale(0.98); }
+    footer {
+      margin-top: 18px;
+      color: var(--phu);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    footer strong { color: var(--chu); }
+  </style>
+</head>
+<body>
+  <main class="the">
+    <header>
+      <h1>📝 Phiếu đăng kí dự thi</h1>
+      <p>Điền đầy đủ thông tin của thí sinh</p>
+    </header>
+
+    <form>
+      <div class="truong">
+        <label class="nhan" for="hoten">Họ và tên:</label>
+        <input type="text" id="hoten" name="hoten" placeholder="Ví dụ: Nguyễn Văn A" required>
+      </div>
+
+      <div class="truong">
+        <label class="nhan" for="cccd">CCCD:</label>
+        <input type="text" id="cccd" name="cccd" inputmode="numeric" pattern="[0-9]{12}"
+               maxlength="12" placeholder="12 chữ số" title="CCCD gồm 12 chữ số" required>
+      </div>
+
+      <div class="truong">
+        <label class="nhan" for="ngaysinh">Ngày sinh:</label>
+        <input type="date" id="ngaysinh" name="ngaysinh" required>
+      </div>
+
+      <fieldset class="truong" style="border:0;padding:0;margin-inline:0">
+        <legend class="nhan">Giới tính:</legend>
+        <div class="lua-chon">
+          <label><input type="radio" id="gioitinh1" name="gioitinh" value="nam" required> Nam</label>
+          <label><input type="radio" id="gioitinh2" name="gioitinh" value="nu"> Nữ</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="truong" style="border:0;padding:0;margin-inline:0">
+        <legend class="nhan">Môn thi:</legend>
+        <div class="lua-chon">
+          <label><input type="checkbox" id="monthi1" name="monthi1" value="toan"> Toán</label>
+          <label><input type="checkbox" id="monthi2" name="monthi2" value="van"> Văn</label>
+          <label><input type="checkbox" id="monthi3" name="monthi3" value="ngoaingu"> Ngoại ngữ</label>
+        </div>
+      </fieldset>
+
+      <div class="truong">
+        <label class="nhan" for="tohop">Tổ hợp:</label>
+        <select id="tohop" name="tohop">
+          <option value="khtn">Khoa học tự nhiên</option>
+          <option value="lsdl">Lịch sử địa lí</option>
+          <option value="thcn">Tin học công nghệ</option>
+          <option value="ttnt">Thể thao nghệ thuật</option>
+        </select>
+      </div>
+
+      <input type="submit" value="Gửi thông tin">
+    </form>
+  </main>
+
+  <footer>Thực hiện: <strong>Nguyễn Hữu Nhân</strong></footer>
+</body>
+</html>
