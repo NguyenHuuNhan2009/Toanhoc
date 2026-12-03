@@ -493,6 +493,50 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Vẽ mọi hình bằng vòng tròn (chuỗi Fourier) -->
+                <div class="fourier" id="fourier" data-reveal>
+                    <div class="lab__glass" aria-hidden="true"></div>
+                    <div class="fourier__inner">
+                        <header class="solids__head">
+                            <div>
+                                <p class="eyebrow lab__eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Chuỗi Fourier · Quỹ đạo</p>
+                                <h3 class="lab__title">Vẽ mọi hình bằng <em>vòng tròn.</em></h3>
+                            </div>
+                            <p class="lab__lead">Mỗi vòng tròn quay đều như một hành tinh trên quỹ đạo của nó. Nối đuôi nhau, chúng vẽ được bất kỳ đường khép kín nào — kể cả nét bạn tự vẽ. Kéo số vòng tròn để xem hình hiện dần.</p>
+                        </header>
+
+                        <div class="fourier__stage" id="fourierStage">
+                            <canvas id="fourierCanvas" role="img" aria-label="Chữ π được vẽ bằng các vòng tròn quay nối đuôi nhau"></canvas>
+                            <span class="lab__3d-hint fourier__hint" id="fourierHint" hidden>Vẽ một nét liền — nhấc tay ra là vòng tròn vẽ lại</span>
+                        </div>
+
+                        <div class="fourier__bar">
+                            <div class="solids__tabs fourier__shapes" id="fourierShapes" role="group" aria-label="Chọn hình để vẽ">
+                                <button type="button" data-shape="pi" aria-pressed="true">Chữ π</button>
+                                <button type="button" data-shape="nhn" aria-pressed="false">NHN</button>
+                                <button type="button" data-shape="heart" aria-pressed="false">Trái tim</button>
+                                <button type="button" data-shape="star" aria-pressed="false">Ngôi sao</button>
+                                <button type="button" data-shape="draw" aria-pressed="false" id="fourierDraw"><span data-icon="pen" aria-hidden="true"></span>Tự vẽ</button>
+                            </div>
+
+                            <div class="fourier__control">
+                                <div class="lab__control">
+                                    <label for="fourierN">Số vòng tròn</label>
+                                    <output id="fourierOut" for="fourierN">64</output>
+                                </div>
+                                <input class="lab__range" type="range" id="fourierN" min="0" max="21" step="1" value="15" aria-valuetext="64 vòng tròn" />
+                            </div>
+
+                            <button class="lab__btn" type="button" id="fourierAuto" aria-pressed="false"><span class="lab__play-icon" aria-hidden="true"></span><span>Hiện dần</span></button>
+                        </div>
+
+                        <div class="fourier__foot">
+                            <p class="fourier__formula">z(t) = <span>Σ</span> c<sub>k</sub> · e<sup>ikt</sup></p>
+                            <p class="fourier__read" aria-live="polite"><b id="fourierK">64</b> vòng tròn · khớp <b id="fourierFit">—</b> với hình gốc</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 

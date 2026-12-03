@@ -2,7 +2,7 @@
    - Trang HTML, CSS, JS: lấy bản mới từ mạng trước (luôn hỏi lại máy chủ), mất mạng thì dùng bản đã lưu
    - Ảnh / biểu tượng / JSON: dùng bản đã lưu, cập nhật ngầm
    - Nhạc, video, thư viện CDN (Three.js, phông chữ): không can thiệp */
-const CACHE = 'nhn-portfolio-v20261203b';
+const CACHE = 'nhn-portfolio-v20261203c';
 const CORE = [
     './',
     './assets/css/style.css',
@@ -11,6 +11,7 @@ const CORE = [
     './assets/js/icons.js',
     './assets/js/orbital.js',
     './assets/js/math3d.js',
+    './assets/js/fourier.js',
     './manifest.webmanifest',
     './assets/img/favicon.svg',
     './assets/img/icon-192.png'

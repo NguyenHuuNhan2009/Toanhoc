@@ -1497,6 +1497,135 @@ function initMath3D() {
 }
 
 /* ---------------------------------------------------------------------
+   9e. Vẽ mọi hình bằng vòng tròn (chuỗi Fourier) — fourier.js nạp khi cuộn gần tới
+   --------------------------------------------------------------------- */
+const FOURIER_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 32, 40, 50, 64, 80, 100, 128, 160, 200, 255];
+const FOURIER_NAMES = { pi: 'Chữ π', nhn: 'Chữ ký NHN', heart: 'Trái tim', star: 'Ngôi sao', draw: 'Nét bạn vẽ' };
+
+function initFourier() {
+    const box = $('#fourier');
+    const canvas = $('#fourierCanvas');
+    if (!box || !canvas || !canvas.getContext) return;
+    const stage = $('#fourierStage');
+    const shapes = $('#fourierShapes');
+    const range = $('#fourierN');
+    const out = $('#fourierOut');
+    const kEl = $('#fourierK');
+    const fitEl = $('#fourierFit');
+    const autoBtn = $('#fourierAuto');
+    const hint = $('#fourierHint');
+    range.max = String(FOURIER_STEPS.length - 1);
+    if (reduceMotion) autoBtn.hidden = true;
+    if (finePointer) hint.textContent = 'Giữ chuột vẽ một nét liền — thả ra là vòng tròn vẽ lại';
+
+    let fx = null;
+    let lastShape = 'pi';
+    // chỉ ghi 100% khi dùng đủ mọi vòng tròn (khi đó hình vẽ lại đi qua đúng mọi điểm gốc)
+    const pct = (v, K) => {
+        let p = v * 100;
+        if (K >= FOURIER_STEPS[FOURIER_STEPS.length - 1]) return '100%';
+        p = Math.min(p, 99.9);
+        return `${p.toFixed(1).replace('.', ',')}%`;
+    };
+    const press = (name) => $$('button[data-shape]', shapes).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.shape === name)));
+    const isDrawing = () => stage.classList.contains('is-drawing');
+    const setDrawing = (on) => {
+        stage.classList.toggle('is-drawing', on);
+        hint.hidden = !on;
+    };
+
+    const onInfo = ({ K, fit, shape, step, auto, mode }) => {
+        range.value = String(step);
+        range.style.setProperty('--fill', `${(step / (FOURIER_STEPS.length - 1)) * 100}%`);
+        range.setAttribute('aria-valuetext', `${K} vòng tròn`);
+        out.textContent = String(K);
+        kEl.textContent = String(K);
+        fitEl.textContent = pct(fit, K);
+        autoBtn.setAttribute('aria-pressed', String(auto));
+        if (mode === 'play') {
+            canvas.setAttribute('aria-label', `${FOURIER_NAMES[shape] || 'Hình'} được vẽ bằng ${K} vòng tròn quay nối đuôi nhau`);
+            press(shape);
+        }
+    };
+    range.style.setProperty('--fill', `${(15 / (FOURIER_STEPS.length - 1)) * 100}%`);
+
+    const startDraw = () => {
+        fx.startDraw();
+        press('draw');
+        setDrawing(true);
+        haptic(8);
+    };
+    const cancelDraw = () => {
+        if (!fx || !isDrawing()) return;
+        fx.cancelDraw();
+        setDrawing(false);
+        press(lastShape);
+    };
+
+    shapes.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-shape]');
+        if (!b || !fx) return;
+        const name = b.dataset.shape;
+        if (name === 'draw') {
+            if (isDrawing()) cancelDraw();
+            else startDraw();
+            return;
+        }
+        setDrawing(false);
+        lastShape = name;
+        fx.setShape(name);
+        haptic(10);
+    });
+    range.addEventListener('input', () => {
+        if (!fx) return;
+        cancelDraw();
+        fx.setStep(Number(range.value));
+    });
+    autoBtn.addEventListener('click', () => {
+        if (!fx) return;
+        const on = autoBtn.getAttribute('aria-pressed') !== 'true';
+        if (on) cancelDraw();
+        fx.setAuto(on);
+        haptic(8);
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') cancelDraw();
+    });
+
+    const load = async () => {
+        try {
+            const mod = await import('./fourier.js');
+            fx = mod.createFourier(canvas, {
+                reducedMotion: reduceMotion,
+                steps: FOURIER_STEPS,
+                startStep: 15,
+                onInfo,
+                onDrawn: (ok) => {
+                    if (ok) {
+                        setDrawing(false);
+                        lastShape = 'draw';
+                        haptic(14);
+                    } else toast('Nét hơi ngắn — vẽ dài hơn một chút nhé');
+                }
+            });
+            new IntersectionObserver((en) => en.forEach((x) => fx.setActive(x.isIntersecting))).observe(stage);
+            new MutationObserver(() => fx.setTheme()).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+        } catch (err) {
+            console.warn('Không nạp được phần vẽ bằng vòng tròn.', err);
+        }
+    };
+    const io = new IntersectionObserver(
+        (entries) => {
+            if (!entries.some((e) => e.isIntersecting)) return;
+            io.disconnect();
+            load();
+        },
+        { rootMargin: '700px 0px' }
+    );
+    io.observe(box);
+}
+
+/* ---------------------------------------------------------------------
    9b. Chữ giải mã (scramble), tiêu đề hiện từng dòng, màn chuyển cảnh
    --------------------------------------------------------------------- */
 // ký tự có độ rộng gần nhau để dòng chữ không nhảy ngang khi giải mã
@@ -1623,6 +1752,7 @@ renderProjects();
 renderContact();
 initLab();
 initMath3D();
+initFourier();
 initClockHud();
 initNameFx();
 // tạm dừng hoạt cảnh CSS của phần mở đầu khi không còn trên màn hình
