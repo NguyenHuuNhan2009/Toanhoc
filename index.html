@@ -41,7 +41,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Prata&family=Playfair+Display:ital,wght@0,400;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Prata&family=Playfair+Display:ital@1&family=JetBrains+Mono&display=swap" />
     <link rel="stylesheet" href="assets/css/style.css" />
 
     <!-- Three.js (bản cố định) cho hệ vành đai vũ trụ -->
@@ -54,6 +54,10 @@
         }
     </script>
     <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin />
+    <!-- tải trước mã của trang và cảnh 3D song song (không đợi main.js chạy xong mới tải) -->
+    <link rel="modulepreload" href="assets/js/data.js" />
+    <link rel="modulepreload" href="assets/js/icons.js" />
+    <link rel="modulepreload" href="assets/js/orbital.js" />
     <script type="module" src="assets/js/main.js"></script>
 </head>
 <body>
@@ -62,13 +66,13 @@
     <!-- Màn chờ trong lúc dựng cảnh 3D -->
     <div class="loader" id="loader" aria-hidden="true">
         <div class="loader__mark">
-            <svg viewBox="0 0 120 120" class="loader__orbit">
-                <ellipse cx="60" cy="60" rx="52" ry="18" class="loader__ring loader__ring--a" />
-                <ellipse cx="60" cy="60" rx="52" ry="18" class="loader__ring loader__ring--b" />
-                <circle cx="60" cy="60" r="52" class="loader__track" />
-                <circle cx="60" cy="60" r="52" class="loader__arc" pathLength="100" />
-                <circle cx="60" cy="60" r="9" class="loader__core" />
-            </svg>
+            <!-- mỗi phần quay là một <svg> riêng: card đồ hoạ tự xoay, vẫn mượt khi trình duyệt đang bận tải -->
+            <div class="loader__orbit">
+                <svg viewBox="0 0 120 120" class="lo lo--a"><ellipse cx="60" cy="60" rx="52" ry="18" class="loader__ring" /></svg>
+                <svg viewBox="0 0 120 120" class="lo lo--b"><ellipse cx="60" cy="60" rx="52" ry="18" class="loader__ring" /></svg>
+                <svg viewBox="0 0 120 120" class="lo"><circle cx="60" cy="60" r="52" class="loader__track" /><circle cx="60" cy="60" r="9" class="loader__core" /></svg>
+                <svg viewBox="0 0 120 120" class="lo lo--arc"><circle cx="60" cy="60" r="52" class="loader__arc" pathLength="100" /></svg>
+            </div>
             <p class="loader__label">Đang khởi tạo hệ quỹ đạo</p>
         </div>
         <div class="loader__foot">

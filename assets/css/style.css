@@ -425,9 +425,31 @@ html:not(.js) .loader {
 }
 
 .loader__orbit {
+    position: relative;
     width: 112px;
     height: 112px;
+}
+
+.lo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     overflow: visible;
+    will-change: transform;
+}
+
+.lo--a {
+    animation: spin 7s linear infinite;
+}
+
+.lo--b {
+    animation: spin 9s linear infinite reverse;
+    opacity: 0.6;
+}
+
+.lo--arc {
+    animation: spin 1.6s var(--ease-io) infinite;
 }
 
 .loader__track {
@@ -442,9 +464,6 @@ html:not(.js) .loader {
     stroke-width: 1.2;
     stroke-linecap: round;
     stroke-dasharray: 16 84;
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: spin 1.6s var(--ease-io) infinite;
 }
 
 .loader__ring {
@@ -452,17 +471,6 @@ html:not(.js) .loader {
     stroke: var(--silver);
     stroke-opacity: 0.35;
     stroke-width: 0.8;
-    transform-box: fill-box;
-    transform-origin: center;
-}
-
-.loader__ring--a {
-    animation: spin 7s linear infinite;
-}
-
-.loader__ring--b {
-    animation: spin 9s linear infinite reverse;
-    stroke-opacity: 0.2;
 }
 
 .loader__core {
@@ -1286,9 +1294,18 @@ html:not(.js) .hero__divider i {
 
 .js .word__inner {
     opacity: 0;
-    transform: translateY(105%);
-    letter-spacing: 0.42em;
-    transition: transform 1.5s var(--ease), letter-spacing 2s var(--ease), opacity 1.2s var(--ease);
+    transform: translateY(105%) scaleX(1.22);
+    transform-origin: 50% 100%;
+    transition: transform 1.7s var(--ease), opacity 1.2s var(--ease);
+}
+
+/* Trong lúc tên đang hiện: chưa bật quầng sáng và dải ngân hà (đỡ vẽ lại nặng đúng lúc mở trang) */
+.js:not(.intro-done) .word {
+    filter: none;
+}
+
+.js:not(.intro-done) .word__inner {
+    animation-play-state: paused;
 }
 
 .js .word:nth-child(1) .word__inner { transition-delay: 0.35s; }
@@ -1303,7 +1320,6 @@ html:not(.js) .hero__divider i {
 .is-loaded .word__inner {
     opacity: 1;
     transform: none;
-    letter-spacing: inherit;
 }
 
 /* ---------- 6. KHU VỰC CHUNG & GIỚI THIỆU ---------- */
