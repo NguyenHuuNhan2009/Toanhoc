@@ -4155,6 +4155,11 @@ html:not(.js) .graph__curve {
         display: none;
     }
 
+    /* dải ngân hà trong tên: cập nhật 12 lần/giây thay vì 60 — vẫn trôi chậm như cũ, nhẹ hơn 5 lần */
+    .word__inner {
+        animation-timing-function: steps(168);
+    }
+
     .card__glass,
     .tile__glass,
     .project__frame,

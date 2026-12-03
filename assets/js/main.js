@@ -623,8 +623,9 @@ async function init3D(requestScroll) {
         updateFocus();
         requestScroll();
         setLoadProgress(88);
+        const fontsReady = document.fonts?.ready ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]) : null;
         await orbit.ready;
-        if (document.fonts?.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
+        if (fontsReady) await fontsReady;
         root.classList.add('has-3d');
         window.clearTimeout(failsafe);
         finishLoading();
@@ -721,10 +722,10 @@ function initNameFx() {
         name.style.setProperty('--px', `${cur.px.toFixed(1)}%`);
         if (Math.abs(tgt.nx - cur.nx) + Math.abs(tgt.ny - cur.ny) + Math.abs(tgt.px - cur.px) > 0.02) raf = requestAnimationFrame(step);
     };
-    nameTilt = (fx, fy) => {
+    nameTilt = (fx, fy, shift = true) => {
         tgt.nx = fx * 9;
         tgt.ny = -fy * 7;
-        tgt.px = fx * 36; // dải ngân hà trong chữ trượt theo
+        if (shift) tgt.px = fx * 36; // dải ngân hà trong chữ trượt theo (chỉ với chuột: đổi màu chữ = vẽ lại)
         if (!raf) raf = requestAnimationFrame(step);
     };
     if (!finePointer) return;
@@ -748,6 +749,7 @@ function initMotion() {
     if (finePointer || reduceMotion || !('DeviceOrientationEvent' in window)) return;
     let base = null;
     let last = 0;
+    let pfx = 0, pfy = 0;
     const onOrient = (e) => {
         if (e.beta == null || e.gamma == null) return;
         const now = performance.now();
@@ -757,8 +759,13 @@ function initMotion() {
         base += (e.beta - base) * 0.012; // tự cân theo tư thế cầm máy
         const fx = Math.max(-1, Math.min(1, e.gamma / 24));
         const fy = Math.max(-1, Math.min(1, (e.beta - base) / 24));
+        // bỏ qua rung tay rất nhỏ
+        if (Math.abs(fx - pfx) + Math.abs(fy - pfy) < 0.012) return;
+        pfx = fx;
+        pfy = fy;
         orbit?.setPointer(fx * 0.85, fy * 0.85);
-        if (window.scrollY < window.innerHeight) nameTilt?.(fx * 0.5, fy * 0.5);
+        // điện thoại: chỉ xoay khối tên (card đồ hoạ tự làm), không trượt màu bên trong chữ
+        if (window.scrollY < window.innerHeight) nameTilt?.(fx * 0.5, fy * 0.5, false);
     };
     // Lắng nghe ngay (Android gửi tín hiệu không cần xin quyền)
     let got = false;

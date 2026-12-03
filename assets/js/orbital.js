@@ -683,12 +683,14 @@ export function createOrbital(canvas, options = {}) {
 
     // Độ phân giải động: máy mạnh vẽ tới ~4K (8,3 triệu điểm ảnh), máy yếu tự hạ để luôn mượt
     const DPR = window.devicePixelRatio || 1;
-    // điện thoại: mật độ điểm ảnh tối đa 1,75 (mắt khó phân biệt hơn nữa ở màn hình nhỏ), ~2 triệu điểm ảnh
-    const PR_MAX = Math.min(DPR, low ? 1.6 : 2.5);
-    const PX_BUDGET = low ? 2.1e6 : 8.4e6;
+    // điện thoại: tới 2,25× mật độ điểm ảnh (trước 1,6× → hình bị phóng ra, mờ); máy đo được yếu sẽ tự hạ dưới màn chờ
+    const PR_MAX = Math.min(DPR, low ? 2.25 : 2.5);
+    // ngân sách điểm ảnh đủ cho "chế độ máy tính" trên điện thoại (trang rộng 980px) vẫn nét đúng màn hình thật
+    const PX_BUDGET = low ? 2.6e6 : 8.4e6;
     // bloom trên điện thoại chỉ khi máy mạnh (≥ 8 nhân và ≥ 6 GB RAM); máy khác dùng quầng sáng sẵn có
     const strongPhone = (navigator.hardwareConcurrency || 4) >= 8 && (navigator.deviceMemory || 4) >= 6;
-    let prScale = low ? 0.7 : 0.8; // bắt đầu vừa sức, máy mạnh sẽ tự nâng lên tới tối đa sau vài giây
+    // điện thoại bắt đầu ở độ nét cao nhất rồi đo thật dưới màn chờ; máy tính bắt đầu vừa sức rồi tự nâng
+    let prScale = low ? 1 : 0.8;
     let noBloom = low && !strongPhone;
     let pixelRatio = Math.min(DPR, PR_MAX);
     let width = 0, height = 0;
@@ -1180,6 +1182,7 @@ export function createOrbital(canvas, options = {}) {
         bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.62, 0.55, 0.8);
         composer.addPass(bloomPass);
         composer.addPass(new OutputPass());
+        width = 0; // bộ đệm mới: luôn đặt lại kích thước
         resize(true);
     }
 
@@ -1267,15 +1270,29 @@ export function createOrbital(canvas, options = {}) {
         consGroup.scale.setScalar(Math.min(byWidth, byHeight));
         consGroup.position.y = (sky.y * viewH) / 2;
     }
+    // số điểm ảnh thật trên mỗi điểm CSS (tính cả thu phóng của "chế độ máy tính" trên điện thoại)
+    function physRatio() {
+        return DPR * ((window.visualViewport && window.visualViewport.scale) || 1);
+    }
+    function prFloor() {
+        return Math.max(Math.min(1, physRatio()), 0.7);
+    }
     function resize(force) {
         const w = Math.max(1, canvas.clientWidth || window.innerWidth);
         const h = Math.max(1, canvas.clientHeight || window.innerHeight);
-        if (!force && w === width && Math.abs(h - height) < 2) return;
+        const sameSize = w === width && Math.abs(h - height) < 2;
+        if (!force && sameSize) return;
         width = w;
         height = h;
         // độ phân giải = mật độ điểm ảnh của màn hình × hệ số động, trong giới hạn ~4K
         let pr = Math.min(PR_MAX * prScale, Math.sqrt(PX_BUDGET / (w * h)));
-        pr = Math.max(0.7, pr);
+        // không vẽ vượt số điểm ảnh thật đang hiển thị (chế độ máy tính trên điện thoại: trang bị thu nhỏ)
+        const phys = physRatio();
+        pr = Math.min(pr, Math.max(1, phys * 1.02));
+        // sàn độ nét: không vẽ thưa hơn 1 điểm ảnh / điểm ảnh hiển thị (máy chậm thì giữ nhịp 30 hình/giây thay vì làm mờ)
+        pr = Math.max(prFloor(), pr);
+        // cùng kích thước, cùng độ nét: khỏi cấp phát lại bộ đệm (tránh một cú khựng vô ích)
+        if (sameSize && Math.abs(pr - pixelRatio) < 0.01) return;
         pixelRatio = pr;
         renderer.setPixelRatio(pr);
         renderer.setSize(w, h, false);
@@ -1329,7 +1346,7 @@ export function createOrbital(canvas, options = {}) {
     let time = (Date.now() / 1000) % 3600;
     let last = performance.now();
     let running = false, rafId = 0, needsRender = true;
-    const drs = { acc: 0, n: 0, skip: 40, checks: 0, lockUntil: 0 };
+    const drs = { acc: 0, n: 0, skip: 20, checks: 0, lockUntil: 0 };
     // cảnh là nền mờ phía sau nội dung (giữa trang): vẽ 30 hình/giây là đủ mượt, nhường GPU cho trang
     let lastDraw = 0;
 
@@ -1513,6 +1530,37 @@ export function createOrbital(canvas, options = {}) {
         else renderer.render(scene, camera);
     }
 
+    // Hạ tải một bậc theo mức chậm đo được (avg = giây/khung ở nhịp 60):
+    // điện thoại bỏ bloom trước (giữ hình sắc) → hạ độ nét vừa đủ → nhịp đều 30; máy tính hạ độ nét rồi mới bỏ bloom
+    let prCeil = Infinity;
+    function lighten(avg) {
+        if (low && bloomEnabled) {
+            noBloom = true;
+            bloomEnabled = false;
+            return true;
+        }
+        const floor = prFloor();
+        if (pixelRatio > floor + 0.05) {
+            // nhớ mức đã thấy chậm: về sau không tự nâng lại tới đó (tránh nâng-hạ lặp lại, mỗi lần là một cú khựng)
+            prCeil = Math.min(prCeil, pixelRatio);
+            // số điểm ảnh tỉ lệ thuận với thời gian vẽ → hạ đúng mức cần, không bậc thang mò mẫm
+            const f = Math.min(0.88, Math.max(0.6, Math.sqrt(0.0167 / avg) * 0.95));
+            prScale = Math.max(floor, pixelRatio * f) / PR_MAX;
+            resize(true);
+            return true;
+        }
+        if (low && !steady30) {
+            steady30 = true;
+            return true;
+        }
+        if (bloomEnabled) {
+            noBloom = true;
+            bloomEnabled = false;
+            return true;
+        }
+        return false;
+    }
+
     let throttled = false;
     // Điện thoại đã hạ tới độ nét tối thiểu mà vẫn không đủ ~50 hình/giây: giữ nhịp đều 30 hình/giây
     // (nhịp đều 30 trông mượt hơn hẳn 40–55 lúc lên lúc xuống)
@@ -1538,29 +1586,20 @@ export function createOrbital(canvas, options = {}) {
             else {
                 drs.acc += dt;
                 drs.n++;
-                if (drs.n >= 60) {
+                if (drs.n >= (drs.checks < 3 ? 36 : 60)) {
                     const avg = drs.acc / drs.n;
                     drs.acc = drs.n = 0;
                     drs.checks++;
-                    if (avg > (low ? 0.0195 : 0.024) * (throttled ? 2 : 1)) {
+                    const norm = avg / (throttled ? 2 : 1);
+                    if (norm > (low ? 0.0195 : 0.024)) {
                         drs.lockUntil = now + 25000;
-                        if (low && bloomEnabled) {
-                            // điện thoại chậm: bỏ bloom trước, giữ độ nét
-                            noBloom = true;
-                            bloomEnabled = false;
-                        } else if (prScale > (low ? 0.66 : 0.5)) {
-                            // điện thoại không hạ độ nét quá thấp (giữ hình sắc)
-                            prScale = Math.max(low ? 0.65 : 0.45, prScale - 0.15);
+                        lighten(norm);
+                    } else if (norm < 0.0175 && prScale < 1 && drs.checks > 1 && now > drs.lockUntil && pixelRatio < Math.min(PR_MAX, prCeil) - 0.1) {
+                        const next = Math.min(1, prScale + 0.1, (prCeil - 0.06) / PR_MAX);
+                        if (next > prScale + 0.02) {
+                            prScale = next;
                             resize(true);
-                        } else if (low && !steady30) {
-                            steady30 = true;
-                        } else if (bloomEnabled) {
-                            noBloom = true;
-                            bloomEnabled = false;
                         }
-                    } else if (avg < 0.0175 * (throttled ? 2 : 1) && prScale < 1 && drs.checks > 1 && now > drs.lockUntil) {
-                        prScale = Math.min(1, prScale + 0.1);
-                        resize(true);
                     }
                 }
             }
@@ -1594,6 +1633,15 @@ export function createOrbital(canvas, options = {}) {
     // giảm chuyển động: hệ đứng yên nhưng đồng hồ vẫn đúng giờ (vẽ lại mỗi 30 giây)
     if (opts.reducedMotion) window.setInterval(() => requestRender(), 30000);
     window.addEventListener('resize', () => resize(false), { passive: true });
+    if (window.visualViewport) {
+        let vvT = 0, lastScale = window.visualViewport.scale;
+        window.visualViewport.addEventListener('resize', () => {
+            if (Math.abs(window.visualViewport.scale - lastScale) < 0.05) return;
+            lastScale = window.visualViewport.scale;
+            clearTimeout(vvT);
+            vvT = setTimeout(() => resize(true), 250);
+        });
+    }
 
     /* ---- Khởi động ---- */
     applyTheme(themeName);
@@ -1611,7 +1659,67 @@ export function createOrbital(canvas, options = {}) {
         meteor.visible = false;
         start();
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        if (!opts.reducedMotion) await calibrate();
     })();
+
+    // Thời gian GPU vẽ thật một khung: vẽ rồi đọc 1 điểm ảnh (buộc chờ GPU xong).
+    // Đo được cả khi lớp 3D còn ẩn dưới màn chờ — lúc đó nhịp khung (rAF) không phản ánh sức GPU.
+    const px1 = new Uint8Array(4);
+    function timeFrames(maxMs) {
+        const gl = renderer.getContext();
+        const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px1);
+        // khung khởi động: tải nốt kết cấu / bộ đệm mới
+        update(1 / 60);
+        render();
+        sync();
+        const times = [];
+        const t0 = performance.now();
+        while (times.length < 5 && (times.length < 2 || performance.now() - t0 < maxMs)) {
+            const a = performance.now();
+            update(1 / 60);
+            render();
+            sync();
+            times.push(performance.now() - a);
+        }
+        times.sort((x, y) => x - y);
+        return times[times.length >> 1];
+    }
+    // Chọn độ nét + bloom + nhịp ngay dưới màn chờ, để sau khi trang hiện ra không còn
+    // đổi độ phân giải (mỗi lần đổi là một cú khựng) đúng lúc tên đang bay lên
+    async function calibrate() {
+        drs.skip = 1e9; // tạm dừng độ phân giải động trong lúc đo
+        // ngân sách GPU cho một khung 60 hình/giây, chừa phần cho trình duyệt vẽ chữ, nút…
+        const BUDGET = low ? 12.5 : 14;
+        const t0 = performance.now();
+        try {
+            for (let round = 0; round < 4; round++) {
+                const ms = timeFrames(200);
+                if (!(ms > BUDGET)) {
+                    // máy tính dư sức ngay lần đo đầu: lên thẳng độ nét tối đa (khỏi nâng dần giữa chừng)
+                    if (round === 0 && !low && ms < BUDGET * 0.4 && prScale < 1 && pixelRatio < PR_MAX - 0.05) {
+                        prScale = 1;
+                        resize(true);
+                        continue;
+                    }
+                    break;
+                }
+                if (!lighten((ms / BUDGET) * 0.0167)) break;
+                if (performance.now() - t0 > 900) {
+                    // hết giờ đo mà vẫn chậm rõ: điện thoại giữ nhịp đều 30
+                    if (low && ms > BUDGET * 1.6) steady30 = true;
+                    break;
+                }
+                // nhường một khung cho màn chờ chạy tiếp
+                await new Promise((r) => requestAnimationFrame(r));
+            }
+        } catch (err) {
+            /* không đo được: giữ nguyên, độ phân giải động sẽ lo */
+        }
+        drs.acc = drs.n = drs.checks = 0;
+        drs.lockUntil = performance.now() + 8000;
+        // vài giây đầu sau khi trang hiện (tên bay lên) không đổi gì nữa
+        drs.skip = 150;
+    }
 
     /* ---- Chọn bằng con trỏ: tính trong không gian màn hình (dễ trúng hơn raycast với điểm nhỏ) ---- */
     const tmpV = new THREE.Vector3();
