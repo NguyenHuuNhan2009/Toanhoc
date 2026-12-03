@@ -291,7 +291,7 @@ function skyAt(hour, out) {
    ===================================================================== */
 
 /* Tinh vân + dải Ngân Hà: vẽ bằng shader (fbm + uốn miền) MỘT LẦN vào texture độ phân giải cao */
-function bakeNebula(renderer, w, h, seed) {
+function bakeNebula(renderer, w, h, seed, octaves = 7) {
     const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false });
     const mat = new THREE.ShaderMaterial({
         uniforms: { uSeed: { value: seed }, uAspect: { value: w / h } },
@@ -309,7 +309,7 @@ function bakeNebula(renderer, w, h, seed) {
             float fbm(vec2 p) {
                 float v = 0.0, a = 0.5;
                 mat2 r = mat2(0.8, -0.6, 0.6, 0.8);
-                for (int i = 0; i < 7; i++) { v += a * noise(p); p = r * p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+                for (int i = 0; i < ${octaves}; i++) { v += a * noise(p); p = r * p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
                 return v;
             }
             void main() {
@@ -688,7 +688,7 @@ export function createOrbital(canvas, options = {}) {
     const PX_BUDGET = low ? 2.1e6 : 8.4e6;
     // bloom trên điện thoại chỉ khi máy mạnh (≥ 8 nhân và ≥ 6 GB RAM); máy khác dùng quầng sáng sẵn có
     const strongPhone = (navigator.hardwareConcurrency || 4) >= 8 && (navigator.deviceMemory || 4) >= 6;
-    let prScale = 0.8; // bắt đầu vừa sức, máy mạnh sẽ tự nâng lên tới tối đa sau vài giây
+    let prScale = low ? 0.7 : 0.8; // bắt đầu vừa sức, máy mạnh sẽ tự nâng lên tới tối đa sau vài giây
     let noBloom = low && !strongPhone;
     let pixelRatio = Math.min(DPR, PR_MAX);
     let width = 0, height = 0;
@@ -1006,7 +1006,8 @@ export function createOrbital(canvas, options = {}) {
     });
 
     // Tinh vân + dải Ngân Hà (shader, vẽ một lần vào texture lớn) — tấm nền gắn với camera
-    const nebulaRT = bakeNebula(renderer, low ? 1280 : 2880, low ? 720 : 1620, (Date.now() % 997) / 997);
+    // điện thoại: 960×540, 5 tầng (tinh vân vốn mờ, nhìn như nhau, dựng nhanh hơn ~3 lần lúc mở trang)
+    const nebulaRT = bakeNebula(renderer, low ? 960 : 2880, low ? 540 : 1620, (Date.now() % 997) / 997, low ? 5 : 7);
     const nebula = new THREE.Mesh(
         new THREE.PlaneGeometry(1, 1),
         new THREE.MeshBasicMaterial({ map: nebulaRT.texture, depthWrite: false, toneMapped: false })
@@ -1597,10 +1598,20 @@ export function createOrbital(canvas, options = {}) {
     /* ---- Khởi động ---- */
     applyTheme(themeName);
     resize(true);
-    const ready = new Promise((resolve) => {
+    const ready = (async () => {
+        // sao băng đang ẩn cũng được biên dịch luôn, để lần đầu nó xuất hiện không bị khựng
+        meteor.visible = true;
+        try {
+            // biên dịch song song nếu trình duyệt hỗ trợ (không chặn màn chờ), nếu không thì biên dịch thường
+            if (renderer.compileAsync && renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera);
+            else renderer.compile(scene, camera);
+        } catch (err) {
+            /* trình duyệt cũ: biên dịch khi vẽ khung đầu */
+        }
+        meteor.visible = false;
         start();
-        requestAnimationFrame(() => requestAnimationFrame(resolve));
-    });
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    })();
 
     /* ---- Chọn bằng con trỏ: tính trong không gian màn hình (dễ trúng hơn raycast với điểm nhỏ) ---- */
     const tmpV = new THREE.Vector3();

@@ -587,6 +587,8 @@ function finishLoading() {
     loadedOnce = true;
     const reveal = () => {
         root.classList.add('is-loaded');
+        // tên hiện xong mới bật quầng sáng + dải ngân hà trong chữ
+        window.setTimeout(() => root.classList.add('intro-done'), reduceMotion ? 0 : 1900);
         window.setTimeout(() => $('.hero__eyebrow [data-scramble]') && runScramble($('.hero__eyebrow [data-scramble]'), 1100), 250);
         window.setTimeout(() => $('#loader')?.remove(), 1500);
     };
@@ -622,6 +624,7 @@ async function init3D(requestScroll) {
         requestScroll();
         setLoadProgress(88);
         await orbit.ready;
+        if (document.fonts?.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
         root.classList.add('has-3d');
         window.clearTimeout(failsafe);
         finishLoading();
