@@ -1,0 +1,15 @@
+{
+  "name": "tai-lieu-thong-ke-thpt",
+  "private": true,
+  "type": "module",
+  "description": "Nguồn tài liệu Tổng hợp công thức Thống kê THPT — Biên soạn: Nguyễn Hữu Nhân",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.2.0",
+    "@fontsource/noto-serif": "^5.2.0",
+    "@fontsource/prata": "^5.2.0",
+    "katex": "^0.16.0"
+  }
+}

@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tổng hợp công thức Thống kê THPT — Biên soạn: Nguyễn Hữu Nhân</title>
+<link rel="stylesheet" href="node_modules/katex/dist/katex.min.css">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-serif/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-serif/400-italic.css">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-serif/600.css">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-serif/700.css">
+<link rel="stylesheet" href="node_modules/@fontsource/be-vietnam-pro/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/be-vietnam-pro/500.css">
+<link rel="stylesheet" href="node_modules/@fontsource/be-vietnam-pro/600.css">
+<link rel="stylesheet" href="node_modules/@fontsource/be-vietnam-pro/700.css">
+<link rel="stylesheet" href="node_modules/@fontsource/prata/400.css">
+<style>
+:root{
+  --navy:#13294b; --navy2:#1f3d6b; --gold:#b8893a; --gold2:#d6b97c; --goldsoft:#faf4e7;
+  --ink:#1d2433; --muted:#5b6474; --line:#e7dcc6;
+  --teal:#0f6e64; --tealsoft:#edf7f5; --bluesoft:#eef3fa; --rust:#b4441c; --rustsoft:#fcf1ec;
+}
+@page{
+  size:A4; margin:21mm 15mm 17mm 15mm;
+  @top-left{content:url("{{HEADER_LOGO}}") "  TỔNG HỢP CÔNG THỨC THỐNG KÊ THPT"; font:600 7.4pt 'Be Vietnam Pro'; letter-spacing:.1em; color:#13294b; vertical-align:bottom; padding-bottom:2.4mm; border-bottom:.7pt solid #d6b97c;}
+  @top-center{content:""; vertical-align:bottom; padding-bottom:2.4mm; border-bottom:.7pt solid #d6b97c;}
+  @top-right{content:"Lớp 10 · Lớp 11 · Lớp 12"; font:600 7.4pt 'Be Vietnam Pro'; letter-spacing:.06em; color:#b8893a; vertical-align:bottom; padding-bottom:2.4mm; border-bottom:.7pt solid #d6b97c;}
+  @bottom-left{content:"Biên soạn: Nguyễn Hữu Nhân"; font:italic 8pt 'Noto Serif'; color:#5b6474; vertical-align:top; padding-top:3mm;}
+  @bottom-right{content:"Trang " counter(page) " / " counter(pages); font:600 7.6pt 'Be Vietnam Pro'; color:#13294b; vertical-align:top; padding-top:3mm;}
+}
+@page :first{margin:0;
+  @top-left{content:none} @top-center{content:none} @top-right{content:none}
+  @bottom-left{content:none} @bottom-right{content:none}
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+body{margin:0; font-family:'Noto Serif',serif; font-size:9.4pt; line-height:1.44; color:var(--ink)}
+.katex{font-size:1.08em}
+.katex .text, .katex .textrm{font-family:'Noto Serif',serif}
+.katex-display{margin:.35em 0}
+b,strong{font-weight:700; color:var(--navy)}
+.sans{font-family:'Be Vietnam Pro',sans-serif}
+
+/* ===== BÌA ===== */
+.cover{width:210mm; height:297mm; position:relative; overflow:hidden; break-after:page; background:#fff}
+.cover .bg{position:absolute; inset:0}
+.cover .frame{position:absolute; inset:9mm; border:1.2pt solid var(--gold2); border-radius:3mm}
+.cover .frame::after{content:""; position:absolute; inset:1.6mm; border:.5pt solid var(--gold2); border-radius:2mm}
+.cover .wrap{position:absolute; inset:9mm; display:flex; flex-direction:column; align-items:center; text-align:center; padding:13mm 16mm 12mm}
+.kicker{font:600 8.4pt 'Be Vietnam Pro'; letter-spacing:.28em; color:var(--gold); text-transform:uppercase}
+.kicker2{font:400 8.6pt 'Be Vietnam Pro'; color:var(--muted); margin-top:1.2mm; letter-spacing:.04em}
+.cover .emblem{margin-top:7mm; filter:drop-shadow(0 3mm 4mm rgba(19,41,75,.18))}
+.cover .emblem svg{width:66mm; height:66mm; display:block}
+.t-pre{margin-top:5mm; font:600 12.5pt 'Be Vietnam Pro'; letter-spacing:.32em; color:var(--navy)}
+.t-main{font-family:'Prata',serif; font-size:56pt; line-height:1.18; color:var(--navy); margin-top:1mm; letter-spacing:.02em}
+.orn{display:flex; align-items:center; gap:3mm; margin:2mm 0 2.5mm; color:var(--gold)}
+.orn i{display:block; width:34mm; height:.8pt; background:linear-gradient(90deg,transparent,var(--gold2))}
+.orn i:last-child{background:linear-gradient(90deg,var(--gold2),transparent)}
+.orn span{width:2.2mm; height:2.2mm; transform:rotate(45deg); background:var(--gold2)}
+.t-sub{font:600 14pt 'Be Vietnam Pro'; color:var(--gold); letter-spacing:.14em}
+.chips{display:flex; flex-wrap:wrap; justify-content:center; gap:2mm; margin-top:5mm}
+.chips span{font:500 8pt 'Be Vietnam Pro'; color:var(--navy); background:var(--bluesoft); border:.6pt solid #d3deee; border-radius:10mm; padding:1mm 3.4mm}
+.toc{margin-top:7mm; width:132mm; text-align:left; border:.7pt solid var(--line); border-radius:3mm; background:linear-gradient(180deg,#fffdf8,#fbf6ea); padding:3.4mm 6mm 3mm}
+.toc h4{margin:0 0 1.6mm; font:700 7.6pt 'Be Vietnam Pro'; letter-spacing:.24em; color:var(--gold); text-align:center}
+.toc .r{display:flex; align-items:baseline; gap:2mm; padding:1.1mm 0; border-bottom:.5pt dashed #e3d6bb; font-size:9.4pt}
+.toc .r:last-child{border-bottom:0}
+.toc .r .k{font:700 8pt 'Be Vietnam Pro'; color:#fff; background:var(--navy); border-radius:1mm; padding:.2mm 1.6mm; min-width:7mm; text-align:center}
+.toc .r .n{flex:1}
+.toc .r .p{font:600 8.6pt 'Be Vietnam Pro'; color:var(--navy)}
+.author{margin-top:auto; display:flex; flex-direction:column; align-items:center}
+.author .lb{font:600 7.8pt 'Be Vietnam Pro'; letter-spacing:.3em; color:var(--muted)}
+.author .nm{font-family:'Prata',serif; font-size:22pt; color:var(--navy); margin-top:.6mm}
+.author .tg{font:italic 9pt 'Noto Serif'; color:var(--gold); margin-top:.4mm}
+.author .yr{font:500 8pt 'Be Vietnam Pro'; color:var(--muted); margin-top:2mm; letter-spacing:.06em}
+
+/* ===== PHẦN ===== */
+.part{position:relative; margin:6mm 0 4mm; padding:5mm 6mm 4.4mm 26mm; border-radius:3mm; color:#fff;
+  background:radial-gradient(120% 160% at 0% 0%,#24477c 0%,#13294b 55%,#0b1a33 100%); break-after:avoid; break-inside:avoid; overflow:hidden}
+.part::before{content:""; position:absolute; left:-14mm; top:50%; width:44mm; height:44mm; margin-top:-22mm; border-radius:50%; border:1pt solid rgba(214,185,124,.55)}
+.part::after{content:""; position:absolute; right:-10mm; top:-16mm; width:60mm; height:22mm; border-radius:50%; border:1pt solid rgba(214,185,124,.35); transform:rotate(-12deg)}
+.part .big{position:absolute; left:6mm; top:50%; transform:translateY(-50%); font-family:'Prata',serif; font-size:34pt; color:var(--gold2); line-height:1}
+.part-k{font:600 7.8pt 'Be Vietnam Pro'; letter-spacing:.26em; color:var(--gold2)}
+.part-t{margin:.8mm 0 .8mm; font-family:'Prata',serif; font-weight:400; font-size:16pt; line-height:1.3; color:#fff}
+.part-s{font:400 7.8pt 'Be Vietnam Pro'; color:#c7d3e6}
+.pb{break-before:page}
+
+/* ===== MỤC ===== */
+h2{display:flex; align-items:center; gap:2.6mm; margin:4.2mm 0 2mm; font-family:'Prata',serif; font-weight:400; font-size:13.2pt; color:var(--navy); break-after:avoid}
+h2 .no{display:inline-flex; align-items:center; justify-content:center; width:7.4mm; height:7.4mm; border-radius:50%; background:var(--goldsoft); border:1pt solid var(--gold2); font:700 9pt 'Be Vietnam Pro'; color:var(--gold)}
+h2::after{content:""; flex:1; height:.6pt; background:linear-gradient(90deg,var(--gold2),transparent); margin-left:1mm}
+p{margin:1.4mm 0}
+
+/* ===== HỘP CÔNG THỨC ===== */
+.ct{position:relative; margin:2.2mm 0; border:.7pt solid var(--line); border-left:3pt solid var(--gold); border-radius:2.4mm; background:#fffdf9; padding:2.2mm 3.6mm 2.2mm; break-inside:avoid}
+.ct-h{display:flex; align-items:center; gap:2.2mm; margin-bottom:.6mm}
+.tag{font:700 7pt 'Be Vietnam Pro'; letter-spacing:.06em; color:#fff; background:var(--navy); border-radius:1mm; padding:.35mm 1.7mm}
+.ct-name{font:600 10.2pt 'Be Vietnam Pro'; color:var(--navy)}
+.ct-name small{font:400 8.6pt 'Be Vietnam Pro'; color:var(--muted); margin-left:1mm}
+.ct-m{text-align:center; padding:.6mm 0}
+.ct-m .lbl{display:block; font:500 7.8pt 'Be Vietnam Pro'; color:var(--muted); margin-top:1mm; letter-spacing:.04em}
+.box-hi{display:inline-block; padding:.6mm 4mm; border-radius:2mm; background:var(--goldsoft); border:.6pt solid #ecdcb8}
+.where{margin-top:1.2mm; padding-top:1.2mm; border-top:.6pt dashed #e5d7bb}
+.wl{font:700 7pt 'Be Vietnam Pro'; letter-spacing:.22em; color:var(--gold); text-transform:uppercase; margin-bottom:.8mm}
+.wg{display:grid; grid-template-columns:1fr 1fr; column-gap:5mm; row-gap:.7mm}
+.wg.one{grid-template-columns:1fr}
+.wi{display:flex; gap:2mm; align-items:baseline; font-size:8.9pt; line-height:1.36}
+.wi.w{grid-column:1/-1}
+.ws{flex:none; min-width:12mm; text-align:right; color:var(--navy)}
+.ws::after{content:" :"; color:var(--muted)}
+.wd{flex:1}
+.y,.cy,.mr{margin-top:1.4mm; border-radius:1.6mm; padding:1.1mm 3mm; font-size:8.9pt; line-height:1.4}
+.y{background:var(--tealsoft); border-left:2pt solid var(--teal)}
+.y .k{font:700 7.4pt 'Be Vietnam Pro'; letter-spacing:.12em; color:var(--teal); margin-right:1.2mm}
+.cy{background:var(--bluesoft); border-left:2pt solid var(--navy2)}
+.cy .k{font:700 7.4pt 'Be Vietnam Pro'; letter-spacing:.12em; color:var(--navy2); margin-right:1.2mm}
+.mr{background:#f6f4fb; border-left:2pt solid #6b5ca5}
+.mr .k{font:700 7.4pt 'Be Vietnam Pro'; letter-spacing:.12em; color:#6b5ca5; margin-right:1.2mm}
+.steps{margin:.8mm 0 0; padding:0; list-style:none; counter-reset:st}
+.steps li::marker{content:''}
+.steps li{list-style:none; position:relative; padding-left:16mm; margin:.7mm 0; font-size:9.1pt}
+.steps li::before{counter-increment:st; content:"Bước " counter(st); position:absolute; left:0; top:.2mm; font:700 7.2pt 'Be Vietnam Pro'; color:var(--gold); background:var(--goldsoft); border:.5pt solid #ecdcb8; border-radius:1mm; padding:.2mm 1.2mm}
+ul.dot{margin:.6mm 0; padding-left:4.6mm}
+ul.dot li{margin:.5mm 0; font-size:9.1pt}
+ul.dot li::marker{color:var(--gold)}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:0 4mm}
+.grid2 > .ct{margin:2.6mm 0}
+
+/* dải tứ phân vị */
+.qstrip{display:flex; align-items:center; margin:2mm auto 1mm; width:94%; font:500 7.8pt 'Be Vietnam Pro'}
+.qstrip .seg{flex:1; text-align:center; padding:1.1mm 0; background:var(--bluesoft); border:.6pt solid #cfdbee; color:var(--navy)}
+.qstrip .seg:nth-of-type(even){background:#e4ecf7}
+.qstrip .cut{flex:none; margin:0 -.4mm; z-index:1; color:var(--gold); font-weight:700; background:#fff; border:1.2pt solid var(--gold2); border-radius:3mm; padding:.3mm 1.6mm}
+.qstrip .end{flex:none; padding:1.1mm 1.6mm; color:var(--muted)}
+
+/* bảng */
+table{border-collapse:collapse; width:100%; font-size:9.2pt}
+table.t{margin:1.6mm 0; break-inside:avoid}
+table.t th, table.t td{border:.6pt solid #d9dfe9; padding:1.2mm 2mm; text-align:center; vertical-align:middle}
+table.t th{background:var(--navy); color:#fff; font:600 8.2pt 'Be Vietnam Pro'; letter-spacing:.02em}
+table.t td.h{background:#f3f6fb; font:600 8.4pt 'Be Vietnam Pro'; color:var(--navy); text-align:left; white-space:nowrap}
+table.t tr.hl td{background:#fff9ec}
+table.sum td{text-align:left}
+table.sum td.c{text-align:center}
+table.sum tr.grp td{background:var(--goldsoft); font:700 7.6pt 'Be Vietnam Pro'; letter-spacing:.18em; color:var(--gold); text-align:center; padding:.9mm}
+table.gl td{text-align:left; padding:.55mm 2mm; font-size:8.7pt}
+table.gl td.s{text-align:center; width:20mm; color:var(--navy); background:#fbfcfe}
+
+/* ví dụ */
+.vd{margin:3mm 0; border:.8pt solid #e2cfa6; border-radius:2.6mm; overflow:hidden; break-inside:avoid; background:#fff}
+.vd-h{display:flex; align-items:center; gap:2.2mm; background:linear-gradient(90deg,#f7ecd3,#fdf9f0); padding:1.8mm 4mm; border-bottom:.6pt solid #ecdcb8}
+.vd-h .tag{background:var(--gold)}
+.vd-h .ttl{font:600 9.6pt 'Be Vietnam Pro'; color:var(--navy)}
+.vd-b{padding:2.2mm 4mm 2.6mm}
+.res{display:grid; grid-template-columns:auto 1fr; column-gap:3mm; row-gap:.8mm; margin-top:1.2mm; font-size:9pt; align-items:baseline}
+.res .rk{font:600 8pt 'Be Vietnam Pro'; color:var(--gold); white-space:nowrap}
+.ok{display:inline-block; margin-top:1.6mm; font-size:9.2pt; background:var(--tealsoft); border-radius:1.4mm; padding:1mm 2.6mm}
+
+/* hình */
+.fig{margin:2mm 0 1mm; break-inside:avoid}
+.fig-hist{width:88%; margin-left:auto; margin-right:auto}
+.fig-in{position:relative}
+.fig svg{display:block; width:100%; height:auto}
+.fl{position:absolute; transform:translate(-50%,-50%); white-space:nowrap; font:500 8pt 'Be Vietnam Pro'; color:var(--navy); line-height:1.15; text-align:center}
+.fl .katex{font-size:1.02em}
+.fl.left{transform:translate(0,-50%)} .fl.right{transform:translate(-100%,-50%)}
+.fl.gold{color:#9a7128} .fl.rust{color:var(--rust)} .fl.navy{color:var(--navy)}
+.fl.pc{font:600 7.6pt 'Be Vietnam Pro'; color:#9a7128}
+.fl.sm{font-size:6.8pt; color:var(--muted)} .fl.sm2{font-size:7.6pt}
+.fl.b{font-weight:700}
+.fl.bgw{background:#fffdf9; padding:0 1.2mm}
+.fl.tick{font:500 7.6pt 'Be Vietnam Pro'; color:var(--muted)}
+.fl.axis{font:italic 7.8pt 'Noto Serif'; color:var(--muted)}
+main > .part:first-child{margin-top:0}
+figcaption{margin-top:1.4mm; font-size:8.4pt; line-height:1.4; color:var(--muted); text-align:center; padding:0 6mm}
+figcaption b{color:var(--gold)}
+
+/* bấm máy & bẫy */
+.kbd{display:inline-block; font:600 7.4pt 'Be Vietnam Pro'; color:var(--navy); background:#fff; border:.7pt solid #b9c3d3; border-bottom-width:1.6pt; border-radius:1.2mm; padding:0 1.4mm; line-height:1.55; margin:0 .3mm}
+.casio{border:.8pt solid #cfd9e8; border-radius:2.6mm; background:var(--bluesoft); padding:2mm 4mm 2mm; break-inside:avoid}
+.casio ol{margin:1mm 0 0; padding-left:5mm}
+.casio li{margin:.6mm 0; font-size:8.9pt}
+.traps{border:.8pt solid #ecc9b9; border-radius:2.6mm; background:var(--rustsoft); padding:2mm 4mm 2mm}
+.traps ol{margin:1mm 0 0; padding-left:5.4mm; columns:2; column-gap:7mm}
+.traps li{margin:.6mm 0; font-size:8.7pt; break-inside:avoid}
+.traps li::marker{color:var(--rust); font-weight:700}
+.bh{font:700 9.4pt 'Be Vietnam Pro'; color:var(--navy)}
+.traps .bh{color:var(--rust)}
+.end{margin-top:2.6mm; display:flex; align-items:center; justify-content:center; gap:4mm; border-top:.7pt solid var(--gold2); padding-top:2mm; break-inside:avoid}
+.end svg{width:12mm; height:12mm; flex:none}
+.end .msg{font-family:'Prata',serif; font-size:11.5pt; color:var(--navy)}
+.end .sig{font:italic 8.6pt 'Noto Serif'; color:var(--gold); margin-top:0}
+</style>
+</head>
+<body>
+
+<!-- ======================= BÌA ======================= -->
+<section class="cover">
+  <svg class="bg" viewBox="0 0 210 297" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".28" fill="#13294b" opacity=".16"/></pattern>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f0e2"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#f3f6fb"/></linearGradient>
+    </defs>
+    <rect width="210" height="297" fill="url(#fade)"/>
+    <rect width="210" height="297" fill="url(#dots)"/>
+    <g fill="none" stroke="#d6b97c" stroke-width=".35" opacity=".55">
+      <ellipse cx="105" cy="78" rx="98" ry="30" transform="rotate(-9 105 78)"/>
+      <ellipse cx="105" cy="78" rx="80" ry="22" transform="rotate(-9 105 78)" opacity=".7"/>
+    </g>
+    <path d="M10 284 C 50 284, 70 250, 105 250 S 160 284, 200 284" fill="none" stroke="#13294b" stroke-width=".4" opacity=".14"/>
+    <path d="M10 288 C 55 288, 75 262, 105 262 S 155 288, 200 288" fill="none" stroke="#b8893a" stroke-width=".4" opacity=".25"/>
+  </svg>
+  <div class="frame"></div>
+  <div class="wrap">
+    <div class="kicker">Tài liệu ôn tập · Toán THPT</div>
+    <div class="kicker2">Chương trình Giáo dục phổ thông 2018 · Dùng cho cả ba bộ sách</div>
+    <div class="emblem">{{LOGO_COVER}}</div>
+    <div class="t-pre">TỔNG HỢP CÔNG THỨC</div>
+    <div class="t-main">Thống Kê</div>
+    <div class="orn"><i></i><span></span><i></i></div>
+    <div class="t-sub">Lớp 10 · Lớp 11 · Lớp 12</div>
+    <div class="chips">
+      <span>Đầy đủ công thức</span><span>Chú thích từng đại lượng</span><span>Ý nghĩa &amp; lưu ý</span><span>Ví dụ có lời giải</span><span>Bấm máy Casio</span>
+    </div>
+    <div class="toc">
+      <h4>NỘI DUNG</h4>
+      <div class="r"><span class="k">A</span><span class="n">Lớp 10 — Số gần đúng, sai số &amp; mẫu số liệu không ghép nhóm</span><span class="p">{{P_A}}</span></div>
+      <div class="r"><span class="k">B</span><span class="n">Lớp 11 — Mẫu ghép nhóm: số đặc trưng đo xu thế trung tâm</span><span class="p">{{P_B}}</span></div>
+      <div class="r"><span class="k">C</span><span class="n">Lớp 12 — Mẫu ghép nhóm: số đặc trưng đo mức độ phân tán</span><span class="p">{{P_C}}</span></div>
+      <div class="r"><span class="k">D</span><span class="n">Bảng tổng hợp nhanh · Bảng kí hiệu · Casio · Bẫy thường gặp</span><span class="p">{{P_D}}</span></div>
+    </div>
+    <div class="author">
+      <div class="lb">BIÊN SOẠN</div>
+      <div class="nm">Nguyễn Hữu Nhân</div>
+      <div class="tg">Think logically. Create beautifully.</div>
+      <div class="yr">Năm học 2026 – 2027</div>
+    </div>
+  </div>
+</section>
+
+<main>
+
+<!-- ======================= PHẦN A ======================= -->
+<div class="part" id="partA"><span class="big">A</span>
+  <div class="part-k">PHẦN A · LỚP 10</div>
+  <h1 class="part-t">Số gần đúng, sai số &amp; mẫu số liệu không ghép nhóm</h1>
+  <div class="part-s">Kết nối tri thức – Chương V &nbsp;·&nbsp; Chân trời sáng tạo – Chương VI &nbsp;·&nbsp; Cánh Diều – Chương VI</div>
+</div>
+
+<h2><span class="no">1</span>Số gần đúng và sai số</h2>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 1</span><span class="ct-name">Sai số tuyệt đối</span></div>
+  <div class="ct-m">$$\Delta_a = \left|\,\overline{a} - a\,\right|$$</div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg">
+    <div class="wi"><span class="ws">$\overline{a}$</span><span class="wd">số đúng (giá trị chính xác của đại lượng, thường không biết được)</span></div>
+    <div class="wi"><span class="ws">$a$</span><span class="wd">số gần đúng của $\overline{a}$ (giá trị đo được, tính được)</span></div>
+    <div class="wi w"><span class="ws">$\Delta_a$</span><span class="wd">sai số tuyệt đối của số gần đúng $a$ — khoảng cách giữa số đúng và số gần đúng</span></div>
+  </div></div>
+</div>
+
+<div class="grid2">
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 2</span><span class="ct-name">Độ chính xác</span></div>
+  <div class="ct-m">$$\Delta_a \le d \iff a - d \le \overline{a} \le a + d$$<span class="lbl">Viết gọn: $\overline{a} = a \pm d$</span></div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg one">
+    <div class="wi"><span class="ws">$d$</span><span class="wd">độ chính xác của số gần đúng $a$ (một cận trên của $\Delta_a$); $d$ càng nhỏ thì $a$ càng gần $\overline{a}$</span></div>
+  </div></div>
+</div>
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 3</span><span class="ct-name">Sai số tương đối</span></div>
+  <div class="ct-m">$$\delta_a = \frac{\Delta_a}{|a|} \le \frac{d}{|a|}$$</div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg one">
+    <div class="wi"><span class="ws">$\delta_a$</span><span class="wd">sai số tương đối của $a$, thường viết dưới dạng phần trăm</span></div>
+  </div></div>
+  <div class="y"><span class="k">Ý NGHĨA</span>$\delta_a$ càng nhỏ thì phép đo càng chính xác. Muốn so sánh độ chính xác của các phép đo có độ lớn khác nhau, dùng $\delta_a$ chứ không dùng $\Delta_a$.</div>
+</div>
+</div>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 4</span><span class="ct-name">Số quy tròn</span></div>
+  <ul class="dot">
+    <li><b>Quy tắc làm tròn đến một hàng:</b> nếu chữ số ngay sau hàng làm tròn nhỏ hơn 5 thì thay nó và các chữ số bên phải bởi chữ số 0 (bỏ đi nếu ở phần thập phân); nếu chữ số đó lớn hơn hoặc bằng 5 thì làm như trên rồi cộng thêm 1 vào chữ số của hàng làm tròn.</li>
+    <li><b>Sai số của số quy tròn:</b> sai số tuyệt đối của số quy tròn không vượt quá <b>nửa đơn vị</b> của hàng làm tròn.</li>
+    <li><b>Khi biết độ chính xác $d$:</b> làm tròn $a$ đến <b>hàng thấp nhất mà $d$ nhỏ hơn 1 đơn vị của hàng đó</b>.</li>
+  </ul>
+  <div class="cy"><span class="k">VÍ DỤ</span>$a = 2\,841\,675$, $d = 300$: vì $100 \le d < 1000$ nên làm tròn đến hàng nghìn, được $2\,842\,000$. &nbsp; $a = 3{,}14159$, $d = 0{,}002$: vì $0{,}001 \le d < 0{,}01$ nên làm tròn đến hàng phần trăm, được $3{,}14$.</div>
+</div>
+
+<h2><span class="no">2</span>Mẫu số liệu và bảng tần số</h2>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 5</span><span class="ct-name">Bảng tần số – tần số tương đối</span></div>
+  <table class="t" style="margin-top:1.4mm">
+    <tr><td class="h">Giá trị</td><td>$x_1$</td><td>$x_2$</td><td>$\cdots$</td><td>$x_k$</td><td class="h" style="text-align:center">Cộng</td></tr>
+    <tr><td class="h">Tần số</td><td>$n_1$</td><td>$n_2$</td><td>$\cdots$</td><td>$n_k$</td><td>$n = n_1 + n_2 + \dots + n_k$</td></tr>
+    <tr><td class="h">Tần số tương đối</td><td>$f_1$</td><td>$f_2$</td><td>$\cdots$</td><td>$f_k$</td><td>$100\%$</td></tr>
+  </table>
+  <div class="ct-m">$$f_i = \frac{n_i}{n}\ \ (\times 100\%), \qquad f_1 + f_2 + \dots + f_k = 1$$</div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg">
+    <div class="wi"><span class="ws">$x_1, \dots, x_n$</span><span class="wd">mẫu số liệu gồm $n$ giá trị (có thể trùng nhau)</span></div>
+    <div class="wi"><span class="ws">$n$</span><span class="wd">kích thước (cỡ) mẫu: tổng số giá trị của mẫu</span></div>
+    <div class="wi"><span class="ws">$x_i$</span><span class="wd">giá trị thứ $i$ trong bảng (các giá trị khác nhau)</span></div>
+    <div class="wi"><span class="ws">$k$</span><span class="wd">số giá trị khác nhau của mẫu</span></div>
+    <div class="wi"><span class="ws">$n_i$</span><span class="wd">tần số: số lần giá trị $x_i$ xuất hiện trong mẫu</span></div>
+    <div class="wi"><span class="ws">$f_i$</span><span class="wd">tần số tương đối (tỉ lệ) của giá trị $x_i$</span></div>
+  </div></div>
+</div>
+
+<h2><span class="no">3</span>Các số đặc trưng đo xu thế trung tâm</h2>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 6</span><span class="ct-name">Số trung bình <small>(trung bình cộng)</small></span></div>
+  <div class="ct-m">$$\overline{x} = \frac{x_1 + x_2 + \dots + x_n}{n}$$
+  <span class="lbl">Với bảng tần số / tần số tương đối:</span>
+  $$\overline{x} = \frac{n_1x_1 + n_2x_2 + \dots + n_kx_k}{n} = f_1x_1 + f_2x_2 + \dots + f_kx_k$$</div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg">
+    <div class="wi"><span class="ws">$\overline{x}$</span><span class="wd">số trung bình của mẫu (đọc: “x ngang”)</span></div>
+    <div class="wi"><span class="ws">$n_i,\ f_i$</span><span class="wd">tần số, tần số tương đối của giá trị $x_i$</span></div>
+  </div></div>
+  <div class="y"><span class="k">Ý NGHĨA</span>Là giá trị đại diện cho mẫu khi các số liệu tương đối đồng đều. Số trung bình <b>dễ bị ảnh hưởng</b> bởi giá trị ngoại lệ (quá lớn hoặc quá nhỏ).</div>
+</div>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 7</span><span class="ct-name">Trung vị $M_e$</span></div>
+  <p style="text-align:center; margin:.6mm 0">Sắp xếp mẫu theo thứ tự không giảm: $x_1 \le x_2 \le \dots \le x_n$.</p>
+  <div class="ct-m">$$M_e = \begin{cases} x_{\frac{n+1}{2}} & \text{nếu } n \text{ lẻ (số đứng chính giữa)}\\[6pt] \dfrac{1}{2}\left(x_{\frac{n}{2}} + x_{\frac{n}{2}+1}\right) & \text{nếu } n \text{ chẵn (trung bình hai số giữa)} \end{cases}$$</div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg one">
+    <div class="wi"><span class="ws">$x_{\frac{n+1}{2}}$</span><span class="wd">giá trị đứng ở vị trí thứ $\frac{n+1}{2}$ của dãy <b>đã sắp xếp</b> (chỉ số là số thứ tự, không phải giá trị)</span></div>
+  </div></div>
+  <div class="y"><span class="k">Ý NGHĨA</span>$M_e$ chia mẫu thành hai nửa: khoảng 50% số liệu không vượt quá $M_e$. Trung vị <b>không bị ảnh hưởng</b> bởi giá trị ngoại lệ, nên khi mẫu có giá trị quá lớn hoặc quá nhỏ thì dùng $M_e$ làm đại diện tốt hơn $\overline{x}$.</div>
+</div>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 8</span><span class="ct-name">Tứ phân vị $Q_1,\ Q_2,\ Q_3$</span></div>
+  <ol class="steps">
+    <li>Sắp xếp mẫu số liệu theo thứ tự không giảm.</li>
+    <li>Tứ phân vị thứ hai chính là trung vị: $Q_2 = M_e$.</li>
+    <li>$Q_1$ là trung vị của nửa dãy <b>bên trái</b> $Q_2$; $Q_3$ là trung vị của nửa dãy <b>bên phải</b> $Q_2$. Khi $n$ lẻ: <b>không tính $Q_2$</b> vào hai nửa.</li>
+  </ol>
+  <div class="qstrip">
+    <div class="end">$x_{\min}$</div>
+    <div class="seg">≈ 25%</div><div class="cut">$Q_1$</div>
+    <div class="seg">≈ 25%</div><div class="cut">$Q_2$</div>
+    <div class="seg">≈ 25%</div><div class="cut">$Q_3$</div>
+    <div class="seg">≈ 25%</div>
+    <div class="end">$x_{\max}$</div>
+  </div>
+  <div class="y"><span class="k">Ý NGHĨA</span>Ba giá trị $Q_1, Q_2, Q_3$ chia mẫu đã sắp xếp thành bốn phần, mỗi phần chứa khoảng 25% số liệu. $Q_1$ gọi là tứ phân vị dưới, $Q_3$ là tứ phân vị trên.</div>
+</div>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 9</span><span class="ct-name">Mốt $M_o$</span></div>
+  <p style="margin:.6mm 0">Mốt của mẫu số liệu là <b>giá trị có tần số lớn nhất</b> trong bảng tần số.</p>
+  <div class="cy"><span class="k">CHÚ Ý</span>Một mẫu số liệu có thể có một hoặc nhiều mốt. Mốt dùng được cả với dữ liệu không phải là số (ví dụ: cỡ áo bán chạy nhất, màu được chọn nhiều nhất).</div>
+</div>
+
+<h2><span class="no">4</span>Các số đặc trưng đo mức độ phân tán</h2>
+
+<div class="grid2">
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 10</span><span class="ct-name">Khoảng biến thiên</span></div>
+  <div class="ct-m">$$R = x_{\max} - x_{\min}$$</div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg one">
+    <div class="wi"><span class="ws">$x_{\max}$</span><span class="wd">giá trị lớn nhất của mẫu</span></div>
+    <div class="wi"><span class="ws">$x_{\min}$</span><span class="wd">giá trị nhỏ nhất của mẫu</span></div>
+  </div></div>
+  <div class="y"><span class="k">Ý NGHĨA</span>$R$ càng lớn, mẫu càng phân tán. Dễ tính nhưng chỉ dùng hai giá trị đầu mút nên <b>dễ bị ảnh hưởng</b> bởi giá trị ngoại lệ.</div>
+</div>
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 11</span><span class="ct-name">Khoảng tứ phân vị</span></div>
+  <div class="ct-m">$$\Delta_Q = Q_3 - Q_1$$</div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg one">
+    <div class="wi"><span class="ws">$Q_1,\ Q_3$</span><span class="wd">tứ phân vị thứ nhất và thứ ba (CT 8)</span></div>
+    <div class="wi"><span class="ws">$\Delta_Q$</span><span class="wd">khoảng tứ phân vị (đọc: “đen-ta Q”)</span></div>
+  </div></div>
+  <div class="y"><span class="k">Ý NGHĨA</span>Đo độ phân tán của 50% số liệu chính giữa; <b>không bị ảnh hưởng</b> bởi giá trị ngoại lệ.</div>
+</div>
+</div>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 12</span><span class="ct-name">Giá trị ngoại lệ</span></div>
+  <div class="ct-m">$$x \text{ là giá trị ngoại lệ} \iff x > Q_3 + 1{,}5\,\Delta_Q \quad \text{hoặc} \quad x < Q_1 - 1{,}5\,\Delta_Q$$</div>
+  <div class="cy"><span class="k">CHÚ Ý</span>Giá trị ngoại lệ là giá trị quá lớn hoặc quá nhỏ so với đa số các giá trị của mẫu, có thể do sai sót khi đo, ghi chép hoặc do trường hợp đặc biệt.</div>
+  {{FIG_BOX}}
+</div>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 13</span><span class="ct-name">Phương sai</span></div>
+  <div class="ct-m">$$s^2 = \frac{(x_1 - \overline{x})^2 + (x_2 - \overline{x})^2 + \dots + (x_n - \overline{x})^2}{n} = \frac{x_1^2 + x_2^2 + \dots + x_n^2}{n} - \overline{x}^2$$
+  <span class="lbl">Với bảng tần số:</span>
+  $$s^2 = \frac{n_1(x_1 - \overline{x})^2 + \dots + n_k(x_k - \overline{x})^2}{n} = \frac{n_1x_1^2 + n_2x_2^2 + \dots + n_kx_k^2}{n} - \overline{x}^2$$</div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg">
+    <div class="wi"><span class="ws">$x_i - \overline{x}$</span><span class="wd">độ lệch của giá trị $x_i$ so với số trung bình</span></div>
+    <div class="wi"><span class="ws">$s^2$</span><span class="wd">phương sai; đơn vị là <b>bình phương</b> đơn vị của số liệu</span></div>
+  </div></div>
+</div>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 14</span><span class="ct-name">Độ lệch chuẩn</span></div>
+  <div class="ct-m">$$s = \sqrt{s^2}$$</div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg one">
+    <div class="wi"><span class="ws">$s$</span><span class="wd">độ lệch chuẩn — có <b>cùng đơn vị</b> với số liệu</span></div>
+  </div></div>
+  <div class="y"><span class="k">Ý NGHĨA</span>Phương sai và độ lệch chuẩn đo mức độ phân tán của số liệu <b>quanh số trung bình</b>: $s$ càng lớn thì số liệu càng phân tán (kém ổn định); $s$ càng nhỏ thì số liệu càng tập trung quanh $\overline{x}$.</div>
+  <div class="mr"><span class="k">MỞ RỘNG</span>Đại lượng $\hat{s}^2 = \dfrac{(x_1 - \overline{x})^2 + \dots + (x_n - \overline{x})^2}{n - 1}$ gọi là phương sai hiệu chỉnh, dùng để ước lượng phương sai của tổng thể. Các bài tập trong SGK tính phương sai theo $s^2$ (chia cho $n$).</div>
+</div>
+
+<div class="vd">
+  <div class="vd-h"><span class="tag">VÍ DỤ 1</span><span class="ttl">Mẫu số liệu không ghép nhóm</span></div>
+  <div class="vd-b">
+    <p style="margin-top:0">Số giờ tự học trong một tuần của 11 học sinh (đã sắp xếp): &nbsp;<b>3; 5; 6; 6; 7; 7; 8; 8; 8; 9; 19.</b></p>
+    <div class="res">
+      <span class="rk">Số trung bình</span><span>$\overline{x} = \dfrac{3 + 5 + 6 + 6 + 7 + 7 + 8 + 8 + 8 + 9 + 19}{11} = \dfrac{86}{11} \approx 7{,}82$ (giờ)</span>
+      <span class="rk">Trung vị</span><span>$n = 11$ lẻ $\Rightarrow M_e = x_6 = 7$</span>
+      <span class="rk">Tứ phân vị</span><span>Nửa trái 3; 5; 6; 6; 7 $\Rightarrow Q_1 = 6$; &nbsp; nửa phải 8; 8; 8; 9; 19 $\Rightarrow Q_3 = 8$; &nbsp; $Q_2 = M_e = 7$</span>
+      <span class="rk">Mốt</span><span>$M_o = 8$ (xuất hiện 3 lần)</span>
+      <span class="rk">Độ phân tán</span><span>$R = 19 - 3 = 16$; &nbsp; $\Delta_Q = 8 - 6 = 2$</span>
+      <span class="rk">Ngoại lệ</span><span>$Q_1 - 1{,}5\Delta_Q = 3$; &nbsp; $Q_3 + 1{,}5\Delta_Q = 11$. Vì $19 > 11$ nên <b>19 là giá trị ngoại lệ</b>.</span>
+      <span class="rk">Phương sai</span><span>$s^2 = \dfrac{3^2 + 5^2 + \dots + 19^2}{11} - \left(\dfrac{86}{11}\right)^2 = \dfrac{838}{11} - \dfrac{7396}{121} = \dfrac{1822}{121} \approx 15{,}06$; &nbsp; $s \approx 3{,}88$ (giờ)</span>
+    </div>
+    <div class="ok">Nhận xét: mẫu có giá trị ngoại lệ 19 nên trung vị $M_e = 7$ đại diện cho mẫu tốt hơn số trung bình $\overline{x} \approx 7{,}82$.</div>
+  </div>
+</div>
+
+<!-- ======================= PHẦN B ======================= -->
+<div class="part" id="partB"><span class="big">B</span>
+  <div class="part-k">PHẦN B · LỚP 11</div>
+  <h1 class="part-t">Mẫu số liệu ghép nhóm — Các số đặc trưng đo xu thế trung tâm</h1>
+  <div class="part-s">Kết nối tri thức – Chương III &nbsp;·&nbsp; Chân trời sáng tạo – Chương V &nbsp;·&nbsp; Cánh Diều – Chương V</div>
+</div>
+
+<h2><span class="no">5</span>Mẫu số liệu ghép nhóm</h2>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 15</span><span class="ct-name">Bảng tần số ghép nhóm</span></div>
+  <table class="t" style="margin-top:1.4mm">
+    <tr><td class="h">Nhóm</td><td>$[u_1; u_2)$</td><td>$[u_2; u_3)$</td><td>$\cdots$</td><td>$[u_k; u_{k+1})$</td><td class="h" style="text-align:center">Cộng</td></tr>
+    <tr><td class="h">Giá trị đại diện</td><td>$c_1$</td><td>$c_2$</td><td>$\cdots$</td><td>$c_k$</td><td></td></tr>
+    <tr><td class="h">Tần số</td><td>$n_1$</td><td>$n_2$</td><td>$\cdots$</td><td>$n_k$</td><td>$n$</td></tr>
+    <tr><td class="h">Tần số tích lũy</td><td>$cf_1$</td><td>$cf_2$</td><td>$\cdots$</td><td>$cf_k = n$</td><td></td></tr>
+  </table>
+  <div class="ct-m">$$c_i = \frac{u_i + u_{i+1}}{2} \qquad\quad h = u_{i+1} - u_i \qquad\quad cf_i = n_1 + n_2 + \dots + n_i$$</div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg">
+    <div class="wi w"><span class="ws">$[u_i; u_{i+1})$</span><span class="wd">nhóm thứ $i$, gồm các giá trị $x$ thỏa mãn $u_i \le x < u_{i+1}$ (nhóm cuối có thể lấy cả đầu mút phải)</span></div>
+    <div class="wi"><span class="ws">$u_i,\ u_{i+1}$</span><span class="wd">đầu mút trái, đầu mút phải của nhóm $i$</span></div>
+    <div class="wi"><span class="ws">$c_i$</span><span class="wd">giá trị đại diện (điểm giữa) của nhóm $i$</span></div>
+    <div class="wi"><span class="ws">$h$</span><span class="wd">độ dài nhóm (thường các nhóm dài bằng nhau)</span></div>
+    <div class="wi"><span class="ws">$n_i$</span><span class="wd">tần số của nhóm $i$ (số giá trị thuộc nhóm)</span></div>
+    <div class="wi"><span class="ws">$cf_i$</span><span class="wd">tần số tích lũy: tổng tần số từ nhóm 1 đến nhóm $i$</span></div>
+    <div class="wi"><span class="ws">$k,\ n$</span><span class="wd">số nhóm; cỡ mẫu $n = n_1 + \dots + n_k$</span></div>
+  </div></div>
+  <div class="cy"><span class="k">HIỆU CHỈNH NHÓM</span>Với số liệu rời rạc ghép thành các nhóm như 40–49; 50–59; …, trước khi tính $M_o, M_e, Q_1, Q_3, R$ phải chuyển sang nhóm liên tục bằng cách trừ 0,5 ở đầu mút trái và cộng 0,5 ở đầu mút phải (một nửa khoảng cách giữa hai nhóm liền nhau): $[39{,}5; 49{,}5),\ [49{,}5; 59{,}5),\ \dots$ Giá trị đại diện $c_i$ không thay đổi.</div>
+  <div class="y"><span class="k">GHI NHỚ</span>Các số đặc trưng tính từ mẫu ghép nhóm chỉ là <b>giá trị xấp xỉ</b> của số đặc trưng tương ứng của mẫu số liệu gốc.</div>
+</div>
+
+<h2><span class="no">6</span>Số trung bình</h2>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 16</span><span class="ct-name">Số trung bình của mẫu ghép nhóm</span></div>
+  <div class="ct-m">$$\overline{x} = \frac{n_1c_1 + n_2c_2 + \dots + n_kc_k}{n}$$</div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg">
+    <div class="wi"><span class="ws">$c_i$</span><span class="wd">giá trị đại diện của nhóm $i$</span></div>
+    <div class="wi"><span class="ws">$n_i$</span><span class="wd">tần số của nhóm $i$; &nbsp;$n$: cỡ mẫu</span></div>
+  </div></div>
+  <div class="y"><span class="k">Ý NGHĨA</span>Dùng mỗi giá trị đại diện $c_i$ thay cho mọi số liệu trong nhóm $i$; $\overline{x}$ xấp xỉ số trung bình của mẫu gốc và dùng làm đại diện cho mẫu.</div>
+</div>
+
+<h2><span class="no">7</span>Mốt</h2>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 17</span><span class="ct-name">Mốt của mẫu ghép nhóm</span></div>
+  <ol class="steps">
+    <li>Tìm nhóm có tần số lớn nhất — gọi là <b>nhóm chứa mốt</b>: $[u_m; u_{m+1})$.</li>
+    <li>Tính mốt theo công thức:</li>
+  </ol>
+  <div class="ct-m"><span class="box-hi">$$M_o = u_m + \frac{n_m - n_{m-1}}{(n_m - n_{m-1}) + (n_m - n_{m+1})}\cdot(u_{m+1} - u_m)$$</span></div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg">
+    <div class="wi"><span class="ws">$m$</span><span class="wd">số thứ tự của nhóm chứa mốt</span></div>
+    <div class="wi"><span class="ws">$u_m$</span><span class="wd">đầu mút trái của nhóm chứa mốt</span></div>
+    <div class="wi"><span class="ws">$n_m$</span><span class="wd">tần số của nhóm chứa mốt (lớn nhất)</span></div>
+    <div class="wi"><span class="ws">$u_{m+1} - u_m$</span><span class="wd">độ dài $h$ của nhóm chứa mốt</span></div>
+    <div class="wi"><span class="ws">$n_{m-1}$</span><span class="wd">tần số của nhóm <b>liền trước</b> nhóm chứa mốt</span></div>
+    <div class="wi"><span class="ws">$n_{m+1}$</span><span class="wd">tần số của nhóm <b>liền sau</b> nhóm chứa mốt</span></div>
+  </div></div>
+  <div class="cy"><span class="k">QUY ƯỚC</span>Nếu nhóm chứa mốt là nhóm đầu tiên thì lấy $n_{m-1} = n_0 = 0$; nếu là nhóm cuối cùng thì lấy $n_{m+1} = n_{k+1} = 0$. Mẫu có thể có nhiều nhóm cùng tần số lớn nhất (nhiều mốt).</div>
+  <div class="y"><span class="k">Ý NGHĨA</span>Mốt là giá trị có khả năng xuất hiện nhiều nhất, ứng với “đỉnh” của biểu đồ tần số (xem Hình 2).</div>
+</div>
+
+{{FIG_HIST}}
+
+<h2><span class="no">8</span>Trung vị</h2>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 18</span><span class="ct-name">Trung vị của mẫu ghép nhóm</span></div>
+  <ol class="steps">
+    <li>Lập dòng tần số tích lũy. <b>Nhóm chứa trung vị</b> $[u_m; u_{m+1})$ là nhóm <b>đầu tiên</b> có $cf_m \ge \dfrac{n}{2}$.</li>
+    <li>Tính trung vị theo công thức:</li>
+  </ol>
+  <div class="ct-m"><span class="box-hi">$$M_e = u_m + \frac{\dfrac{n}{2} - C}{n_m}\cdot(u_{m+1} - u_m)$$</span></div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg">
+    <div class="wi"><span class="ws">$u_m$</span><span class="wd">đầu mút trái của nhóm chứa trung vị</span></div>
+    <div class="wi"><span class="ws">$n_m$</span><span class="wd">tần số của nhóm chứa trung vị</span></div>
+    <div class="wi w"><span class="ws">$C$</span><span class="wd">$C = n_1 + n_2 + \dots + n_{m-1} = cf_{m-1}$: tổng tần số các nhóm <b>đứng trước</b> nhóm chứa trung vị (nếu $m = 1$ thì $C = 0$)</span></div>
+    <div class="wi"><span class="ws">$\dfrac{n}{2}$</span><span class="wd">vị trí “chính giữa” của mẫu</span></div>
+    <div class="wi"><span class="ws">$u_{m+1} - u_m$</span><span class="wd">độ dài $h$ của nhóm chứa trung vị</span></div>
+  </div></div>
+</div>
+
+<h2><span class="no">9</span>Tứ phân vị</h2>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 19</span><span class="ct-name">Tứ phân vị của mẫu ghép nhóm</span></div>
+  <div class="grid2" style="margin-top:1mm">
+    <div>
+      <p style="margin:.4mm 0; font-size:9.3pt"><b>$Q_1$:</b> nhóm chứa $Q_1$ là $[u_p; u_{p+1})$ — nhóm <b>đầu tiên</b> có $cf_p \ge \dfrac{n}{4}$.</p>
+      <div class="ct-m">$$Q_1 = u_p + \frac{\dfrac{n}{4} - C}{n_p}\cdot(u_{p+1} - u_p)$$</div>
+    </div>
+    <div>
+      <p style="margin:.4mm 0; font-size:9.3pt"><b>$Q_3$:</b> nhóm chứa $Q_3$ là $[u_q; u_{q+1})$ — nhóm <b>đầu tiên</b> có $cf_q \ge \dfrac{3n}{4}$.</p>
+      <div class="ct-m">$$Q_3 = u_q + \frac{\dfrac{3n}{4} - C}{n_q}\cdot(u_{q+1} - u_q)$$</div>
+    </div>
+  </div>
+  <p style="text-align:center; margin:.4mm 0 0"><b>$Q_2 = M_e$</b> (tính theo CT 18).</p>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg">
+    <div class="wi"><span class="ws">$u_p,\ u_q$</span><span class="wd">đầu mút trái của nhóm chứa $Q_1$, nhóm chứa $Q_3$</span></div>
+    <div class="wi"><span class="ws">$n_p,\ n_q$</span><span class="wd">tần số của nhóm chứa $Q_1$, nhóm chứa $Q_3$</span></div>
+    <div class="wi w"><span class="ws">$C$</span><span class="wd">tổng tần số các nhóm <b>đứng trước</b> nhóm chứa tứ phân vị đang tính: $C = cf_{p-1}$ khi tính $Q_1$; $C = cf_{q-1}$ khi tính $Q_3$</span></div>
+  </div></div>
+  <div class="mr"><span class="k">MẸO NHỚ</span>Trung vị và tứ phân vị dùng chung một khuôn:
+  $$\text{Giá trị cần tìm} = u_{\text{trái}} + \frac{\text{vị trí} - C}{n_{\text{nhóm}}}\cdot h, \qquad \text{vị trí} = \frac{n}{4}\ (Q_1),\ \ \frac{n}{2}\ (M_e),\ \ \frac{3n}{4}\ (Q_3)$$</div>
+</div>
+
+<div class="vd">
+  <div class="vd-h"><span class="tag">VÍ DỤ 2</span><span class="ttl">Mẫu ghép nhóm — các số đặc trưng đo xu thế trung tâm</span></div>
+  <div class="vd-b">
+    <p style="margin-top:0">Thời gian (phút) sử dụng Internet trong một ngày của 40 học sinh được cho trong bảng:</p>
+    <table class="t">
+      <tr><th>Thời gian (phút)</th><th>$[0; 20)$</th><th>$[20; 40)$</th><th>$[40; 60)$</th><th>$[60; 80)$</th><th>$[80; 100)$</th></tr>
+      <tr><td class="h">Giá trị đại diện $c_i$</td><td>10</td><td>30</td><td>50</td><td>70</td><td>90</td></tr>
+      <tr><td class="h">Tần số $n_i$</td><td>5</td><td>9</td><td><b>12</b></td><td>10</td><td>4</td></tr>
+      <tr><td class="h">Tần số tích lũy $cf_i$</td><td>5</td><td>14</td><td>26</td><td>36</td><td>40</td></tr>
+    </table>
+    <div class="res">
+      <span class="rk">Số trung bình</span><span>$\overline{x} = \dfrac{5\cdot 10 + 9\cdot 30 + 12\cdot 50 + 10\cdot 70 + 4\cdot 90}{40} = \dfrac{1980}{40} = 49{,}5$ (phút)</span>
+      <span class="rk">Mốt</span><span>Nhóm chứa mốt $[40; 60)$: $n_m = 12$, $n_{m-1} = 9$, $n_{m+1} = 10$ $\Rightarrow M_o = 40 + \dfrac{12 - 9}{(12 - 9) + (12 - 10)}\cdot 20 = 52$</span>
+      <span class="rk">Trung vị</span><span>$\dfrac{n}{2} = 20$; nhóm đầu tiên có $cf \ge 20$ là $[40; 60)$, $C = 14$ $\Rightarrow M_e = 40 + \dfrac{20 - 14}{12}\cdot 20 = 50$</span>
+      <span class="rk">Tứ phân vị $Q_1$</span><span>$\dfrac{n}{4} = 10$; nhóm $[20; 40)$, $C = 5$ $\Rightarrow Q_1 = 20 + \dfrac{10 - 5}{9}\cdot 20 = \dfrac{280}{9} \approx 31{,}11$</span>
+      <span class="rk">Tứ phân vị $Q_3$</span><span>$\dfrac{3n}{4} = 30$; nhóm $[60; 80)$, $C = 26$ $\Rightarrow Q_3 = 60 + \dfrac{30 - 26}{10}\cdot 20 = 68$</span>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= PHẦN C ======================= -->
+<div class="part" id="partC"><span class="big">C</span>
+  <div class="part-k">PHẦN C · LỚP 12</div>
+  <h1 class="part-t">Mẫu số liệu ghép nhóm — Các số đặc trưng đo mức độ phân tán</h1>
+  <div class="part-s">Kết nối tri thức – Chương III &nbsp;·&nbsp; Chân trời sáng tạo – Chương III &nbsp;·&nbsp; Cánh Diều – Chương III</div>
+</div>
+
+<h2><span class="no">10</span>Khoảng biến thiên</h2>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 20</span><span class="ct-name">Khoảng biến thiên của mẫu ghép nhóm</span></div>
+  <div class="ct-m">$$R = u_{k+1} - u_1$$</div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg">
+    <div class="wi"><span class="ws">$u_1$</span><span class="wd">đầu mút trái của nhóm <b>đầu tiên</b></span></div>
+    <div class="wi"><span class="ws">$u_{k+1}$</span><span class="wd">đầu mút phải của nhóm <b>cuối cùng</b></span></div>
+  </div></div>
+  <div class="cy"><span class="k">CHÚ Ý</span>Nhóm đầu tiên và nhóm cuối cùng phải có tần số khác 0 (bỏ các nhóm ở hai đầu có tần số bằng 0 trước khi tính). Vì mọi số liệu đều nằm trong $[u_1; u_{k+1})$ nên khoảng biến thiên của mẫu gốc không vượt quá $R$; $R$ chỉ là giá trị xấp xỉ.</div>
+  <div class="y"><span class="k">Ý NGHĨA</span>Đo độ phân tán của toàn bộ mẫu: $R$ càng lớn thì mẫu càng phân tán; dễ bị ảnh hưởng bởi các giá trị ở hai đầu.</div>
+</div>
+
+<h2><span class="no">11</span>Khoảng tứ phân vị và giá trị ngoại lệ</h2>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 21</span><span class="ct-name">Khoảng tứ phân vị của mẫu ghép nhóm</span></div>
+  <div class="ct-m">$$\Delta_Q = Q_3 - Q_1$$</div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg one">
+    <div class="wi"><span class="ws">$Q_1,\ Q_3$</span><span class="wd">tứ phân vị thứ nhất, thứ ba của mẫu ghép nhóm, tính theo CT 19</span></div>
+  </div></div>
+  <div class="y"><span class="k">Ý NGHĨA</span>Đo độ phân tán của nửa giữa mẫu số liệu (quanh trung vị); ít chịu ảnh hưởng của giá trị ngoại lệ hơn khoảng biến thiên.</div>
+</div>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 22</span><span class="ct-name">Giá trị ngoại lệ <small>(giá trị bất thường)</small></span></div>
+  <div class="ct-m">$$x < Q_1 - 1{,}5\,\Delta_Q \quad \text{hoặc} \quad x > Q_3 + 1{,}5\,\Delta_Q$$</div>
+  <div class="cy"><span class="k">CHÚ Ý</span>Khoảng tứ phân vị được dùng để phát hiện các giá trị bất thường của mẫu: giá trị nằm ngoài đoạn $\left[\,Q_1 - 1{,}5\Delta_Q;\ Q_3 + 1{,}5\Delta_Q\,\right]$ là giá trị ngoại lệ.</div>
+</div>
+
+<h2><span class="no">12</span>Phương sai và độ lệch chuẩn</h2>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 23</span><span class="ct-name">Phương sai của mẫu ghép nhóm</span></div>
+  <div class="ct-m">$$s^2 = \frac{n_1(c_1 - \overline{x})^2 + n_2(c_2 - \overline{x})^2 + \dots + n_k(c_k - \overline{x})^2}{n}$$
+  <span class="lbl">Công thức tính nhanh (hay dùng):</span>
+  <span class="box-hi">$$s^2 = \frac{n_1c_1^2 + n_2c_2^2 + \dots + n_kc_k^2}{n} - \overline{x}^2$$</span></div>
+  <div class="where"><div class="wl">Trong đó</div><div class="wg">
+    <div class="wi"><span class="ws">$\overline{x}$</span><span class="wd">số trung bình của mẫu ghép nhóm (CT 16)</span></div>
+    <div class="wi"><span class="ws">$c_i,\ n_i$</span><span class="wd">giá trị đại diện, tần số của nhóm $i$</span></div>
+    <div class="wi"><span class="ws">$s^2$</span><span class="wd">phương sai (đơn vị bình phương)</span></div>
+    <div class="wi"><span class="ws">$n$</span><span class="wd">cỡ mẫu</span></div>
+  </div></div>
+</div>
+
+<div class="ct">
+  <div class="ct-h"><span class="tag">CT 24</span><span class="ct-name">Độ lệch chuẩn của mẫu ghép nhóm</span></div>
+  <div class="ct-m">$$s = \sqrt{s^2}$$</div>
+  <div class="y"><span class="k">Ý NGHĨA</span>Đo mức độ phân tán của số liệu quanh số trung bình. Trong thực tế, độ lệch chuẩn dùng để so sánh <b>độ ổn định</b> (thành tích, năng suất, nhiệt độ…) hoặc <b>độ rủi ro</b> (đầu tư): mẫu nào có $s$ nhỏ hơn thì ổn định hơn, ít rủi ro hơn.</div>
+</div>
+
+<div class="vd">
+  <div class="vd-h"><span class="tag">VÍ DỤ 2</span><span class="ttl">(tiếp theo) — các số đặc trưng đo mức độ phân tán</span></div>
+  <div class="vd-b">
+    <p style="margin-top:0">Với bảng số liệu của Ví dụ 2 ($n = 40$, $\overline{x} = 49{,}5$, $Q_1 = \frac{280}{9}$, $Q_3 = 68$):</p>
+    <div class="res">
+      <span class="rk">Khoảng biến thiên</span><span>$R = 100 - 0 = 100$ (phút)</span>
+      <span class="rk">Khoảng tứ phân vị</span><span>$\Delta_Q = 68 - \dfrac{280}{9} = \dfrac{332}{9} \approx 36{,}89$ (phút)</span>
+      <span class="rk">Ngoại lệ</span><span>$Q_1 - 1{,}5\Delta_Q \approx -24{,}22$; &nbsp; $Q_3 + 1{,}5\Delta_Q \approx 123{,}33$. Mọi số liệu thuộc $[0; 100)$ nên <b>không có giá trị ngoại lệ</b>.</span>
+      <span class="rk">Phương sai</span><span>$s^2 = \dfrac{5\cdot 10^2 + 9\cdot 30^2 + 12\cdot 50^2 + 10\cdot 70^2 + 4\cdot 90^2}{40} - 49{,}5^2 = 3000 - 2450{,}25 = 549{,}75$</span>
+      <span class="rk">Độ lệch chuẩn</span><span>$s = \sqrt{549{,}75} \approx 23{,}45$ (phút)</span>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= PHẦN D ======================= -->
+<div class="part" id="partD"><span class="big">D</span>
+  <div class="part-k">PHẦN D · TỔNG HỢP</div>
+  <h1 class="part-t">Bảng tổng hợp nhanh, kí hiệu, bấm máy &amp; bẫy thường gặp</h1>
+  <div class="part-s">Ôn tập nhanh trước kiểm tra và kì thi tốt nghiệp THPT</div>
+</div>
+
+<h2><span class="no">13</span>So sánh nhanh: không ghép nhóm và ghép nhóm</h2>
+<table class="t sum">
+  <tr><th style="width:24%">Số đặc trưng</th><th style="width:34%">Mẫu không ghép nhóm (Lớp 10)</th><th>Mẫu ghép nhóm (Lớp 11 – 12)</th></tr>
+  <tr class="grp"><td colspan="3">ĐO XU THẾ TRUNG TÂM</td></tr>
+  <tr><td class="h">Số trung bình $\overline{x}$</td><td class="c">$\dfrac{n_1x_1 + \dots + n_kx_k}{n}$</td><td class="c">$\dfrac{n_1c_1 + \dots + n_kc_k}{n}$</td></tr>
+  <tr><td class="h">Trung vị $M_e$</td><td>Số đứng giữa (hoặc trung bình hai số đứng giữa) của dãy đã sắp xếp</td><td class="c">$u_m + \dfrac{\frac{n}{2} - C}{n_m}\cdot h$</td></tr>
+  <tr><td class="h">Tứ phân vị $Q_1$</td><td>Trung vị của nửa dãy bên trái $Q_2$</td><td class="c">$u_p + \dfrac{\frac{n}{4} - C}{n_p}\cdot h$</td></tr>
+  <tr><td class="h">Tứ phân vị $Q_3$</td><td>Trung vị của nửa dãy bên phải $Q_2$</td><td class="c">$u_q + \dfrac{\frac{3n}{4} - C}{n_q}\cdot h$</td></tr>
+  <tr><td class="h">Mốt $M_o$</td><td>Giá trị có tần số lớn nhất</td><td class="c">$u_m + \dfrac{n_m - n_{m-1}}{(n_m - n_{m-1}) + (n_m - n_{m+1})}\cdot h$</td></tr>
+  <tr class="grp"><td colspan="3">ĐO MỨC ĐỘ PHÂN TÁN</td></tr>
+  <tr><td class="h">Khoảng biến thiên $R$</td><td class="c">$x_{\max} - x_{\min}$</td><td class="c">$u_{k+1} - u_1$</td></tr>
+  <tr><td class="h">Khoảng tứ phân vị $\Delta_Q$</td><td class="c" colspan="2">$\Delta_Q = Q_3 - Q_1$</td></tr>
+  <tr><td class="h">Giá trị ngoại lệ</td><td class="c" colspan="2">$x < Q_1 - 1{,}5\,\Delta_Q$ &nbsp;hoặc&nbsp; $x > Q_3 + 1{,}5\,\Delta_Q$</td></tr>
+  <tr><td class="h">Phương sai $s^2$</td><td class="c">$\dfrac{n_1x_1^2 + \dots + n_kx_k^2}{n} - \overline{x}^2$</td><td class="c">$\dfrac{n_1c_1^2 + \dots + n_kc_k^2}{n} - \overline{x}^2$</td></tr>
+  <tr><td class="h">Độ lệch chuẩn $s$</td><td class="c" colspan="2">$s = \sqrt{s^2}$</td></tr>
+</table>
+
+<h2><span class="no">14</span>Bảng kí hiệu – tên gọi các đại lượng</h2>
+<div class="grid2">
+<table class="t gl">
+  <tr><th>Kí hiệu</th><th>Tên gọi / ý nghĩa</th></tr>
+  <tr><td class="s">$\overline{a}$</td><td>Số đúng</td></tr>
+  <tr><td class="s">$a$</td><td>Số gần đúng của $\overline{a}$</td></tr>
+  <tr><td class="s">$\Delta_a$</td><td>Sai số tuyệt đối của $a$</td></tr>
+  <tr><td class="s">$d$</td><td>Độ chính xác của $a$</td></tr>
+  <tr><td class="s">$\delta_a$</td><td>Sai số tương đối của $a$</td></tr>
+  <tr><td class="s">$n$</td><td>Kích thước (cỡ) mẫu</td></tr>
+  <tr><td class="s">$k$</td><td>Số giá trị khác nhau / số nhóm</td></tr>
+  <tr><td class="s">$x_i$</td><td>Giá trị thứ $i$ của mẫu</td></tr>
+  <tr><td class="s">$n_i$</td><td>Tần số (của giá trị hoặc nhóm thứ $i$)</td></tr>
+  <tr><td class="s">$f_i$</td><td>Tần số tương đối, $f_i = n_i / n$</td></tr>
+  <tr><td class="s">$\overline{x}$</td><td>Số trung bình</td></tr>
+  <tr><td class="s">$M_e$</td><td>Trung vị</td></tr>
+  <tr><td class="s">$M_o$</td><td>Mốt</td></tr>
+</table>
+<table class="t gl">
+  <tr><th>Kí hiệu</th><th>Tên gọi / ý nghĩa</th></tr>
+  <tr><td class="s">$Q_1,\,Q_2,\,Q_3$</td><td>Tứ phân vị thứ nhất, thứ hai, thứ ba</td></tr>
+  <tr><td class="s">$R$</td><td>Khoảng biến thiên</td></tr>
+  <tr><td class="s">$\Delta_Q$</td><td>Khoảng tứ phân vị</td></tr>
+  <tr><td class="s">$s^2$</td><td>Phương sai</td></tr>
+  <tr><td class="s">$s$</td><td>Độ lệch chuẩn</td></tr>
+  <tr><td class="s">$[u_i; u_{i+1})$</td><td>Nhóm thứ $i$ của mẫu ghép nhóm</td></tr>
+  <tr><td class="s">$u_i$</td><td>Đầu mút trái của nhóm thứ $i$</td></tr>
+  <tr><td class="s">$h$</td><td>Độ dài nhóm, $h = u_{i+1} - u_i$</td></tr>
+  <tr><td class="s">$c_i$</td><td>Giá trị đại diện của nhóm thứ $i$</td></tr>
+  <tr><td class="s">$cf_i$</td><td>Tần số tích lũy đến nhóm thứ $i$</td></tr>
+  <tr><td class="s">$C$</td><td>Tổng tần số các nhóm đứng trước nhóm đang xét</td></tr>
+  <tr><td class="s">$m,\ p,\ q$</td><td>Số thứ tự nhóm chứa $M_o$ (hoặc $M_e$), $Q_1$, $Q_3$</td></tr>
+  <tr><td class="s">$x_{\max},\ x_{\min}$</td><td>Giá trị lớn nhất, nhỏ nhất của mẫu</td></tr>
+</table>
+</div>
+
+<h2><span class="no">15</span>Bấm máy tính Casio fx-580VN X</h2>
+<div class="casio">
+  <div class="bh">Tính nhanh số trung bình $\overline{x}$ và độ lệch chuẩn $s$ — dùng được cho cả mẫu không ghép nhóm và mẫu ghép nhóm</div>
+  <ol>
+    <li><b>Bật cột tần số:</b> <span class="kbd">SHIFT</span><span class="kbd">MENU</span> (Cài đặt) → <span class="kbd">▼</span> → <i>Thống kê</i> → <i>Tần số</i> → <i>Bật</i>.</li>
+    <li><b>Vào chế độ thống kê:</b> <span class="kbd">MENU</span> → <span class="kbd">6</span> <i>Thống kê</i> → <span class="kbd">1</span> <i>1-Biến</i>.</li>
+    <li><b>Nhập dữ liệu:</b> cột <b>x</b> nhập các giá trị $x_i$ (mẫu ghép nhóm: nhập giá trị đại diện $c_i$), cột <b>Tần số</b> nhập $n_i$; mỗi số nhập xong bấm <span class="kbd">=</span>.</li>
+    <li><b>Đọc kết quả:</b> <span class="kbd">AC</span> → <span class="kbd">OPTN</span> → <i>Tính toán 1-biến</i>: đọc $\overline{x}$, $n$ và $\sigma_x$.</li>
+  </ol>
+  <div class="cy" style="background:#fff"><span class="k">LƯU Ý</span>$\sigma_x$ trên máy chính là độ lệch chuẩn $s$ trong SGK, nên $s^2 = \sigma_x^{\,2}$; còn $s_x$ là độ lệch chuẩn hiệu chỉnh (chia cho $n - 1$) — không dùng. Các giá trị $Q_1$, Med, $Q_3$ máy hiển thị <b>không áp dụng cho mẫu ghép nhóm</b>; với mẫu ghép nhóm phải dùng CT 18, CT 19.</div>
+</div>
+
+<h2><span class="no">16</span>Những bẫy thường gặp</h2>
+<div class="traps">
+  <ol>
+    <li>Quên <b>sắp xếp</b> mẫu số liệu trước khi tìm $M_e$, $Q_1$, $Q_3$.</li>
+    <li>$n$ lẻ mà vẫn tính $Q_2$ vào hai nửa khi tìm $Q_1$, $Q_3$.</li>
+    <li>Nhầm chỉ số với giá trị: $x_{\frac{n+1}{2}}$ là số ở <b>vị trí</b> $\frac{n+1}{2}$.</li>
+    <li>Lấy $C$ là tần số tích lũy của <b>chính</b> nhóm chứa $M_e$/$Q$; đúng phải là tổng tần số các nhóm <b>đứng trước</b>.</li>
+    <li>Nhóm chứa $M_e$ (hay $Q_1$, $Q_3$) là nhóm <b>đầu tiên</b> có $cf \ge \frac{n}{2}$ (hay $\frac{n}{4}$, $\frac{3n}{4}$).</li>
+    <li>Mốt ở nhóm đầu/cuối: quên quy ước $n_0 = 0$, $n_{k+1} = 0$.</li>
+    <li>Số liệu rời rạc dạng 40–49: quên hiệu chỉnh thành $[39{,}5; 49{,}5)$.</li>
+    <li>Tính $R$ ghép nhóm mà không bỏ các nhóm hai đầu có tần số 0.</li>
+    <li>Phương sai chia cho $n - 1$ hoặc lấy $s_x$ trên máy; theo SGK phải chia cho $n$ (dùng $\sigma_x$).</li>
+    <li>Quên trừ $\overline{x}^2$ trong công thức tính nhanh của $s^2$; quên lấy căn khi đề hỏi độ lệch chuẩn.</li>
+    <li>So sánh độ phân tán bằng $s^2$ mà quên đơn vị của $s^2$ là bình phương; nên so sánh bằng $s$.</li>
+    <li>Mẫu có giá trị ngoại lệ: nên dùng $M_e$ và $\Delta_Q$ thay cho $\overline{x}$ và $R$.</li>
+  </ol>
+</div>
+
+<div class="end">
+  {{LOGO_END}}
+  <div>
+    <div class="msg">Chúc các em học tốt và đạt kết quả cao!</div>
+    <div class="sig">— Biên soạn: Nguyễn Hữu Nhân —</div>
+  </div>
+</div>
+
+</main>
+</body>
+</html>

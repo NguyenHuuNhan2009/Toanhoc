@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="512" height="512" role="img" aria-label="Logo NHN Thống kê">
+<defs>
+  <radialGradient id="nhn-disc" cx="36%" cy="28%" r="78%">
+    <stop offset="0" stop-color="#3a64a3"/><stop offset=".45" stop-color="#16305a"/><stop offset="1" stop-color="#070f22"/>
+  </radialGradient>
+  <radialGradient id="nhn-shine" cx="34%" cy="24%" r="40%">
+    <stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="nhn-gold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f8e6b4"/><stop offset=".5" stop-color="#d6b97c"/><stop offset="1" stop-color="#a77c35"/>
+  </linearGradient>
+  <linearGradient id="nhn-bar" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f3d99c"/><stop offset="1" stop-color="#b8893a" stop-opacity=".85"/>
+  </linearGradient>
+  <linearGradient id="nhn-ring" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#a77c35"/><stop offset=".5" stop-color="#f6e0a8"/><stop offset="1" stop-color="#a77c35"/>
+  </linearGradient>
+  <clipPath id="nhn-clip"><circle cx="100" cy="100" r="59.5"/></clipPath>
+</defs>
+<ellipse cx="100" cy="124" rx="90" ry="17" transform="rotate(-9 100 124)" fill="none" stroke="url(#nhn-ring)" stroke-width="3" opacity=".5"/>
+<circle cx="100" cy="100" r="62" fill="url(#nhn-disc)"/>
+<circle cx="100" cy="100" r="62" fill="url(#nhn-shine)"/>
+<g clip-path="url(#nhn-clip)">
+  <circle cx="72" cy="58" r="1.3" fill="#fff" opacity=".75"/><circle cx="131" cy="54" r="1" fill="#fff" opacity=".75"/><circle cx="146" cy="80" r="0.9" fill="#fff" opacity=".75"/><circle cx="60" cy="84" r="0.8" fill="#fff" opacity=".75"/><circle cx="118" cy="46" r="0.7" fill="#fff" opacity=".75"/><circle cx="86" cy="48" r="0.9" fill="#fff" opacity=".75"/>
+  <line x1="44" y1="124" x2="156" y2="124" stroke="#f7ecd2" stroke-opacity=".45" stroke-width="1.2"/>
+  <rect x="63" y="111" width="13" height="13" rx="2" fill="url(#nhn-bar)"/><rect x="78" y="92" width="13" height="32" rx="2" fill="url(#nhn-bar)"/><rect x="93" y="79" width="13" height="45" rx="2" fill="url(#nhn-bar)"/><rect x="108" y="89" width="13" height="35" rx="2" fill="url(#nhn-bar)"/><rect x="123" y="110" width="13" height="14" rx="2" fill="url(#nhn-bar)"/>
+  <line x1="100" y1="80" x2="100" y2="124" stroke="#fff6df" stroke-opacity=".55" stroke-width="1.1" stroke-dasharray="2.5 2.5"/>
+  <path d="M38 123.76 L40 123.66 L42 123.53 L44 123.35 L46 123.12 L48 122.82 L50 122.43 L52 121.94 L54 121.33 L56 120.58 L58 119.66 L60 118.55 L62 117.23 L64 115.69 L66 113.92 L68 111.89 L70 109.63 L72 107.12 L74 104.40 L76 101.48 L78 98.42 L80 95.27 L82 92.08 L84 88.93 L86 85.89 L88 83.04 L90 80.47 L92 78.24 L94 76.43 L96 75.10 L98 74.28 L100 74.00 L102 74.28 L104 75.10 L106 76.43 L108 78.24 L110 80.47 L112 83.04 L114 85.89 L116 88.93 L118 92.08 L120 95.27 L122 98.42 L124 101.48 L126 104.40 L128 107.12 L130 109.63 L132 111.89 L134 113.92 L136 115.69 L138 117.23 L140 118.55 L142 119.66 L144 120.58 L146 121.33 L148 121.94 L150 122.43 L152 122.82 L154 123.12 L156 123.35 L158 123.53 L160 123.66 L162 123.76" fill="none" stroke="#fff6df" stroke-opacity=".25" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38 123.76 L40 123.66 L42 123.53 L44 123.35 L46 123.12 L48 122.82 L50 122.43 L52 121.94 L54 121.33 L56 120.58 L58 119.66 L60 118.55 L62 117.23 L64 115.69 L66 113.92 L68 111.89 L70 109.63 L72 107.12 L74 104.40 L76 101.48 L78 98.42 L80 95.27 L82 92.08 L84 88.93 L86 85.89 L88 83.04 L90 80.47 L92 78.24 L94 76.43 L96 75.10 L98 74.28 L100 74.00 L102 74.28 L104 75.10 L106 76.43 L108 78.24 L110 80.47 L112 83.04 L114 85.89 L116 88.93 L118 92.08 L120 95.27 L122 98.42 L124 101.48 L126 104.40 L128 107.12 L130 109.63 L132 111.89 L134 113.92 L136 115.69 L138 117.23 L140 118.55 L142 119.66 L144 120.58 L146 121.33 L148 121.94 L150 122.43 L152 122.82 L154 123.12 L156 123.35 L158 123.53 L160 123.66 L162 123.76" fill="none" stroke="#fff6df" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="100" cy="74" r="5.6" fill="none" stroke="#f3d99c" stroke-width="1.4"/>
+  <circle cx="100" cy="74" r="2.8" fill="#fff"/>
+</g>
+<circle cx="100" cy="100" r="62" fill="none" stroke="url(#nhn-gold)" stroke-width="2.6"/>
+<path d="M10 124 A90 17 0 0 0 190 124" transform="rotate(-9 100 124)" fill="none" stroke="url(#nhn-ring)" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M170 57 Q171.26 62.74 177 64 Q171.26 65.26 170 71 Q168.74 65.26 163 64 Q168.74 62.74 170 57Z" fill="url(#nhn-gold)"/><path d="M30 145.5 Q30.81 149.19 34.5 150 Q30.81 150.81 30 154.5 Q29.19 150.81 25.5 150 Q29.19 149.19 30 145.5Z" fill="url(#nhn-gold)"/>
+</svg>
