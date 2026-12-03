@@ -14,6 +14,8 @@ assets/css/style.css       Toàn bộ giao diện (màu, chữ, kính mờ, 3D b
 assets/js/data.js          NỘI DUNG DỄ SỬA: kỹ năng, dự án, kênh liên hệ
 assets/js/main.js          Tương tác: điều hướng, sáng/tối, reveal, parallax, thẻ nghiêng, nút từ tính, con trỏ
 assets/js/orbital.js       Hệ vành đai vũ trụ 3D (Three.js)
+assets/js/math3d.js        Mặt cong 3D trong sân chơi Toán + năm khối đa diện đều
+assets/js/fourier.js       Vẽ mọi hình bằng vòng tròn (chuỗi Fourier), canvas 2D
 assets/js/icons.js         Biểu tượng nét mảnh (kiểu Lucide), nhúng sẵn
 assets/img/                Biểu tượng ứng dụng, ảnh xem trước dự án, ảnh chia sẻ (og)
 cyber-midnight.html        Phiên bản trước của trang (giữ lại như một dự án)
@@ -41,6 +43,7 @@ python3 -m http.server 8000
   - `STAGES`: vị trí, góc nhìn và độ mờ của cả hệ ở từng khu vực khi cuộn.
   - `THEMES`: bảng màu 3D cho giao diện tối / sáng.
   - `SKY`: màu ánh sáng theo từng buổi trong ngày (đồng hồ quỹ đạo).
+- **Vẽ bằng vòng tròn (Fourier):** thêm hình mẫu trong `SHAPES` ở `assets/js/fourier.js` (đường SVG đơn giản M/L/C/Z hoặc dãy điểm), rồi thêm nút `data-shape` tương ứng trong `index.html`.
 - **Xem thử đồng hồ quỹ đạo ở giờ khác:** thêm `?gio=05:40` vào cuối địa chỉ trang (ví dụ `…/Toanhoc/?gio=18:10` để xem hoàng hôn).
 
 ## Trải nghiệm & hiệu năng
