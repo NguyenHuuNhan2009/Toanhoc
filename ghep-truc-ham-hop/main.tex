@@ -1,0 +1,86 @@
+\documentclass[12pt,a4paper]{article}
+\input{style}
+\hypersetup{pdftitle={Phương pháp ghép trục trong bài toán hàm hợp},pdfauthor={Nguyễn Hữu Nhân}}
+
+\begin{document}
+% =====================================================================
+%  BÌA
+% =====================================================================
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \coordinate (NW) at (current page.north west);
+  \coordinate (SE) at (current page.south east);
+  % dải màu trên
+  \shade[top color=nhnnavy, bottom color=nhnblue] (NW) -- ++(21,0) -- ++(0,-12.6)
+      .. controls +(-5,-1.6) and +(5,1.2) .. ++(-10.5,-0.4) .. controls +(-5,-1.2) and +(4,-0.6) .. ++(-10.5,0.9) -- cycle;
+  \begin{scope}[shift={($(NW)+(0,-12.6)$)}]
+    \clip (0,0) rectangle (21,12.6);
+    \draw[white, opacity=0.07, line width=0.4pt] (0,0) grid[step=0.7] (21,12.6);
+    \draw[white, opacity=0.16, line width=2.5pt] plot[domain=-0.5:21.5, samples=120, smooth] (\x, {6.2 + 2.2*sin(deg(\x/2.4)) - 0.8*cos(deg(\x/1.2))});
+    \draw[nhngold, opacity=0.35, line width=1.4pt] plot[domain=-0.5:21.5, samples=120, smooth] (\x, {5.0 + 1.6*sin(deg(\x/2.4+1)) });
+  \end{scope}
+  % dòng trên cùng
+  \node[anchor=north west, text=white, font=\headfont\small\bfseries, opacity=0.9] at ($(NW)+(1.6,-1.2)$) {TÀI LIỆU ÔN THI TỐT NGHIỆP THPT \,\textbullet\, MÔN TOÁN};
+  \node[anchor=north east, text=nhngold, font=\headfont\small\bfseries] at ($(NW)+(19.4,-1.2)$) {CHUYÊN ĐỀ HÀM HỢP};
+  \draw[nhngold, line width=1pt] ($(NW)+(1.6,-1.85)$) -- ($(NW)+(19.4,-1.85)$);
+  % tiêu đề
+  \node[anchor=west, text=nhngold, font=\headfont\bfseries\fontsize{26}{28}\selectfont] at ($(NW)+(1.5,-3.3)$) {PHƯƠNG PHÁP};
+  \node[anchor=west, text=white, font=\headfont\bfseries\fontsize{58}{60}\selectfont] at ($(NW)+(1.35,-5.2)$) {GHÉP TRỤC};
+  \node[anchor=west, text=white, font=\headfont\bfseries\fontsize{22}{26}\selectfont] at ($(NW)+(1.5,-7.1)$) {TRONG BÀI TOÁN HÀM HỢP};
+  \node[anchor=west, text=white, opacity=0.9, font=\headfont\large] at ($(NW)+(1.5,-8.2)$) {Kèm \textbf{Sơ đồ chữ V} \,\textbullet\, \textbf{Ép lõi} \,\textbullet\, \textbf{Tương giao}};
+  % logo lớn
+  \node at ($(NW)+(10.5,-15.1)$) {\nhnlogo[1.35]};
+  % các thẻ phương pháp
+  \foreach \t/\c/\x in {GHÉP TRỤC/nhnblue/3.2, SƠ ĐỒ CHỮ V/nhnpurple/7.55, ÉP LÕI/nhnteal/12.0, TƯƠNG GIAO/nhngreen/16.2}{
+    \node[fill=\c, text=white, rounded corners=9pt, font=\headfont\bfseries\small, minimum width=3.6cm, minimum height=0.75cm, drop shadow={opacity=0.25}]
+      at ($(NW)+(\x+0.6,-19.6)$) {\t};}
+  % hộp giới thiệu
+  \node[draw=nhnblue!40, fill=nhnpaper, rounded corners=6pt, text width=15.2cm, align=center, inner sep=9pt, font=\normalsize]
+    at ($(NW)+(10.5,-21.75)$) {%
+    \textcolor{nhnnavy}{\textbf{37 bài toán chọn lọc}} từ đề minh họa của Bộ GD\&ĐT và đề thi thử các trường chuyên\\[2pt]
+    \textcolor{nhnorange}{\textbf{Định hướng lời giải}} cho từng câu \,\textbullet\, \textcolor{nhnblue}{\textbf{Nhiều cách giải}} \,\textbullet\, \textcolor{nhnred}{\textbf{Cảnh báo bẫy}}};
+  % tác giả
+  \node[text=nhngray, font=\headfont\normalsize] at ($(NW)+(10.5,-24.0)$) {Biên soạn};
+  \node[text=nhnnavy, font=\headfont\bfseries\fontsize{30}{32}\selectfont] at ($(NW)+(10.5,-25.2)$) {NGUYỄN HỮU NHÂN};
+  \draw[nhngold, line width=1.6pt] ($(NW)+(6.3,-26.05)$) -- ($(NW)+(14.7,-26.05)$);
+  \fill[nhngold] ($(NW)+(10.5,-26.05)$) circle (3pt);
+  % dải dưới
+  \shade[left color=nhnnavy, right color=nhnteal] ($(SE)+(-21,0)$) rectangle ($(SE)+(0,1.1)$);
+  \node[text=white, font=\headfont\small] at ($(SE)+(-10.5,0.55)$) {Hiểu bản chất \,–\, Lập bảng nhanh \,–\, Đếm nghiệm chính xác};
+\end{tikzpicture}
+\null\newpage
+
+% =====================================================================
+%  LỜI NÓI ĐẦU + MỤC LỤC
+% =====================================================================
+\begin{khung}[nhnnavy]{Lời nói đầu}
+Bài toán \textbf{hàm hợp} $g(x)=f\big(u(x)\big)$ — đếm số nghiệm, số điểm cực trị, tìm tham số — là dạng câu hỏi vận dụng – vận dụng cao xuất hiện đều đặn trong đề thi tốt nghiệp THPT. Khó khăn lớn nhất của học sinh là phải theo dõi \emph{đồng thời hai tầng biến thiên}: tầng trong (lõi $u$) và tầng ngoài (vỏ $f$).
+
+Tài liệu này hệ thống lại \hl{phương pháp ghép trục} — lập \emph{một bảng biến thiên duy nhất} cho cả hai tầng — và bổ sung thêm ba công cụ hỗ trợ:
+\begin{itemize}
+  \item \textbf{\color{nhnpurple}Sơ đồ chữ V}: phân rã từ vỏ xuống lõi rồi đếm ngược lên — nhanh cho bài đếm nghiệm, đếm cực trị;
+  \item \textbf{\color{nhnteal}Kỹ thuật ép lõi}: khoanh đúng miền giá trị của lõi và \emph{số nghiệm $x$ ứng với mỗi giá trị lõi} — mạnh với lõi lượng giác, căn thức, phân thức;
+  \item \textbf{\color{nhngreen}Phương pháp tương giao}: quy về đếm giao điểm của đồ thị với đường thẳng nằm ngang.
+\end{itemize}
+Mỗi bài đều có mục \textbf{\color{nhnorange}Định hướng lời giải} chỉ ra \emph{lõi – vỏ}, hướng đi và bẫy cần tránh, giúp các em hình thành tư duy chứ không chỉ học thuộc lời giải.
+
+\hfill\textit{Chúc các em học tốt!}\quad\textbf{\color{nhnblue}Nguyễn Hữu Nhân}
+\end{khung}
+
+\vspace{4pt}
+{\headfont\bfseries\large\color{nhnnavy}MỤC LỤC}\par\vspace{-2pt}
+{\color{nhngold}\rule{\linewidth}{1.2pt}}
+\begingroup\small
+\begin{multicols}{2}\makeatletter\@starttoc{toc}\makeatother\end{multicols}
+\endgroup
+\newpage
+
+% =====================================================================
+%  PHẦN I – LÝ THUYẾT
+% =====================================================================
+\input{p1_lythuyet}
+\input{p2_minhhoa}
+\input{p3_phattrien}
+\input{p4_baitap}
+\input{p5_dapan}
+\end{document}

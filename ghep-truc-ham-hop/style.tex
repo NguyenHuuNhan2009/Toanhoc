@@ -1,0 +1,230 @@
+% =====================================================================
+%  STYLE – Phương pháp ghép trục trong bài toán hàm hợp
+%  Biên soạn: Nguyễn Hữu Nhân
+% =====================================================================
+\usepackage[a4paper,top=2.3cm,bottom=2.1cm,left=1.9cm,right=1.9cm,headheight=30pt,headsep=12pt,footskip=26pt]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage[math-style=TeX]{unicode-math}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmathfont{TeX Gyre Termes Math}
+\newfontfamily\headfont{TeX Gyre Heros}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta,decorations.text,shadows,fadings,positioning,shapes.geometric,backgrounds}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage{array,tabularx,booktabs,colortbl}
+\usepackage{titlesec}
+\usepackage{etoolbox}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\usepackage{needspace}
+\usepackage{adjustbox}
+
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\linespread{1.08}
+\setlist{nosep,leftmargin=1.4em}
+
+% ---------------- MÀU ----------------
+\definecolor{nhnnavy}{HTML}{0B2E5E}
+\definecolor{nhnblue}{HTML}{1554A3}
+\definecolor{nhnsky}{HTML}{2D8CD6}
+\definecolor{nhnteal}{HTML}{0E9AA7}
+\definecolor{nhngold}{HTML}{F2A900}
+\definecolor{nhnorange}{HTML}{EE6C1B}
+\definecolor{nhnred}{HTML}{D7263D}
+\definecolor{nhngreen}{HTML}{1E9E5A}
+\definecolor{nhnpurple}{HTML}{7B3FA0}
+\definecolor{nhncream}{HTML}{FFF8E6}
+\definecolor{nhnpaper}{HTML}{F3F7FC}
+\definecolor{nhngray}{HTML}{5B6573}
+\colorlet{gtblue}{nhnblue}
+
+% ---------------- STYLE TIKZ CHO HÌNH ----------------
+\tikzset{
+  gthead/.style={fill=nhnblue!10},
+  gtlab/.style={fill=nhnblue!5},
+  gtframe/.style={draw=nhnnavy!70, line width=0.6pt},
+  gtrowlab/.style={font=\small, text=nhnnavy},
+  gtx/.style={font=\small},
+  gtsign/.style={font=\small},
+  gtval/.style={font=\small, inner sep=1.6pt, fill=white, fill opacity=0.0, text opacity=1},
+  gtcirc/.style={draw=nhnorange, line width=0.9pt, rounded corners=3pt, inner sep=2pt},
+  gtarrow/.style={-{Stealth[length=2.6mm,width=1.9mm]}, line width=0.85pt, shorten <=1pt, shorten >=1pt},
+  gtline/.style={nhnred, line width=0.9pt},
+  gtlinelab/.style={font=\footnotesize, text=nhnred, inner sep=1.5pt},
+  gtdot/.style={fill=nhnred},
+  gtguide/.style={nhngray!60, dashed, line width=0.4pt},
+  gtblue/.style={},
+  ggrid/.style={nhnsky!12, line width=0.3pt},
+  gaxis/.style={-{Stealth[length=2.4mm]}, line width=0.7pt, black},
+  gaxisthin/.style={line width=0.5pt},
+  gtick/.style={font=\footnotesize, inner sep=1pt},
+  gguide/.style={dashed, nhngray!70, line width=0.45pt},
+  gcurve/.style={nhnblue, line width=1.3pt, line join=round},
+  gcurve2/.style={nhnorange, line width=1.2pt, line join=round},
+  gcurve3/.style={nhngreen, line width=1.2pt, line join=round},
+  gline/.style={nhnred, line width=0.85pt},
+  gline2/.style={nhngreen!80!black, line width=0.85pt},
+  gline3/.style={nhnorange, line width=0.85pt},
+  gpt/.style={fill=nhnnavy},
+  glab/.style={font=\small, text=nhnblue},
+  vleft/.style={line width=3pt, nhnblue!55, line cap=round, line join=round},
+  vright/.style={line width=3pt, nhnorange!65, line cap=round, line join=round},
+  vleftc/.style={draw=nhnblue, fill=nhnblue!8, text=nhnnavy},
+  vrightc/.style={draw=nhnorange, fill=nhnorange!8, text=nhnorange!60!black},
+  vhead/.style={rounded corners=3pt, font=\bfseries\footnotesize\headfont, inner sep=3pt, line width=0.8pt},
+  vbox/.style={rounded corners=3pt, inner sep=3pt, line width=0.7pt, minimum height=0.52cm},
+  vcount/.style={-{Stealth[length=2mm]}, dashed, nhngray, line width=0.6pt},
+  vcore/.style={draw=nhnpurple, fill=nhnpurple!10, rounded corners=4pt, line width=1pt, inner sep=4pt, text=nhnpurple!70!black},
+  vconc/.style={fill=nhngreen!12, draw=nhngreen, rounded corners=3pt, inner sep=4pt, text=nhngreen!50!black, font=\small\bfseries},
+}
+
+% ---------------- LOGO NHN ----------------
+% \nhnlogo[scale]  : logo đầy đủ (có chữ vòng tròn)
+% \nhnmini[scale]  : logo thu nhỏ cho header
+\newcommand{\nhnbadge}{%
+  \shade[inner color=nhnsky, outer color=nhnnavy] (0,0) circle (2);
+  \draw[nhngold, line width=2.2pt] (0,0) circle (2);
+  \draw[white, line width=0.6pt] (0,0) circle (1.78);
+  \draw[nhngold!80, line width=0.5pt] (0,0) circle (1.25);
+  % hệ trục + đường cong bậc ba trong lòng logo
+  \begin{scope}
+    \clip (0,0) circle (1.24);
+    \fill[nhnnavy!60] (0,0) circle (1.24);
+    \draw[white!45, line width=0.4pt, -{Stealth[length=1.2mm]}] (-1.1,-0.62) -- (1.15,-0.62);
+    \draw[white!45, line width=0.4pt, -{Stealth[length=1.2mm]}] (-0.75,-1.15) -- (-0.75,1.1);
+    \draw[nhngold, line width=1.5pt, line cap=round] plot[domain=-1.15:1.15, samples=60, smooth] (\x, {0.95*\x*\x*\x - 0.85*\x - 0.05});
+    \fill[nhnorange] (-0.532,0.248) circle (1.6pt);
+    \fill[nhnorange] (0.532,-0.348) circle (1.6pt);
+  \end{scope}
+  \node[text=white, font=\headfont\bfseries\fontsize{25}{25}\selectfont] at (0,0.02) {NHN};
+}
+\newcommand{\nhnlogo}[1][1]{%
+  \begin{tikzpicture}[scale=#1, every node/.style={transform shape}]
+    \nhnbadge
+    \path[decorate, decoration={text along path, text align=center,
+       text={|\headfont\bfseries\color{white}\fontsize{9.5}{9.5}\selectfont|NGUYỄN HỮU NHÂN}}]
+       (-1.5,-0.02) arc[start angle=180, end angle=0, radius=1.5];
+    \path[decorate, decoration={text along path, text align=center,
+       text={|\headfont\bfseries\color{nhngold}\fontsize{8}{8}\selectfont|TOÁN HỌC THPT}}]
+       (-1.62,0.08) arc[start angle=-180, end angle=0, radius=1.62];
+    \fill[nhngold] (-1.52,0) circle (1.4pt) (1.52,0) circle (1.4pt);
+  \end{tikzpicture}}
+\newcommand{\nhnmini}[1][0.22]{%
+  \begin{tikzpicture}[scale=#1, every node/.style={transform shape}]\nhnbadge\end{tikzpicture}}
+
+% ---------------- HEADER / FOOTER ----------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\raisebox{-0.42\height}{\nhnmini[0.2]}\hspace{6pt}{\headfont\small\bfseries\color{nhnnavy}PHƯƠNG PHÁP GHÉP TRỤC}\,{\headfont\small\color{nhngray}\,|\, Hàm hợp}}
+\fancyhead[R]{\headfont\small\color{nhngray}Biên soạn: \textcolor{nhnblue}{\bfseries Nguyễn Hữu Nhân}}
+\fancyfoot[C]{%
+  \begin{tikzpicture}[baseline=(p.base)]
+    \draw[nhnblue!40, line width=0.5pt] (-7.8,0.1) -- (-0.75,0.1);
+    \draw[nhnblue!40, line width=0.5pt] (0.75,0.1) -- (7.8,0.1);
+    \node[fill=nhnblue, text=white, rounded corners=6pt, font=\headfont\small\bfseries, minimum width=1.2cm, inner sep=3pt] (p) at (0,0.1) {\thepage};
+  \end{tikzpicture}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\headfont\small\thepage}}
+\fancypagestyle{headerline}{}
+\AddToHook{shipout/background}{%
+  \ifnum\value{page}>1
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[nhnblue, line width=1.2pt] ([xshift=1.9cm,yshift=-2.02cm]current page.north west) -- ([xshift=-1.9cm,yshift=-2.02cm]current page.north east);
+    \draw[nhngold, line width=0.5pt] ([xshift=1.9cm,yshift=-2.1cm]current page.north west) -- ([xshift=-1.9cm,yshift=-2.1cm]current page.north east);
+  \end{tikzpicture}\fi}
+
+% ---------------- TIÊU ĐỀ PHẦN / MỤC ----------------
+\pretocmd{\section}{\clearpage}{}{}
+\titleformat{\section}[block]{\headfont\Large\bfseries\color{nhnnavy}}{%
+  \tikz[baseline=(n.base)]\node[fill=nhnnavy,text=white,rounded corners=3pt,inner sep=5pt](n){PHẦN \thesection};}{0.7em}{}[{\color{nhngold}\titlerule[1.4pt]}]
+\renewcommand{\thesection}{\Roman{section}}
+\titlespacing*{\section}{0pt}{6pt}{10pt}
+\titleformat{\subsection}[hang]{\headfont\large\bfseries\color{nhnblue}}{%
+  \tikz[baseline=-0.6ex]\fill[nhnorange] (0,0) rectangle (0.18,0.36) ++(0.08,0) rectangle +(0.08,-0.36);\hspace{2pt}\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\renewcommand{\thesubsection}{\arabic{subsection}}
+
+% ---------------- CÂU HỎI ----------------
+\newcounter{cau}
+\newcommand{\caunguon}{}
+\newenvironment{cau}[1][]{%
+  \refstepcounter{cau}%
+  \par\medskip
+  \begin{tcolorbox}[enhanced, colback=nhnpaper, colframe=nhnblue, boxrule=0pt, leftrule=3.2pt,
+     arc=2pt, left=8pt, right=8pt, top=5pt, bottom=5pt,
+     overlay unbroken and first={\node[anchor=north west, fill=nhnblue, text=white, font=\headfont\small\bfseries,
+        rounded corners=2pt, inner sep=3.5pt] at ([xshift=-1pt,yshift=8pt]frame.north west) {Câu \thecau\ifx\relax#1\relax\else\ \textcolor{nhngold}{\textbullet}\ #1\fi};},
+     before upper={\vspace{6pt}}]
+  \addcontentsline{toc}{subsubsection}{Câu \thecau\ifx\relax#1\relax\else\ (#1)\fi}%
+}{\end{tcolorbox}}
+
+% Bốn phương án
+\newcommand{\pa}[4]{\par\smallskip
+  \begin{tabularx}{\linewidth}{@{}XXXX@{}}
+  \textbf{\color{nhnblue}A.}\ #1 & \textbf{\color{nhnblue}B.}\ #2 & \textbf{\color{nhnblue}C.}\ #3 & \textbf{\color{nhnblue}D.}\ #4
+  \end{tabularx}}
+\newcommand{\pahai}[4]{\par\smallskip
+  \begin{tabularx}{\linewidth}{@{}XX@{}}
+  \textbf{\color{nhnblue}A.}\ #1 & \textbf{\color{nhnblue}B.}\ #2 \\[2pt] \textbf{\color{nhnblue}C.}\ #3 & \textbf{\color{nhnblue}D.}\ #4
+  \end{tabularx}}
+
+% ---------------- ĐỊNH HƯỚNG LỜI GIẢI ----------------
+\newcommand{\bulb}{\tikz[baseline=-0.55ex, scale=0.42]{
+  \fill[nhngold] (0,0.15) circle (0.42);
+  \fill[nhngold] (-0.2,-0.2) rectangle (0.2,-0.42);
+  \fill[nhngray] (-0.17,-0.46) rectangle (0.17,-0.6);
+  \foreach \a in {30,90,150} \draw[nhngold, line width=0.8pt] (\a:0.62) ++(0,0.15) -- ++(\a:0.22);}}
+\newtcolorbox{dinhhuong}{enhanced, breakable, colback=nhncream, colframe=nhnorange, boxrule=0.6pt, leftrule=3pt, arc=3pt,
+  left=8pt, right=8pt, top=4pt, bottom=4pt, fonttitle=\headfont\bfseries\small,
+  title={\bulb\ \ ĐỊNH HƯỚNG LỜI GIẢI}, coltitle=white, colbacktitle=nhnorange,
+  attach boxed title to top left={xshift=8pt, yshift=-7pt}, boxed title style={arc=2pt, boxrule=0pt},
+  before upper={\vspace{3pt}}}
+\newcommand{\dhg}[1]{\textbf{\color{nhnorange!80!black}#1}\ }
+
+% ---------------- LỜI GIẢI ----------------
+\newcommand{\loigiai}[1]{\par\smallskip
+  \begin{tikzpicture}
+    \draw[nhnblue!40, line width=0.6pt] (0,0) -- (6.2,0);
+    \draw[nhnblue!40, line width=0.6pt] (11.0,0) -- (\linewidth,0);
+    \node[font=\headfont\bfseries, text=nhnblue] at (7.6,0) {LỜI GIẢI};
+    \node[fill=nhngreen, text=white, font=\headfont\bfseries\small, rounded corners=7pt, inner xsep=8pt, inner ysep=3pt] at (9.75,0) {Chọn #1};
+  \end{tikzpicture}\par}
+\newcommand{\methodtag}[3]{% màu, số, tên
+  \par\smallskip\needspace{3\baselineskip}%
+  \tikz[baseline=(m.base)]{\node[fill=#1, text=white, font=\headfont\bfseries\small, rounded corners=2pt, inner sep=3pt] (m) {Cách #2};
+  \node[anchor=west, font=\headfont\bfseries\small, text=#1!80!black] at (m.east) {\ #3};}\par\smallskip}
+\newcommand{\cachGT}[1]{\methodtag{nhnblue}{#1}{Phương pháp ghép trục}}
+\newcommand{\cachV}[1]{\methodtag{nhnpurple}{#1}{Sơ đồ chữ V}}
+\newcommand{\cachEL}[1]{\methodtag{nhnteal}{#1}{Kỹ thuật ép lõi}}
+\newcommand{\cachTG}[1]{\methodtag{nhngreen}{#1}{Phương pháp tương giao}}
+\newcommand{\cachTL}[1]{\methodtag{nhngray}{#1}{Tự luận (đạo hàm hàm hợp)}}
+
+\newcommand{\hinh}[2][\linewidth]{\par\smallskip{\centering\adjustbox{max width=#1}{\input{fig/#2}}\par}\smallskip}
+\newcommand{\hinhhai}[2]{\par\smallskip\noindent
+  \begin{minipage}[c]{0.49\linewidth}\centering\adjustbox{max width=\linewidth}{\input{fig/#1}}\end{minipage}\hfill
+  \begin{minipage}[c]{0.49\linewidth}\centering\adjustbox{max width=\linewidth}{\input{fig/#2}}\end{minipage}\par\smallskip}
+\newcommand{\hinhphai}[3][0.42]{% nội dung trái – hình phải
+  \par\smallskip\noindent\begin{minipage}[c]{\dimexpr\linewidth-#1\linewidth-8pt}#3\end{minipage}\hfill
+  \begin{minipage}[c]{#1\linewidth}\centering\adjustbox{max width=\linewidth}{\input{fig/#2}}\end{minipage}\par\smallskip}
+
+\newtcolorbox{luuy}[1][Lưu ý]{enhanced, breakable, colback=nhnred!4, colframe=nhnred!70, boxrule=0.5pt, arc=2pt, left=6pt, right=6pt, top=3pt, bottom=3pt,
+  fonttitle=\headfont\bfseries\small, title={#1}, coltitle=white, colbacktitle=nhnred!80}
+\newtcolorbox{khung}[2][nhnblue]{enhanced, breakable, colback=#1!4, colframe=#1, boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=4pt, bottom=4pt,
+  fonttitle=\headfont\bfseries, title={#2}, coltitle=white, colbacktitle=#1}
+\newcommand{\nghiem}[1]{\textcolor{nhnred}{\ensuremath{\mathbf{#1}}}}
+\newcommand{\hl}[1]{\textcolor{nhnblue}{\textbf{#1}}}
+\newcommand{\R}{\mathbb{R}}
+
+% mục lục gọn
+\setcounter{tocdepth}{3}
+\makeatletter
+\renewcommand*\l@subsubsection{\@dottedtocline{3}{2.2em}{3.2em}}
+\makeatother

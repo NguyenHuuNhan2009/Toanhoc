@@ -1,0 +1,23 @@
+\begin{tikzpicture}[font=\small]
+\draw[vleft] (1.3,0.05) -- (1.9,-0.72) -- (2.32,-1.44) -- (2.74,-2.16) -- (3.16,-2.88) -- (3.58,-3.6) -- (7.5,-4.47);
+\draw[vright] (7.5,-4.47) -- (11.42,-3.6) -- (11.84,-2.88) -- (12.26,-2.16) -- (12.68,-1.44) -- (13.1,-0.72) -- (13.7,0.05);
+\node[vhead, vleftc] at (1.3,0.25) {VỎ: $f(u)=\pm\frac32$};
+\node[vhead, vrightc] at (13.7,0.25) {ĐẾM NGHIỆM $x$};
+\draw[vcount] (3.15,-0.72) -- (11.85,-0.72);
+\node[vbox, vleftc] at (1.9,-0.72) {$u=\alpha<-4$};
+\node[vbox, vrightc] at (13.1,-0.72) {1 nghiệm};
+\draw[vcount] (3.57,-1.44) -- (11.43,-1.44);
+\node[vbox, vleftc] at (2.32,-1.44) {$u=\gamma\in(-4;-2)$};
+\node[vbox, vrightc] at (12.68,-1.44) {3 nghiệm};
+\draw[vcount] (3.99,-2.16) -- (11.01,-2.16);
+\node[vbox, vleftc] at (2.74,-2.16) {$u=\delta\in(-2;0)$};
+\node[vbox, vrightc] at (12.26,-2.16) {3 nghiệm};
+\draw[vcount] (4.41,-2.88) -- (10.59,-2.88);
+\node[vbox, vleftc] at (3.16,-2.88) {$u=\varepsilon\in(0;2)$};
+\node[vbox, vrightc] at (11.84,-2.88) {1 nghiệm};
+\draw[vcount] (4.83,-3.6) -- (10.17,-3.6);
+\node[vbox, vleftc] at (3.58,-3.6) {$u=\zeta,\ u=\beta\ (>2)$};
+\node[vbox, vrightc] at (11.42,-3.6) {2 nghiệm};
+\node[vcore] at (7.5,-4.47) {LÕI: $u=x^3-3x^2$:\ $-\infty\nearrow0\searrow-4\nearrow+\infty$};
+\node[vconc, anchor=north] at (7.5,-5.02) {Tổng: $1+3+3+1+2=10$ nghiệm};
+\end{tikzpicture}

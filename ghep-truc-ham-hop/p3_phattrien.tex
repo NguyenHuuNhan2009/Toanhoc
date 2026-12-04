@@ -1,0 +1,386 @@
+\section{PHÁT TRIỂN CÂU 45 – 46}
+\setcounter{cau}{0}
+
+% =============================================================== CÂU 1
+\begin{cau}
+Cho hàm số $y=f(x)$ có đồ thị như hình vẽ bên dưới. Hỏi phương trình $\big|f(x^3-3x+1)-2\big|=1$ có tất cả bao nhiêu nghiệm thực phân biệt?
+\hinh[0.55\linewidth]{c1_f}
+\pa{$8$.}{$6$.}{$9$.}{$11$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Nhận dạng:} phương trình chứa trị tuyệt đối bọc ngoài hàm hợp $\Rightarrow$ phá trị tuyệt đối trước: $|f(u)-2|=1\Leftrightarrow f(u)=3$ hoặc $f(u)=1$.\\
+\dhg{Lõi – vỏ:} lõi $u=x^3-3x+1$ (cực đại $3$ tại $x=-1$, cực tiểu $-1$ tại $x=1$); vỏ là hai đường thẳng $y=3$, $y=1$ cắt đồ thị $f$.\\
+\dhg{Hướng đi:} so sánh các nghiệm $u$ với hai “ngưỡng” $-1$ và $3$ của lõi: nghiệm nằm trong $(-1;3)$ cho 3 nghiệm $x$, nằm ngoài $[-1;3]$ cho 1 nghiệm $x$.\\
+\dhg{Bẫy:} $f(u)=3$ chỉ có \textbf{một} nghiệm (vì giá trị cực đại của $f$ là $2<3$).
+\end{dinhhuong}
+\loigiai{B}
+\cachTG{1}
+$\big|f(x^3-3x+1)-2\big|=1\Leftrightarrow\left[\begin{aligned}&f(x^3-3x+1)=3\\&f(x^3-3x+1)=1.\end{aligned}\right.$
+Dựa vào đồ thị $f$: đường $y=3$ cắt đồ thị tại 1 điểm có hoành độ $a>3$; đường $y=1$ cắt tại 3 điểm có hoành độ $b<-1$, $c\in(-1;3)$, $d\in(3;a)$. Kẻ các đường $u=a,b,c,d$ trên đồ thị lõi $u=x^3-3x+1$:
+\hinh[0.62\linewidth]{c1_tg}
+Phương trình $u=a$, $u=b$, $u=d$ mỗi phương trình có 1 nghiệm; $u=c$ có 3 nghiệm; các nghiệm đôi một khác nhau. Vậy phương trình đã cho có $1+1+3+1=\nghiem{6}$ nghiệm.
+
+\cachGT{2}
+Đặt $u=x^3-3x+1$, $u'=3x^2-3=0\Leftrightarrow x=\pm1$. Chèn các điểm $u=-1$, $u=3$ (điểm cực trị của $f$) vào dòng $u$:
+\hinh{c1_gt}
+Đường $y=1$ cắt dòng $f(u)$ tại 5 điểm, đường $y=3$ cắt tại 1 điểm $\Rightarrow$ có $5+1=\nghiem{6}$ nghiệm.
+
+\cachV{3}
+\hinh{c1_V}
+
+% =============================================================== CÂU 2
+\begin{cau}
+Cho hàm số $f(x)$ liên tục trên $\mathbb R$ và có bảng biến thiên như hình bên.
+\hinh[0.75\linewidth]{c2_bbt}
+Số giá trị nguyên của tham số $m$ để phương trình $f^2(\cos x)+(3-m)f(\cos x)+2m-10=0$ có đúng $4$ nghiệm phân biệt thuộc đoạn $\left[-\dfrac{\pi}{3};\pi\right]$ là
+\pa{$5$.}{$6$.}{$7$.}{$4$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Nhận dạng:} phương trình bậc hai đối với $t=f(\cos x)$ — có thể \textbf{phân tích nhân tử}: $\Delta=(m-7)^2$ nên $t=2$ hoặc $t=m-5$.\\
+\dhg{Lõi – vỏ:} lõi $u=\cos x$ trên $\left[-\frac{\pi}{3};\pi\right]$ có miền lõi $[-1;1]$ nhưng \emph{số nghiệm không đều}: $u\in\left[\frac12;1\right)$ cho 2 nghiệm, $u\in\left[-1;\frac12\right)$ hoặc $u=1$ cho 1 nghiệm.\\
+\dhg{Hướng đi:} đếm trước $f(\cos x)=2$ (cố định 3 nghiệm), sau đó yêu cầu $f(\cos x)=m-5$ có \textbf{đúng 1 nghiệm mới}.\\
+\dhg{Bẫy:} quên loại trường hợp $m-5=2$ (trùng nghiệm).
+\end{dinhhuong}
+\loigiai{B}
+\cachEL{1}
+Ta có $f^2(\cos x)+(3-m)f(\cos x)+2m-10=0\Leftrightarrow\big[f(\cos x)-2\big]\big[f(\cos x)-m+5\big]=0\Leftrightarrow\left[\begin{aligned}&f(\cos x)=2\\&f(\cos x)=m-5.\end{aligned}\right.$
+
+Đặt $u=\cos x$, $x\in\left[-\frac{\pi}{3};\pi\right]$. \textbf{Bảng phủ nghiệm} của lõi:
+\begin{center}\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|>{\columncolor{nhnteal!12}}c|c|c|c|}\hline
+$u$ & $\left[-1;\frac12\right)$ & $\left[\frac12;1\right)$ & $1$\\\hline
+$n(u)$ & $1$ & $2$ & $1$\\\hline
+\end{tabular}\end{center}
+\begin{itemize}
+  \item $f(u)=2$, $u\in[-1;1]\Leftrightarrow u=\frac12$ hoặc $u=1$ $\Rightarrow$ $x=\pm\frac{\pi}{3}$, $x=0$: có 3 nghiệm.
+  \item Cần $f(u)=m-5$ có đúng 1 nghiệm $x$ khác ba nghiệm trên $\Leftrightarrow$ phương trình $f(u)=m-5$ có đúng một nghiệm $u\in\left[-1;\frac12\right)$ và không có nghiệm nào trong $\left[\frac12;1\right]$.
+\end{itemize}
+Trên $\left[-1;\frac12\right)$ hàm $f$ tăng từ $-4$ đến $2$; trên $\left[\frac12;1\right]$ thì $f(u)\in[2;4]$. Do đó điều kiện là $-4\le m-5<2\Leftrightarrow1\le m<7$. Vì $m\in\mathbb Z$ nên $m\in\{1;2;3;4;5;6\}$: có \nghiem{6} giá trị.
+
+\cachGT{2}
+Đặt $u=\cos x$, $u'=-\sin x=0\Leftrightarrow x=0$ hoặc $x=\pi$. Chèn $u=\frac{\sqrt3}{2}$ (điểm cực trị của $f$):
+\hinh{c2_gt}
+Đường $y=2$ cắt dòng $f(u)$ tại 3 điểm. Để tổng cộng có đúng 4 nghiệm thì đường $y=m-5$ phải cắt dòng $f(u)$ tại đúng 1 điểm \emph{và} $m-5\ne2$: $-4\le m-5<2\Leftrightarrow 1\le m<7$. Vậy có \nghiem{6} giá trị nguyên của $m$.
+
+% =============================================================== CÂU 3
+\begin{cau}[Chuyên Vinh – Lần 1 – 2020]
+Cho hàm số $y=f(x)$ liên tục trên $\mathbb R$ và có bảng biến thiên như hình bên.
+\hinh[0.72\linewidth]{c3_bbt}
+Xác định số nghiệm của phương trình $\left|f\big(x^3-3x^2\big)\right|=\dfrac32$, biết $f(-4)=0$.
+\pa{$6$.}{$9$.}{$10$.}{$11$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Nhận dạng:} $|f(u)|=k\Leftrightarrow f(u)=k$ hoặc $f(u)=-k$ — trên bảng ghép trục chỉ cần kẻ \textbf{hai} đường ngang $y=\pm\frac32$.\\
+\dhg{Lõi:} $u=x^3-3x^2$ có cực đại $0$ (tại $x=0$), cực tiểu $-4$ (tại $x=2$). Dữ kiện $f(-4)=0$ cho biết giá trị của $f$ tại cực tiểu của lõi.\\
+\dhg{Hướng đi:} ghép trục là nhanh nhất; sơ đồ V dùng để kiểm tra chéo bằng cách so sánh từng nghiệm $u$ với các ngưỡng $-4$ và $0$ của lõi.
+\end{dinhhuong}
+\loigiai{C}
+\cachGT{1}
+Đặt $u=x^3-3x^2$, $u'=3x^2-6x=0\Leftrightarrow x=0$ ($u=0$) hoặc $x=2$ ($u=-4$). Chèn các điểm $u=-2$, $u=0$, $u=2$ (điểm cực trị của $f$) vào dòng $u$; dùng $f(-4)=0$:
+\hinh{c3_gt}
+Đường $y=\frac32$ cắt dòng $f(u)$ tại 2 điểm; đường $y=-\frac32$ cắt tại 8 điểm. Vậy phương trình có $2+8=\nghiem{10}$ nghiệm.
+
+\cachV{2}
+Số nghiệm $x$ của lõi $u=x^3-3x^2=\alpha$: $\alpha<-4$ hoặc $\alpha>0$: 1 nghiệm; $\alpha\in(-4;0)$: 3 nghiệm. Từ BBT của $f$ (với $f(-4)=0$): $f(u)=\frac32\Leftrightarrow u=\alpha<-4$ hoặc $u=\beta>2$; $f(u)=-\frac32\Leftrightarrow u\in\{\gamma,\delta,\varepsilon,\zeta\}$ với $\gamma\in(-4;-2)$, $\delta\in(-2;0)$, $\varepsilon\in(0;2)$, $\zeta>2$.
+\hinh{c3_V}
+
+% =============================================================== CÂU 4
+\begin{cau}
+Cho hàm số bậc ba $y=f(x)$ có đồ thị như hình vẽ (đồ thị cắt trục hoành tại $x=-2$, $x=2$; có giá trị cực đại bằng $3$ và giá trị cực tiểu bằng $-1$). Có bao nhiêu giá trị nguyên của tham số $m$ để phương trình $\left|3f\big(x^3-3x\big)\right|=m$ có $8$ nghiệm phân biệt?
+\hinh[0.55\linewidth]{c4_f}
+\pa{$5$.}{$4$.}{$3$.}{$6$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Nhận dạng:} bài toán tham số, đếm nghiệm của $|f(u)|=\frac m3$ — dùng đường thẳng “trôi” $y=\frac m3$ trên dòng $|f(u)|$.\\
+\dhg{Lõi – vỏ:} lõi $u=x^3-3x$ có $\text{CĐ}=2$, $\text{CT}=-2$ — trùng đúng hai nghiệm $\pm2$ của $f$, nên dòng $f(u)$ chạm $0$ đúng tại các cực trị của lõi.\\
+\dhg{Hướng đi:} lập dòng $f(u)$, lật phần âm lên để được dòng $|f(u)|$, rồi cho đường $y=\frac m3$ trượt từ dưới lên.\\
+\dhg{Bẫy:} tại $\frac m3=1$ (đáy của phần bị lật) số nghiệm là $9$, không phải $8$.
+\end{dinhhuong}
+\loigiai{A}
+\cachGT{1}
+Đặt $u=x^3-3x$, $u'=3x^2-3=0\Leftrightarrow x=\pm1$; $u(-1)=2$, $u(1)=-2$. Gọi $\alpha\in(-2;2)$, $\beta>2$ là các điểm cực đại, cực tiểu của $f$ và $r>\beta$ là nghiệm lớn nhất của $f$:
+\hinh{c4_gt}
+Từ dòng $|f(u)|$: phương trình $|f(u)|=\frac m3$ có $8$ nghiệm phân biệt $\Leftrightarrow 1<\frac m3<3\Leftrightarrow3<m<9$. Vì $m\in\mathbb Z$ nên $m\in\{4;5;6;7;8\}$: có \nghiem{5} giá trị.
+
+\cachV{2}
+Với $k=\frac m3\in(1;3)$, phương trình $|f(u)|=k\Leftrightarrow f(u)=k$ hoặc $f(u)=-k$:
+\hinh{c4_V}
+Kiểm tra các trường hợp còn lại: $0<k<1$ cho $10$ nghiệm; $k=1$ cho $9$ nghiệm; $k=3$ cho $5$ nghiệm. Vậy chỉ $1<k<3$ thỏa mãn.
+
+% =============================================================== CÂU 5
+\begin{cau}
+Cho hàm số $y=f(x)=x^2-2x$. Số điểm cực trị của hàm số $g(x)=f\big(f(x)-1\big)$ là
+\pa{$8$.}{$3$.}{$4$.}{$11$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Nhận dạng:} hàm lặp cho bởi công thức — có thể tính trực tiếp $g'$; nhưng ghép trục cho hình ảnh rõ ràng hơn.\\
+\dhg{Lõi – vỏ:} lõi $u=f(x)-1=x^2-2x-1\ge-2$; vỏ $f(u)=u^2-2u$ có duy nhất cực tiểu tại $u=1$.\\
+\dhg{Hướng đi:} $g'=f'(x)\cdot f'(u)$: $f'(x)=0$ cho $x=1$; $f'(u)=0\Leftrightarrow u=1$ cho thêm 2 nghiệm.
+\end{dinhhuong}
+\loigiai{B}
+\cachGT{1}
+Đặt $u=f(x)-1=x^2-2x-1$; $u'=2x-2=0\Leftrightarrow x=1\Rightarrow u=-2$. Vỏ $f(u)=u^2-2u$ đạt cực tiểu tại $u=1$ (giá trị $-1$), $f(-2)=8$. Chèn $u=1$ (ứng với $x=1\pm\sqrt3$):
+\hinh[0.85\linewidth]{c5_gt}
+Dòng $g$ có 3 đỉnh–đáy nên hàm số có \nghiem{3} điểm cực trị.
+
+\cachV{2}
+\hinh{c5_V}
+\textit{Kiểm tra:} $g'(x)=(2x-2)(2u-2)=4(x-1)(x^2-2x-2)$ có 3 nghiệm đơn $x=1$, $x=1\pm\sqrt3$.
+
+% =============================================================== CÂU 6
+\begin{cau}[Chuyên Nguyễn Trãi – Hải Dương – 2020]
+Cho $f(x)$ là hàm đa thức bậc $6$ sao cho đồ thị hàm số $y=f'(x)$ như hình vẽ (cắt trục hoành tại $x=2$, tiếp xúc trục hoành tại $x=3$ và $x=4$). Tìm số điểm cực trị của hàm số $y=g(x)=f\big(x^2+4x+5\big)$.
+\hinh[0.5\linewidth]{c6_fp}
+\pa{$2$.}{$5$.}{$3$.}{$1$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Nhận dạng:} cho đồ thị $f'$ — đọc \textbf{dấu} của $f'$, chú ý điểm \textbf{tiếp xúc} (nghiệm bội chẵn).\\
+\dhg{Lõi:} $u=x^2+4x+5=(x+2)^2+1\ge1$.\\
+\dhg{Hướng đi:} $f'$ chỉ đổi dấu tại $x=2$ nên $f$ chỉ có một cực trị (cực tiểu) tại $x=2$. Do đó $g$ có cực trị tại $x=-2$ (cực trị của lõi) và tại các nghiệm của $u=2$.\\
+\dhg{Bẫy:} tính cả $u=3$, $u=4$ sẽ ra đáp án sai $7$ hoặc $5$.
+\end{dinhhuong}
+\loigiai{C}
+\cachV{1}
+$g'(x)=(2x+4)\,f'\big(x^2+4x+5\big)$. Từ đồ thị: $f'(t)=0\Leftrightarrow t=2$ (nghiệm đơn), $t=3$, $t=4$ (nghiệm kép — không đổi dấu).
+\hinh{c6_V}
+Vậy $g$ có ba điểm cực trị $x=-3$, $x=-2$, $x=-1$, nghĩa là có \nghiem{3} cực trị.
+
+\cachGT{2}
+Từ dấu của $f'$: $f$ giảm trên $(-\infty;2)$, tăng trên $(2;+\infty)$. Đặt $u=x^2+4x+5$, $u'=2x+4=0\Leftrightarrow x=-2\Rightarrow u=1$. Chèn $u=2$ (ứng với $x=-3$, $x=-1$):
+\hinh[0.85\linewidth]{c6_gt}
+Hàm số $g$ có \nghiem{3} điểm cực trị.
+
+% =============================================================== CÂU 7
+\begin{cau}
+Cho hàm số $y=f(x)$ liên tục trên $\mathbb R$ có đồ thị như hình vẽ. Tìm số nghiệm của phương trình $f(\sin x+\cos x)+2=0$ trên đoạn $[0;2\pi]$.
+\hinh[0.5\linewidth]{c7_f}
+\pa{$3$.}{$4$.}{$2$.}{$6$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Lõi:} $u=\sin x+\cos x=\sqrt2\sin\left(x+\frac{\pi}{4}\right)$, miền lõi $[-\sqrt2;\sqrt2]$ — \textbf{ép lõi} để loại nghiệm ngoài miền.\\
+\dhg{Vỏ:} $f(u)=-2$; đồ thị cho $f(-1)=-2$ và hai nghiệm khác $a_1<-2$, $a_3\in(0;1)$.\\
+\dhg{Hướng đi:} $a_1<-2<-\sqrt2$ bị loại; với $u\in(-\sqrt2;1)$ lõi luôn cho đúng 2 nghiệm trên $[0;2\pi]$.\\
+\dhg{Bẫy:} đếm cả nghiệm của $u=a_1$; hoặc tính nhầm $n(u)$ khi $u=1$ (lúc đó có 3 nghiệm $0;\frac{\pi}{2};2\pi$).
+\end{dinhhuong}
+\loigiai{B}
+\cachEL{1}
+$f(\sin x+\cos x)+2=0\Leftrightarrow f(u)=-2$ với $u=\sqrt2\sin\left(x+\frac{\pi}{4}\right)\in[-\sqrt2;\sqrt2]$.
+Dựa vào đồ thị, $f(u)=-2\Leftrightarrow u=a_1<-2$ (loại vì ngoài miền lõi), $u=-1$, $u=a_3\in(0;1)$.
+
+Bảng phủ nghiệm của lõi trên $[0;2\pi]$ (lõi chạy $1\nearrow\sqrt2\searrow-\sqrt2\nearrow1$):
+\begin{center}\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|>{\columncolor{nhnteal!12}}c|c|c|c|c|c|}\hline
+$u$ & $-\sqrt2$ & $(-\sqrt2;1)$ & $1$ & $(1;\sqrt2)$ & $\sqrt2$\\\hline
+$n(u)$ & $1$ & $2$ & $3$ & $2$ & $1$\\\hline
+\end{tabular}\end{center}
+Suy ra số nghiệm là $n(-1)+n(a_3)=2+2=\nghiem{4}$.
+
+\cachGT{2}
+Đặt $u=\sin x+\cos x$, $u'=\cos x-\sin x=0\Leftrightarrow x=\frac{\pi}{4}$ hoặc $x=\frac{5\pi}{4}$ (trên $[0;2\pi]$). Ta có $f(\sqrt2)=2+2\sqrt2>0$, $f(-\sqrt2)=2-2\sqrt2\in(-2;0)$; chèn $u=0$ (cực tiểu của $f$, ứng với $x=\frac{3\pi}{4}$, $x=\frac{7\pi}{4}$):
+\hinh{c7_gt}
+Đường $y=-2$ cắt dòng $f(u)$ tại \nghiem{4} điểm.
+
+\cachV{3}
+\hinh{c7_V}
+
+% =============================================================== CÂU 8
+\begin{cau}
+Cho hàm số $y=f(x)$ có bảng biến thiên như sau:
+\hinh[0.72\linewidth]{c8_bbt}
+Số nghiệm thuộc khoảng $\left(-\dfrac{\pi}{3};2\pi\right)$ của phương trình $\big|f(2\cos x-1)\big|=2$ là
+\pa{$8$.}{$5$.}{$3$.}{$6$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Lõi:} $u=2\cos x-1$ trên khoảng \textbf{mở} $\left(-\frac{\pi}{3};2\pi\right)$: $u$ chạy $0\nearrow1\searrow-3\nearrow1$, hai đầu mút \emph{không} lấy.\\
+\dhg{Vỏ:} $|f(u)|=2\Leftrightarrow f(u)=2$ hoặc $f(u)=-2$, chỉ xét $u\in[-3;1]$.\\
+\dhg{Bẫy:} điểm $x=-\frac{\pi}{3}$ (cho $u=0$, $f=2$) và $x=2\pi$ nằm ở đầu mút mở — không được tính.
+\end{dinhhuong}
+\loigiai{D}
+\cachEL{1}
+Đặt $u=2\cos x-1$. Với $x\in\left(-\frac{\pi}{3};2\pi\right)$: miền lõi $[-3;1]$ và bảng phủ nghiệm
+\begin{center}\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|>{\columncolor{nhnteal!12}}c|c|c|c|c|}\hline
+$u$ & $-3$ & $(-3;0]$ & $(0;1)$ & $1$\\\hline
+$n(u)$ & $1$ & $2$ & $3$ & $1$\\\hline
+\end{tabular}\end{center}
+Trên $[-3;1]$: $f(u)=2\Leftrightarrow u=0$ (cực đại); $f(u)=-2\Leftrightarrow u=-3$ hoặc $u=p\in(0;1)$.\\
+Số nghiệm: $n(0)+n(-3)+n(p)=2+1+3=\nghiem{6}$.
+
+\cachGT{2}
+$u'=-2\sin x=0\Leftrightarrow x=0$ ($u=1$) hoặc $x=\pi$ ($u=-3$); chèn $u=0$ (ứng với $x=\frac{\pi}{2}$, $x=\frac{3\pi}{2}$). Các giá trị trong ngoặc là giá trị tại đầu mút mở:
+\hinh{c8_gt}
+Đường $y=2$ cắt tại 2 điểm (không tính đầu mút $x=-\frac{\pi}{3}$), đường $y=-2$ cắt tại 4 điểm. Vậy có \nghiem{6} nghiệm.
+
+% =============================================================== CÂU 9
+\begin{cau}
+Cho hàm số $y=f(x)$ liên tục và xác định trên $\mathbb R$ và có đồ thị như hình vẽ (các điểm cực trị là $x=-4$ và $x=1$). Hàm số $y=f\big(x^2-4|x|\big)$ có tất cả bao nhiêu điểm cực trị?
+\hinh[0.6\linewidth]{c9_f}
+\pa{$5$.}{$7$.}{$9$.}{$11$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Nhận dạng:} lõi chứa $|x|$ $\Rightarrow$ hàm số chẵn. Theo Chú ý 1: thêm điểm $x=0$ vào dòng $x$.\\
+\dhg{Lõi:} $t=x^2-4|x|$ có đồ thị hình chữ “W”: cực tiểu $-4$ tại $x=\pm2$, cực đại $0$ tại $x=0$.\\
+\dhg{Hướng đi:} đếm cực trị với $x>0$, nhân đôi, rồi xét riêng $x=0$.\\
+\dhg{Bẫy:} tại $x=\pm2$ lõi đạt cực tiểu $t=-4$ \emph{trùng} điểm cực trị của $f$ — vẫn là cực trị của $g$ vì $f'(t)$ không đổi dấu khi $t$ dội ngược tại $-4$.
+\end{dinhhuong}
+\loigiai{A}
+\cachGT{1}
+Đặt $t=x^2-4|x|$. Vẽ đồ thị $t=x^2-4x$ rồi lấy đối xứng phần $x\ge0$ qua $Oy$, ta được đồ thị lõi; kẻ thêm các đường $t=1$ và $t=-4$ (cực trị của $f$):
+\hinh[0.62\linewidth]{c9_u}
+Ta có bảng ghép trục:
+\hinh{c9_gt}
+Hàm số $g(x)=f\big(x^2-4|x|\big)$ có \nghiem{5} điểm cực trị.
+
+\cachV{2}
+\hinh{c9_V}
+
+% =============================================================== CÂU 10
+\begin{cau}
+Cho hàm số $y=f(x)$ liên tục trên $\mathbb R$ có đồ thị như hình vẽ. Phương trình $f\big(1-f(x)\big)=0$ có tất cả bao nhiêu nghiệm thực phân biệt?
+\hinh[0.52\linewidth]{c10_f}
+\pa{$5$.}{$7$.}{$4$.}{$6$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Nhận dạng:} hàm lặp — lõi chính là $u=1-f(x)$.\\
+\dhg{Hướng đi:} $f(u)=0$ có 3 nghiệm $m\in(-2;-1)$, $n\in(0;1)$, $p\in(1;2)$; quay lại $f(x)=1-m$, $1-n$, $1-p$ và dùng \textbf{tương giao} trên chính đồ thị $f$.\\
+\dhg{Bẫy:} so sánh $1-m\in(2;3)$ với giá trị cực đại $1$ của $f$ — đường $y=1-m$ chỉ cắt 1 lần.
+\end{dinhhuong}
+\loigiai{B}
+\cachTG{1}
+$f\big(1-f(x)\big)=0\Leftrightarrow\left[\begin{aligned}&1-f(x)=m\ (-2<m<-1)\\&1-f(x)=n\ (0<n<1)\\&1-f(x)=p\ (1<p<2)\end{aligned}\right.\Leftrightarrow\left[\begin{aligned}&f(x)=1-m\in(2;3)\\&f(x)=1-n\in(0;1)\\&f(x)=1-p\in(-1;0).\end{aligned}\right.$
+\hinh[0.62\linewidth]{c10_tg}
+Phương trình $f(x)=1-m$ có 1 nghiệm; $f(x)=1-n$ có 3 nghiệm; $f(x)=1-p$ có 3 nghiệm; tất cả phân biệt. Vậy có \nghiem{7} nghiệm.
+
+\cachGT{2}
+Đặt $u=1-f(x)$: $u$ chạy $-\infty\nearrow4\searrow0\nearrow+\infty$ (vì $f$ chạy $+\infty\searrow-3\nearrow1\searrow-\infty$). Chèn $u=-1$, $u=1$ (cực trị của $f$); $f(4)<-3$, $f(0)=-1$:
+\hinh{c10_gt}
+Đường $y=0$ cắt dòng $f(u)$ tại \nghiem{7} điểm.
+
+\cachV{3}
+\hinh{c10_V}
+
+% =============================================================== CÂU 11
+\begin{cau}
+Cho hàm số $y=f(x)$ có đạo hàm trên $\mathbb R$ và có đồ thị là đường cong như hình vẽ (cắt trục hoành tại $x=-1$, $x=1$, $x=4$; đạt cực đại tại $x=0$ với $f(0)=3$ và đạt cực tiểu tại $x=a\in(2;3)$). Đặt $g(x)=3f\big(f(x)\big)+4$. Số điểm cực trị của hàm số $g(x)$ là
+\hinh[0.55\linewidth]{c11_f}
+\pa{$2$.}{$8$.}{$10$.}{$6$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Nhận dạng:} $g=3f(u)+4$ có cùng số cực trị với $f(u)$, $u=f(x)$ (phép co giãn – tịnh tiến không đổi số cực trị).\\
+\dhg{Hướng đi:} $g'=3f'\big(f(x)\big)\cdot f'(x)=0\Leftrightarrow f'(x)=0$ hoặc $f(x)\in\{0;a\}$. Chìa khóa: $a\in(2;3)$ nhỏ hơn giá trị cực đại $3$ nên $f(x)=a$ có 3 nghiệm.
+\end{dinhhuong}
+\loigiai{B}
+\cachV{1}
+\hinh{c11_V}
+Các nghiệm đôi một phân biệt (vì $f(0)=3\neq0,a$ và $f(a)<0$), đều là nghiệm đơn. Vậy $g$ có \nghiem{8} cực trị.
+
+\cachTG{2}
+\hinh[0.55\linewidth]{c11_tg}
+Đường $y=0$ cắt đồ thị tại 3 điểm, đường $y=a$ cắt đồ thị tại 3 điểm; cộng 2 điểm cực trị $x=0$, $x=a$ của $f$: $3+3+2=8$.
+
+\cachGT{3}
+Đặt $u=f(x)$: $u$ chạy $-\infty\nearrow3\searrow f(a)\nearrow+\infty$ với $f(a)<-4$. Chèn $u=0$, $u=a$ (cực trị của $f$):
+\hinh{c11_gt}
+Dòng $f(u)$ có 8 đỉnh–đáy $\Rightarrow$ $g$ có \nghiem{8} điểm cực trị.
+
+% =============================================================== CÂU 12
+\begin{cau}
+Cho hàm số bậc bốn $y=f(x)$ có đồ thị như hình vẽ dưới đây (đi qua gốc tọa độ, tiếp xúc trục hoành tại $x=1$ và cắt trục hoành tại $x=3$). Số điểm cực trị của hàm số $g(x)=f\big(x^3-3x+1\big)$ là
+\hinh[0.52\linewidth]{c12_f}
+\pa{$3$.}{$5$.}{$7$.}{$11$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Đọc đồ thị:} $f'(x)=0\Leftrightarrow x=a\in(0;1)$, $x=1$, $x=b\in(1;3)$ — cả ba đều là nghiệm đơn (đổi dấu).\\
+\dhg{Lõi:} $t=x^3-3x+1$: CĐ $3$, CT $-1$. Cả ba giá trị $a,1,b$ đều nằm trong $(-1;3)$ $\Rightarrow$ mỗi giá trị cho 3 nghiệm.\\
+\dhg{Kết quả nhanh:} $2+3\cdot3=11$.
+\end{dinhhuong}
+\loigiai{D}
+\cachV{1}
+$g'(x)=(3x^2-3)\,f'\big(x^3-3x+1\big)$.
+\hinh{c12_V}
+Các nghiệm phân biệt và khác $\pm1$ nên $g$ có \nghiem{11} cực trị.
+
+\cachTG{2}
+\hinh[0.6\linewidth]{c12_tg}
+Mỗi đường $t=a$, $t=1$, $t=b$ cắt đồ thị lõi tại 3 điểm.
+
+\cachGT{3}
+Ta có $f(1)=0$, $f(b)<f(a)<0$, $f(3)=0$, $f(-1)=16$:
+\hinh{c12_gt}
+Dòng $g$ có \nghiem{11} đỉnh–đáy $\Rightarrow$ $g$ có 11 điểm cực trị.
+
+% =============================================================== CÂU 13
+\begin{cau}
+Cho hàm số $y=f(x)$ liên tục trên $\mathbb R$ và có đồ thị như hình vẽ. Tìm tất cả các giá trị $m$ để phương trình $\left|f\left(\dfrac{3x^2+2x+3}{2x^2+2}\right)\right|=m$ có nghiệm.
+\hinh[0.62\linewidth]{c13_f}
+\pahai{$-4\le m\le-2$.}{$m>-4$.}{$2<m<4$.}{$2\le m\le4$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Nhận dạng:} “có nghiệm” $\Leftrightarrow$ $m$ thuộc \textbf{tập giá trị} của vế trái — đây là bài \textbf{ép lõi} điển hình.\\
+\dhg{Lõi:} $t=\dfrac{3x^2+2x+3}{2x^2+2}$ là phân thức bị chặn, miền lõi $[1;2]$.\\
+\dhg{Hướng đi:} trên $[1;2]$, $f$ giảm từ $-2$ xuống $-4$ $\Rightarrow$ $|f(t)|\in[2;4]$.\\
+\dhg{Bẫy:} quên dấu trị tuyệt đối (chọn nhầm A).
+\end{dinhhuong}
+\loigiai{D}
+\cachEL{1}
+Đặt $t=\dfrac{3x^2+2x+3}{2x^2+2}\Rightarrow t'=\dfrac{-4x^2+4}{(2x^2+2)^2}$; $t'=0\Leftrightarrow x=\pm1$; $t(-1)=1$, $t(1)=2$, $\lim\limits_{x\to\pm\infty}t=\frac32$. Do đó miền lõi là $K=[1;2]$.
+
+Trên $[1;2]$, đồ thị cho $f$ nghịch biến từ $f(1)=-2$ đến $f(2)=-4$ $\Rightarrow$ $f(t)\in[-4;-2]$ $\Rightarrow$ $|f(t)|\in[2;4]$.\\
+Vậy phương trình có nghiệm $\Leftrightarrow\nghiem{2\le m\le4}$.
+
+\cachGT{2}
+\hinh[0.8\linewidth]{c13_gt}
+Với $a=\left|f\left(\frac32\right)\right|\in(2;4)$. Dòng $|f(t)|$ nhận mọi giá trị trong $[2;4]$ nên phương trình có nghiệm khi và chỉ khi $2\le m\le4$.
+
+% =============================================================== CÂU 14
+\begin{cau}
+Cho hàm số $y=f(x)$ liên tục trên $\mathbb R$ và đồ thị có ba điểm cực trị như hình dưới đây (đồ thị đi qua các điểm $(-4;0)$, $(-1;0)$ và gốc tọa độ $O$).
+\hinh[0.55\linewidth]{c14_f}
+Số điểm cực trị của hàm số $g(x)=f\big(x^3-3x+2\big)$ là
+\pa{$5$.}{$7$.}{$9$.}{$11$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Đọc đồ thị:} ba điểm cực trị $a\in(-4;-1)$, $b\in(-1;0)$, $c\in(0;4)$.\\
+\dhg{Lõi:} $t=x^3-3x+2$: CĐ $4$ (tại $x=-1$), CT $0$ (tại $x=1$). Giá trị nằm trong $(0;4)$ cho 3 nghiệm, nằm ngoài $[0;4]$ cho 1 nghiệm.\\
+\dhg{Kết quả nhanh:} $2+1+1+3=7$.
+\end{dinhhuong}
+\loigiai{B}
+\cachV{1}
+$g'(x)=(3x^2-3)\,f'\big(x^3-3x+2\big)$.
+\hinh{c14_V}
+Vậy $g$ có \nghiem{7} điểm cực trị.
+
+\cachGT{2}
+Đặt $t=x^3-3x+2$, $t'=0\Leftrightarrow x=\pm1$; $t(-1)=4$, $t(1)=0$:
+\hinh{c14_gt}
+Dòng $g$ có 7 đỉnh–đáy nên hàm số có \nghiem{7} điểm cực trị.
+
+% =============================================================== CÂU 15
+\begin{cau}
+Cho hàm số bậc bốn $y=f(x)$. Đồ thị hàm số $y=f'(x)$ như hình vẽ bên (cắt trục hoành tại $x=-1$, $x=1$, $x=3$). Số điểm cực đại của hàm số $g(x)=f\left(\sqrt{x^2+2x+2}\right)$ là
+\hinh[0.5\linewidth]{c15_fp}
+\pa{$1$.}{$2$.}{$3$.}{$4$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Lõi:} $u=\sqrt{(x+1)^2+1}\ge1$ — \textbf{ép lõi}: chỉ phần đồ thị $f'$ trên $[1;+\infty)$ có ý nghĩa.\\
+\dhg{Trên $[1;+\infty)$:} $f'<0$ trên $(1;3)$, $f'>0$ trên $(3;+\infty)$ $\Rightarrow$ $f$ chỉ có cực tiểu tại $u=3$.\\
+\dhg{Hướng đi:} lõi “dội ngược” tại $u=1$ (khi $x=-1$) trong lúc $f$ đang giảm $\Rightarrow$ $g$ đạt \textbf{cực đại} tại $x=-1$.\\
+\dhg{Bẫy:} nghiệm $u=1$ của $f'$ \emph{trùng} với cực trị của lõi; nghiệm $u=-1$ bị loại.
+\end{dinhhuong}
+\loigiai{A}
+\cachEL{1}
+Đặt $u=\sqrt{x^2+2x+2}=\sqrt{(x+1)^2+1}$, miền lõi $K=[1;+\infty)$; $u$ giảm trên $(-\infty;-1)$, tăng trên $(-1;+\infty)$.
+\begin{itemize}
+  \item Trên $K$: $f$ giảm trên $[1;3]$, tăng trên $[3;+\infty)$.
+  \item $u=3\Leftrightarrow (x+1)^2=8\Leftrightarrow x=-1\pm2\sqrt2$: tại đây $f$ đổi từ giảm sang tăng theo $u$, và $g$ đạt cực tiểu.
+  \item $x=-1$: $u$ đạt nhỏ nhất bằng $1$; khi $x$ đi qua $-1$, $u$ giảm rồi tăng trong vùng $f$ đang giảm nên $g$ tăng rồi giảm $\Rightarrow$ cực đại.
+\end{itemize}
+Vậy $g$ có \nghiem{1} điểm cực đại.
+
+\cachGT{2}
+\hinh[0.88\linewidth]{c15_gt}
+Dòng $g$ chỉ có một “đỉnh” (tại $x=-1$) $\Rightarrow$ một điểm cực đại.
+
+\cachTL{3}
+$g'(x)=\dfrac{x+1}{\sqrt{x^2+2x+2}}\,f'\left(\sqrt{x^2+2x+2}\right)=0\Leftrightarrow\left[\begin{aligned}&x=-1\\&\sqrt{x^2+2x+2}=-1\ (\text{vô nghiệm})\\&\sqrt{x^2+2x+2}=1\Leftrightarrow x=-1\\&\sqrt{x^2+2x+2}=3\Leftrightarrow x=-1\pm2\sqrt2.\end{aligned}\right.$
+Lấy $x_0=0\in(-1;-1+2\sqrt2)$: $g'(0)=\frac{1}{\sqrt2}f'(\sqrt2)<0$ (vì $\sqrt2\in(1;3)$). Bảng xét dấu $g'$: $-,\ 0,\ +,\ 0,\ -,\ 0,\ +$ $\Rightarrow$ 1 cực đại tại $x=-1$.

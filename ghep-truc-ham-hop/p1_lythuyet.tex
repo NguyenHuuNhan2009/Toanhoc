@@ -1,0 +1,128 @@
+\section{KIẾN THỨC TRỌNG TÂM \& BỐN CÔNG CỤ}
+
+\subsection{Nguyên tắc ghép trục xét sự biến thiên của hàm hợp $g=f\big(u(x)\big)$}
+
+\begin{khung}[nhnblue]{Thuật toán ghép trục (4 bước)}
+\begin{enumerate}[label=\textbf{\color{nhnblue}Bước \arabic*:}, leftmargin=4.6em]
+  \item Tìm tập xác định của $g=f\big(u(x)\big)$, giả sử $D=(a_1;a_2)\cup(a_3;a_4)\cup\dots\cup(a_{n-1};a_n)$ (có thể $a_1\equiv-\infty$, $a_n\equiv+\infty$).
+  \item Xét sự biến thiên của \textbf{lõi} $u=u(x)$ và của \textbf{vỏ} $y=f(x)$ (bước 2 có thể gộp vào bước 3 nếu đơn giản).
+  \item Lập \textbf{bảng biến thiên tổng hợp} xét tương quan giữa $\big[x;\,u=u(x)\big]$ và $\big[u;\,g=f(u)\big]$.
+  \item Dùng bảng biến thiên của hàm hợp $g=f\big(u(x)\big)$ giải quyết yêu cầu bài toán và kết luận.
+\end{enumerate}
+\end{khung}
+
+Bảng ghép trục thường có \textbf{3 dòng} dạng:
+\hinh{lt_mau}
+
+\textbf{Cụ thể các thành phần trong bảng:}
+\begin{itemize}
+  \item \hl{Dòng 1 (dòng $x$):} các \emph{điểm kỳ dị} của $u=u(x)$, sắp xếp tăng dần: $a_1<a_2<\dots<a_n$. Điểm kỳ dị gồm: đầu mút của $D$, điểm mà $u'(x)=0$ hoặc $u'(x)$ không xác định.
+  \item \hl{Dòng 2 (dòng $u$):} điền $u_i=u(a_i)$. Trên mỗi khoảng $(u_i;u_{i+1})$ \emph{chèn thêm} các điểm kỳ dị $b_1,b_2,\dots,b_k$ của $y=f(x)$ (điểm $f'=0$ hoặc $f'$ không xác định) và sắp đúng thứ tự: $u_i<b_1<\dots<b_k<u_{i+1}$ nếu $u$ tăng, hoặc $u_i>b_1>\dots>b_k>u_{i+1}$ nếu $u$ giảm.
+  \item \hl{Dòng 3 (dòng $g$):} xét chiều biến thiên của $g=f(u)$ dựa vào BBT của $y=f(x)$ bằng cách \emph{hoán đổi vai trò}: $u$ đóng vai trò của $x$, còn $f(u)$ đóng vai trò của $f(x)$.
+\end{itemize}
+
+\begin{khung}[nhnteal]{Quy tắc mũi tên — đọc nhanh dòng $g$}
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{c|c|c}
+\rowcolor{nhnteal!15} Lõi $u$ & Vỏ $f$ (trên đoạn $u$ đang chạy) & $g=f(u)$ \\ \hline
+tăng $\nearrow$ & tăng $\nearrow$ & \textbf{tăng} $\nearrow$\\
+tăng $\nearrow$ & giảm $\searrow$ & \textbf{giảm} $\searrow$\\
+giảm $\searrow$ & tăng $\nearrow$ & \textbf{giảm} $\searrow$\\
+giảm $\searrow$ & giảm $\searrow$ & \textbf{tăng} $\nearrow$
+\end{tabular}
+
+\smallskip\raggedright
+Ghi nhớ: \textbf{“cùng chiều thì tăng — ngược chiều thì giảm”} (vì $g'=u'(x)\cdot f'(u)$).
+\end{khung}
+
+\begin{luuy}[Chú ý 1 — Dòng 1]
+\begin{itemize}
+  \item Các điểm kỳ dị của $u=u(x)$ gồm: điểm biên của tập xác định $D$, các điểm cực trị của $u=u(x)$.
+  \item Nếu xét $u=\big|u(x)\big|$ thì dòng 1 còn có thêm nghiệm của phương trình $u(x)=0$ (hoành độ giao điểm của $u=u(x)$ với $Ox$).
+  \item Nếu xét $u=u\big(|x|\big)$ thì dòng 1 còn có thêm số $0$ (hoành độ giao điểm của $u=u(x)$ với $Oy$).
+\end{itemize}
+\end{luuy}
+\begin{luuy}[Chú ý 2 — Dòng 2, dòng 3]
+\begin{itemize}
+  \item Có thể dùng thêm các mũi tên để thể hiện chiều biến thiên của $u=u(x)$.
+  \item Điểm kỳ dị của $y=f(x)$ gồm: các điểm tại đó $f(x)$, $f'(x)$ không xác định; các điểm cực trị của $y=f(x)$.
+  \item Nếu xét $g=\big|f\big(u(x)\big)\big|$ thì dòng 2 còn có thêm nghiệm của phương trình $f(x)=0$.
+  \item Nếu xét $g=f\big(u(|x|)\big)$ thì dòng 1 có thêm số $0$ và chỉ cần lập bảng với $x\ge0$, sau đó lấy đối xứng.
+\end{itemize}
+\end{luuy}
+
+\subsection{Sơ đồ chữ V — phân rã vỏ, đếm ngược lõi}
+Hàm hợp có \textbf{hai tầng}: tầng ngoài (vỏ $f$) và tầng trong (lõi $u$). Sơ đồ chữ V tổ chức lời giải theo đúng hai tầng ấy:
+\begin{itemize}
+  \item \textbf{\color{nhnblue}Nhánh trái (đi xuống):} giải phương trình ở tầng vỏ $f(u)=k$ (hoặc $f'(u)=0$ khi đếm cực trị) để được các phương trình lõi $u(x)=\alpha_i$. Chỉ cần biết $\alpha_i$ \emph{thuộc khoảng nào}, không cần giá trị cụ thể.
+  \item \textbf{\color{nhnpurple}Đáy chữ V:} bảng biến thiên (hoặc đồ thị) của lõi $u=u(x)$ trên tập xác định.
+  \item \textbf{\color{nhnorange}Nhánh phải (đi lên):} với mỗi $\alpha_i$, đếm số nghiệm của $u(x)=\alpha_i$ trên BBT lõi, rồi cộng lại.
+\end{itemize}
+\hinh{lt_V}
+\begin{luuy}[Khi đếm cực trị bằng sơ đồ chữ V]
+$g'(x)=u'(x)\cdot f'\big(u(x)\big)$, nên nhánh trái gồm \emph{hai nhóm}: $u'(x)=0$ và $f'(u)=0$.
+\begin{itemize}
+  \item Nghiệm \textbf{bội chẵn} của $f'$ (đồ thị $f'$ \emph{tiếp xúc} trục hoành) không làm $g'$ đổi dấu $\Rightarrow$ loại.
+  \item Nếu nghiệm của $u'=0$ \textbf{trùng} nghiệm của $f'(u)=0$ thì phải xét dấu $g'$ trực tiếp quanh điểm đó (xem Câu 15, 20, 26).
+  \item Kết luận số cực trị $=$ số nghiệm \emph{làm $g'$ đổi dấu}.
+\end{itemize}
+\end{luuy}
+
+\subsection{Kỹ thuật ép lõi — khoanh miền lõi và bảng phủ nghiệm}
+Thay vì làm việc với biến $x$, ta \textbf{ép} toàn bộ bài toán về biến lõi $u$ với hai thông tin:
+\begin{enumerate}[label=(\roman*)]
+  \item \hl{Miền lõi} $K=u(D)$: chỉ phần đồ thị (hoặc BBT) của $f$ trên $K$ là có ý nghĩa; mọi giá trị $\alpha\notin K$ bị loại ngay.
+  \item \hl{Bảng phủ nghiệm} $n(u)$: với mỗi giá trị $u\in K$, phương trình $u(x)=u$ có bao nhiêu nghiệm $x\in D$.
+\end{enumerate}
+Khi đó: \quad \fbox{số nghiệm của $f\big(u(x)\big)=k$ \;=\; $\displaystyle\sum n(\alpha_i)$, với $\alpha_i\in K$ là nghiệm của $f(u)=k$.}
+
+\smallskip
+\textbf{Ví dụ.} Lõi $u=\sin x$, $x\in[-\pi;2\pi]$ có miền lõi $K=[-1;1]$ và bảng phủ nghiệm:
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|>{\columncolor{nhnteal!12}}c|c|c|c|c|c|}\hline
+Giá trị lõi $u$ & $-1$ & $(-1;0)$ & $0$ & $(0;1)$ & $1$\\\hline
+Số nghiệm $x$ \; $n(u)$ & $2$ & $4$ & $4$ & $2$ & $1$\\\hline
+\end{tabular}
+\end{center}
+\hinh[0.9\linewidth]{lt_eploi}
+Ép lõi đặc biệt mạnh với lõi \textbf{lượng giác} ($\sin x$, $\cos x$, $\sin x\pm\cos x$), lõi \textbf{căn thức} ($\sqrt{4-x^2}$, $\sqrt{x^2+2x+10}$), lõi \textbf{phân thức bị chặn} và lõi chứa tham số dạng $(m+2)^2$.
+
+\begin{luuy}[Chú ý]
+Đầu mút \textbf{mở/đóng} của tập xác định làm thay đổi $n(u)$ tại các giá trị biên — luôn kiểm tra riêng các giá trị lõi tại đầu mút.
+\end{luuy}
+
+\subsection{Phương pháp tương giao}
+Số nghiệm của phương trình $F(x)=k$ \textbf{bằng} số giao điểm của đồ thị $y=F(x)$ với đường thẳng nằm ngang $y=k$. Với hàm hợp, tương giao dùng ở hai tầng:
+\begin{itemize}
+  \item \textbf{Tầng vỏ:} kẻ $y=k$ trên đồ thị $f$ để tìm các giá trị $u=\alpha_i$.
+  \item \textbf{Tầng lõi:} kẻ các đường $u=\alpha_i$ trên đồ thị lõi $u=u(x)$, đếm giao điểm.
+\end{itemize}
+Trên bảng ghép trục, tương giao chính là kẻ đường $y=k$ \textcolor{nhnred}{(màu đỏ)} trên dòng $g$ và đếm số lần cắt các mũi tên \textcolor{nhnred}{(chấm đỏ)} — mỗi mũi tên là một đoạn đơn điệu nên cắt nhiều nhất một lần. Số cực trị của $g$ là số \textcolor{nhnorange}{\textbf{“đỉnh”}} và \textcolor{nhnorange}{\textbf{“đáy”}} trên dòng $g$ (được khoanh trong các bảng).
+
+\subsection{Chọn công cụ nào? \ \& \ Các bẫy thường gặp}
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.6cm}|X|>{\raggedright\arraybackslash}p{4.2cm}|}\hline
+\rowcolor{nhnnavy}\textcolor{white}{\textbf{Dạng bài}} & \textcolor{white}{\textbf{Dấu hiệu nhận biết}} & \textcolor{white}{\textbf{Công cụ ưu tiên}}\\\hline
+Đếm nghiệm $f(u(x))=k$ & Lõi đa thức, xác định trên $\mathbb R$ & Ghép trục, Sơ đồ V\\\hline
+\rowcolor{nhnpaper} Đếm nghiệm trên một đoạn & Lõi lượng giác, căn thức, phân thức & Ép lõi + Ghép trục\\\hline
+Đếm cực trị của $f(u(x))$ & Cho đồ thị/BBT của $f$ hoặc $f'$ & Sơ đồ V, Ghép trục (khoanh đỉnh–đáy)\\\hline
+\rowcolor{nhnpaper} Tìm $m$ để có nghiệm/có đúng $n$ nghiệm & Đường thẳng $y=m$ “trôi” lên xuống & Ghép trục + Tương giao\\\hline
+Hàm lặp $f(f(x))$ & Lõi chính là $u=f(x)$ & Sơ đồ V, Ghép trục\\\hline
+\rowcolor{nhnpaper} Chứa $|x|$ hoặc $|f|$ & Hàm chẵn / lấy đối xứng & Ghép trục (thêm điểm $0$)\\\hline
+\end{tabularx}
+\end{center}
+
+\begin{khung}[nhnred]{6 bẫy kinh điển cần tránh}
+\begin{enumerate}[label=\textbf{\color{nhnred}\arabic*.}]
+  \item Nghiệm \textbf{bội chẵn} của $f'$ (đồ thị $f'$ tiếp xúc $Ox$) \emph{không} phải điểm cực trị.
+  \item Nghiệm của $u'(x)=0$ \textbf{trùng} với nghiệm của $f'(u)=0$ — phải xét dấu trực tiếp.
+  \item \textbf{Đầu mút mở} của khoảng xét nghiệm — không được tính nghiệm tại đó.
+  \item Giá trị $\alpha_i$ nằm \textbf{ngoài miền lõi} — phải loại (ví dụ $\sin x=\alpha$ với $|\alpha|>1$).
+  \item Nghiệm của các phương trình lõi khác nhau \textbf{trùng nhau} — phải kiểm tra trước khi cộng.
+  \item Hàm chứa $|x|$: xét $x>0$ rồi nhân đôi, \textbf{nhớ xét riêng} $x=0$.
+\end{enumerate}
+\end{khung}
+

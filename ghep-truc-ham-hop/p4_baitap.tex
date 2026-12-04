@@ -1,0 +1,445 @@
+\section{BÀI TẬP RÈN LUYỆN}
+
+% =============================================================== CÂU 16
+\begin{cau}
+Cho hàm số $y=f(x)$ liên tục trên $\mathbb R$ và có bảng biến thiên như sau:
+\hinh[0.75\linewidth]{c16_bbt}
+Phương trình $f(\cos x)=\dfrac{13}{3}$ có bao nhiêu nghiệm thuộc khoảng $\left(-\dfrac{\pi}{2};\dfrac{\pi}{2}\right)$?
+\pa{$0$.}{$1$.}{$2$.}{$4$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Ép lõi:} $u=\cos x$, $x\in\left(-\frac{\pi}{2};\frac{\pi}{2}\right)\Rightarrow u\in(0;1]$ — đầu mút $u=0$ \textbf{không} đạt được.\\
+\dhg{Vỏ:} trên $(0;1]$, $f$ tăng từ $-8$ đến $5$; mà $\frac{13}{3}<5$ nên có đúng một nghiệm $u\in(0;1)$.\\
+\dhg{Bẫy:} nhầm nghiệm của $f(u)=\frac{13}{3}$ trên $(1;4)$ — nằm ngoài miền lõi.
+\end{dinhhuong}
+\loigiai{C}
+\cachEL{1}
+Đặt $u=\cos x$, $x\in\left(-\frac{\pi}{2};\frac{\pi}{2}\right)\Rightarrow u\in(0;1]$, với bảng phủ nghiệm: $u\in(0;1)$ cho 2 nghiệm $x$; $u=1$ cho 1 nghiệm ($x=0$).
+
+Trên $(0;1]$, $f$ đồng biến từ $-8$ đến $5$, nên $f(u)=\frac{13}{3}$ có đúng một nghiệm $u_0\in(0;1)$. Vậy phương trình có \nghiem{2} nghiệm.
+
+\cachGT{2}
+$u'=-\sin x=0\Leftrightarrow x=0$:
+\hinh[0.75\linewidth]{c16_gt}
+Đường $y=\frac{13}{3}$ cắt dòng $f(u)$ tại \nghiem{2} điểm.
+
+% =============================================================== CÂU 17
+\begin{cau}
+Cho hàm số $f(x)$ có bảng biến thiên như sau:
+\hinh[0.65\linewidth]{c17_bbt}
+Số nghiệm của phương trình $f\left(4-\sqrt{x^3-6x^2+9x}\right)-3=0$ là
+\pa{$5$.}{$6$.}{$3$.}{$4$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Điều kiện:} $x^3-6x^2+9x=x(x-3)^2\ge0\Leftrightarrow x\ge0$.\\
+\dhg{Lõi:} $t=4-\sqrt{x(x-3)^2}\le4$ — miền lõi $(-\infty;4]$; $t$ chạy $4\searrow2\nearrow4\searrow-\infty$.\\
+\dhg{Vỏ:} $f(t)=3$ có 3 nghiệm $a_1<2<a_2<4<a_3$; \textbf{ép lõi} loại ngay $a_3$.\\
+\dhg{Lưu ý:} tại $x=3$ hàm $t$ \emph{không có đạo hàm} nhưng vẫn đạt cực đại $t=4$.
+\end{dinhhuong}
+\loigiai{D}
+\cachV{1}
+Đặt $t=4-\sqrt{x^3-6x^2+9x}$, $x\ge0$; $t'=-\dfrac{3x^2-12x+9}{2\sqrt{x^3-6x^2+9x}}$ ($x>0$, $x\neq3$), $t'=0\Leftrightarrow x=1$:
+\hinh[0.65\linewidth]{c17_t}
+Bảng phủ nghiệm: $t<2$: 1 nghiệm; $t=2$: 2 nghiệm; $t\in(2;4)$: 3 nghiệm; $t=4$: 2 nghiệm; $t>4$: vô nghiệm.
+\hinh{c17_V}
+
+\cachGT{2}
+\hinh[0.8\linewidth]{c17_gt}
+Đường $y=3$ cắt dòng $f(t)$ tại \nghiem{4} điểm. Vậy phương trình có $4$ nghiệm phân biệt.
+
+% =============================================================== CÂU 18
+\begin{cau}
+Cho hàm số $y=f(x)$ có đồ thị như hình sau. Có bao nhiêu giá trị nguyên của tham số $m$ để phương trình $f\left(\sqrt{4-x^2}\right)=m$ có đúng $2$ nghiệm phân biệt?
+\hinh[0.52\linewidth]{c18_f}
+\pa{$1$.}{$2$.}{$3$.}{$4$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Ép lõi:} $t=\sqrt{4-x^2}\in[0;2]$; bảng phủ nghiệm: $t\in[0;2)$ cho 2 nghiệm, $t=2$ cho 1 nghiệm ($x=0$).\\
+\dhg{Hướng đi:} “đúng 2 nghiệm” $\Leftrightarrow$ $f(t)=m$ có đúng một nghiệm $t\in[0;2)$ và $f(2)\neq m$.\\
+\dhg{Bẫy:} $m=-1$ (đường thẳng tiếp xúc tại đáy) vẫn cho đúng 2 nghiệm $x=\pm\sqrt3$.
+\end{dinhhuong}
+\loigiai{B}
+\cachEL{1}
+Đặt $t=\sqrt{4-x^2}$, $D=[-2;2]$, miền lõi $[0;2]$. Trên $[0;2]$: $f$ giảm từ $f(0)=1$ đến $f(1)=-1$, rồi tăng đến $f(2)=3$.
+
+Phương trình $f(t)=m$ có đúng một nghiệm $t\in[0;2)$ và $m\ne3$ $\Leftrightarrow\left[\begin{aligned}&m=-1\\&1<m<3.\end{aligned}\right.$ Vì $m\in\mathbb Z$ nên $m\in\{-1;2\}$: có \nghiem{2} giá trị.
+
+\cachGT{2}
+$t'=\dfrac{-x}{\sqrt{4-x^2}}=0\Leftrightarrow x=0$; chèn $t=1$ (ứng với $x=\pm\sqrt3$):
+\hinh[0.85\linewidth]{c18_gt}
+Phương trình có đúng 2 nghiệm khi đường $y=m$ cắt dòng $f(t)$ tại đúng 2 điểm $\Leftrightarrow m=-1$ hoặc $m\in(1;3)$. Có \nghiem{2} giá trị nguyên.
+
+% =============================================================== CÂU 19
+\begin{cau}
+Cho hàm số $y=f(x)$ xác định, liên tục trên $\mathbb R$ có đồ thị như hình vẽ bên (đạt cực đại bằng $2$ tại $x=\pm1$, đạt cực tiểu bằng $1$ tại $x=0$).
+\hinh[0.5\linewidth]{c19_f}
+Số nghiệm thuộc đoạn $[0;4]$ của phương trình $\big|f(x^2-2x)\big|=2$ là
+\pa{$4$.}{$3$.}{$5$.}{$6$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Lõi:} $t=x^2-2x$ trên $[0;4]$: $t$ chạy $0\searrow-1\nearrow8$; miền lõi $[-1;8]$.\\
+\dhg{Vỏ:} $|f(t)|=2\Leftrightarrow f(t)=2$ ($t=\pm1$, tiếp xúc) hoặc $f(t)=-2$ ($t=a<-1$, $t=b\in(1;2)$).\\
+\dhg{Bẫy:} $t=a<-1$ nằm ngoài miền lõi; $t=-1$ chỉ cho 1 nghiệm ($x=1$).
+\end{dinhhuong}
+\loigiai{B}
+\cachTG{1}
+\hinh[0.55\linewidth]{c19_tg}
+Từ đồ thị: $f(t)=2\Leftrightarrow t=\pm1$; $f(t)=-2\Leftrightarrow t=a\in(-2;-1)$ hoặc $t=b\in(1;2)$.
+\begin{itemize}
+  \item $x^2-2x=1\Leftrightarrow x=1\pm\sqrt2$, trên $[0;4]$ lấy $x=1+\sqrt2$; \quad $x^2-2x=-1\Leftrightarrow x=1$.
+  \item $x^2-2x=a$ có $\Delta'=1+a<0$: vô nghiệm; \quad $x^2-2x=b\Leftrightarrow x=1\pm\sqrt{1+b}$, chỉ có $x=1+\sqrt{1+b}\in(0;4)$.
+\end{itemize}
+Vậy phương trình có \nghiem{3} nghiệm thuộc $[0;4]$.
+
+\cachGT{2}
+Đặt $t=x^2-2x$, $t'=2x-2=0\Leftrightarrow x=1$; $f(0)=1$, $f(\pm1)=2$, $f(8)<-2$:
+\hinh[0.85\linewidth]{c19_gt}
+Đường $y=2$ cắt dòng $f(t)$ tại 2 điểm, đường $y=-2$ cắt tại 1 điểm $\Rightarrow$ \nghiem{3} nghiệm.
+
+% =============================================================== CÂU 20
+\begin{cau}[Chuyên KHTN Hà Nội – Lần 3 – 2020]
+Cho hàm số $y=f(x)$. Hàm số $y=f'(x)$ có đồ thị như hình vẽ (cắt trục hoành tại $x=-1$, $x=1$, $x=4$).
+\hinh[0.52\linewidth]{c20_fp}
+Hàm số $y=f\big(x^2-1\big)$ có bao nhiêu điểm cực trị?
+\pa{$5$.}{$7$.}{$4$.}{$3$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Lõi:} $u=x^2-1\ge-1$, đạt nhỏ nhất $-1$ tại $x=0$ — \textbf{trùng} nghiệm $u=-1$ của $f'$.\\
+\dhg{Hướng đi:} $y'=2x\,f'(x^2-1)$; $x=0$ là nghiệm \emph{bội ba} (vừa từ $2x$, vừa từ $x^2-1=-1$) — bội lẻ nên vẫn đổi dấu.\\
+\dhg{Bẫy:} đếm $x=0$ hai lần (ra $6$) hoặc loại nó (ra $4$).
+\end{dinhhuong}
+\loigiai{A}
+\cachV{1}
+\hinh{c20_V}
+Ta có $y'=2x\,f'(x^2-1)=0\Leftrightarrow\left[\begin{aligned}&x=0\\&x^2-1=-1\\&x^2-1=1\\&x^2-1=4\end{aligned}\right.\Leftrightarrow\left[\begin{aligned}&x=0\ (\text{bội ba})\\&x=\pm\sqrt2\\&x=\pm\sqrt5.\end{aligned}\right.$
+Các nghiệm đều bội lẻ nên $y'$ đổi dấu qua cả 5 nghiệm: hàm số có \nghiem{5} điểm cực trị.
+
+\cachGT{2}
+Từ đồ thị $f'$: $f$ giảm trên $(-\infty;-1)$, tăng trên $(-1;1)$, giảm trên $(1;4)$, tăng trên $(4;+\infty)$. Đặt $u=x^2-1$, chèn $u=1$, $u=4$:
+\hinh{c20_gt}
+Dòng $f(u)$ có \nghiem{5} đỉnh–đáy.
+
+% =============================================================== CÂU 21
+\begin{cau}[Kim Thành – Hải Dương – 2020]
+Cho hàm số $y=f(x)$ có bảng biến thiên sau:
+\hinh[0.65\linewidth]{c21_bbt}
+Số nghiệm thực của phương trình $5f(1-2x)+1=0$ là
+\pa{$0$.}{$1$.}{$3$.}{$2$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Nhận dạng:} lõi \textbf{bậc nhất} $u=1-2x$ là song ánh $\mathbb R\to\mathbb R$ $\Rightarrow$ số nghiệm $x$ \emph{bằng} số nghiệm $u$ của $f(u)=-\frac15$.\\
+\dhg{Bẫy:} lõi nghịch biến nên bảng ghép trục bị “lật” chiều — không ảnh hưởng đến số nghiệm.
+\end{dinhhuong}
+\loigiai{D}
+\cachTG{1}
+$5f(1-2x)+1=0\Leftrightarrow f(u)=-\dfrac15$ với $u=1-2x$. Đường $y=-\frac15$ tiếp xúc BBT tại đáy $u=-2$ và cắt nhánh cuối tại $u=a\in(2;+\infty)$. Mỗi giá trị $u$ cho đúng một $x=\frac{1-u}{2}$. Vậy có \nghiem{2} nghiệm.
+
+\cachGT{2}
+$u'=-2<0$; $u=2\Leftrightarrow x=-\frac12$, $u=-2\Leftrightarrow x=\frac32$:
+\hinh[0.8\linewidth]{c21_gt}
+Đường $y=-\frac15$ cắt dòng $f(u)$ tại \nghiem{2} điểm.
+
+% =============================================================== CÂU 22
+\begin{cau}[Chuyên Ngữ Hà Nội – 2020]
+Cho hàm số $y=f(x)$ có bảng xét dấu đạo hàm như sau:
+\hinh[0.7\linewidth]{c22_sign}
+Hàm số $g(x)=f(3x-2)$ đồng biến trên khoảng nào dưới đây?
+\pa{$(2;4)$.}{$(-1;1)$.}{$(1;2)$.}{$(0;1)$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Nhận dạng:} lõi bậc nhất đồng biến ($u'=3>0$) $\Rightarrow$ $g$ \emph{cùng chiều} với $f$ tại $u=3x-2$.\\
+\dhg{Hướng đi:} $g'(x)>0\Leftrightarrow f'(3x-2)>0\Leftrightarrow3x-2\in(-2;0)\cup(2;+\infty)$.\\
+\dhg{Bẫy:} phương án D: $(0;1)\not\subset\left(0;\frac23\right)$.
+\end{dinhhuong}
+\loigiai{A}
+\cachTL{1}
+$g'(x)=3f'(3x-2)>0\Leftrightarrow\left[\begin{aligned}&-2<3x-2<0\\&3x-2>2\end{aligned}\right.\Leftrightarrow\left[\begin{aligned}&0<x<\tfrac23\\&x>\tfrac43.\end{aligned}\right.$
+Vì $(2;4)\subset\left(\frac43;+\infty\right)$ nên chọn \nghiem{A}.
+
+\cachGT{2}
+\hinh[0.8\linewidth]{c22_gt}
+Hàm số $g$ đồng biến trên $\left(0;\frac23\right)$ và $\left(\frac43;+\infty\right)$, chỉ có khoảng $(2;4)$ nằm trọn trong đó.
+
+% =============================================================== CÂU 23
+\begin{cau}
+Cho hàm số $f(x)$ có bảng biến thiên như sau:
+\hinh[0.72\linewidth]{c23_bbt}
+Số nghiệm thuộc đoạn $\left[-\dfrac{7\pi}{4};\dfrac{13\pi}{4}\right]$ của phương trình $f(\sin x-\cos x)+1=0$ là
+\pa{$7$.}{$10$.}{$6$.}{$8$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Lõi:} $t=\sin x-\cos x=\sqrt2\sin\left(x-\frac{\pi}{4}\right)\in[-\sqrt2;\sqrt2]$; khi $x$ chạy hết đoạn thì $x-\frac{\pi}{4}$ chạy hết $[-2\pi;3\pi]$ — đúng $2{,}5$ chu kì.\\
+\dhg{Vỏ:} $f(t)=-1$ trên $[-\sqrt2;\sqrt2]$ có 2 nghiệm $t_2\in(-\sqrt2;0)$, $t_3\in(0;\sqrt2)$ (hai nghiệm còn lại nằm ngoài miền lõi).\\
+\dhg{Ép lõi:} $\sin\theta=c\in(-1;0)$ có 4 nghiệm, $\sin\theta=c\in(0;1)$ có 6 nghiệm trên $[-2\pi;3\pi]$.
+\end{dinhhuong}
+\loigiai{B}
+\cachEL{1}
+$f(\sin x-\cos x)+1=0\Leftrightarrow f(t)=-1$, $t=\sqrt2\sin\left(x-\frac{\pi}{4}\right)$. Các nghiệm $t_1<-\sqrt2$ và $t_4>\sqrt2$ bị loại. Xét đồ thị lõi trên $\left[-\frac{7\pi}{4};\frac{13\pi}{4}\right]$:
+\hinh[0.95\linewidth]{c23_tg}
+Đường $t=t_2$ cắt đồ thị tại 4 điểm, đường $t=t_3$ cắt tại 6 điểm, các nghiệm phân biệt. Vậy có $4+6=\nghiem{10}$ nghiệm.
+
+\cachGT{2}
+$t'=\sqrt2\cos\left(x-\frac{\pi}{4}\right)=0\Leftrightarrow x=\frac{3\pi}{4}+k\pi$; chèn các điểm $t=0$ (cực đại của $f$):
+\hinh{c23_gt}
+Đường $y=-1$ cắt dòng $f(t)$ tại \nghiem{10} điểm.
+
+% =============================================================== CÂU 24
+\begin{cau}
+Cho hàm số bậc bốn $y=f(x)$ có đồ thị như hình vẽ dưới đây (cắt trục hoành tại $x=-2$, $x=-1$, $x=0$, $x=0{,}75$).
+\hinh[0.52\linewidth]{c24_f}
+Số điểm cực trị của hàm số $g(x)=f\big(2x^3+3x^2\big)$ là
+\pa{$5$.}{$3$.}{$7$.}{$11$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Đọc đồ thị:} $f'(x)=0\Leftrightarrow x=a\in(-2;-1)$, $b\in(-1;0)$, $c\in(0;0{,}75)$.\\
+\dhg{Lõi:} $t=2x^3+3x^2$: CĐ $1$ tại $x=-1$, CT $0$ tại $x=0$. Chỉ $c\in(0;1)$ cho 3 nghiệm.\\
+\dhg{Kết quả nhanh:} $2+1+1+3=7$.
+\end{dinhhuong}
+\loigiai{C}
+\cachV{1}
+$g'(x)=(6x^2+6x)\,f'\big(2x^3+3x^2\big)$:
+\hinh{c24_V}
+Vậy $g$ có \nghiem{7} cực trị.
+
+\cachGT{2}
+Gọi $a,b,c$ là các điểm cực trị của $f$ với $-2<a<-1<b<0<c<0{,}75$; $f(1)>0$, $f(0)=0$:
+\hinh{c24_gt}
+Dòng $g$ có \nghiem{7} đỉnh–đáy.
+
+% =============================================================== CÂU 25
+\begin{cau}
+Cho hàm số $f(x)$ có bảng biến thiên như sau:
+\hinh[0.72\linewidth]{c25_bbt}
+Số nghiệm thuộc đoạn $\left[-\dfrac{3\pi}{2};2\pi\right]$ của phương trình $2f(\cos x)-3=0$ là
+\pa{$4$.}{$7$.}{$6$.}{$8$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Ép lõi:} $t=\cos x\in[-1;1]$; $f(t)=\frac32$ trên $[-1;1]$ có 2 nghiệm $b\in(-1;0)$, $c\in(0;1)$.\\
+\dhg{Đếm:} trên $\left[-\frac{3\pi}{2};2\pi\right]$, $\cos x=b$ có 4 nghiệm, $\cos x=c$ có 3 nghiệm.\\
+\dhg{Bẫy:} đầu mút $x=2\pi$ cho $\cos x=1$ chứ không phải giá trị trong $(0;1)$ — nhánh cuối chỉ cho 1 nghiệm.
+\end{dinhhuong}
+\loigiai{B}
+\cachEL{1}
+$2f(\cos x)-3=0\Leftrightarrow f(t)=\frac32$, $t=\cos x$. Ta có $f(t)=\frac32\Leftrightarrow t\in\{a,b,c,d\}$ với $a<-1<b<0<c<1<d$; loại $a$, $d$.
+
+Bảng phủ nghiệm của $t=\cos x$ trên $\left[-\frac{3\pi}{2};2\pi\right]$:
+\begin{center}\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|>{\columncolor{nhnteal!12}}c|c|c|c|c|c|}\hline
+$t$ & $-1$ & $(-1;0)$ & $0$ & $(0;1)$ & $1$\\\hline
+$n(t)$ & $2$ & $4$ & $4$ & $3$ & $2$\\\hline
+\end{tabular}\end{center}
+Số nghiệm: $n(b)+n(c)=4+3=\nghiem{7}$.
+
+\cachGT{2}
+$t'=-\sin x=0\Leftrightarrow x\in\{-\pi;0;\pi;2\pi\}$; chèn các điểm $t=0$ (cực tiểu của $f$):
+\hinh{c25_gt}
+Đường $y=\frac32$ cắt dòng $f(t)$ tại \nghiem{7} điểm.
+
+% =============================================================== CÂU 26
+\begin{cau}[Biến thể của Câu 15]
+Cho hàm số bậc bốn $y=f(x)$. Hàm số $y=f'(x)$ có đồ thị như hình vẽ (cắt trục hoành tại $x=-1$, $x=1$, $x=3$).
+\hinh[0.5\linewidth]{c15_fp}
+Số điểm cực trị của hàm số $g(x)=f\big(x^2-2x\big)$ là
+\pa{$3$.}{$4$.}{$5$.}{$7$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Lõi:} $u=x^2-2x=(x-1)^2-1\ge-1$, nhỏ nhất bằng $-1$ tại $x=1$ — trùng nghiệm $u=-1$ của $f'$.\\
+\dhg{Hướng đi:} $g'=(2x-2)f'(u)$; mỗi giá trị $u\in\{1;3\}>-1$ cho 2 nghiệm; $x=1$ là nghiệm bội lẻ (bội ba).\\
+\dhg{Bẫy:} đây là “anh em” của Câu 15 — chỉ khác lõi, nhưng điểm dội ngược của lõi lần này rơi đúng vào nghiệm $-1$ của $f'$.
+\end{dinhhuong}
+\loigiai{C}
+\cachV{1}
+\hinh{c26_V}
+Khi $x$ đi qua $1$: $2x-2$ đổi dấu, còn $u$ dội ngược tại $-1$ nên $u>-1$ ở cả hai phía, $f'(u)>0$ (vì $u\in(-1;1)$) $\Rightarrow$ $g'$ đổi dấu. Vậy $g$ có \nghiem{5} cực trị: $x=-1$, $x=1-\sqrt2$, $x=1$, $x=1+\sqrt2$, $x=3$.
+
+\cachGT{2}
+\hinh{c26_gt}
+Dòng $g$ có \nghiem{5} đỉnh–đáy.
+
+% =============================================================== CÂU 27
+\begin{cau}[Biến thể của Câu 11]
+Cho hàm số $y=f(x)$ có đạo hàm trên $\mathbb R$ và có đồ thị như hình vẽ (cắt trục hoành tại $x=-1$, $x=1$, $x=4$; đạt cực đại tại $x=0$ với $f(0)=3$, đạt cực tiểu tại $x=a\in(2;3)$ với $f(a)<-1$).
+\hinh[0.55\linewidth]{c11_f}
+Số nghiệm thực phân biệt của phương trình $f\big(f(x)\big)=0$ là
+\pa{$5$.}{$6$.}{$7$.}{$9$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Hàm lặp:} $f(u)=0\Leftrightarrow u\in\{-1;1;4\}$ — quay về tương giao trên chính đồ thị $f$: $f(x)=-1$, $f(x)=1$, $f(x)=4$.\\
+\dhg{So ngưỡng:} giá trị $k$ nằm giữa $f(a)$ và $3$ cho 3 nghiệm; $k>3$ cho 1 nghiệm.
+\end{dinhhuong}
+\loigiai{C}
+\cachV{1}
+\hinh{c27_V}
+Các nghiệm ứng với ba giá trị khác nhau của $f(x)$ nên phân biệt. Vậy có \nghiem{7} nghiệm.
+
+\cachGT{2}
+\hinh{c27_gt}
+Ở đây $f(3)<0$ và $f\big(f(a)\big)<0$. Đường $y=0$ cắt dòng $f(u)$ tại \nghiem{7} điểm.
+
+% =============================================================== CÂU 28
+\begin{cau}[Tân Tây Đô – Lần 8]
+Cho hàm số $y=f(x)$ có đồ thị như hình vẽ. Có bao nhiêu giá trị nguyên của $m\in(-10;10)$ để phương trình $f\left(\sqrt{x^2+2x+10}\right)-3=m$ có nghiệm?
+\hinh[0.6\linewidth]{c28_f}
+\pa{$8$.}{$6$.}{$9$.}{$7$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Ép lõi:} $u=\sqrt{(x+1)^2+9}\ge3$, miền lõi $[3;+\infty)$ — toàn bộ phần đồ thị bên trái $x=3$ bị “cắt bỏ”.\\
+\dhg{Vỏ:} trên $[3;+\infty)$: $f$ tăng từ $-1$ lên $2$ rồi giảm về $-\infty$ $\Rightarrow$ tập giá trị $(-\infty;2]$.\\
+\dhg{Kết luận:} $m+3\le2$.
+\end{dinhhuong}
+\loigiai{C}
+\cachEL{1}
+Đặt $u=\sqrt{x^2+2x+10}=\sqrt{(x+1)^2+9}\ge3$. Phương trình $\Leftrightarrow f(u)=m+3$, $u\in[3;+\infty)$. Từ đồ thị, tập giá trị của $f$ trên $[3;+\infty)$ là $(-\infty;2]$. Do đó phương trình có nghiệm $\Leftrightarrow m+3\le2\Leftrightarrow m\le-1$. Kết hợp $m\in(-10;10)$, $m\in\mathbb Z$: $m\in\{-9;\dots;-1\}$, có \nghiem{9} giá trị.
+
+\cachGT{2}
+$u'=\dfrac{x+1}{\sqrt{x^2+2x+10}}=0\Leftrightarrow x=-1\Rightarrow u=3$; chèn $u=5$:
+\hinh[0.85\linewidth]{c28_gt}
+Đường $y=m+3$ cắt dòng $f(u)$ $\Leftrightarrow m+3\le2$.
+
+% =============================================================== CÂU 29
+\begin{cau}[Biến thể của Câu 15]
+Cho hàm số bậc bốn $y=f(x)$. Đồ thị hàm số $y=f'(x)$ như hình vẽ bên (cắt trục hoành tại $x=-1$, $x=1$, $x=3$).
+\hinh[0.5\linewidth]{c15_fp}
+Hàm số $g(x)=f\left(\sqrt{x^2+2x+2}\right)$ nghịch biến trên khoảng nào dưới đây?
+\pa{$(-\infty;-4)$.}{$(-2;-1)$.}{$(1;3)$.}{$(2;+\infty)$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Tận dụng Câu 15:} các điểm tới hạn là $x=-1-2\sqrt2\approx-3{,}83$, $x=-1$, $x=-1+2\sqrt2\approx1{,}83$.\\
+\dhg{Quy tắc mũi tên:} lõi giảm trên $(-\infty;-1)$ — tại đó $g$ giảm khi $f$ tăng, tức $u>3$; lõi tăng trên $(-1;+\infty)$ — tại đó $g$ giảm khi $f$ giảm, tức $u\in(1;3)$.\\
+\dhg{Bẫy:} giải sai $\sqrt{x^2+2x+2}=3$ thành $x=-1\pm\sqrt2$.
+\end{dinhhuong}
+\loigiai{A}
+\cachEL{1}
+Với $u=\sqrt{x^2+2x+2}\ge1$: $f'(u)<0\Leftrightarrow u\in(1;3)\Leftrightarrow x\in(-1-2\sqrt2;-1+2\sqrt2)\setminus\{-1\}$; $f'(u)>0\Leftrightarrow u>3\Leftrightarrow x<-1-2\sqrt2$ hoặc $x>-1+2\sqrt2$.
+
+$g'(x)=u'(x)\,f'(u)<0\Leftrightarrow\left[\begin{aligned}&u'<0,\ f'(u)>0\\&u'>0,\ f'(u)<0\end{aligned}\right.\Leftrightarrow\left[\begin{aligned}&x<-1-2\sqrt2\\&-1<x<-1+2\sqrt2.\end{aligned}\right.$
+Vì $(-\infty;-4)\subset(-\infty;-1-2\sqrt2)$ nên chọn \nghiem{A}.
+
+\cachGT{2}
+Từ bảng ghép trục của Câu 15, ta có bảng biến thiên của $g$:
+\hinh[0.8\linewidth]{c29_bbt}
+$g$ nghịch biến trên $(-\infty;-1-2\sqrt2)$ và $(-1;-1+2\sqrt2)$. Các khoảng ở B, C, D đều chứa điểm mà $g$ đồng biến.
+
+% =============================================================== CÂU 30
+\begin{cau}[Sở GD\&ĐT Bắc Ninh – Lần 1]
+Cho hàm số $y=f(x)$ liên tục trên $\mathbb R$ và có đồ thị như hình vẽ (đạt cực đại $\frac{16}{3}$ tại $x=-4$, đạt cực tiểu tại $O$). Có bao nhiêu giá trị nguyên của tham số $m$ để phương trình
+\[
+f\left(\left|\frac{3\sin x-\cos x-1}{2\cos x-\sin x+4}\right|\right)=f\big(m^2+4m+4\big)\qquad(1)
+\]
+có nghiệm?
+\hinh[0.52\linewidth]{c30_f}
+\pa{$3$.}{$4$.}{$5$.}{Vô số.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Lõi:} $t=\dfrac{3\sin x-\cos x-1}{2\cos x-\sin x+4}$ — tìm miền lõi bằng điều kiện có nghiệm của phương trình $a\sin x+b\cos x=c$: $a^2+b^2\ge c^2$.\\
+\dhg{Ép lõi:} $|t|\in[0;1]$ và $(m+2)^2\in[0;+\infty)$ đều nằm trong $[0;+\infty)$ — nơi $f$ \textbf{đồng biến}, nên $f(|t|)=f\big((m+2)^2\big)\Leftrightarrow|t|=(m+2)^2$.\\
+\dhg{Bẫy:} quên rằng $f$ chỉ “1–1” trên $[0;+\infty)$; mẫu số luôn dương vì $|2\cos x-\sin x|\le\sqrt5<4$.
+\end{dinhhuong}
+\loigiai{A}
+\cachEL{1}
+Mẫu số $2\cos x-\sin x+4\ge4-\sqrt5>0$. Từ $t=\dfrac{3\sin x-\cos x-1}{2\cos x-\sin x+4}\Leftrightarrow(2t+1)\cos x-(t+3)\sin x=-1-4t$. Phương trình này có nghiệm $x$
+\[
+\Leftrightarrow(2t+1)^2+(t+3)^2\ge(4t+1)^2\Leftrightarrow11t^2-2t-9\le0\Leftrightarrow-\frac{9}{11}\le t\le1.
+\]
+Suy ra miền lõi của $|t|$ là $[0;1]$. Hàm số $f$ đồng biến trên $[0;+\infty)$ và $m^2+4m+4=(m+2)^2\ge0$ nên
+\[
+(1)\Leftrightarrow|t|=(m+2)^2\ \text{có nghiệm}\Leftrightarrow0\le(m+2)^2\le1\Leftrightarrow-3\le m\le-1.
+\]
+Vì $m\in\mathbb Z$ nên $m\in\{-3;-2;-1\}$: có \nghiem{3} giá trị.
+
+\cachGT{2}
+\hinh[0.75\linewidth]{c30_gt}
+Trên $[0;1]$ hàm $f(|t|)$ đồng biến từ $f(0)=0$ đến $f(1)=\frac76$. Yêu cầu bài toán $\Leftrightarrow f(0)\le f\big((m+2)^2\big)\le f(1)\Leftrightarrow0\le(m+2)^2\le1\Leftrightarrow-3\le m\le-1$.
+
+% =============================================================== CÂU 31
+\begin{cau}
+Cho hàm số $y=f(x)$ có đồ thị như hình bên dưới (đạt cực đại $3$ tại $x=1$, cực tiểu $1$ tại $x=2$, $f(4)=5$). Có bao nhiêu giá trị nguyên của tham số $m$ sao cho phương trình $f\left(\dfrac{6x^2}{x^4+x^2+1}+2\right)+1=m$ có nghiệm?
+\hinh[0.5\linewidth]{c31_f}
+\pa{$4$.}{$2$.}{$5$.}{$3$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Ép lõi:} $u=\dfrac{6x^2}{x^4+x^2+1}+2$; với $s=x^2\ge0$: $\dfrac{6s}{s^2+s+1}\in[0;2]$ $\Rightarrow$ miền lõi $[2;4]$.\\
+\dhg{Vỏ:} trên $[2;4]$, $f$ đồng biến từ $1$ đến $5$ $\Rightarrow$ $f(u)\in[1;5]$.\\
+\dhg{Kết luận:} $m-1\in[1;5]$.
+\end{dinhhuong}
+\loigiai{C}
+\cachEL{1}
+Đặt $u=\dfrac{6x^2}{x^4+x^2+1}+2$, $u'=\dfrac{-12x^5+12x}{(x^4+x^2+1)^2}=0\Leftrightarrow x=0$ hoặc $x=\pm1$; $u(0)=2$, $u(\pm1)=4$, $\lim\limits_{x\to\pm\infty}u=2$. Miền lõi $[2;4]$.
+
+Phương trình $\Leftrightarrow f(u)=m-1$ có nghiệm $u\in[2;4]\Leftrightarrow1\le m-1\le5\Leftrightarrow2\le m\le6$. Có \nghiem{5} giá trị nguyên.
+
+\cachGT{2}
+\hinh[0.8\linewidth]{c31_gt}
+(Giá trị trong ngoặc là giới hạn, không đạt tại $\pm\infty$ nhưng đạt tại $x=0$.) Đường $y=m-1$ cắt dòng $f(u)$ $\Leftrightarrow1\le m-1\le5$.
+
+% =============================================================== CÂU 32
+\begin{cau}
+Cho hàm số $y=f(x)$ liên tục trên $\mathbb R$ có bảng biến thiên như hình vẽ:
+\hinh[0.72\linewidth]{c32_bbt}
+Hỏi phương trình $2f\big(x^2-|x|\big)=5$ có bao nhiêu nghiệm?
+\pa{$4$.}{$6$.}{$8$.}{$5$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Nhận dạng:} lõi $u=x^2-|x|$ là hàm \textbf{chẵn}, $u\ge-\frac14$ (đạt tại $x=\pm\frac12$).\\
+\dhg{Hướng đi:} đếm nghiệm dương rồi nhân đôi; $x=0$ cho $f(0)=3\neq\frac52$ nên không là nghiệm.\\
+\dhg{Bẫy:} nghiệm $u<-\frac14$ của $f(u)=\frac52$ phải loại (ngoài miền lõi).
+\end{dinhhuong}
+\loigiai{C}
+\cachV{1}
+Bảng phủ nghiệm của lõi $u=x^2-|x|$ trên $\mathbb R$: $u=-\frac14$: 2 nghiệm; $u\in\left(-\frac14;0\right)$: 4 nghiệm; $u=0$: 3 nghiệm; $u>0$: 2 nghiệm.
+\hinh{c32_V}
+
+\cachGT{2}
+Lập bảng trên cả $\mathbb R$ (chèn $u=0$, $u=\pm\frac14$):
+\hinh{c32_gt}
+Đường $y=\frac52$ cắt dòng $f(u)$ tại \nghiem{8} điểm.
+
+% =============================================================== CÂU 33
+\begin{cau}
+Cho hàm số $y=f(x)$ xác định và liên tục trên $\mathbb R$ và có đồ thị như hình vẽ.
+\hinh[0.5\linewidth]{c33_f}
+Số giá trị nguyên của tham số $m$ để phương trình $7f\left(5-2\sqrt{1+3\cos x}\right)=3m-10$ có đúng hai nghiệm phân biệt thuộc đoạn $\left[-\dfrac{\pi}{2};\dfrac{\pi}{2}\right]$ là
+\pa{$4$.}{$8$.}{$6$.}{$5$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Ép lõi:} $u=5-2\sqrt{1+3\cos x}$ trên $\left[-\frac{\pi}{2};\frac{\pi}{2}\right]$: $u$ chạy $3\searrow1\nearrow3$; bảng phủ nghiệm: $u\in(1;3]$ cho 2 nghiệm, $u=1$ cho 1 nghiệm.\\
+\dhg{Vỏ:} trên $[1;3]$, $f$ giảm từ $-2$ về $-4$ (tại $u=2$) rồi tăng lên $0$.\\
+\dhg{Đặt $k=\frac{3m-10}{7}$:} đúng 2 nghiệm $\Leftrightarrow$ $f(u)=k$ có đúng một nghiệm $u\in(1;3]$ và không có nghiệm $u=1$.
+\end{dinhhuong}
+\loigiai{C}
+\cachEL{1}
+$u'=\dfrac{3\sin x}{\sqrt{1+3\cos x}}=0\Leftrightarrow x=0$; $u(0)=1$, $u\left(\pm\frac{\pi}{2}\right)=3$. Miền lõi $[1;3]$ với $n(1)=1$, $n(u)=2$ khi $u\in(1;3]$.
+
+Trên $[1;3]$: $f(1)=-2$, $f(2)=-4$, $f(3)=0$. Phương trình $f(u)=k$ có đúng một nghiệm trong $(1;3]$ và $k\neq f(1)$ $\Leftrightarrow k=-4$ hoặc $-2<k\le0$.
+\begin{itemize}
+  \item $\frac{3m-10}{7}=-4\Leftrightarrow m=-6$;
+  \item $-2<\frac{3m-10}{7}\le0\Leftrightarrow-\frac43<m\le\frac{10}{3}\Rightarrow m\in\{-1;0;1;2;3\}$.
+\end{itemize}
+Vậy $m\in\{-6;-1;0;1;2;3\}$: có \nghiem{6} giá trị.
+
+\cachGT{2}
+Gọi $\pm x_0$ là hai giá trị của $x$ mà $u=2$ ($\cos x_0=\frac{5}{12}$):
+\hinh[0.88\linewidth]{c33_gt}
+Đường $y=k$ cắt dòng $f(u)$ tại đúng 2 điểm $\Leftrightarrow k=-4$ hoặc $-2<k\le0$.
+
+% =============================================================== CÂU 34
+\begin{cau}
+Cho hàm số $y=f(x)$ có bảng biến thiên như sau:
+\hinh[0.72\linewidth]{c34_bbt}
+Số nghiệm thuộc đoạn $\left[-\dfrac{\pi}{2};\dfrac{5\pi}{2}\right]$ của phương trình $5f\big(\cos^2x-\cos x\big)=1$ là
+\pa{$12$.}{$11$.}{$9$.}{$10$.}
+\end{cau}
+\begin{dinhhuong}
+\dhg{Lõi kép:} $x\to c=\cos x\to u=c^2-c$. Với $c\in[-1;1]$: $u\in\left[-\frac14;2\right]$.\\
+\dhg{Vỏ:} trên $\left[-\frac14;2\right]$, $f(u)=\frac15$ có 2 nghiệm $\alpha\in\left(-\frac14;0\right)$, $\beta\in(0;2)$.\\
+\dhg{Đi ngược hai tầng:} $c^2-c=\alpha$ cho 2 giá trị $c\in(0;1)$; $c^2-c=\beta$ cho 1 giá trị $c\in(-1;0)$; rồi đếm $\cos x=c$ trên đoạn — sơ đồ V “lồng”.
+\end{dinhhuong}
+\loigiai{D}
+\cachV{1}
+Trên $\left[-\frac{\pi}{2};\frac{5\pi}{2}\right]$: $\cos x=c\in(0;1)$ có 4 nghiệm; $\cos x=c\in(-1;0)$ có 2 nghiệm.
+\hinh{c34_V}
+
+\cachGT{2}
+Đặt $u=\cos^2x-\cos x$; $u'=\sin x(1-2\cos x)=0\Leftrightarrow\sin x=0$ hoặc $\cos x=\frac12$, tức $x\in\left\{0;\pi;2\pi;\pm\frac{\pi}{3};\frac{5\pi}{3};\frac{7\pi}{3}\right\}$; chèn $x=\frac{\pi}{2}$, $\frac{3\pi}{2}$ (tại đó $u=0$):
+\hinh{c34_gt}
+Đường $y=\frac15$ cắt dòng $f(u)$ tại \nghiem{10} điểm.

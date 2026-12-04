@@ -1,0 +1,32 @@
+\begin{tikzpicture}[scale=1, every node/.style={transform shape}]
+\fill[gthead] (0,0) rectangle (12.5,-0.8);
+\fill[gtlab] (0,-0.8) rectangle (1.7,-3.4);
+\draw[gtframe] (0,0) rectangle (12.5,-3.4);
+\draw[gtframe] (1.7,0) -- (1.7,-3.4);
+\node[gtrowlab] at (0.85,-0.4) {$x$};
+\node[gtx] at (2.3,-0.4) {$-\infty$};
+\node[gtx] at (4.7,-0.4) {$-\frac14$};
+\node[gtx] at (7.1,-0.4) {$0$};
+\node[gtx] at (9.5,-0.4) {$2$};
+\node[gtx] at (11.9,-0.4) {$+\infty$};
+\draw[gtframe] (0,-0.8) -- (12.5,-0.8);
+\node[gtrowlab] at (0.85,-1.15) {$f'(x)$};
+\node[gtsign] at (4.7,-1.15) {0};
+\node[gtsign] at (7.1,-1.15) {0};
+\node[gtsign] at (9.5,-1.15) {0};
+\node[gtsign] at (3.5,-1.15) {$-$};
+\node[gtsign] at (5.9,-1.15) {$+$};
+\node[gtsign] at (8.3,-1.15) {$-$};
+\node[gtsign] at (10.7,-1.15) {$+$};
+\draw[gtframe] (0,-1.5) -- (12.5,-1.5);
+\node[gtrowlab] at (0.85,-2.45) {$f(x)$};
+\node[gtval] (r2n0) at (2.3,-1.83) {$+\infty$};
+\node[gtval] (r2n1) at (4.7,-2.716) {$-2$};
+\node[gtval] (r2n2) at (7.1,-2.007) {$2$};
+\node[gtval] (r2n3) at (9.5,-3.07) {$-4$};
+\node[gtval] (r2n4) at (11.9,-1.83) {$+\infty$};
+\draw[gtarrow, draw=gtblue] (r2n0) -- (r2n1);
+\draw[gtarrow, draw=gtblue] (r2n1) -- (r2n2);
+\draw[gtarrow, draw=gtblue] (r2n2) -- (r2n3);
+\draw[gtarrow, draw=gtblue] (r2n3) -- (r2n4);
+\end{tikzpicture}

@@ -1,0 +1,28 @@
+\begin{tikzpicture}[scale=1, every node/.style={transform shape}]
+\fill[gthead] (0,0) rectangle (12,-0.8);
+\fill[gtlab] (0,-0.8) rectangle (1.9,-4.3);
+\draw[gtframe] (0,0) rectangle (12,-4.3);
+\draw[gtframe] (1.9,0) -- (1.9,-4.3);
+\node[gtrowlab] at (0.95,-0.4) {$t$};
+\node[gtx] at (2.5,-0.4) {$-\frac{9}{11}$};
+\node[gtx] at (6.95,-0.4) {$0$};
+\node[gtx] at (11.4,-0.4) {$1$};
+\draw[gtframe] (0,-0.8) -- (12,-0.8);
+\node[gtrowlab] at (0.95,-1.55) {$|t|$};
+\node[gtval] (r1n0) at (2.5,-1.281) {$\frac{9}{11}$};
+\node[gtval] (r1n1) at (6.95,-1.97) {$0$};
+\node[gtval] (r1n2) at (11.4,-1.13) {$1$};
+\draw[gtarrow, draw=nhnteal] (r1n0) -- (r1n1);
+\draw[gtarrow, draw=nhnteal] (r1n1) -- (r1n2);
+\draw[gtframe] (0,-2.3) -- (12,-2.3);
+\node[gtrowlab] at (0.95,-3.3) {$f(|t|)$};
+\node[gtval] (r2n0) at (2.5,-3.1) {$f\left(\frac{9}{11}\right)$};
+\node[gtval] (r2n1) at (6.95,-3.97) {$0$};
+\node[gtval] (r2n2) at (11.4,-2.63) {$\frac76$};
+\draw[gtarrow, draw=gtblue] (r2n0) -- (r2n1);
+\draw[gtarrow, draw=gtblue] (r2n1) -- (r2n2);
+\draw[gtline] (2.05,-3.455) -- (12.05,-3.455);
+\node[gtlinelab, right] at (12.05,-3.455) {$y=f\left((m+2)^2\right)$};
+\fill[gtdot] (4.315,-3.455) circle (1.9pt);
+\fill[gtdot] (8.662,-3.455) circle (1.9pt);
+\end{tikzpicture}

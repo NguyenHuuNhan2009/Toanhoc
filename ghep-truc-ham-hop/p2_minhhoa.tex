@@ -1,0 +1,103 @@
+\section{ĐỀ MINH HỌA CỦA BỘ GIÁO DỤC}
+
+% --------------------------------------------------------------- MH1
+\setcounter{cau}{44}
+\begin{cau}[MH BGD 2020 – Lần 1]
+Cho hàm số $f(x)$ có bảng biến thiên như sau:
+\hinh[0.72\linewidth]{mh1_bbt}
+Số nghiệm thuộc đoạn $[-\pi;2\pi]$ của phương trình $2f(\sin x)+3=0$ là
+\pa{$4$.}{$6$.}{$3$.}{$8$.}
+\end{cau}
+
+\begin{dinhhuong}
+\dhg{Nhận dạng:} phương trình hàm hợp $f(u)=k$ với \textbf{lõi lượng giác} $u=\sin x$ trên một đoạn.\\
+\dhg{Lõi – vỏ:} lõi $u=\sin x\in[-1;1]$; vỏ $f(u)=-\frac32$.\\
+\dhg{Hướng đi:} (1) trên BBT của $f$, kẻ $y=-\frac32$ chỉ xét $u\in[-1;1]$ $\Rightarrow$ 2 giá trị lõi; (2) đếm số nghiệm của $\sin x=\alpha$ trên $[-\pi;2\pi]$ — chính là \emph{ép lõi}. Hoặc ghép trục: lập một bảng duy nhất rồi đếm số chấm đỏ.\\
+\dhg{Bẫy:} quên loại các nghiệm của $f(u)=-\frac32$ nằm ngoài $[-1;1]$ (ở đây $f(u)=-\frac32$ còn 2 nghiệm $u<-1$ và $u>1$).
+\end{dinhhuong}
+
+\loigiai{B}
+\cachEL{1}
+Đặt $u=\sin x$. Vì $x\in[-\pi;2\pi]$ nên miền lõi $K=[-1;1]$. Phương trình trở thành $f(u)=-\dfrac32$, $u\in[-1;1]$.
+
+Trên $[-1;1]$: $f$ tăng từ $-2$ lên $-1$ trên $[-1;0]$ và giảm từ $-1$ về $-2$ trên $[0;1]$, nên $f(u)=-\frac32$ có đúng 2 nghiệm $u=a\in(-1;0)$ và $u=b\in(0;1)$.
+
+Dùng bảng phủ nghiệm của lõi $u=\sin x$ trên $[-\pi;2\pi]$ (mục I.3): $n(a)=4$ (với $a\in(-1;0)$), $n(b)=2$ (với $b\in(0;1)$). Vì $a\neq b$ nên các nghiệm không trùng nhau. Vậy phương trình có $4+2=\nghiem{6}$ nghiệm.
+\hinh[0.85\linewidth]{mh1_tg}
+
+\cachGT{2}
+Đặt $u=\sin x$, $x\in[-\pi;2\pi]$; $u'=\cos x=0\Leftrightarrow x\in\left\{-\frac{\pi}{2};\frac{\pi}{2};\frac{3\pi}{2}\right\}$. Vì $f$ đổi chiều tại $u=0$ nên chèn thêm các điểm $x=0$, $x=\pi$ (tại đó $u=0$). Ta có bảng ghép trục:
+\hinh{mh1_gt}
+Đường thẳng $y=-\frac32$ cắt dòng $f(u)$ tại \nghiem{6} điểm, nên phương trình có $6$ nghiệm.
+
+\cachV{3}
+\hinh{mh1_V}
+
+% --------------------------------------------------------------- MH2
+\setcounter{cau}{45}
+\begin{cau}[MH BGD 2020 – Lần 1]
+Cho hàm số bậc bốn $y=f(x)$ có đồ thị như hình bên. Số điểm cực trị của hàm số $g(x)=f\big(x^3+3x^2\big)$ là
+\hinh[0.5\linewidth]{mh2_f}
+\pa{$5$.}{$3$.}{$7$.}{$11$.}
+\end{cau}
+
+\begin{dinhhuong}
+\dhg{Nhận dạng:} đếm cực trị hàm hợp, vỏ cho bằng đồ thị, lõi là đa thức bậc ba.\\
+\dhg{Hướng đi:} $g'(x)=(3x^2+6x)\,f'(x^3+3x^2)$. Đọc từ đồ thị: $f'(x)=0$ có 3 nghiệm đơn $a<0<b<4<c$. Đếm số nghiệm của $x^3+3x^2=a,\ b,\ c$ bằng BBT (hoặc đồ thị) của lõi $h(x)=x^3+3x^2$ — sơ đồ chữ V cho lời giải chỉ trong vài dòng.\\
+\dhg{Bẫy:} vị trí của $b$ so với $4$ (giá trị cực đại của lõi) quyết định $h(x)=b$ có 3 hay 1 nghiệm — đồ thị cho $f(4)=0$ và $b\in(0;4)$.
+\end{dinhhuong}
+
+\loigiai{C}
+\cachTG{1}
+Từ đồ thị: $f'(x)=0\Leftrightarrow x=a<0$, $x=b\in(0;4)$, $x=c>4$ (đều là nghiệm đơn). Ta có
+\[
+g'(x)=(3x^2+6x)\,f'(x^3+3x^2)=0\Leftrightarrow
+\left[\begin{aligned}&x=0;\ x=-2\\ &x^3+3x^2=a\ (a<0)\\ &x^3+3x^2=b\ (0<b<4)\\ &x^3+3x^2=c\ (c>4).\end{aligned}\right.
+\]
+Đồ thị $h(x)=x^3+3x^2$ có cực đại $(-2;4)$, cực tiểu $(0;0)$:
+\hinh[0.62\linewidth]{mh2_tg}
+Đường thẳng $y=a$ cắt đồ thị $h$ tại 1 điểm, $y=b$ cắt tại 3 điểm, $y=c$ cắt tại 1 điểm; các nghiệm này khác nhau và khác $0;-2$. Vậy $g'(x)=0$ có $2+1+3+1=7$ nghiệm đơn, hàm số $g$ có \nghiem{7} điểm cực trị.
+
+\cachGT{2}
+Xét $u=x^3+3x^2$, $u'=3x^2+6x=0\Leftrightarrow x=-2$ hoặc $x=0$. Gọi $a<0<b<4<c$ là các điểm cực trị của $f$, ta có $f(a)<f(c)<0<f(b)$ và $f(0)=f(4)=0$:
+\hinh{mh2_gt}
+Dòng $f(u)$ có \nghiem{7} đỉnh–đáy (khoanh cam) nên $g$ có $7$ điểm cực trị.
+
+\cachV{3}
+\hinh{mh2_V}
+
+% --------------------------------------------------------------- MH3
+\setcounter{cau}{45}
+\begin{cau}[MH BGD 2020 – Lần 2]
+Cho hàm số $f(x)$ có bảng biến thiên như sau:
+\hinh[0.72\linewidth]{mh3_bbt}
+Số nghiệm thuộc đoạn $\left[0;\dfrac{5\pi}{2}\right]$ của phương trình $f(\sin x)=1$ là
+\pa{$7$.}{$4$.}{$5$.}{$6$.}
+\end{cau}
+
+\begin{dinhhuong}
+\dhg{Lõi – vỏ:} lõi $u=\sin x\in[-1;1]$ trên $\left[0;\frac{5\pi}{2}\right]$; vỏ $f(u)=1$.\\
+\dhg{Hướng đi:} trên $[-1;1]$, $f(u)=1$ có 2 nghiệm $a\in(-1;0)$, $b\in(0;1)$. Đoạn $\left[0;\frac{5\pi}{2}\right]$ “dài hơn một chu kì” $\frac{\pi}{2}$ nên các giá trị dương của $\sin x$ được lặp nhiều hơn các giá trị âm — ép lõi cho ngay $n(a)=2$, $n(b)=3$.\\
+\dhg{Bẫy:} đếm thiếu nghiệm trên đoạn $\left(2\pi;\frac{5\pi}{2}\right]$.
+\end{dinhhuong}
+
+\loigiai{C}
+\cachEL{1}
+Đặt $u=\sin x$, $x\in\left[0;\frac{5\pi}{2}\right]\Rightarrow u\in[-1;1]$. Phương trình thành $f(u)=1$, $u\in[-1;1]$. Từ BBT: $f(u)=1\Leftrightarrow u=a\in(-1;0)$ hoặc $u=b\in(0;1)$.
+
+Bảng phủ nghiệm của lõi $u=\sin x$ trên $\left[0;\frac{5\pi}{2}\right]$:
+\begin{center}\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|>{\columncolor{nhnteal!12}}c|c|c|c|c|c|}\hline
+$u$ & $-1$ & $(-1;0)$ & $0$ & $(0;1)$ & $1$\\\hline
+$n(u)$ & $1$ & $2$ & $3$ & $3$ & $2$\\\hline
+\end{tabular}\end{center}
+Suy ra số nghiệm là $n(a)+n(b)=2+3=\nghiem{5}$.
+
+\cachGT{2}
+Đặt $u=\sin x$; $u'=\cos x=0\Leftrightarrow x\in\left\{\frac{\pi}{2};\frac{3\pi}{2}\right\}$; chèn thêm $x=\pi$, $x=2\pi$ (tại đó $u=0$ — điểm cực trị của $f$):
+\hinh{mh3_gt}
+Đường thẳng $y=1$ cắt dòng $f(u)$ tại \nghiem{5} điểm $\Rightarrow$ phương trình có $5$ nghiệm.
+
+\cachV{3}
+\hinh{mh3_V}
+
