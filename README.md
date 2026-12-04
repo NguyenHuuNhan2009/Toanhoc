@@ -20,6 +20,9 @@ assets/js/icons.js         Biểu tượng nét mảnh (kiểu Lucide), nhúng s
 assets/img/                Biểu tượng ứng dụng, ảnh xem trước dự án, ảnh chia sẻ (og)
 cyber-midnight.html        Phiên bản trước của trang (giữ lại như một dự án)
 cau2/                      Mô phỏng 3D Câu 2 và video
+khao-sat/                  Dự án "Khảo sát hàm số": lời giải từng bước như SGK + đồ thị tương tác
+  math.js                  Bộ máy Toán: đọc biểu thức, đạo hàm ký hiệu, nghiệm chính xác, giới hạn, bảng biến thiên
+  app.js                   Giao diện: ô nhập, lời giải, bảng biến thiên, đồ thị canvas có tiếp tuyến
 sw.js, manifest.webmanifest  Cài trang như ứng dụng (PWA)
 ```
 
@@ -35,7 +38,7 @@ python3 -m http.server 8000
 ## Chỉnh sửa nhanh
 
 - **Thêm / sửa dự án, kỹ năng, kênh liên hệ:** chỉ cần sửa `assets/js/data.js`.
-  - Mục có `sample: true` là vị trí mẫu: thay bằng dự án thật rồi xoá dòng đó.
+  - Có thể thêm mục `sample: true` làm vị trí mẫu cho dự án sắp ra mắt (hiện chữ "Sắp ra mắt").
   - Kênh liên hệ có `href` để trống sẽ tự ẩn (ví dụ email).
 - **Màu sắc, phông chữ, khoảng cách:** sửa các biến ở đầu `assets/css/style.css` (`:root` cho giao diện tối, `:root[data-theme='light']` cho giao diện sáng).
 - **Hệ vành đai 3D:** trong `assets/js/orbital.js`
@@ -44,6 +47,7 @@ python3 -m http.server 8000
   - `THEMES`: bảng màu 3D cho giao diện tối / sáng.
   - `SKY`: màu ánh sáng theo từng buổi trong ngày (đồng hồ quỹ đạo).
 - **Vẽ bằng vòng tròn (Fourier):** thêm hình mẫu trong `SHAPES` ở `assets/js/fourier.js` (đường SVG đơn giản M/L/C/Z hoặc dãy điểm), rồi thêm nút `data-shape` tương ứng trong `index.html`.
+- **Khảo sát hàm số:** mở sẵn một hàm bằng `khao-sat/?f=` + biểu thức (ví dụ `…/Toanhoc/khao-sat/?f=x^3-3x+1`); danh sách ví dụ ở `EXAMPLES` trong `khao-sat/app.js`.
 - **Xem thử đồng hồ quỹ đạo ở giờ khác:** thêm `?gio=05:40` vào cuối địa chỉ trang (ví dụ `…/Toanhoc/?gio=18:10` để xem hoàng hôn).
 
 ## Trải nghiệm & hiệu năng

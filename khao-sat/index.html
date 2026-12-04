@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Khảo sát hàm số — Nguyễn Hữu Nhân</title>
+    <meta name="description" content="Gõ một hàm số bất kỳ: trang tự trình bày lời giải khảo sát như SGK Toán 12 — tập xác định, đạo hàm, giới hạn và tiệm cận, bảng biến thiên, cực trị — kèm đồ thị tương tác có tiếp tuyến." />
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="canonical" href="https://nguyenhuunhan2009.github.io/Toanhoc/khao-sat/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="Nguyễn Hữu Nhân" />
+    <meta property="og:title" content="Khảo sát hàm số — lời giải từng bước như SGK" />
+    <meta property="og:description" content="Tập xác định, đạo hàm, tiệm cận, bảng biến thiên và đồ thị tương tác cho mọi hàm số bạn gõ." />
+    <meta property="og:url" content="https://nguyenhuunhan2009.github.io/Toanhoc/khao-sat/" />
+    <meta property="og:image" content="https://nguyenhuunhan2009.github.io/Toanhoc/assets/img/project-khao-sat.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+    <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png" />
+
+    <script>
+        (function () {
+            var d = document.documentElement;
+            d.classList.add('js');
+            try {
+                var t = localStorage.getItem('nhn-theme');
+                if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Playfair+Display:ital@0;1&family=JetBrains+Mono&display=swap" />
+    <link rel="stylesheet" href="khao-sat.css" />
+    <link rel="modulepreload" href="math.js" />
+</head>
+<body>
+    <a class="skip" href="#ks-input">Bỏ qua, tới ô nhập hàm số</a>
+
+    <header class="bar">
+        <a class="bar__back" href="../#projects" aria-label="Về trang chủ của Nguyễn Hữu Nhân">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            <span>Hữu Nhân</span>
+        </a>
+        <span class="bar__title">Khảo sát hàm số</span>
+        <button class="bar__theme" id="themeToggle" type="button" aria-label="Đổi giao diện sáng / tối">
+            <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /></svg>
+            <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
+        </button>
+    </header>
+
+    <main class="wrap">
+        <section class="intro" aria-labelledby="ks-title">
+            <p class="eyebrow">Dự án Toán học · Toán 12</p>
+            <h1 id="ks-title">Khảo sát <em>hàm số</em></h1>
+            <p class="lead">Gõ một hàm số — trang tự trình bày lời giải đủ các bước như SGK: tập xác định, đạo hàm, giới hạn và tiệm cận, <strong>bảng biến thiên</strong>, cực trị — và vẽ đồ thị tương tác có tiếp tuyến.</p>
+        </section>
+
+        <section class="entry card" aria-label="Nhập hàm số">
+            <form class="entry__form" id="ks-form" autocomplete="off">
+                <label class="entry__label" for="ks-input"><i>y</i> =</label>
+                <input class="entry__input" id="ks-input" name="f" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="x^3 - 3x + 1" aria-describedby="ks-preview ks-help" />
+                <button class="entry__go" type="submit">
+                    <span>Khảo sát</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+                </button>
+            </form>
+            <div class="keys" role="group" aria-label="Chèn ký hiệu">
+                <button type="button" data-ins="x">x</button>
+                <button type="button" data-ins="^2" aria-label="bình phương">x²</button>
+                <button type="button" data-ins="^" aria-label="lũy thừa">xⁿ</button>
+                <button type="button" data-ins="sqrt()" data-back="1" aria-label="căn bậc hai">√</button>
+                <button type="button" data-ins="()" data-back="1" aria-label="cặp ngoặc">( )</button>
+                <button type="button" data-ins="/" aria-label="chia">÷</button>
+                <button type="button" data-ins="e^()" data-back="1" aria-label="e mũ">eˣ</button>
+                <button type="button" data-ins="ln()" data-back="1">ln</button>
+                <button type="button" data-ins="sin()" data-back="1">sin</button>
+                <button type="button" data-ins="cos()" data-back="1">cos</button>
+                <button type="button" data-ins="pi" aria-label="số pi">π</button>
+                <button type="button" data-ins="||" data-back="1" aria-label="giá trị tuyệt đối">|x|</button>
+            </div>
+            <p class="entry__preview" id="ks-preview" aria-live="polite"></p>
+            <div class="chips" id="ks-examples" aria-label="Ví dụ">
+                <span class="chips__label">Thử:</span>
+            </div>
+            <details class="help" id="ks-help">
+                <summary>Cách gõ hàm số</summary>
+                <ul>
+                    <li>Lũy thừa: <code>x^3</code> hoặc <code>x³</code> · nhân có thể bỏ dấu: <code>3x^2</code>, <code>2x(x-1)</code></li>
+                    <li>Phân thức: <code>(2x+1)/(x-1)</code> · số thập phân dùng dấu phẩy hoặc chấm: <code>0,5x</code></li>
+                    <li>Căn: <code>sqrt(4-x^2)</code> hoặc <code>√(4-x^2)</code> · căn bậc ba: <code>cbrt(x)</code></li>
+                    <li>Mũ, logarit: <code>e^x</code>, <code>2^x</code>, <code>ln x</code>, <code>log_2(x)</code></li>
+                    <li>Lượng giác: <code>sin x</code>, <code>cos 2x</code>, <code>tan x</code>, <code>sin^2 x</code> · số π: <code>pi</code></li>
+                    <li>Giá trị tuyệt đối: <code>|x^2 - 4|</code> hoặc <code>abs(x)</code></li>
+                </ul>
+            </details>
+        </section>
+
+        <p class="error" id="ks-error" role="alert" hidden></p>
+
+        <section class="result" id="ks-result" aria-live="polite" hidden>
+            <div class="result__graph">
+                <figure class="graph card">
+                    <div class="graph__stage" id="ks-stage">
+                        <canvas id="ks-canvas" tabindex="0" aria-label="Đồ thị hàm số — rê hoặc chạm để xem tọa độ và tiếp tuyến, kéo để di chuyển, cuộn hoặc chụm hai ngón để phóng to"></canvas>
+                        <div class="graph__tools" role="group" aria-label="Điều khiển đồ thị">
+                            <button type="button" id="ks-zin" aria-label="Phóng to">+</button>
+                            <button type="button" id="ks-zout" aria-label="Thu nhỏ">−</button>
+                            <button type="button" id="ks-fit" aria-label="Về khung vừa đồ thị">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <figcaption class="graph__read" id="ks-read">
+                        <span class="graph__hint">Rê chuột hoặc kéo ngang trên đồ thị để xem tọa độ và tiếp tuyến.</span>
+                    </figcaption>
+                </figure>
+            </div>
+
+            <div class="result__steps">
+                <div class="sol card">
+                    <header class="sol__head">
+                        <p class="sol__label">Lời giải</p>
+                        <p class="sol__fx" id="ks-fx"></p>
+                    </header>
+                    <ol class="steps" id="ks-steps"></ol>
+                    <p class="sol__note" id="ks-note" hidden>Giá trị có dấu ≈ được làm tròn đến 3 chữ số thập phân.</p>
+                    <div class="sol__actions">
+                        <button type="button" class="btn" id="ks-copy">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
+                            Sao chép lời giải
+                        </button>
+                        <button type="button" class="btn" id="ks-share">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></svg>
+                            Chép liên kết
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="foot">
+            <p>Đa thức và phân thức được tính <strong>chính xác</strong> (nghiệm hữu tỉ, căn thức); các hàm khác được tìm bằng phương pháp số rồi nhận dạng giá trị đẹp như π/4, √2, 1/e.</p>
+            <p><a href="../#projects">← Các dự án khác của Hữu Nhân</a></p>
+        </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

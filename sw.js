@@ -2,7 +2,7 @@
    - Trang HTML, CSS, JS: lấy bản mới từ mạng trước (luôn hỏi lại máy chủ), mất mạng thì dùng bản đã lưu
    - Ảnh / biểu tượng / JSON: dùng bản đã lưu, cập nhật ngầm
    - Nhạc, video, thư viện CDN (Three.js, phông chữ): không can thiệp */
-const CACHE = 'nhn-portfolio-v20261204a';
+const CACHE = 'nhn-portfolio-v20261204b';
 const CORE = [
     './',
     './assets/css/style.css',
@@ -44,7 +44,7 @@ function networkFirst(req, key) {
             }
             return res;
         })
-        .catch(() => caches.match(key || req).then((r) => r || caches.match('./')));
+        .catch(() => caches.match(key || req, { ignoreSearch: !key }).then((r) => r || caches.match('./')));
 }
 
 self.addEventListener('fetch', (event) => {
@@ -54,7 +54,7 @@ self.addEventListener('fetch', (event) => {
     if (url.origin !== self.location.origin) return;
 
     if (req.mode === 'navigate') {
-        // Chỉ trang chủ được lưu dưới khoá './'; trang con (cau2/, cyber-midnight.html) lưu theo địa chỉ riêng
+        // Chỉ trang chủ được lưu dưới khoá './'; trang con (cau2/, khao-sat/, cyber-midnight.html) lưu theo địa chỉ riêng
         const home = new URL('./', self.registration.scope).pathname;
         const isHome = url.pathname === home || url.pathname === home + 'index.html';
         event.respondWith(networkFirst(req, isHome ? './' : null));

@@ -30,6 +30,15 @@ export const skills = [
    links: các liên kết phụ (tuỳ chọn). */
 export const projects = [
     {
+        title: 'Khảo sát hàm số',
+        kind: 'Công cụ Toán 12',
+        description: 'Gõ một hàm số bất kỳ — trang tự trình bày lời giải như SGK: tập xác định, đạo hàm, tiệm cận, bảng biến thiên, cực trị và đồ thị tương tác có tiếp tuyến.',
+        image: 'assets/img/project-khao-sat.jpg',
+        imageAlt: 'Ảnh chụp màn hình trang Khảo sát hàm số: lời giải, bảng biến thiên và đồ thị có tiệm cận',
+        href: 'khao-sat/',
+        tags: ['JavaScript', 'Toán 12', 'Đồ thị']
+    },
+    {
         title: 'Câu 2 — |g(x)| nghịch biến trên (1; 2)',
         kind: 'Mô phỏng Toán học 3D',
         description: 'Mặt cong g(x, m), dải K = (1; 2) và lời giải trực quan cho bài toán tìm tham số m — kèm video giảng giải dạng dọc 9:16.',
@@ -56,13 +65,6 @@ export const projects = [
         imageAlt: 'Ảnh chụp màn hình trang Cyber Midnight',
         href: 'cyber-midnight.html',
         tags: ['Three.js', 'Tailwind CSS', 'PWA']
-    },
-    {
-        sample: true,
-        title: 'Dự án tiếp theo',
-        kind: 'Vị trí mẫu',
-        description: 'Khung trưng bày dành cho dự án sắp tới. Chỉnh trong assets/js/data.js để thêm ảnh, mô tả và liên kết thật.',
-        tags: ['Đang ấp ủ']
     }
 ];
 
