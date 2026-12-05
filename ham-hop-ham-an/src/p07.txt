@@ -1,0 +1,359 @@
+@title: Đơn điệu, GTLN – GTNN và phương trình hàm
+
+#Q 1
+TAGS: dbt, tg, tri
+Q: Cho hàm số $y=f(x)$ liên tục trên $\mathbb R$, có $f(0)=0$ và đồ thị hàm số $y=f'(x)$ như hình vẽ. Hàm số $y=\big|3f(x)-x^3\big|$ đồng biến trên khoảng nào sau đây?
+FIG:
+[[graph
+x: -0.6,3.8
+y: -0.9,4.6
+w: 4.0
+ry: 0.75
+pts: -0.35,-1.1;0,0;0.7,1.25;1,1;2,4;3.2,0;3.45,-1.1
+fn: x*x
+dom: -0.6,2.15
+color: #868e96
+dashed:
+label: y = x²
+lpos: 1.4,3.6
+dash: 1,1;2,4
+xt: 1;2
+yt: 1;4
+]]
+OPT: $(-1;0)$ || $(0;1)$ || $(1;+\infty)$ || $(1;3)$
+ANS: B
+DH:
+Đặt $h=3f(x)-x^3$, $h'=3\big(f'(x)-x^2\big)$: dấu $h'$ đọc bằng **tương giao** đồ thị $f'$ với parabol $y=x^2$ (cắt nhau tại $x=0,1,2$). Sau đó dùng $h(0)=0$ để lật phần âm khi lấy trị tuyệt đối.
+LG:
+## Dấu $h'$
+- $x<0$: $f'(x)<0<x^2$ ⇒ $h'<0$.
+- $0<x<2$: đồ thị $f'$ nằm trên parabol (chạm tại $x=1$) ⇒ $h'>0$.
+- $x>2$: $f'$ giảm, $x^2$ tăng ⇒ $h'<0$.
+## Bảng biến thiên của $h$ và $|h|$
+$h(0)=3f(0)=0$ là giá trị cực tiểu ⇒ $h\ge0$ trên $(-\infty;2]$; trên $(2;+\infty)$, $h$ giảm về $-\infty$ nên cắt $0$ tại $x_0>2$.
+[[bbt
+x :: -\infty | 0 | 2 | x_0 | +\infty
+|h| :: t:+\infty | b:0 | t:h(2) | b:0 | t:+\infty
+]]
+!! $|h|$ đồng biến trên $(0;2)$ và $(x_0;+\infty)$ ⇒ chọn $(0;1)$.
+
+#Q 2
+TAGS: dbt, tri
+Q: Cho hàm số $y=f(x)$. Đồ thị hàm số $y=f'(x)$ như hình bên. Hàm số $g(x)=f\big(|3-x|\big)$ đồng biến trên khoảng nào trong các khoảng sau?
+FIG:
+[[graph
+x: -1.7,5.0
+y: -2.6,1.8
+w: 4.4
+fn: 0.12*(x+1)*(x-1)*(x-4)
+xt: -1;1;4
+]]
+OPT: $(-\infty;-1)$ || $(-1;2)$ || $(2;3)$ || $(4;7)$
+ANS: B
+DH:
+Phá trị tuyệt đối theo hai miền $x<3$ và $x>3$; mỗi miền $g$ là $f$ của một hàm bậc nhất ⇒ đổi dấu $f'$ theo biến tương ứng. $f'>0$ trên $(-1;1)\cup(4;+\infty)$, $f'<0$ trên $(-\infty;-1)\cup(1;4)$.
+LG:
+- $x>3$: $g=f(x-3)$, $g'=f'(x-3)>0\iff x-3\in(0;1)\cup(4;+\infty)\iff x\in(3;4)\cup(7;+\infty)$.
+- $x<3$: $g=f(3-x)$, $g'=-f'(3-x)>0\iff 3-x\in(1;4)\iff x\in(-1;2)$.
+!! $g$ đồng biến trên $(-1;2)$, $(3;4)$, $(7;+\infty)$ ⇒ chọn $(-1;2)$.
+
+#Q 3
+TAGS: dbt, ts, eploi
+Q: Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=x(x-1)^4(x^2+mx+9)$ với mọi $x\in\mathbb R$. Có bao nhiêu số nguyên dương $m$ để hàm số $g(x)=f(3-x)$ đồng biến trên khoảng $(3;+\infty)$?
+OPT: $6$ || $5$ || $7$ || $8$
+ANS: A
+DH:
+$g'=-f'(3-x)\ge0$; ép lõi $t=3-x<0$. Khi $t<0$: $t<0$, $(t-1)^4>0$ ⇒ cần tam thức $\ge0$; cô lập $m$ rồi dùng Cô-si.
+LG:
+$g'(x)\ge0\ \forall x>3\iff f'(t)\le0\ \forall t<0\iff t^2+mt+9\ge0\ \forall t<0$.
+Với $t<0$: $\iff m\le\dfrac{t^2+9}{-t}=|t|+\dfrac9{|t|}$; mà $|t|+\dfrac9{|t|}\ge6$ (dấu bằng tại $t=-3$) ⇒ $m\le6$.
+!! $m\in\{1;\dots;6\}$: **6** giá trị.
+
+#Q 4
+TAGS: eploi, tg
+Q: Cho hàm số $y=f(x)$ có đồ thị như hình vẽ bên. Tìm số nghiệm của phương trình $f(\sin x+\cos x)+2=0$ trên miền $[0;2\pi]$.
+FIG:
+[[graph
+x: -3.4,1.6
+y: -4.6,1.2
+w: 4.0
+ry: 0.8
+fn: (x+2)**2*(x-1)
+dash: -1,-2
+xt: -3;-2;-1;1
+yt: -1;-2;-3;-4
+yt_side: right
+]]
+OPT: $4$ || $2$ || $3$ || $6$
+ANS: A
+DH:
+Đồ thị: tiếp xúc trục hoành tại $-2$, CT $(0;-4)$, cắt tại $1$ ⇒ $f(x)=(x+2)^2(x-1)$. Ép lõi $t=\sin x+\cos x\in[-\sqrt2;\sqrt2]$, giải $f(t)=-2$ trên đoạn này rồi đếm nghiệm lượng giác.
+LG:
+$f(t)=-2\iff t^3+3t^2-2=0\iff(t+1)(t^2+2t-2)=0\iff t\in\{-1;\ -1\pm\sqrt3\}$.
+Trên $[-\sqrt2;\sqrt2]$ nhận $t=-1$ và $t=\sqrt3-1\approx0{,}73$.
+$\sqrt2\sin\left(x+\tfrac\pi4\right)=t$ với $\theta=x+\tfrac\pi4\in\left[\tfrac\pi4;\tfrac{9\pi}4\right]$ (đúng một vòng):
+- $\sin\theta=-\tfrac1{\sqrt2}$: $\theta=\tfrac{5\pi}4,\tfrac{7\pi}4$ ⇒ 2 nghiệm.
+- $\sin\theta=\tfrac{\sqrt3-1}{\sqrt2}\approx0{,}52$: 2 nghiệm.
+!! Tổng **4** nghiệm.
+
+#Q 5
+TAGS: eploi, ts
+Q: Cho hàm số $f(x)=x^3-3x^2$. Tồn tại bao nhiêu giá trị nguyên $m<100$ để bất phương trình sau có nghiệm: $f\big(|x-2|+|x-3|\big)\le m$.
+OPT: $56$ || $104$ || $72$ || $60$
+ANS: B
+DH:
+Ép lõi $t=|x-2|+|x-3|\ge|(x-2)-(x-3)|=1$ ⇒ $t\in[1;+\infty)$. "Có nghiệm" ⇔ $m\ge\min f$ trên miền đó – chú ý miền **chứa** điểm cực tiểu $t=2$.
+LG:
+$f'(t)=3t(t-2)$: trên $[1;+\infty)$, $\min f=f(2)=-4$ (đạt khi $|x-2|+|x-3|=2\iff x=\tfrac32$ hoặc $x=\tfrac72$).
+Bất phương trình có nghiệm $\iff m\ge-4$.
+!! $m\in\{-4;\dots;99\}$: **104** giá trị.
+> Hiệu chỉnh: đáp án gốc $102$ ứng với việc lấy $\min=f(1)=-2$ (bỏ sót $t=2\in[1;+\infty)$). Phương án B đã sửa thành $104$.
+
+#Q 6
+TAGS: dbt, dh
+Q: Cho hàm số $y=f(x)$, hàm số $y=f'(x)$ có đồ thị như hình vẽ dưới đây. Hỏi hàm số $g(x)=f(x^2-1)$ nghịch biến trên khoảng nào?
+FIG:
+[[graph
+x: -2.2,2.2
+y: -1.4,2.2
+w: 4.0
+fn: 0.8*x*(x*x-1)
+xt: -1;1
+]]
+OPT: $(0;1)$ || $(-\infty;-\sqrt2)$ || $(-1;1)$ || $(\sqrt2;2)$
+ANS: B
+DH:
+$f'$ đổi dấu tại $-1,0,1$ ⇒ $f'(x)=kx(x^2-1)$, $k>0$. Viết $g'$ thành tích các nhân tử đơn giản rồi lập bảng dấu.
+LG:
+$g'=2x\,f'(x^2-1)=2kx\,(x^2-1)\big[(x^2-1)^2-1\big]=2k\,x^3(x^2-1)(x^2-2)$.
+[[bbt
+x :: -\infty | -\sqrt2 | -1 | 0 | 1 | \sqrt2 | +\infty
+g'(x) :: - | 0 | + | 0 | - | 0 | + | 0 | - | 0 | +
+]]
+!! $g$ nghịch biến trên $(-\infty;-\sqrt2)$, $(-1;0)$, $(1;\sqrt2)$ ⇒ chọn $(-\infty;-\sqrt2)$.
+
+#Q 7
+TAGS: dbt, eploi
+Q: Hàm số $f(x)$ có đạo hàm $f'(x)=x^2-2x$ với mọi $x\in\mathbb R$. Hàm số $g(x)=f\left(2-\sqrt{x^2+1}\right)-\sqrt{x^2+1}-3$ đồng biến trên khoảng nào dưới đây?
+OPT: $(-2;-1)$ || $(-1;1)$ || $(1;2)$ || $(2;3)$
+ANS: A
+DH:
+Ép lõi $s=\sqrt{x^2+1}\ge1$: toàn bộ $g$ là hàm của $s$. Thay $f'(2-s)$ bằng công thức, biểu thức trong ngoặc rút gọn thành một **bình phương âm**.
+LG:
+$g'(x)=\dfrac{x}{s}\Big[-f'(2-s)-1\Big]$, với $f'(2-s)=(2-s)^2-2(2-s)=s^2-2s$.
+⇒ $-f'(2-s)-1=-(s-1)^2\le0$ ⇒ $g'(x)=-\dfrac{x(s-1)^2}{s}$.
+Với $x\ne0$ thì $s>1$: $g'>0\iff x<0$.
+!! $g$ đồng biến trên $(-\infty;0)$ ⇒ chọn $(-2;-1)$.
+
+#Q 8
+TAGS: sdv, tg, tri
+Q: Cho hàm số bậc ba $y=f(x)$ có đồ thị như hình vẽ bên. Tồn tại bao nhiêu số nguyên $m$ để phương trình sau có 10 nghiệm phân biệt: $3\big|f(x^3-3x)\big|=m$.
+FIG:
+[[graph
+x: -1.6,3.6
+y: -1.6,3.6
+w: 3.8
+fn: x**3-3*x*x+3
+dash: 2,-1
+xt: 2
+yt: 3;-1
+]]
+OPT: $5$ || $6$ || $3$ || $4$
+ANS: A
+DH:
+Đồ thị: CĐ $(0;3)$, CT $(2;-1)$ ⇒ $f(x)=x^3-3x^2+3$, $f(-2)=-17$. Đặt $k=\tfrac m3>0$: $f(u)=k$ hoặc $f(u)=-k$ với $u=x^3-3x$ (chữ N, cực trị $\pm2$). Trọng số: $|t|<2\to3$; $|t|=2\to2$; $|t|>2\to1$.
+LG:
+## Số nghiệm $x$ của $f(u)=c$
+- $c\in(-1;3)$: $t_1\in(-2;0)$ (vì $f(-2)=-17<c$), $t_2\in(0;2)$, $t_3>2$ ⇒ $3+3+1=7$.
+- $c=3$: $t=0,\ t=3$ ⇒ $4$. $\ c=-1$: $t=2,\ t=-1$ ⇒ $2+3=5$.
+- $c\in(-17;-1)$: một nghiệm $t\in(-2;0)$ ⇒ 3. $\ c>3$: 1.
+## Ghép $k$ và $-k$
+$k\in(0;1)$: $7+7=14$; $\ k=1$: $7+5=12$; $\ k\in(1;3)$: $7+3=$ **10**; $\ k=3$: $4+3=7$; $\ k>3$: $\le4$.
+10 nghiệm $\iff1<\tfrac m3<3\iff3<m<9$.
+!! $m\in\{4;5;6;7;8\}$: **5** giá trị.
+> Hiệu chỉnh: đề gốc ghi "8 nghiệm" – với đồ thị đã cho, phương trình không bao giờ có đúng 8 nghiệm. Đề đã sửa thành "10 nghiệm" (khớp đáp án 5).
+
+#Q 9
+TAGS: dbt, ts, eploi
+Q: Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=x(x-3)^2(x^2+mx+16)$ với mọi $x\in\mathbb R$. Có bao nhiêu giá trị nguyên dương của $m$ để hàm số $y=g(x)=f(5-x)$ đồng biến trên khoảng $(6;+\infty)$?
+OPT: $6$ || $7$ || $8$ || $9$
+ANS: C
+DH:
+Giống Câu 3: ép lõi $t=5-x<-1$, cần $f'(t)\le0$, tức tam thức $t^2+mt+16\ge0$ với mọi $t<-1$; cô lập $m$.
+LG:
+$g'=-f'(5-x)\ge0\iff f'(t)\le0\ \forall t<-1\iff t^2+mt+16\ge0\ \forall t<-1$ (vì $t<0$, $(t-3)^2>0$).
+$\iff m\le|t|+\dfrac{16}{|t|}\ \forall |t|>1$; $\min\left(|t|+\tfrac{16}{|t|}\right)=8$ tại $|t|=4>1$ ⇒ $m\le8$.
+!! $m\in\{1;\dots;8\}$: **8** giá trị.
+
+#Q 10
+TAGS: gtln, tg
+Q: Cho hàm số $y=f(x)$ có đồ thị $y=f'(x)$ như hình vẽ bên. Tìm giá trị lớn nhất của hàm số sau trên $\left[-\dfrac12;\dfrac12\right]$: $g(x)=f(2x)+\dfrac{8x^3}3-4x$.
+FIG:
+[[graph
+x: -2.6,3.6
+y: -1.4,3.6
+w: 4.4
+fn: 1+(x-1)*(x-2)*(-x*x/8+x/24+0.5)
+dom: -2.3,3.3
+label: y = f'(x)
+lpos: 3.5,3.3
+fn: 2-x*x
+dom: -1.8,1.8
+color: #868e96
+dashed:
+label: y = 2 − x²
+lpos: -1.0,-0.9
+dash: 1,1;2,1
+xt: -2;-1;1;2;3
+yt: 1;2
+]]
+OPT: $f(0)$ || $f(-1)+\dfrac53$ || $f(1)-\dfrac53$ || $f(3)$
+ANS: A
+DH:
+$g'=2\big[f'(2x)-(2-4x^2)\big]$. Đặt $t=2x\in[-1;1]$: so sánh đồ thị $f'(t)$ với parabol $y=2-t^2$ (tương giao). Hai đồ thị cắt nhau tại $t=0$ ($f'(0)=2$) và $t=1$ ($f'(1)=1$).
+LG:
+$g'(x)=2f'(2x)+8x^2-4=2\big[f'(t)-(2-t^2)\big]$, $t=2x$.
+- $t\in(-1;0)$: đồ thị $f'$ nằm **trên** parabol ⇒ $g'>0$.
+- $t\in(0;1)$: đồ thị $f'$ nằm **dưới** parabol ⇒ $g'<0$.
+⇒ $g$ đồng biến trên $\left[-\tfrac12;0\right]$, nghịch biến trên $\left[0;\tfrac12\right]$.
+!! $\max\limits_{[-1/2;1/2]}g=g(0)=f(0)$.
+> Đề gốc hỏi cả GTLN và GTNN; GTNN là $\min\left\{f(-1)+\tfrac53;\ f(1)-\tfrac53\right\}$ không xác định được từ đồ thị, nên câu hỏi được chỉnh thành "giá trị lớn nhất".
+
+#Q 11
+TAGS: eploi, ts
+Q: Cho hàm số $f(x)=x^3-3x^2+1$. Với $a,b,c,d$ không âm thỏa mãn $a+b+c+d=1$. Tồn tại bao nhiêu số nguyên $m$ để phương trình $1994\,f(ab+bc+cd)=m$ có nghiệm?
+OPT: $343$ || $194$ || $189$ || $17$
+ANS: A
+DH:
+Ép lõi bằng bất đẳng thức: $ab+bc+cd\le ab+bc+cd+da=(a+c)(b+d)\le\left(\tfrac{a+b+c+d}2\right)^2=\tfrac14$. Vậy $t\in\left[0;\tfrac14\right]$, trên đó $f$ nghịch biến.
+LG:
+$t=ab+bc+cd\in\left[0;\tfrac14\right]$ ($t=0$ khi $a=1$; $t=\tfrac14$ khi $a=b=\tfrac12$).
+$f'(t)=3t(t-2)\le0$ ⇒ $f(t)\in\left[f\left(\tfrac14\right);f(0)\right]=\left[\tfrac{53}{64};1\right]$.
+$m=1994f(t)\in\left[\tfrac{1994\cdot53}{64};1994\right]\approx[1651{,}28;1994]$.
+!! $m\in\{1652;\dots;1994\}$: **343** giá trị.
+> Hiệu chỉnh: đáp án gốc $342$ đếm thiếu một giá trị ($1994-1652+1=343$); phương án A đã sửa.
+
+#Q 12
+TAGS: sdv, tri
+Q: Tìm số điểm cực đại của hàm số $g(x)=\Big|f\big(|x^2-8x+7|+x-3\big)\Big|$ khi hàm số $f(x)$ có bảng biến thiên như sau, biết thêm $f(4)>0$ và $f\left(\tfrac{41}4\right)<0$.
+FIG:
+[[bbt
+x :: -\infty | -3 | -1 | 1 | 2 | 3 | +\infty
+y' :: + | 0 | - | 0 | + | 0 | - | 0 | + | 0 | -
+y :: b:-\infty | t:2 | m:0 | t: | b:-3 | t:2 | b:-\infty
+]]
+OPT: $6$ || $7$ || $8$ || $9$
+ANS: D
+DH:
+Lập đường đi của biến trong $v=|x^2-8x+7|+x-3$ (hai điểm gãy $x=1$, $x=7$ và một đỉnh $x=\tfrac92$). Ghép với bảng biến thiên của $f$ để liệt kê **theo thứ tự** các cực trị của $h=f(v)$ kèm giá trị. Cực đại của $|h|$ = CĐ dương của $h$ + CT âm của $h$.
+LG:
+## Đường đi của $v$
+- $x\le1$ hoặc $x\ge7$: $v=x^2-7x+4$; $\ 1<x<7$: $v=-x^2+9x-10$.
+- $v$: $+\infty\searrow-2$ (gãy, $x=1$) $\nearrow\tfrac{41}4$ ($x=\tfrac92$) $\searrow4$ (gãy, $x=7$) $\nearrow+\infty$.
+[[sdv
+x: -∞ | 1 | 9/2 | 7 | +∞
+u: +inf | -2=−2 | 10.25=41/4 | 4=4 | +inf
+lv: -1=t = −1 ; 1=t = 1 ; 2=t = 2 ; 3=t = 3 ; -3=t = −3
+title: v = |x² − 8x + 7| + x − 3
+]]
+## Dãy cực trị của $h=f(v)$ (từ trái sang phải)
+CĐ $2$ ($v=3$), CT $-3$ ($v=2$), CĐ $f(1)$, CT $0$ ($v=-1$), CĐ $f(-2)$ ($x=1$), CT $0$, CĐ $f(1)$, CT $-3$, CĐ $2$, CT $f\left(\tfrac{41}4\right)$ ($x=\tfrac92$), CĐ $f(4)$ ($x=7$) – tổng 11 cực trị.
+## Cực đại của $|h|$
+- CĐ dương của $h$: $2,\ f(1),\ f(-2),\ f(1),\ 2,\ f(4)$ ⇒ 6.
+- CT âm của $h$: $-3,\ -3,\ f\left(\tfrac{41}4\right)$ ⇒ 3 (trở thành CĐ của $|h|$).
+!! $g$ có **9** điểm cực đại.
+> Hiệu chỉnh: đề gốc không cho dấu của $f(4)$ và $f\left(\tfrac{41}4\right)$ nên số cực đại có thể là 8 hoặc 9. Đã bổ sung dữ kiện $f(4)>0,\ f\left(\tfrac{41}4\right)<0$ (ứng với đáp án 9).
+
+#Q 13
+TAGS: dbt, dh
+Q: Cho hàm số $f(x)$, biết rằng $y=f'(x-2)+2$ có đồ thị như hình vẽ bên. Hỏi hàm số $f(x)$ nghịch biến trên khoảng nào trong các khoảng dưới đây?
+FIG:
+[[graph
+x: -1.4,3.6
+y: -1.4,3.6
+w: 3.6
+fn: 3*(x-2)**2-1
+dom: 0.85,3.15
+dash: 2,-1;3,2
+xt: -1;1;2;3
+yt: 1;2;3;-1
+]]
+OPT: $(-\infty;2)$ || $\left(\dfrac32;\dfrac52\right)$ || $(2;+\infty)$ || $(-1;1)$
+ANS: D
+DH:
+Parabol đỉnh $(2;-1)$, qua $(1;2),(3;2)$ ⇒ $f'(x-2)+2=3(x-2)^2-1$. Đặt $t=x-2$ để có ngay $f'(t)$.
+LG:
+$f'(x-2)=3(x-2)^2-3$ ⇒ $f'(t)=3t^2-3=3(t-1)(t+1)$.
+$f'(t)<0\iff t\in(-1;1)$.
+!! $f$ nghịch biến trên $(-1;1)$.
+
+#Q 14
+TAGS: eploi, tg, ts
+Q: Cho hàm số $f(x)=x^7+x^5-x^4+x^3-2x^2+2x-10$ và $g(x)=x^3-3x+2$. Tìm tất cả các giá trị tham số $m$ để phương trình $g\big(f(x)\big)=m$ có ba nghiệm thực.
+OPT: $(-1;3)$ || $(0;4)$ || $(3;6)$ || $(1;3)$
+ANS: B
+DH:
+Nếu lớp trong $t=f(x)$ là **song ánh** $\mathbb R\to\mathbb R$ (đồng biến, đi từ $-\infty$ đến $+\infty$) thì số nghiệm $x$ bằng đúng số nghiệm $t$ của $g(t)=m$.
+LG:
+$f'(x)=7x^6+5x^4-4x^3+3x^2-4x+2=7x^6+x^2(5x^2-4x+1)+2(x-1)^2>0$ (vì $5x^2-4x+1>0$ và các số hạng không đồng thời bằng $0$).
+⇒ $f$ đồng biến, $\lim_{x\to\pm\infty}f=\pm\infty$ ⇒ mỗi $t$ ứng đúng một $x$.
+$g(t)=t^3-3t+2$: CĐ $g(-1)=4$, CT $g(1)=0$ ⇒ $g(t)=m$ có 3 nghiệm $\iff0<m<4$.
+!! $m\in(0;4)$.
+
+#Q 15
+TAGS: sdv, ts
+Q: Cho hàm số $y=f(x)$ có bảng biến thiên như hình vẽ bên. Có bao nhiêu giá trị nguyên $m\in(-5;5)$ để hàm số $f\big(f(x)+m\big)$ có 4 điểm cực trị?
+FIG:
+[[bbt
+x :: -\infty | -2 | 2 | +\infty
+f'(x) :: + | 0 | - | 0 | +
+f(x) :: b:-\infty | t:1 | b:-1 | t:+\infty
+]]
+OPT: $5$ || $6$ || $7$ || $8$
+ANS: C
+DH:
+$y'=f'(x)\cdot f'\big(f(x)+m\big)$: luôn có 2 cực trị $x=\pm2$. Cần thêm đúng 2 cực trị từ $f(x)=-2-m$ và $f(x)=2-m$; mỗi phương trình cho **ít nhất** 1 nghiệm ⇒ mỗi phương trình phải cho đúng 1 nghiệm mới.
+LG:
+Số nghiệm mới của $f(x)=c$: $c\in(-1;1)$: 3; $c=\pm1$: 1 (nghiệm còn lại trùng $x=\mp2$, đã đếm); $|c|>1$: 1.
+Cần $-2-m\notin(-1;1)$ và $2-m\notin(-1;1)$ $\iff m\notin(-3;-1)$ và $m\notin(1;3)$.
+$m\in\{-4;\dots;4\}$ bỏ $m=-2$ và $m=2$.
+!! Có **7** giá trị.
+
+#Q 16
+TAGS: eploi, ts
+Q: Cho hàm số $f(x)=x^3-3x^2+1994$. Tồn tại bao nhiêu giá trị nguyên $m$ để phương trình sau có nghiệm: $f\left(\dfrac{27-12x}{x^2+9}\right)=m$.
+OPT: $20$ || $21$ || $16$ || $12$
+ANS: B
+DH:
+Ép lõi $t=\dfrac{27-12x}{x^2+9}$ bằng **điều kiện có nghiệm** của phương trình bậc hai theo $x$.
+LG:
+$tx^2+12x+9t-27=0$ có nghiệm $\iff$ ($t=0$) hoặc $\Delta'=36-t(9t-27)\ge0\iff t^2-3t-4\le0\iff t\in[-1;4]$.
+$f'(t)=3t(t-2)$: $f(-1)=1990$, $f(0)=1994$, $f(2)=1990$, $f(4)=2010$ ⇒ $f([-1;4])=[1990;2010]$.
+!! $m\in\{1990;\dots;2010\}$: **21** giá trị.
+
+#Q 17
+TAGS: eploi, gtln
+Q: Cho hàm số $y=f(x)$ thỏa mãn $f(2x-1)=8x^3-12x^2+2$. Tổng giá trị lớn nhất, giá trị nhỏ nhất của hàm số $f(\sin x+\cos x)$ trên $\left[0;\dfrac\pi4\right]$ gần nhất giá trị nào?
+OPT: $-3{,}41$ || $-3{,}14$ || $-2{,}45$ || $-1{,}94$
+ANS: A
+DH:
+Tìm $f$ bằng đổi biến $t=2x-1$. Ép lõi: với $x\in\left[0;\tfrac\pi4\right]$ thì $x+\tfrac\pi4\in\left[\tfrac\pi4;\tfrac\pi2\right]$ ⇒ $t\in[1;\sqrt2]$.
+LG:
+$x=\tfrac{t+1}2$: $f(t)=(t+1)^3-3(t+1)^2+2=t^3-3t$.
+$t=\sqrt2\sin\left(x+\tfrac\pi4\right)\in[1;\sqrt2]$; $f'(t)=3t^2-3\ge0$ ⇒ $f$ đồng biến.
+$\min=f(1)=-2$, $\max=f(\sqrt2)=-\sqrt2$.
+!! Tổng $=-2-\sqrt2\approx-3{,}41$.
+
+#Q 18
+TAGS: eploi, gtln
+Q: Hàm số $y=f(x)$ thỏa mãn $2f(x)+3f(1-x)=5x^2-6x+8$. Tìm tổng giá trị nhỏ nhất, giá trị lớn nhất của hàm số $f\left(\sqrt{2x-x^2}\right)$.
+OPT: $3$ || $-14{,}2$ || $-13{,}2$ || $-15{,}2$
+ANS: A
+DH:
+Phương trình hàm dạng "$x$ và $1-x$": thay $x$ bởi $1-x$ để được hệ hai ẩn $f(x),f(1-x)$. Sau đó ép lõi $t=\sqrt{1-(x-1)^2}\in[0;1]$.
+LG:
+Thay $x\to1-x$: $2f(1-x)+3f(x)=5x^2-4x+7$.
+Hệ $\begin{cases}2f(x)+3f(1-x)=5x^2-6x+8\\3f(x)+2f(1-x)=5x^2-4x+7\end{cases}$ ⇒ $5f(x)=3(5x^2-4x+7)-2(5x^2-6x+8)=5x^2+5$ ⇒ $f(x)=x^2+1$.
+$t\in[0;1]$ ⇒ $f(t)=t^2+1\in[1;2]$.
+!! Tổng GTNN + GTLN $=1+2=3$.
+> Hiệu chỉnh: các phương án gốc đều âm, không phù hợp ($f(x)=x^2+1>0$); phương án A đã sửa thành $3$.
