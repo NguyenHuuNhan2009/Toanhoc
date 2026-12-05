@@ -1,0 +1,372 @@
+@title: GTLN – GTNN và cực trị của hàm hợp
+
+#Q 1
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=x^3-3x^2+2$. Tìm giá trị nhỏ nhất của hàm số $f(x^2-2x)$.
+OPT: $-1$ || $-2$ || $0$ || $2$
+ANS: B
+DH:
+Bài GTNN của hàm hợp ⇒ **ép lõi**: không cần đạo hàm $f(u(x))$, chỉ cần tìm miền giá trị của $t=x^2-2x$ rồi tìm GTNN của $f(t)$ trên miền đó.
+LG:
+## Ép miền
+$t=x^2-2x=(x-1)^2-1\ge-1$ ⇒ $t\in[-1;+\infty)$.
+## Giải trên lõi
+$f'(t)=3t^2-6t=0\iff t=0$ hoặc $t=2$.
+[[bbt
+t :: -1 | 0 | 2 | +\infty
+f'(t) :: + | 0 | - | 0 | +
+f(t) :: b:-2 | t:2 | b:-2 | t:+\infty
+]]
+!! $\min f(x^2-2x)=\min_{[-1;+\infty)}f(t)=-2$, đạt tại $t=-1$ ($x=1$) hoặc $t=2$ ($x=1\pm\sqrt3$).
+
+#Q 2
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=x^3-3x^2+2$. Tính tổng giá trị lớn nhất, giá trị nhỏ nhất của hàm số $f(3\sin x+4\cos x+4)$.
+OPT: $486$ || $480$ || $360$ || $488$
+ANS: A
+DH:
+$3\sin x+4\cos x$ chạy trong $[-5;5]$ (công thức $a\sin x+b\cos x$). Ép lõi $t\in[-1;9]$ rồi khảo sát $f$ bậc ba trên đoạn.
+LG:
+$t=3\sin x+4\cos x+4\in[-5+4;5+4]=[-1;9]$.
+$f'(t)=3t^2-6t=0\iff t\in\{0;2\}\subset[-1;9]$.
+$f(-1)=-2,\ f(0)=2,\ f(2)=-2,\ f(9)=729-243+2=488$.
+!! $\max=488,\ \min=-2$ ⇒ tổng bằng $486$.
+
+#Q 3
+TAGS: sdv, dh
+Q: Cho hàm số bậc bốn $y=f(x)$. Đồ thị hình bên là đồ thị của đạo hàm $f'(x)$. Hàm số $g(x)=f(x^2+2x)$ có bao nhiêu điểm cực tiểu?
+FIG:
+[[graph
+x: -1.6,3.6
+y: -2.2,2.6
+w: 4.4
+fn: 0.45*(x+1)*(x-1)*(x-3)
+xt: -1;1;3
+]]
+OPT: $5$ || $2$ || $3$ || $4$
+ANS: C
+DH:
+Đồ thị $f'$ cắt trục hoành tại $-1,1,3$ (đổi dấu cả ba) ⇒ $f'(x)=a(x+1)(x-1)(x-3)$, $a>0$. Sơ đồ V với $u=x^2+2x$ có đáy $-1$: mức $t=-1$ đi qua đỉnh. Đếm xong cực trị thì dùng tính chất đa thức bậc chẵn hệ số dương để suy ra số cực tiểu.
+LG:
+$g'(x)=(2x+2)\,f'(u)=2a(x+1)(u+1)(u-1)(u-3)$, $u=x^2+2x$, mà $u+1=(x+1)^2$ ⇒
+$$g'(x)=2a(x+1)^3(x^2+2x-1)(x^2+2x-3).$$
+[[sdv
+x: -∞ | −1 | +∞
+u: +inf | -1=−1 | +inf
+lv: -1=t = −1 ; 1=t = 1 ; 3=t = 3
+title: u = x² + 2x
+]]
+Nghiệm đổi dấu: $x=-1$; $x=-1\pm\sqrt2$; $x=1,\ x=-3$ ⇒ 5 cực trị.
+$g$ là đa thức bậc 8, hệ số cao nhất dương ⇒ dấu $g'$: $-,+,-,+,-,+$ ⇒ các cực trị xen kẽ CT – CĐ – CT – CĐ – CT.
+!! $g$ có **3** điểm cực tiểu ($x=-3,\ x=-1,\ x=1$).
+
+#Q 4
+TAGS: sdv, bt
+Q: Cho $f(x)$ là hàm số đa thức bậc ba có bảng biến thiên như sau. Số điểm cực trị của hàm số $f\left(\sqrt{3+2x-x^2}\right)$ là
+FIG:
+[[bbt
+x :: -\infty | 1 | 2 | +\infty
+f'(x) :: + | 0 | - | 0 | +
+f(x) :: b:-\infty | t:2 | b:0 | t:+\infty
+]]
+OPT: $1$ || $2$ || $3$ || $4$
+ANS: C
+DH:
+Tìm TXĐ $[-1;3]$ (bỏ hai mút). Biến trong $u=\sqrt{4-(x-1)^2}\in[0;2]$ có dáng chữ $\Lambda$ (đỉnh $u=2$ tại $x=1$). Mức $t=2$ đi **đúng qua đỉnh**, mức $t=1$ cắt hai nhánh. Kiểm tra đỉnh có phải cực trị không.
+LG:
+TXĐ: $3+2x-x^2\ge0\iff x\in[-1;3]$. $u=\sqrt{3+2x-x^2}$, $u'=\dfrac{1-x}{u}$.
+[[sdv
+x: −1 | 1 | 3
+u: 0=0 | 2=2 | 0=0
+lv: 1=t = 1 ; 2=t = 2
+title: u = √(3 + 2x − x²)
+]]
+- Mức $t=1$: $3+2x-x^2=1\iff x=1\pm\sqrt3\in(-1;3)$ ⇒ 2 cực trị.
+- Đỉnh $x=1$ ($u=2$): với $x$ gần $1$ thì $u\in(1;2)$ nên $f'(u)<0$; $u'$ đổi dấu $+\to-$ ⇒ $g'=u'f'(u)$ đổi dấu $-\to+$ ⇒ cực tiểu.
+!! Hàm số có **3** điểm cực trị.
+
+#Q 5
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=x^3-3x^2$. Tìm giá trị nhỏ nhất của hàm số $f(x^2-2x+4)$.
+OPT: $1$ || $0$ || $-1$ || $2$
+ANS: B
+DH:
+Ép lõi: $t=(x-1)^2+3\ge3$. Trên $[3;+\infty)$ thì $f$ đồng biến (vì $f'>0$ khi $t>2$), nên GTNN đạt tại mút $t=3$.
+LG:
+$t=x^2-2x+4=(x-1)^2+3\in[3;+\infty)$.
+$f'(t)=3t(t-2)>0$ với mọi $t\ge3$ ⇒ $f$ đồng biến trên $[3;+\infty)$.
+!! $\min=f(3)=27-27=0$ (đạt tại $x=1$).
+
+#Q 6
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=x^3-3x+3$. Tìm tổng giá trị lớn nhất, giá trị nhỏ nhất của hàm số $f(\sin x+\cos x)$.
+OPT: $6$ || $8-\sqrt2$ || $3\sqrt2-1$ || $3-2\sqrt2$
+ANS: A
+DH:
+$t=\sin x+\cos x\in[-\sqrt2;\sqrt2]$ – đoạn này **chứa cả hai** điểm tới hạn $t=\pm1$ của $f$. Phải so sánh 4 giá trị: hai mút và hai điểm tới hạn.
+LG:
+$t=\sqrt2\sin\left(x+\tfrac\pi4\right)\in[-\sqrt2;\sqrt2]$. $f'(t)=3t^2-3=0\iff t=\pm1$.
+$f(-\sqrt2)=3+\sqrt2\approx4{,}41$; $f(-1)=5$; $f(1)=1$; $f(\sqrt2)=3-\sqrt2\approx1{,}59$.
+!! $\max=5,\ \min=1$ ⇒ tổng $=6$.
+> Hiệu chỉnh: đáp án gốc $8-\sqrt2$ là $5+(3-\sqrt2)$ – đã bỏ sót điểm tới hạn $t=1\in[-\sqrt2;\sqrt2]$ (nơi $f$ đạt $1<3-\sqrt2$). Phương án A đã sửa thành $6$.
+
+#Q 7
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=x^3-3x+3$. Tìm giá trị nhỏ nhất của hàm số $f\left(\dfrac{\sqrt{2x-1}}{x}\right)$.
+OPT: $1$ || $-1$ || $0{,}5$ || $-2$
+ANS: A
+DH:
+Ép lõi: $t=\dfrac{\sqrt{2x-1}}{x}\ge0$. Bình phương: $t^2=\dfrac2x-\dfrac1{x^2}=1-\left(1-\dfrac1x\right)^2\le1$ ⇒ $t\in[0;1]$. Trên $[0;1]$ hàm $f$ nghịch biến.
+LG:
+TXĐ: $x\ge\tfrac12$. Khi đó $t\ge0$ và $t^2=1-\left(1-\tfrac1x\right)^2\in[0;1]$; $t=0$ tại $x=\tfrac12$, $t=1$ tại $x=1$ ⇒ $t\in[0;1]$.
+$f'(t)=3(t^2-1)\le0$ trên $[0;1]$ ⇒ $f$ nghịch biến.
+!! $\min=f(1)=1-3+3=1$ (đạt tại $x=1$).
+
+#Q 8
+TAGS: tg, tri, sdv
+Q: Cho hàm số $y=f(x)$ có bảng biến thiên như hình vẽ. Tìm số nghiệm thực của phương trình $\big|f(x^2-2x)\big|=2$.
+FIG:
+[[bbt
+x :: -\infty | -1 | 1 | +\infty
+y' :: + | 0 | - | 0 | +
+y :: b:-\infty | t:1 | b:-1 | t:+\infty
+]]
+OPT: $4$ || $2$ || $3$ || $8$
+ANS: B
+DH:
+Bỏ trị tuyệt đối: $f(u)=2$ hoặc $f(u)=-2$. Giải lớp ngoài bằng tương giao trên bảng biến thiên (cả $2$ và $-2$ đều nằm ngoài khoảng $[-1;1]$ nên mỗi phương trình chỉ có 1 nghiệm $t$), sau đó trả về $x$ bằng sơ đồ V của $u=x^2-2x\ge-1$.
+LG:
+$|f(u)|=2\iff f(u)=2$ hoặc $f(u)=-2$, với $u=x^2-2x$.
+- $f(t)=2$: vì $2>1$ (giá trị CĐ) nên chỉ có 1 nghiệm $t=a>1$.
+- $f(t)=-2$: vì $-2<-1$ (giá trị CT) nên chỉ có 1 nghiệm $t=b<-1$.
+[[sdv
+x: -∞ | 1 | +∞
+u: +inf | -1=−1 | +inf
+lv: 1.6=t = a > 1 ; -1.6=t = b < −1
+title: u = x² − 2x
+]]
+- $u=a>-1$: 2 nghiệm; $u=b<-1$: vô nghiệm.
+!! Phương trình có **2** nghiệm.
+
+#Q 9
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=x^3-3x+2$. Tổng giá trị lớn nhất và giá trị nhỏ nhất của hàm số $f\left(\sqrt x+\sqrt{2-x}\right)$ gần nhất giá trị nào sau đây?
+OPT: $4{,}58$ || $2{,}43$ || $4{,}36$ || $3{,}73$
+ANS: A
+DH:
+Ép lõi: $t=\sqrt x+\sqrt{2-x}$, $t^2=2+2\sqrt{x(2-x)}\in[2;4]$ ⇒ $t\in[\sqrt2;2]$. Trên đoạn này ($t>1$) hàm $f$ đồng biến.
+LG:
+TXĐ $[0;2]$. $t^2=2+2\sqrt{x(2-x)}$ với $\sqrt{x(2-x)}\in[0;1]$ ⇒ $t\in[\sqrt2;2]$.
+$f'(t)=3t^2-3>0$ trên $[\sqrt2;2]$ ⇒ $f$ đồng biến.
+$\min=f(\sqrt2)=2\sqrt2-3\sqrt2+2=2-\sqrt2$; $\ \max=f(2)=4$.
+!! Tổng $=6-\sqrt2\approx4{,}586$ ⇒ gần nhất $4{,}58$.
+
+#Q 10
+TAGS: sdv, tri
+Q: Hàm số $y=f(x)$ liên tục trên $\mathbb R$, có đạo hàm $f'(x)$ liên tục trên $\mathbb R$ và có bảng xét dấu như hình bên. Hỏi hàm số $y=f\big(x^2-2|x|\big)$ có tất cả bao nhiêu điểm cực trị?
+FIG:
+[[bbt
+x :: -\infty | 0 | 1 | 2 | +\infty
+f'(x) :: - | 0 | + | 0 | - | 0 | +
+]]
+OPT: $4$ || $7$ || $9$ || $11$
+ANS: C
+DH:
+Hàm chẵn ⇒ chỉ xét $x>0$, sau đó áp dụng "số cực trị $=2a+1$". Trên $x>0$: $u=x^2-2x$, đi từ $0$ xuống đáy $-1$ rồi lên $+\infty$. Mức $t=0$ xuất phát đúng tại mút $x=0$, nên chỉ được tính ở nhánh phải.
+LG:
+Với $x>0$: $g(x)=f(x^2-2x)$, $g'=(2x-2)f'(u)$; các mức bội lẻ: $t=0,1,2$.
+[[sdv
+x: 0 | 1 | +∞
+u: 0=0 | -1=−1 | +inf
+lv: 0=t = 0 ; 1=t = 1 ; 2=t = 2
+title: u = x² − 2x  (x > 0)
+]]
+- Đỉnh $x=1$ ($u=-1$, $f'(-1)\ne0$): 1 cực trị.
+- $t=0$: $x=2$; $t=1$: $x=1+\sqrt2$; $t=2$: $x=1+\sqrt3$ ⇒ 3 cực trị.
+Vậy $a=4$ cực trị dương ⇒ tổng $2\cdot4+1=9$.
+> Kiểm tra $x=0$: với $x>0$ nhỏ, $u<0$ nhỏ nên $f'(u)<0$, $2x-2<0$ ⇒ $g'>0$: $g$ tăng khi $|x|$ tăng ⇒ $x=0$ là cực tiểu ✓.
+
+#Q 11
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=2x^3-6x+5$. Tổng giá trị lớn nhất và giá trị nhỏ nhất của hàm số $f(\cos2x+\cos x)$ là
+OPT: $10$ || $80$ || $50$ || $16$
+ANS: A
+DH:
+Ép lõi hai tầng: $c=\cos x\in[-1;1]$, $t=\cos2x+\cos x=2c^2+c-1$ là parabol theo $c$ ⇒ tìm miền của $t$. Sau đó khảo sát $f$ trên miền đó.
+LG:
+$t=2c^2+c-1$, $c\in[-1;1]$: đỉnh tại $c=-\tfrac14$, $t=-\tfrac98$; $t(-1)=0$, $t(1)=2$ ⇒ $t\in\left[-\tfrac98;2\right]$.
+$f'(t)=6t^2-6=0\iff t=\pm1$ (đều thuộc đoạn).
+$f\left(-\tfrac98\right)\approx8{,}90$; $f(-1)=9$; $f(1)=1$; $f(2)=9$.
+!! $\max=9,\ \min=1$ ⇒ tổng $=10$.
+
+#Q 12
+TAGS: sdv, tri
+Q: Cho hàm số $y=f(x)$ là một hàm đa thức có bảng xét dấu $f'(x)$ như sau. Số điểm cực trị của hàm số $g(x)=f\big(x^3-|x^2-x|\big)$ là
+FIG:
+[[bbt
+x :: -\infty | -1 | 1 | +\infty
+f'(x) :: + | 0 | - | 0 | +
+]]
+OPT: $4$ || $3$ || $1$ || $7$
+ANS: A
+DH:
+Phá trị tuyệt đối để lập đường đi của $u=x^3-|x^2-x|$: trên $(0;1)$ thì $u=x^3+x^2-x$, ngoài $[0;1]$ thì $u=x^3-x^2+x$. Xác định các đỉnh của $u$ (kể cả điểm gãy $x=0$) rồi đặt mức $t=\pm1$.
+LG:
+- $x\le0$ hoặc $x\ge1$: $u=x^3-x^2+x$, $u'=3x^2-2x+1>0$.
+- $0<x<1$: $u=x^3+x^2-x$, $u'=(3x-1)(x+1)$: $u'<0$ trên $\left(0;\tfrac13\right)$, $u'>0$ trên $\left(\tfrac13;1\right)$.
+Đường đi: $-\infty\nearrow0$ (gãy tại $x=0$) $\searrow-\tfrac5{27}$ (tại $x=\tfrac13$) $\nearrow+\infty$ (qua $u(1)=1$, không đổi chiều).
+[[sdv
+x: -∞ | 0 | 1/3 | +∞
+u: -inf | 0=0 | -0.6=−5/27 | +inf
+lv: -1=t = −1 ; 1=t = 1
+title: u = x³ − |x² − x|
+]]
+- 2 đỉnh $x=0,\ x=\tfrac13$ (tại đó $u\in(-1;1)$ nên $f'(u)\ne0$) ⇒ 2 cực trị.
+- Mức $t=-1$ cắt nhánh đầu 1 lần ($x<0$); mức $t=1$ cắt nhánh cuối 1 lần (tại $x=1$) ⇒ 2 cực trị.
+!! $g$ có **4** điểm cực trị.
+
+#Q 13
+TAGS: sdv, ts
+Q: Cho hàm số $f'(x)=(x-2)^2(x^2-4x+3)$ với mọi $x\in\mathbb R$. Có bao nhiêu giá trị nguyên dương của $m$ để hàm số $y=f(x^2-10x+m+9)$ có 5 điểm cực trị?
+OPT: $18$ || $16$ || $15$ || $19$
+ANS: B
+DH:
+$f'=(x-2)^2(x-1)(x-3)$: mức bội lẻ $t=1,\ t=3$. Chữ V $u=x^2-10x+m+9$ đáy $m-16$ tại $x=5$. Cần 2 mức đều nằm trên đáy.
+LG:
+$g'=(2x-10)\,(u-2)^2(u-1)(u-3)$.
+[[sdv
+x: -∞ | 5 | +∞
+u: +inf | -1=m − 16 | +inf
+lv: 1=t = 1 ; 3=t = 3
+title: u = x² − 10x + m + 9
+]]
+5 cực trị ⇔ $1+2+2$ ⇔ $m-16<1\iff m<17$ (mức $t=2$ bội chẵn không ảnh hưởng).
+!! $m\in\{1;2;\dots;16\}$: **16** giá trị.
+
+#Q 14
+TAGS: tg, eploi
+Q: Cho hàm số $y=f(x)$ có bảng biến thiên như hình vẽ. Tìm số nghiệm thuộc $[0;\pi]$ của phương trình $f\big(f(\cos2x)\big)=0$.
+FIG:
+[[bbt
+x :: -\infty | -1 | 0 | 1 | +\infty
+y' :: + | 0 | - | 0 | + | 0 | -
+y :: b:-\infty | t:1 | b:0 | t:1 | b:-\infty
+]]
+OPT: $4$ || $2$ || $3$ || $8$
+ANS: B
+DH:
+Bóc từng lớp từ ngoài vào trong. Lớp ngoài: $f(s)=0$ có nghiệm $s=0$ và hai nghiệm $|s|>1$. Lớp giữa: ép lõi $c=\cos2x\in[-1;1]$ ⇒ $f(c)\in[0;1]$ – chỉ khớp được với $s=0$.
+LG:
+## Lớp ngoài
+$f(s)=0\iff s=0$ hoặc $s=a<-1$ hoặc $s=b>1$ (đọc bảng: $f$ chạm $0$ tại $x=0$, và cắt $0$ trên hai nhánh vô cực).
+## Lớp giữa (ép lõi)
+$c=\cos2x\in[-1;1]$ ⇒ $f(c)\in[0;1]$. Do đó $f(c)=a$ và $f(c)=b$ vô nghiệm; $f(c)=0\iff c=0$.
+## Lớp trong
+$\cos2x=0$, $x\in[0;\pi]\Rightarrow 2x\in[0;2\pi]\Rightarrow x=\tfrac\pi4,\ \tfrac{3\pi}4$.
+!! Phương trình có **2** nghiệm.
+
+#Q 15
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=x^3-3x^2+4$. Tổng giá trị lớn nhất và giá trị nhỏ nhất của hàm số $f\left(\sqrt{\cos x}+1\right)$ là
+OPT: $2$ || $0$ || $3$ || $1$
+ANS: A
+DH:
+Ép lõi: $\cos x\in[0;1]$ (điều kiện căn) ⇒ $t=\sqrt{\cos x}+1\in[1;2]$. Trên $[1;2]$, $f'(t)=3t(t-2)\le0$ nên $f$ nghịch biến.
+LG:
+$t\in[1;2]$; $f'(t)=3t^2-6t=3t(t-2)\le0$ ⇒ $f$ nghịch biến trên $[1;2]$.
+$\max=f(1)=2$; $\ \min=f(2)=0$.
+!! Tổng $=2$.
+
+#Q 16
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=2x^3-6x+5$. Tổng giá trị lớn nhất và giá trị nhỏ nhất của hàm số $f(4\cos^3x-3\cos x+2)$ là
+OPT: $42$ || $40$ || $36$ || $28$
+ANS: A
+DH:
+Nhận ra công thức nhân ba: $4\cos^3x-3\cos x=\cos3x\in[-1;1]$ ⇒ ép lõi $t\in[1;3]$.
+LG:
+$t=\cos3x+2\in[1;3]$. $f'(t)=6t^2-6\ge0$ trên $[1;3]$ ⇒ $f$ đồng biến.
+$\min=f(1)=1$; $\ \max=f(3)=54-18+5=41$.
+!! Tổng $=42$.
+> Hiệu chỉnh: đề gốc ghi $f(8\cos^3x-6\cos x+2)$; khi đó $t=2\cos3x+2\in[0;4]$ và tổng là $f(4)+f(1)=109+1=110$, không có trong các phương án. Đề đã sửa thành $4\cos^3x-3\cos x+2$ để khớp đáp án $42$.
+
+#Q 17
+TAGS: eploi, tg
+Q: Cho hàm số $y=f(x)$ có bảng biến thiên như hình vẽ. Tìm số nghiệm của phương trình $f\left(\sqrt{x^2-2x}\right)=1$.
+FIG:
+[[bbt
+x :: -\infty | -1 | 0 | 1 | +\infty
+y' :: + | 0 | - | 0 | + | 0 | -
+y :: b:-\infty | t:2 | b:0 | t:2 | b:-\infty
+]]
+OPT: $4$ || $8$ || $6$ || $2$
+ANS: A
+DH:
+Ép lõi $t=\sqrt{x^2-2x}\ge0$ ⇒ chỉ đọc nửa phải của bảng ($t\ge0$). Tương giao $f(t)=1$ trên $[0;+\infty)$, sau đó mỗi $t>0$ trả về 2 giá trị $x$.
+LG:
+Với $t\ge0$: $f$ tăng từ $0$ lên $2$ trên $[0;1]$, giảm từ $2$ xuống $-\infty$ trên $[1;+\infty)$ ⇒ $f(t)=1$ có 2 nghiệm $t_1\in(0;1)$, $t_2>1$.
+Mỗi $t>0$: $x^2-2x=t^2\iff x=1\pm\sqrt{1+t^2}$ – 2 nghiệm phân biệt (thỏa TXĐ $x\le0$ hoặc $x\ge2$).
+!! Tổng $2\times2=4$ nghiệm.
+
+#Q 18
+TAGS: dbt, dh
+Q: Cho đồ thị hàm số $y=f(2-x)$ như hình vẽ. Hàm số $y=f(x^2-3)$ nghịch biến trên khoảng nào dưới đây?
+FIG:
+[[graph
+x: -2.7,4.3
+y: -1.4,2.6
+w: 5.2
+pts: -2.6,-1.6;-2.3,0;-1,1.6;1,0;2,-0.65;2.85,0;3.8,2.6
+dash: -1,1.6;2,-0.65
+xt: -2;-1;1;2;3;4
+yt: 1;2;-1
+label: f(2 − x)
+lpos: 3.2,2.2
+]]
+OPT: $(0;1)$ || $(1;3)$ || $(-\infty;-1)$ || $(-1;0)$
+ANS: A
+DH:
+Từ đồ thị $h(x)=f(2-x)$ đọc dấu $h'(x)=-f'(2-x)$, rồi đổi biến $s=2-x$ để có bảng dấu của $f'(s)$. Sau đó xét dấu $g'(x)=2x\,f'(x^2-3)$.
+LG:
+## Dấu của $f'$
+$h$ đồng biến trên $(-\infty;-1)$ và $(2;+\infty)$, nghịch biến trên $(-1;2)$. Vì $h'(x)=-f'(2-x)$, đặt $s=2-x$:
+- $x<-1\iff s>3$: $f'(s)<0$;
+- $-1<x<2\iff 0<s<3$: $f'(s)>0$;
+- $x>2\iff s<0$: $f'(s)<0$.
+## Dấu của $g'$
+$g'(x)=2x\,f'(x^2-3)$; $f'(x^2-3)>0\iff 0<x^2-3<3\iff \sqrt3<|x|<\sqrt6$.
+[[bbt
+x :: -\infty | -\sqrt6 | -\sqrt3 | 0 | \sqrt3 | \sqrt6 | +\infty
+2x :: - |  | - |  | - | 0 | + |  | + |  | +
+f'(x^2-3) :: - | 0 | + | 0 | - |  | - | 0 | + | 0 | -
+g'(x) :: + | 0 | - | 0 | + | 0 | - | 0 | + | 0 | -
+]]
+!! $g$ nghịch biến trên $(0;\sqrt3)\supset(0;1)$.
+
+#Q 19
+TAGS: dbt, dh
+Q: Cho hàm số $y=f(x)$ liên tục trên $\mathbb R$ và hàm số $y=f'(x)$ có đồ thị như hình vẽ. Hàm số $y=g(x)=f(1+2x-x^2)+2020$ đồng biến trên khoảng nào dưới đây?
+FIG:
+[[graph
+x: -3.8,1.2
+y: -0.6,4.6
+w: 4.4
+ry: 0.8
+fn: (x+1)*(x+2)
+dom: -3.6,0.75
+xt: -2;-1
+yt: 2
+label: y = f'(x)
+lpos: 1.1,4.2
+]]
+OPT: $(-1;0)$ || $(0;1)$ || $(2;3)$ || $(3;5)$
+ANS: B
+DH:
+Đồ thị $f'$ là parabol cắt trục hoành tại $-2,-1$ và qua $(0;2)$ ⇒ $f'(x)=(x+1)(x+2)$: âm trên $(-2;-1)$, dương ngoài đoạn. Xét dấu $g'=(2-2x)f'(u)$ trên từng phương án bằng cách tìm khoảng giá trị của $u=1+2x-x^2$.
+LG:
+$g'(x)=(2-2x)\,f'(u)$, $u=1+2x-x^2=2-(x-1)^2$.
+- $(0;1)$: $2-2x>0$; $u\in(1;2)$ ⇒ $f'(u)>0$ ⇒ $g'>0$ ✓.
+- $(-1;0)$: $u\in(-2;1)$, có đoạn $u\in(-2;-1)$ (khi $x\in(-1;1-\sqrt3)$) làm $f'(u)<0$, $g'<0$ ✗.
+- $(2;3)$: $2-2x<0$, $u\in(-2;1)$ ⇒ $g'$ đổi dấu ✗.
+- $(3;5)$: $u<-2$ ⇒ $f'(u)>0$, $2-2x<0$ ⇒ $g'<0$ ✗.
+!! $g$ đồng biến trên $(0;1)$.

@@ -1,0 +1,360 @@
+@title: Cực trị, đơn điệu và tham số trong hàm hợp
+
+#Q 1
+TAGS: sdv, ts
+Q: Cho hàm số $f'(x)=(x+1)^2(x^2-4x)$. Có bao nhiêu số nguyên dương của $m$ để hàm số $g(x)=f(2x^2-12x+m)$ có đúng 5 điểm cực trị?
+OPT: $18$ || $17$ || $19$ || $16$
+ANS: B
+DH:
+$f'=(x+1)^2\,x\,(x-4)$: mức bội lẻ $t=0,\ t=4$. Biến trong là parabol đáy $m-18$ tại $x=3$. 5 cực trị = đỉnh + 2 mức đều nằm trên đáy.
+LG:
+$g'(x)=(4x-12)\,f'(u)$, $u=2x^2-12x+m=2(x-3)^2+m-18$.
+[[sdv
+x: -∞ | 3 | +∞
+u: +inf | -2=m − 18 | +inf
+lv: 0=t = 0 ; 4=t = 4
+title: u = 2x² − 12x + m
+]]
+Cần $m-18<0\iff m<18$ (mức $t=-1$ bội chẵn, bỏ qua).
+!! $m\in\{1;\dots;17\}$: **17** giá trị.
+
+#Q 2
+TAGS: dbt, tg
+Q: Cho hàm số $y=f(x)$ là hàm đa thức bậc bốn, có đồ thị hàm số $y=f'(x)$ như hình vẽ. Hàm số $y=f(5-2x)+4x^2-10x$ đồng biến trong khoảng nào sau đây?
+FIG:
+[[graph
+x: -0.9,3.2
+y: -1.3,6.2
+w: 3.6
+ry: 0.55
+fn: -x**3+3*x**2+1
+dash: 1,3;2,5
+xt: 1;2
+yt: 1;3;5
+]]
+OPT: $(3;4)$ || $\left(2;\dfrac52\right)$ || $\left(\dfrac32;2\right)$ || $\left(0;\dfrac32\right)$
+ANS: B
+DH:
+Đặt $t=5-2x$ để đưa điều kiện $y'>0$ về so sánh $f'(t)$ với một **đường thẳng** theo $t$. Kẻ đường thẳng đó lên cùng hệ trục với đồ thị $f'$ (tương giao) rồi đọc khoảng.
+LG:
+$y'=-2f'(5-2x)+8x-10$. Đặt $t=5-2x\Rightarrow x=\dfrac{5-t}{2}$, $8x-10=10-4t$.
+$$y'>0\iff -2f'(t)+10-4t>0\iff f'(t)<5-2t.$$
+## Tương giao
+Đường thẳng $d:\ y=5-2t$ đi qua $(1;3)$ và $(0;5)$. Từ đồ thị: $f'$ cắt $d$ tại $t=1$, tại một điểm $t=\alpha<0$ và một điểm $t=\beta>2$; $f'$ nằm **dưới** $d$ khi $t\in(\alpha;1)$ hoặc $t>\beta$.
+(Đồ thị khớp với $f'(t)=-t^3+3t^2+1$; khi đó $f'(t)-(5-2t)=-(t-1)(t^2-2t-4)$, $\alpha=1-\sqrt5$, $\beta=1+\sqrt5$.)
+## Trả về $x$
+$t\in(\alpha;1)\iff x\in\left(2;\dfrac{5-\alpha}{2}\right)$, với $\dfrac{5-\alpha}2>\dfrac52$ ⇒ $y$ đồng biến trên $\left(2;\dfrac52\right)$.
+!! Chọn khoảng $\left(2;\dfrac52\right)$.
+
+#Q 3
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=x^3-3x+2$. Tổng giá trị lớn nhất và giá trị nhỏ nhất của hàm số $f\left(\sqrt{4x-x^2}\right)$ là
+OPT: $4$ || $2$ || $3$ || $3{,}5$
+ANS: A
+DH:
+Ép lõi $t=\sqrt{4-(x-2)^2}\in[0;2]$, rồi tìm GTLN – GTNN của $f$ trên $[0;2]$.
+LG:
+$t\in[0;2]$; $f'(t)=3t^2-3=0\iff t=1$.
+$f(0)=2,\ f(1)=0,\ f(2)=4$ ⇒ $\max=4,\ \min=0$.
+!! Tổng bằng $4$.
+
+#Q 4
+TAGS: tri, ts
+Q: Cho hàm số $f(x)=x^3-3x^2+1$. Gọi $S$ là tập chứa tất cả các giá trị nguyên của tham số $m$ để hàm số $y=\left|f\left(|x|+\dfrac{m-1}{3}\right)\right|$ có 3 điểm cực trị. Số phần tử của $S$ là
+OPT: $1$ || $2$ || $4$ || $3$
+ANS: D
+DH:
+Đặt $k=\dfrac{m-1}3$, $F(x)=f(x+k)$ (tịnh tiến). Hàm $|F(|x|)|$ chẵn, số cực trị $=2b+1$ với $b$ = (số cực trị dương của $F$) + (số nghiệm dương bội lẻ của $F=0$). Cần $b=1$.
+LG:
+## Các "mốc" của $f$
+$f'(x)=3x^2-6x$ ⇒ cực trị tại $0,\ 2$. $f(-1)=-3,\ f(0)=1,\ f(1)=-1,\ f(3)=1$ ⇒ $f$ có 3 nghiệm $r_1\in(-1;0)$, $r_2\in(0;1)$, $r_3\in(2;3)$ ($r_3\approx2{,}88$).
+## Đếm $b$
+$F$ có cực trị tại $x=c-k$ ($c\in\{0;2\}$) và nghiệm tại $x=r_i-k$. Mốc $c$ cho giá trị **dương** khi $c>k$. Vậy $b$ = số mốc trong $\{r_1<0<r_2<2<r_3\}$ lớn hơn $k$.
+$b=1\iff 2\le k<r_3$ (khi $k=2$: $F$ đạt cực tiểu $-3$ tại $x=0$, chỉ còn nghiệm dương $r_3-2$ ⇒ vẫn đúng 3 cực trị).
+## Giải $m$
+$2\le\dfrac{m-1}3<r_3\approx2{,}88\iff 7\le m<9{,}64$ ⇒ $m\in\{7;8;9\}$.
+!! $S$ có **3** phần tử.
+
+#Q 5
+TAGS: dbt, dh
+Q: Cho hàm số $y=f(x)$. Hàm số $y=f'(x)$ có đồ thị như sau. Hàm số $y=f(x^2-2)-\left(\dfrac{x^3}3+x^2-3x+4\right)$ nghịch biến trên khoảng nào dưới đây?
+FIG:
+[[graph
+x: -1.2,5.2
+y: -1.6,1.4
+w: 5.2
+pts: 0.75,-1.8;1,0;1.3,0.45;2,0;2.6,0.3;3,0;3.7,-0.95;4,0;4.2,1.6
+xt: 1;2;3;4
+]]
+OPT: $(-\infty;\sqrt3)$ || $(-3;0)$ || $(1;\sqrt3)$ || $(-\sqrt3;+\infty)$
+ANS: C
+DH:
+Đọc dấu $f'$ từ đồ thị: âm khi $t<1$, dương trên $(1;3)$ (chạm $0$ tại $t=2$), âm trên $(3;4)$, dương khi $t>4$. Tính $y'$ và thử khoảng có dấu xác định rõ nhất.
+LG:
+$y'=2x\,f'(x^2-2)-(x^2+2x-3)=2x\,f'(x^2-2)-(x-1)(x+3)$.
+Trên $(1;\sqrt3)$: $x>0$; $x^2-2\in(-1;1)$ ⇒ $f'(x^2-2)<0$ ⇒ $2xf'(x^2-2)<0$; $(x-1)(x+3)>0$.
+⇒ $y'<0$ trên $(1;\sqrt3)$ ⇒ hàm số nghịch biến.
+Các khoảng khác đều chứa đoạn mà $y'>0$, chẳng hạn trên $(-3;-\sqrt6)$: $x<0$, $x^2-2\in(4;7)$ ⇒ $2xf'<0$ nhưng $-(x-1)(x+3)>0$; tại $x=-1$: $y'=-2f'(-1)+4>0$.
+!! Chọn $(1;\sqrt3)$.
+
+#Q 6
+TAGS: sdv
+Q: Cho hàm số bậc bốn $y=f(x)$ có đồ thị như hình vẽ dưới đây. Số điểm cực trị của hàm số $g(x)=f\left(e^{x^2}+3\right)$ là
+FIG:
+[[graph
+x: -3.2,6.6
+y: -2.2,3.6
+w: 5.2
+pts: -2.6,3.6;-2.1,0;-1.6,-1.9;0,0;2,3;4.5,0;5.1,-0.6;5.7,0;6.3,3.6
+xt: 4
+]]
+OPT: $6$ || $5$ || $4$ || $3$
+ANS: D
+DH:
+Cực trị của $f$: $x=a<0$, $x=b\in(0;4)$, $x=c>4$. Biến trong $u=e^{x^2}+3\ge4$ chỉ "với tới" được mức $t=c$.
+LG:
+$g'(x)=2x\,e^{x^2}\,f'(u)$, $u=e^{x^2}+3$, $u\ge4$ (dấu bằng tại $x=0$).
+[[sdv
+x: -∞ | 0 | +∞
+u: +inf | 4=4 | +inf
+lv: 5=t = c > 4 ; 2=t = b < 4
+title: u = e^(x²) + 3
+]]
+- Đỉnh $x=0$: $u=4$, $f'(4)\ne0$ ⇒ 1 cực trị.
+- Mức $t=c>4$: 2 nghiệm $x=\pm\sqrt{\ln(c-3)}$; mức $a,b<4$: vô nghiệm.
+!! $g$ có **3** điểm cực trị.
+
+#Q 7
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=x^3-3x^2$. Tìm giá trị nhỏ nhất của hàm số $f\left(\sqrt{x^2-2x+2}\right)$.
+OPT: $-4$ || $-3$ || $2$ || $1$
+ANS: A
+DH:
+Ép lõi $t=\sqrt{(x-1)^2+1}\in[1;+\infty)$ – miền này chứa điểm cực tiểu $t=2$ của $f$.
+LG:
+$f'(t)=3t(t-2)$: trên $[1;+\infty)$, $f$ giảm trên $[1;2]$, tăng trên $[2;+\infty)$.
+!! $\min=f(2)=8-12=-4$ (đạt khi $(x-1)^2=3$).
+
+#Q 8
+TAGS: ts, dh
+Q: Cho hàm số $f(x)$ có đạo hàm $f'(x)=x^2(x+1)(x^2+2mx+5)$. Có tất cả bao nhiêu giá trị nguyên của $m$ để hàm số có đúng một điểm cực trị?
+OPT: $0$ || $5$ || $6$ || $7$
+ANS: C
+DH:
+$x=-1$ luôn là cực trị. Tam thức $h=x^2+2mx+5$ không được tạo nghiệm bội lẻ mới: hoặc $\Delta'\le0$, hoặc $h$ có nghiệm $-1$ (khi đó $(x+1)^2$ và nghiệm kia thay thế).
+LG:
+$\Delta'=m^2-5$.
+- $\Delta'\le0\iff -\sqrt5\le m\le\sqrt5$: $m\in\{-2;-1;0;1;2\}$ ✓.
+- $h(-1)=6-2m=0\iff m=3$: $h=(x+1)(x+5)$, $f'=x^2(x+1)^2(x+5)$ ⇒ đúng 1 cực trị ($x=-5$) ✓.
+- $h(0)=5\ne0$ nên không có trường hợp nghiệm $0$.
+!! Có **6** giá trị nguyên.
+
+#Q 9
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=x^3-3x+3$. Tìm tổng giá trị lớn nhất, giá trị nhỏ nhất của hàm số $f\left(\sqrt{1-x^2}+1\right)$.
+OPT: $6$ || $7$ || $8$ || $4$
+ANS: A
+DH:
+Ép lõi $t=\sqrt{1-x^2}+1\in[1;2]$; trên đoạn này $f'\ge0$.
+LG:
+$f'(t)=3t^2-3\ge0$ với $t\in[1;2]$ ⇒ $f$ đồng biến.
+$\min=f(1)=1$, $\max=f(2)=5$.
+!! Tổng $=6$.
+
+#Q 10
+TAGS: tri, ts, tg
+Q: Cho hàm số bậc ba $y=f(x)$ có đồ thị của hàm đạo hàm $f'(x)$ như hình vẽ và $f(b)=1$. Số giá trị nguyên của $m\in[-5;5]$ để hàm số $g(x)=\left|f^2(x)+4f(x)+m\right|$ có đúng 5 điểm cực trị là
+FIG:
+[[graph
+x: -1.6,2.8
+y: -1.6,2.2
+w: 4.2
+fn: (x+0.8)*(x-1.8)*0.8
+xt: -0.8=a;1.8=b
+]]
+OPT: $9$ || $7$ || $8$ || $10$
+ANS: A
+DH:
+Từ đồ thị $f'$: $f$ có CĐ tại $a$, CT tại $b$ với $f(b)=1<f(a)$. Đặt $h=f^2+4f+m$ ⇒ đếm cực trị của $h$ trước, rồi dùng công thức trị tuyệt đối: cần thêm đúng 2 nghiệm bội lẻ của $h=0$. Phương trình $h=0$ là bậc hai theo $f$: $(f+2)^2=4-m$ – ép lõi theo $t=f(x)$.
+LG:
+## Cực trị của $h$
+$h'=(2f+4)\,f'$. $f'=0\iff x\in\{a;b\}$; $f(x)=-2$ có đúng 1 nghiệm (vì $-2<f(b)=1$) ⇒ $h$ có **3** cực trị.
+## Nghiệm của $h=0$
+Cần thêm đúng 2 nghiệm bội lẻ. $h=0\iff f(x)=t$ với $t=-2\pm\sqrt{4-m}$ ($m\le4$).
+- $m=4$: $h=(f+2)^2\ge0$, không có nghiệm bội lẻ ⇒ 3 cực trị ✗. $m=5$: $h>0$ ⇒ 3 ✗.
+- $m\le3$: $t_1=-2-\sqrt{4-m}<1$ ⇒ $f(x)=t_1$ có 1 nghiệm. $t_2=-2+\sqrt{4-m}$: với $m\in[-5;3]$ thì $t_2\in[-1;1]$.
+- Khi $t_2<1$ ($m\ge-4$): $f(x)=t_2$ có 1 nghiệm ⇒ tổng 2 nghiệm bội lẻ ✓.
+- Khi $t_2=1$ ($m=-5$): $f(x)=1$ có nghiệm kép $x=b$ (không đổi dấu, $h$ đạt cực tiểu $0$ tại $b$ – đã đếm) và 1 nghiệm đơn ⇒ cùng với $t_1$ vẫn là 2 nghiệm bội lẻ ✓.
+!! $m\in\{-5;-4;\dots;3\}$: **9** giá trị.
+
+#Q 11
+TAGS: dbt, ts, eploi
+Q: Cho hàm số $f(x)$ liên tục trên $\mathbb R$ và có đạo hàm $f'(x)=x^2(x+3)(x^2+4x+m-1)$ với mọi $x\in\mathbb R$. Có bao nhiêu số nguyên $m\in[-2019;2019]$ để hàm số $g(x)=f(3-2x)$ nghịch biến trên khoảng $(-\infty;2)$?
+OPT: $1010$ || $2016$ || $4029$ || $2020$
+ANS: B
+DH:
+$g'=-2f'(3-2x)$. Ép lõi: $x<2\iff t=3-2x>-1$ ⇒ cần $f'(t)\ge0$ với mọi $t>-1$. Trên miền này $t^2(t+3)\ge0$ nên chỉ cần tam thức không âm.
+LG:
+$g'(x)\le0\ \forall x<2\iff f'(t)\ge0\ \forall t>-1$.
+Với $t>-1$: $t^2\ge0$, $t+3>0$ ⇒ cần $t^2+4t+m-1\ge0\ \forall t>-1\iff m\ge1-(t^2+4t)\ \forall t>-1$.
+Hàm $t^2+4t$ đồng biến trên $(-1;+\infty)$ và $\inf=(-1)^2+4(-1)=-3$ (không đạt) ⇒ cần $m\ge1+3=4$.
+!! $m\in\{4;5;\dots;2019\}$: **2016** giá trị.
+
+#Q 12
+TAGS: dh, bt
+Q: Cho hàm số bậc bốn $f(x)$ có bảng biến thiên như sau. Số điểm cực trị của hàm số $g(x)=x^2\big[f(x+1)\big]^4$ là
+FIG:
+[[bbt
+x :: -\infty | -1 | 0 | 1 | +\infty
+f'(x) :: + | 0 | - | 0 | + | 0 | -
+f(x) :: b:-\infty | t:3 | b:-2 | t:3 | b:-\infty
+]]
+OPT: $11$ || $9$ || $7$ || $5$
+ANS: B
+DH:
+$g\ge0$ ⇒ mọi điểm $g=0$ là **cực tiểu**. Đếm các không điểm của $g$, giữa hai không điểm liên tiếp có ít nhất một cực đại; dùng bậc của nhân tử còn lại để chặn trên.
+LG:
+$g'(x)=2xF^4+4x^2F^3F'=2x\,F^3\,\big(F+2xF'\big)$, với $F=f(x+1)$.
+## Các cực tiểu ($g=0$)
+- $x=0$ (nghiệm đơn của $2x$, vì $F(0)=f(1)=3\ne0$).
+- $F=0$: $f$ có 4 nghiệm đơn (đi $-\infty\to3\to-2\to3\to-\infty$) ⇒ 4 nghiệm $x$, mỗi nghiệm làm $F^3$ đổi dấu.
+⇒ $g$ có **5** cực tiểu (giá trị $0$).
+## Các cực đại
+Giữa 5 không điểm liên tiếp của $g\ge0$ có ít nhất 4 cực đại, chúng là nghiệm của $F+2xF'=0$ – một đa thức **bậc 4** ⇒ có tối đa 4 nghiệm ⇒ đúng 4 cực đại.
+!! $g$ có $5+4=$ **9** điểm cực trị.
+> Đề gốc bị khuất giá trị $f(0)$; bảng trên dùng $f(0)=-2$ (thực tế chỉ cần $f(0)<0$ để $f$ có 4 nghiệm).
+
+#Q 13
+TAGS: tri, ts
+Q: Cho hàm số $y=f(x)$ thỏa mãn $f'(x-1)=(x-2)^2(x^2-5x+4)$. Tồn tại bao nhiêu số nguyên $m$ để hàm số $f(|x|+m)$ có 3 điểm cực trị?
+OPT: $3$ || $6$ || $8$ || $4$
+ANS: A
+DH:
+Tìm $f'(t)$ bằng phép đổi biến $t=x-1$. Hàm $f(|x|+m)=F(|x|)$ với $F(x)=f(x+m)$: số cực trị $=2a+1$, $a$ = số cực trị dương của $F$. Cần $a=1$.
+LG:
+Đặt $t=x-1$: $f'(t)=(t-1)^2\big[(t+1)^2-5(t+1)+4\big]=(t-1)^2\,t\,(t-3)$ ⇒ cực trị của $f$: $t=0,\ t=3$ ($t=1$ bội chẵn).
+$F(x)=f(x+m)$ có cực trị tại $x=-m$ và $x=3-m$.
+$a=1\iff 3-m>0\ge -m\iff 0\le m<3$ ⇒ $m\in\{0;1;2\}$.
+(Kiểm tra $m=0$: $f(|x|)$, cực trị dương duy nhất $x=3$ ⇒ 3 cực trị ✓.)
+!! Có **3** giá trị nguyên của $m$.
+> Hiệu chỉnh: các phương án gốc là $2;6;8;4$, không có đáp số đúng $3$; phương án A đã sửa thành $3$.
+
+#Q 14
+TAGS: dbt, tg
+Q: Cho hàm số $y=f(x)$ là hàm đa thức bậc bốn, có đồ thị hàm số $y=f'(x)$ như hình vẽ. Hàm số $y=f(5-2x)+4x^2-10x$ đồng biến trên khoảng nào sau đây?
+FIG:
+[[graph
+x: -1.6,4.4
+y: -0.8,8.6
+w: 4.0
+ry: 0.45
+fn: -x**3+3*x**2+1
+dom: -1.55,3.2
+dash: 1,3;2,5
+xt: 1;2;4
+yt: 1;2;3;4;5;6;8
+]]
+OPT: $(3;4)$ || $\left(2;\dfrac52\right)$ || $\left(\dfrac32;2\right)$ || $\left(0;\dfrac32\right)$
+ANS: B
+DH:
+Đây là phiên bản lặp lại của Câu 2 (cùng đồ thị $f'$: CT $(0;1)$, đi qua $(1;3)$, CĐ $(2;5)$). Ta giải lại theo hướng **xét dấu trực tiếp** trên từng phương án.
+LG:
+$y'=-2f'(5-2x)+8x-10=2\big[(4x-5)-f'(5-2x)\big]$.
+- $\left(2;\tfrac52\right)$: $t=5-2x\in(0;1)$ ⇒ $f'(t)\in(1;3)$, còn $4x-5\in(3;5)$ ⇒ $4x-5>f'(t)$ ⇒ $y'>0$ ✓.
+- $\left(\tfrac32;2\right)$: $t\in(1;2)$ ⇒ $f'(t)\in(3;5)$, $4x-5\in(1;3)$ ⇒ $y'<0$ ✗.
+- $\left(0;\tfrac32\right)$: $t\in(2;5)$; tại $x=1$: $t=3$, $f'(3)=1$, $4x-5=-1$ ⇒ $y'<0$ ✗.
+- $(3;4)$: $t\in(-3;-1)$ ⇒ $f'(t)>5$ (nhánh trái đi lên $+\infty$), $4x-5\in(7;11)$: tại $x=4$, $t=-3$, $f'(-3)=55>11$ ⇒ $y'<0$ ✗.
+!! Hàm số đồng biến trên $\left(2;\tfrac52\right)$.
+
+#Q 15
+TAGS: dbt, dh
+Q: Cho hàm số $f(x)$ có bảng xét dấu của đạo hàm như sau. Hàm số $y=g(x)=f(x^2)+\dfrac{x^4}2+\dfrac{2x^3}3-6x^2$ đồng biến trên khoảng nào dưới đây?
+FIG:
+[[bbt
+x :: -\infty | 1 | 4 | +\infty
+f'(x) :: + | 0 | - | 0 | +
+]]
+OPT: $(-2;-1)$ || $(1;2)$ || $(-6;-5)$ || $(-4;-3)$
+ANS: A
+DH:
+Tính $g'$ và **đặt nhân tử chung** $2x$: $g'=2x\big[f'(x^2)+(x+3)(x-2)\big]$. Trên mỗi phương án, $x^2$ rơi vào một khoảng có dấu $f'$ xác định; cùng dấu với $(x+3)(x-2)$ thì kết luận ngay.
+LG:
+$g'(x)=2xf'(x^2)+2x^3+2x^2-12x=2x\big[f'(x^2)+(x+3)(x-2)\big]$.
+- $(-2;-1)$: $x<0$; $x^2\in(1;4)$ ⇒ $f'(x^2)<0$; $(x+3)(x-2)<0$ ⇒ ngoặc $<0$ ⇒ $g'>0$ ✓.
+- $(1;2)$: $x>0$, ngoặc $<0$ ⇒ $g'<0$ ✗.
+- $(-6;-5)$, $(-4;-3)$: $x^2>4$ ⇒ $f'>0$; $(x+3)(x-2)>0$ ⇒ ngoặc $>0$, $x<0$ ⇒ $g'<0$ ✗.
+!! $g$ đồng biến trên $(-2;-1)$.
+
+#Q 16
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)$ có $f(x-1)=x^3-3x^2+2$. Tìm tổng giá trị lớn nhất, giá trị nhỏ nhất của hàm số $f\left(\sin x+\sqrt3\cos x\right)$.
+OPT: $5$ || $3$ || $0$ || $1$
+ANS: C
+DH:
+Tìm $f$ bằng đổi biến $t=x-1$. Sau đó ép lõi $\sin x+\sqrt3\cos x=2\sin\left(x+\tfrac\pi3\right)\in[-2;2]$.
+LG:
+$x=t+1$: $f(t)=(t+1)^3-3(t+1)^2+2=t^3-3t$.
+$t\in[-2;2]$; $f'(t)=3t^2-3=0\iff t=\pm1$.
+$f(-2)=-2,\ f(-1)=2,\ f(1)=-2,\ f(2)=2$ ⇒ $\max=2,\ \min=-2$.
+!! Tổng bằng $0$.
+
+#Q 17
+TAGS: dbt, ts, gtln
+Q: Cho hàm số $y=f(x)$ có đạo hàm liên tục trên $\mathbb R$ và có đồ thị hàm số $y=f'(x)$ như hình vẽ bên. Có bao nhiêu giá trị nguyên dương của tham số $m$ để hàm số $y=f(x+1)+\dfrac{20}{m}\ln\left(\dfrac{2-x}{2+x}\right)$ nghịch biến trên khoảng $(-1;1)$?
+FIG:
+[[graph
+x: -2.4,2.6
+y: -0.9,4.6
+w: 4.0
+ry: 0.7
+fn: -(x+1)**2*(x-2)
+dom: -2.3,2.25
+dash: 1,4
+xt: -1;1;2
+yt: 2;4
+]]
+OPT: $3$ || $6$ || $4$ || $5$
+ANS: D
+DH:
+Từ đồ thị: $f'$ tiếp xúc trục hoành tại $-1$, cắt tại $2$, qua $(0;2)$ ⇒ $f'(x)=-(x+1)^2(x-2)$. Điều kiện $y'\le0$ được **cô lập tham số**: $\dfrac{80}{m}\ge h(x)$ với mọi $x\in(-1;1)$ ⇒ tìm $\max h$.
+LG:
+$y'=f'(x+1)+\dfrac{20}{m}\left(\dfrac{-1}{2-x}-\dfrac1{2+x}\right)=f'(x+1)-\dfrac{80}{m(4-x^2)}$.
+$f'(x+1)=(x+2)^2(1-x)$. Vậy $y'\le0\ \forall x\in(-1;1)\iff \dfrac{80}m\ge h(x)=(x+2)^3(1-x)(2-x)\ \forall x\in(-1;1)$.
+$\dfrac{h'}{h}=\dfrac3{x+2}-\dfrac1{1-x}-\dfrac1{2-x}$, bằng $0$ tại $x=0$; dương trên $(-1;0)$, âm trên $(0;1)$ ⇒ $\max h=h(0)=16$.
+$\dfrac{80}m\ge16\iff m\le5$.
+!! $m\in\{1;2;3;4;5\}$: **5** giá trị.
+
+#Q 18
+TAGS: dbt, dh
+Q: Cho hàm số $y=f(x)$ có bảng xét dấu đạo hàm như sau. Hàm số $y=3f(x+3)-x^3+12x$ nghịch biến trên khoảng nào sau đây?
+FIG:
+[[bbt
+x :: -\infty | -1 | 1 | 2 | 5 | +\infty
+f'(x) :: + | 0 | - | 0 | + | 0 | + | 0 | -
+]]
+OPT: $(-\infty;-1)$ || $(-1;0)$ || $(1;5)$ || $(2;+\infty)$
+ANS: D
+DH:
+$y'=3\big[f'(x+3)-(x^2-4)\big]$. Tìm khoảng mà $f'(x+3)$ **âm** và đồng thời $x^2-4$ **dương** – khi đó chắc chắn $y'<0$.
+LG:
+$y'=3f'(x+3)-3x^2+12=3\big[f'(x+3)-(x^2-4)\big]$.
+- $(2;+\infty)$: $x+3>5$ ⇒ $f'(x+3)<0$; $x^2-4>0$ ⇒ $y'<0$ ✓.
+- $(-1;0)$: $x+3\in(2;3)$ ⇒ $f'>0$; $x^2-4<0$ ⇒ $y'>0$ ✗.
+- $(1;5)$: trên $(1;2)$, $x+3\in(4;5)$ ⇒ $f'>0$, $x^2-4<0$ ⇒ $y'>0$ ✗.
+- $(-\infty;-1)$: tại $x=-1{,}5$: $x+3=1{,}5$ ⇒ $f'>0$, $x^2-4<0$ ⇒ $y'>0$ ✗.
+!! Hàm số nghịch biến trên $(2;+\infty)$.
+
+#Q 19
+TAGS: dbt, dh
+Q: Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=x^2(x-1)(x-4)\,u(x)$ với mọi $x\in\mathbb R$ và $u(x)>0$ với mọi $x\in\mathbb R$. Hàm số $g(x)=f(x^2)$ đồng biến trên khoảng nào trong các khoảng sau đây?
+OPT: $(1;2)$ || $(-1;1)$ || $(-2;-1)$ || $(-\infty;-2)$
+ANS: C
+DH:
+$g'=2x\,f'(x^2)=2x^5(x^2-1)(x^2-4)\,u(x^2)$; $u(x^2)>0$ nên chỉ cần xét dấu của $x^5(x^2-1)(x^2-4)$.
+LG:
+[[bbt
+x :: -\infty | -2 | -1 | 0 | 1 | 2 | +\infty
+g'(x) :: - | 0 | + | 0 | - | 0 | + | 0 | - | 0 | +
+]]
+(Thử: $x=-3$: $x^5<0$, $(x^2-1)(x^2-4)>0$ ⇒ $g'<0$; qua mỗi nghiệm đơn $g'$ đổi dấu.)
+!! $g$ đồng biến trên $(-2;-1)$.

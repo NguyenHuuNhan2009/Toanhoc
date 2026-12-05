@@ -1,0 +1,311 @@
+@title: Hàm hợp với trị tuyệt đối, bất phương trình và số nghiệm
+
+#Q 1
+TAGS: sdv, tri
+Q: Cho hàm số $y=f(x)$ là một hàm đa thức có bảng xét dấu $f'(x)$ như sau. Số điểm cực trị của hàm số $g(x)=f\big(x^2-|x|\big)$ là
+FIG:
+[[bbt
+x :: -\infty | -1 | 1 | +\infty
+f'(x) :: + | 0 | - | 0 | +
+]]
+OPT: $5$ || $3$ || $1$ || $7$
+ANS: A
+DH:
+$g$ chẵn ⇒ đếm cực trị trên $x>0$ rồi dùng $2a+1$. Trên $x>0$: $u=x^2-x$ là chữ V với đáy $-\tfrac14$ tại $x=\tfrac12$; các mức là $t=\pm1$.
+LG:
+Với $x>0$: $g'=(2x-1)\,f'(x^2-x)$.
+[[sdv
+x: 0 | 1/2 | +∞
+u: 0=0 | -0.25=−1/4 | +inf
+lv: -1=t = −1 ; 1=t = 1
+title: u = x² − x  (x > 0)
+]]
+- Đỉnh $x=\tfrac12$ ($f'(-\tfrac14)\ne0$): 1 cực trị.
+- Mức $t=-1<-\tfrac14$: không cắt; mức $t=1$: $x=\tfrac{1+\sqrt5}2$ ⇒ 1 cực trị.
+$a=2$ ⇒ số cực trị của $g$ là $2\cdot2+1=5$.
+> Tại $x=0$: với $x>0$ nhỏ, $2x-1<0$, $u\approx0$ nên $f'(u)<0$ ⇒ $g'>0$ ⇒ $x=0$ là cực tiểu ✓.
+
+#Q 2
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=x^3-3x+3$. Ký hiệu $T$ là tổng giá trị lớn nhất, giá trị nhỏ nhất của hàm số $f(2\sin x+1)$ trên miền $\left[0;\dfrac{5\pi}6\right]$. Khi đó $T$ thuộc khoảng
+OPT: $(20;24)$ || $(24;30)$ || $(14;20)$ || $(7;14)$
+ANS: A
+DH:
+Với $x\in\left[0;\tfrac{5\pi}6\right]$ thì $\sin x\in[0;1]$ (đạt $1$ tại $\tfrac\pi2$). Ép lõi $t\in[1;3]$, trên đó $f$ đồng biến.
+LG:
+$t=2\sin x+1\in[1;3]$; $f'(t)=3t^2-3\ge0$ ⇒ $f$ đồng biến.
+$\min=f(1)=1$; $\max=f(3)=21$ ⇒ $T=22$.
+!! $T=22\in(20;24)$.
+
+#Q 3
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=x^3-3x^2$. Tính giá trị biểu thức $4M+9m+1993$ với $M,m$ tương ứng là giá trị lớn nhất, giá trị nhỏ nhất của hàm số $f\left(2+\sqrt{3+2x-x^2}\right)$.
+OPT: $2021$ || $2020$ || $2019$ || $2018$
+ANS: A
+DH:
+$\sqrt{3+2x-x^2}=\sqrt{4-(x-1)^2}\in[0;2]$ ⇒ ép lõi $t\in[2;4]$, trên đó $f'(t)=3t(t-2)\ge0$.
+LG:
+$t\in[2;4]$, $f$ đồng biến ⇒ $m=f(2)=-4$, $M=f(4)=16$.
+!! $4M+9m+1993=64-36+1993=2021$.
+
+#Q 4
+TAGS: sdv
+Q: Cho hàm số $y=f(x)$. Giả sử hàm số $y=f'(x)$ có đồ thị như hình vẽ bên. Hàm số $g(x)=f(x^2-2x)$ có bao nhiêu điểm cực trị?
+FIG:
+[[graph
+x: -1.3,3.4
+y: -1.6,1.8
+w: 4.4
+fn: 0.5*x**3-1.5*x**2+1
+dash: 2,-1
+xt: 1;2
+yt: 1;-1
+]]
+OPT: $5$ || $4$ || $3$ || $7$
+ANS: D
+DH:
+Đồ thị $f'$: CĐ $(0;1)$, CT $(2;-1)$, cắt trục hoành tại $x=1$ – đây là bậc ba đối xứng qua điểm uốn $(1;0)$, xác định được $f'$ và **cả ba nghiệm**. Biến trong $u=x^2-2x\ge-1$: chỉ cần biết mỗi nghiệm của $f'$ có lớn hơn $-1$ hay không.
+LG:
+Bậc ba có CĐ $(0;1)$, CT $(2;-1)$: $f'(x)=\tfrac12x^3-\tfrac32x^2+1=\tfrac12(x-1)(x^2-2x-2)$, nghiệm $1-\sqrt3\approx-0{,}73$; $1$; $1+\sqrt3$.
+[[sdv
+x: -∞ | 1 | +∞
+u: +inf | -1=−1 | +inf
+lv: -0.73=t = 1 − √3 ; 1=t = 1 ; 2.73=t = 1 + √3
+title: u = x² − 2x
+]]
+Cả ba mức đều lớn hơn $-1$ ⇒ mỗi mức cho 2 cực trị; cộng đỉnh $x=1$.
+!! $g$ có $1+2\cdot3=$ **7** điểm cực trị.
+> Hiệu chỉnh: đề gốc cho đáp án 5 (bỏ sót nghiệm âm $1-\sqrt3$ của $f'$, vì $1-\sqrt3>-1$ nên mức này vẫn cắt chữ V). Các phương án gốc có hai phương án trùng "3"; phương án D đã sửa thành $7$.
+
+#Q 5
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=2x^3-6x+5$. Tổng giá trị lớn nhất và giá trị nhỏ nhất của hàm số $f(\cos^2x-\sin^2x+1)$ là
+OPT: $8$ || $10$ || $12$ || $6$
+ANS: B
+DH:
+$\cos^2x-\sin^2x=\cos2x$ ⇒ ép lõi $t=\cos2x+1\in[0;2]$, đoạn chứa điểm tới hạn $t=1$.
+LG:
+$f'(t)=6t^2-6=0\iff t=\pm1$; trên $[0;2]$ chỉ có $t=1$.
+$f(0)=5,\ f(1)=1,\ f(2)=9$ ⇒ $\max=9,\ \min=1$.
+!! Tổng $=10$.
+
+#Q 6
+TAGS: sdv, bt
+Q: Tìm số điểm cực trị của hàm số $f(4x^2-4x)$ biết hàm số $y=f(x)$ có bảng biến thiên như hình vẽ.
+FIG:
+[[bbt
+x :: -\infty | -1 | 0 | 1 | +\infty
+f(x) :: t:+\infty | b:-3 | t:2 | b:-1 | t:+\infty
+]]
+OPT: $9$ || $5$ || $7$ || $3$
+ANS: B
+DH:
+Cực trị của $f$: $t=-1,0,1$. Biến trong $u=(2x-1)^2-1\ge-1$ – đáy đúng bằng $-1$, nên mức $t=-1$ đi qua đỉnh.
+LG:
+$g'=(8x-4)\,f'(u)$, $u=4x^2-4x$.
+[[sdv
+x: -∞ | 1/2 | +∞
+u: +inf | -1=−1 | +inf
+lv: -1=t = −1 ; 0=t = 0 ; 1=t = 1
+title: u = 4x² − 4x
+]]
+- Đỉnh $x=\tfrac12$ (trùng mức $-1$, gộp bội $(2x-1)^3$ vẫn đổi dấu): 1 cực trị.
+- Mức $t=0$, $t=1$: mỗi mức 2 cực trị.
+!! Tổng **5** điểm cực trị.
+
+#Q 7
+TAGS: eploi, gtln
+Q: Cho hàm số $f(x)=x^3-3x+3$. Tìm tổng giá trị lớn nhất, giá trị nhỏ nhất của hàm số $f\left(\dfrac{x^2-x+1}{x^2+x+1}\right)$.
+OPT: $26$ || $22$ || $18$ || $15$
+ANS: B
+DH:
+Ép lõi $t=\dfrac{x^2-x+1}{x^2+x+1}$: miền giá trị tìm bằng điều kiện có nghiệm của phương trình bậc hai theo $x$ (hoặc khảo sát) ⇒ $t\in\left[\tfrac13;3\right]$.
+LG:
+$t(x^2+x+1)=x^2-x+1\iff(t-1)x^2+(t+1)x+(t-1)=0$ có nghiệm $\iff(t+1)^2-4(t-1)^2\ge0\iff\tfrac13\le t\le3$.
+$f'(t)=3t^2-3=0\iff t=1\in\left[\tfrac13;3\right]$.
+$f\left(\tfrac13\right)=\tfrac{55}{27}$, $f(1)=1$, $f(3)=21$ ⇒ $\max=21,\ \min=1$.
+!! Tổng $=22$.
+
+#Q 8
+TAGS: tri, ts
+Q: Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=(x+1)^2(x+3)(x^2+2mx+5)$ với mọi $x\in\mathbb R$. Có bao nhiêu giá trị nguyên âm của tham số $m$ để hàm số $g(x)=f(|x|)$ có đúng một điểm cực trị?
+OPT: $3$ || $5$ || $4$ || $2$
+ANS: D
+DH:
+$f(|x|)$ có $2a+1$ cực trị ($a$ = số cực trị dương của $f$). Đúng 1 cực trị ⇔ $f$ **không có** cực trị dương. Nghiệm $-3$, $-1$ đều âm; chỉ còn tam thức $h=x^2+2mx+5$ có thể sinh cực trị dương.
+LG:
+Với $m<0$: nếu $h$ có hai nghiệm phân biệt thì tổng $-2m>0$, tích $5>0$ ⇒ cả hai nghiệm **dương** ⇒ $a=2$ ✗.
+Do đó cần $\Delta'=m^2-5\le0\iff -\sqrt5\le m\le\sqrt5$; với $m$ nguyên âm: $m\in\{-2;-1\}$ ($\Delta'<0$, $h>0$).
+!! Có **2** giá trị.
+
+#Q 9
+TAGS: tg, ts
+Q: Cho hàm số $y=f(x)$. Hàm số $y=f'(x)$ có đồ thị như hình vẽ bên. Bất phương trình $f(x)<2x+m$ nghiệm đúng với mọi $x\in(0;2)$ khi và chỉ khi
+FIG:
+[[graph
+x: -1.6,2.6
+y: -1.2,3.6
+w: 4.2
+ry: 0.8
+fn: (x+1)*(x-1)*(x-2)
+hl: 2
+yt: 2
+xt: 2
+label: y = f'(x)
+lpos: 2.5,3.3
+]]
+OPT: $m>f(0)$ || $m>f(2)-4$ || $m\ge f(0)$ || $m\ge f(2)-4$
+ANS: C
+DH:
+Cô lập: $m>h(x)=f(x)-2x$ với mọi $x\in(0;2)$. Dấu $h'=f'(x)-2$ đọc bằng **tương giao** đồ thị $f'$ với đường ngang $y=2$.
+LG:
+$h'(x)=f'(x)-2$. Đường $y=2$ cắt đồ thị $f'$ tại $x=0$ và tại một điểm $x>2$; trên $(0;2)$ đồ thị $f'$ nằm **dưới** đường $y=2$ ⇒ $h'<0$ ⇒ $h$ nghịch biến trên $[0;2]$.
+⇒ $h(x)<h(0)=f(0)$ với mọi $x\in(0;2)$, và $h(x)\to f(0)$ khi $x\to0^+$.
+Bất phương trình đúng $\forall x\in(0;2)\iff m\ge\sup h=f(0)$ (với $m=f(0)$ vẫn đúng vì $h(x)<f(0)$ thực sự).
+!! $m\ge f(0)$.
+
+#Q 10
+TAGS: eploi, tg
+Q: Cho hàm số $f(x)=x^3-3x+3$. Tìm số nghiệm thực của phương trình $f\left(\sqrt{x^2-4x+3}\right)=\sqrt2$.
+OPT: $8$ || $4$ || $3$ || $6$
+ANS: B
+DH:
+Ép lõi $t=\sqrt{x^2-4x+3}\ge0$; trên $[0;+\infty)$: $f$ giảm từ $3$ xuống $1$ rồi tăng ⇒ đường $y=\sqrt2\in(1;3)$ cắt 2 lần. Mỗi $t>0$ cho 2 giá trị $x$.
+LG:
+$f'(t)=3t^2-3$; trên $t\ge0$: $f(0)=3\searrow f(1)=1\nearrow+\infty$ ⇒ $f(t)=\sqrt2$ có $t_1\in(0;1)$, $t_2>1$.
+Với $t>0$: $x^2-4x+3=t^2\iff x=2\pm\sqrt{1+t^2}$ – hai nghiệm phân biệt, đều thỏa TXĐ.
+!! Tổng $2\times2=$ **4** nghiệm.
+
+#Q 11
+TAGS: tri, dh
+Q: Cho $f(x)$ là hàm bậc bốn thỏa mãn $f(0)=0$. Hàm số $f'(x)$ có đồ thị như sau. Hàm số $g(x)=\big|f(x^3)-x^3-x\big|$ có bao nhiêu điểm cực trị?
+FIG:
+[[graph
+x: -2.4,3.4
+y: -5.6,1.6
+w: 4.0
+ry: 0.7
+fn: x**3-3*x-3
+dash: -1,-1;1,-5
+xt: -1;1;2
+yt: -1;-3;-5
+yt_side: right
+]]
+OPT: $3$ || $2$ || $1$ || $4$
+ANS: A
+DH:
+Đặt $h=f(x^3)-x^3-x$. Cực trị của $|h|$ = cực trị của $h$ + số nghiệm bội lẻ của $h=0$. Từ đồ thị: $f'(x)=x^3-3x-3$ (CĐ $(-1;-1)$, CT $(1;-5)$, qua $(0;-3)$), có duy nhất nghiệm $t_0\approx2{,}1$; và $f'(t)<1$ khi $t$ nhỏ.
+LG:
+$h'(x)=3x^2f'(x^3)-3x^2-1=3x^2\big[f'(x^3)-1\big]-1$.
+## Cực trị của $h$
+$f'(t)-1=t^3-3t-4$ có đúng một nghiệm $t_1\approx2{,}2$; $f'(t)<1$ khi $t<t_1$.
+- Khi $x^3<t_1$: $3x^2[f'(x^3)-1]\le0$ ⇒ $h'<0$.
+- Khi $x^3>t_1$: $3x^2[f'(x^3)-1]$ dương và tăng từ $0$ đến $+\infty$ ⇒ $h'=0$ đúng 1 lần.
+⇒ $h$ có đúng **1** cực trị (cực tiểu tại $x_0>\sqrt[3]{t_1}$).
+## Nghiệm của $h=0$
+$h(0)=f(0)=0$, $h'(0)=-1\ne0$ ⇒ $x=0$ là nghiệm đơn. $h$ giảm trên $(-\infty;x_0)$ nên $h(x_0)<h(0)=0$; $h\to+\infty$ khi $x\to\pm\infty$ ⇒ thêm đúng 1 nghiệm đơn trên $(x_0;+\infty)$.
+!! Số cực trị của $g=|h|$: $1+2=$ **3**.
+
+#Q 12
+TAGS: eploi, ts
+Q: Cho hàm số $f(x)=x^3-3x^2+2$. Tồn tại bao nhiêu số nguyên dương $m$ để bất phương trình $f(\sin2x+1)\ge m$ có nghiệm?
+OPT: $2$ || $1$ || $3$ || $4$
+ANS: A
+DH:
+"Có nghiệm" ⇒ chỉ cần $\max f\ge m$ trên miền ép lõi $t\in[0;2]$.
+LG:
+$t=\sin2x+1\in[0;2]$; $f'(t)=3t(t-2)\le0$ ⇒ $f$ nghịch biến trên $[0;2]$, $\max=f(0)=2$.
+Bất phương trình có nghiệm $\iff m\le2$.
+!! $m\in\{1;2\}$: **2** giá trị.
+
+#Q 13
+TAGS: tg, ts
+Q: Cho hàm số $y=f(x)$, hàm số $y=f'(x)$ có bảng biến thiên như hình vẽ bên. Bất phương trình $f(x)<e^x+m$ nghiệm đúng $\forall x\in(-1;1)$ khi và chỉ khi
+FIG:
+[[bbt
+x :: -\infty | -3 | 1 | +\infty
+f'(x) :: t:+\infty | b:-3 | t:0 | b:-\infty
+]]
+OPT: $m\ge f(1)-e$ || $m>f(-1)-\dfrac1e$ || $m>f(1)-e$ || $m\ge f(-1)-\dfrac1e$
+ANS: D
+DH:
+Cô lập $m>h(x)=f(x)-e^x$. Từ bảng: trên $(-3;+\infty)$ thì $f'(x)\le0$ (chỉ bằng $0$ tại $x=1$) ⇒ $h'=f'-e^x<0$ ⇒ $h$ nghịch biến.
+LG:
+Trên $(-1;1)$: $f'(x)\le0<e^x$ ⇒ $h'(x)<0$ ⇒ $h$ nghịch biến trên $[-1;1]$.
+⇒ $h(x)<h(-1)=f(-1)-\dfrac1e$ với mọi $x\in(-1;1)$.
+Bất phương trình đúng $\forall x\in(-1;1)\iff m\ge f(-1)-\dfrac1e$.
+!! Chọn $m\ge f(-1)-\dfrac1e$.
+
+#Q 14
+TAGS: eploi, ts
+Q: Cho hàm số $f(x)=x^3-3x^2+2$. Tồn tại bao nhiêu giá trị nguyên $m<10$ để bất phương trình sau nghiệm đúng với mọi giá trị $x$: $f\left(\dfrac{x^4+1}{x^4+2x^2+1}\right)\le m$.
+OPT: $4$ || $5$ || $6$ || $8$
+ANS: D
+DH:
+Ép lõi: đặt $s=x^2\ge0$, $t=\dfrac{s^2+1}{(s+1)^2}$. Dùng $s^2+1\ge\tfrac{(s+1)^2}2$ ⇒ $t\in\left[\tfrac12;1\right]$. "Đúng với mọi $x$" ⇔ $\max f\le m$.
+LG:
+$t=\dfrac{s^2+1}{(s+1)^2}\le1$ (vì $2s\ge0$) và $t\ge\dfrac12$ (vì $(s-1)^2\ge0$); $t=\tfrac12$ tại $s=1$, $t=1$ tại $s=0$ ⇒ $t\in\left[\tfrac12;1\right]$.
+$f$ nghịch biến trên $[0;2]$ ⇒ $\max=f\left(\tfrac12\right)=\tfrac18-\tfrac34+2=\tfrac{11}8$.
+Cần $m\ge\tfrac{11}8$, $m<10$ nguyên ⇒ $m\in\{2;\dots;9\}$.
+!! Có **8** giá trị.
+
+#Q 15
+TAGS: tri, bt
+Q: Hàm số $y=f(x)$ là hàm số bậc bốn thỏa mãn $f(0)=0$. Hàm số $y=f'(x)$ có bảng biến thiên như sau. Hàm số $g(x)=\big|f(x^2)-x^2\big|$ có bao nhiêu điểm cực trị?
+FIG:
+[[bbt
+x :: -\infty | m | 0 | +\infty
+f'(x) :: b:-\infty | t:-1 | b: | t:+\infty
+]]
+OPT: $1$ || $3$ || $5$ || $7$
+ANS: C
+DH:
+$h(x)=f(x^2)-x^2$ chẵn, $h'=2x\big[f'(x^2)-1\big]$. Từ bảng: $f'(t)\le-1<1$ khi $t\le0$; trên $(0;+\infty)$ $f'$ tăng tới $+\infty$ ⇒ $f'(t)=1$ có đúng một nghiệm $t_0>0$. Sau đó đếm nghiệm của $h=0$.
+LG:
+## Cực trị của $h$
+$h'=0\iff x=0$ hoặc $x^2=t_0\iff x=\pm\sqrt{t_0}$ ⇒ $h$ có 3 cực trị: CĐ tại $0$ ($h(0)=f(0)=0$), CT tại $\pm\sqrt{t_0}$ (với $h(\pm\sqrt{t_0})<0$).
+## Nghiệm của $h=0$
+$x=0$ là nghiệm kép (CĐ có giá trị $0$, không đổi dấu). $h$ giảm từ $0$ đến giá trị âm rồi tăng ra $+\infty$ ⇒ mỗi phía có 1 nghiệm đơn $\pm x_1$.
+!! Số cực trị của $|h|$: $3+2=$ **5**.
+
+#Q 16
+TAGS: sdv, tg
+Q: Cho hàm số $y=f(x)$ có bảng biến thiên như hình vẽ bên. Tìm số nghiệm của phương trình $f(x^3-3x)=\sqrt3$.
+FIG:
+[[bbt
+x :: -\infty | -2 | 0 | 2 | +\infty
+y' :: + | 0 | - | 0 | + | 0 | -
+y :: b:-\infty | t:3 | b:-1 | t:3 | b:-\infty
+]]
+OPT: $8$ || $4$ || $3$ || $6$
+ANS: A
+DH:
+Lớp ngoài: $f(t)=\sqrt3\in(-1;3)$ có 4 nghiệm, cần so sánh từng nghiệm với $\pm2$ (giá trị cực trị của $u=x^3-3x$). Lớp trong: sơ đồ chữ N.
+LG:
+$f(t)=\sqrt3$: $t_1<-2<t_2<0<t_3<2<t_4$.
+[[sdv
+x: -∞ | −1 | 1 | +∞
+u: -inf | 2=2 | -2=−2 | +inf
+lv: -2.7=t₁ ; -1=t₂ ; 1=t₃ ; 2.7=t₄
+title: u = x³ − 3x
+]]
+- $|t|>2$ ($t_1,t_4$): mỗi mức 1 nghiệm.
+- $|t|<2$ ($t_2,t_3$): mỗi mức 3 nghiệm.
+!! Tổng $1+3+3+1=$ **8** nghiệm.
+
+#Q 17
+TAGS: eploi, ts
+Q: Hàm số $y=f(x)$ có bảng biến thiên như hình vẽ bên. Có bao nhiêu số nguyên $m$ để phương trình $f(\sin x)=m-1$ có nghiệm thực?
+FIG:
+[[bbt
+x :: -\infty | -1 | 1 | +\infty
+y' :: + | 0 | - | 0 | +
+y :: b:-\infty | t:3 | b:-1 | t:+\infty
+]]
+OPT: $2$ || $3$ || $4$ || $5$
+ANS: D
+DH:
+Ép lõi $t=\sin x\in[-1;1]$; trên đoạn này $f$ nghịch biến từ $3$ xuống $-1$ ⇒ tập giá trị $[-1;3]$.
+LG:
+Phương trình có nghiệm $\iff m-1\in[-1;3]\iff m\in[0;4]$.
+!! $m\in\{0;1;2;3;4\}$: **5** giá trị.

@@ -248,19 +248,19 @@ def parse_bbt(body):
         if kind == "x":
             for i, c in enumerate(cells):
                 left = i * colw
-                out.append(f'<span class="node" style="left:{left:.3f}%">${c}$</span>')
+                out.append(f'<span class="node" style="left:{left:.3f}%">${esc(c)}$</span>')
         elif kind == "s":
             if len(cells) == 2 * n - 3:  # without endpoints
                 cells = [""] + cells + [""]
             for i, c in enumerate(cells):
                 pos = i / 2 * colw
                 if i % 2 == 1:  # sign between nodes
-                    out.append(f'<span class="node sign" style="left:{pos:.3f}%">${c}$</span>' if c else "")
+                    out.append(f'<span class="node sign" style="left:{pos:.3f}%">${esc(c)}$</span>' if c else "")
                 else:
                     if c == "||":
                         out.append(f'<span class="dbar" style="left:{pos:.3f}%"></span>')
                     elif c:
-                        out.append(f'<span class="node" style="left:{pos:.3f}%">${c}$</span>')
+                        out.append(f'<span class="node" style="left:{pos:.3f}%">${esc(c)}$</span>')
         else:
             pts = []
             for i, c in enumerate(cells):
@@ -273,7 +273,7 @@ def parse_bbt(body):
                 left = i * colw
                 topv = {"t": 17, "m": 50, "b": 83}[p]
                 if val.strip():
-                    out.append(f'<span class="node val" style="left:{left:.3f}%;top:{topv}%">${val}$</span>')
+                    out.append(f'<span class="node val" style="left:{left:.3f}%;top:{topv}%">${esc(val)}$</span>')
                 pts.append((left, topv))
             # arrows as svg overlay
             svg = ['<svg class="arrows" viewBox="0 0 100 100" preserveAspectRatio="none">']
@@ -413,11 +413,12 @@ def render_blocks(text):
 # ---------------------------------------------------------------- text → html
 
 def inline(s):
+    s = s.replace("=>", "⇒")
+    s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     s = s.replace("**", "\x00")
     parts = s.split("\x00")
     s = "".join(p if i % 2 == 0 else f"<b>{p}</b>" for i, p in enumerate(parts))
     s = re.sub(r"__(.+?)__", r'<span class="hl">\1</span>', s)
-    s = re.sub(r"=>", "⇒", s)
     return s
 
 
@@ -444,7 +445,7 @@ def paragraphs(text):
             continue
         if st.startswith("<"):
             flush()
-            out.append(inline(st) if st.startswith("<h2") else st)
+            out.append(st)
             continue
         if st.startswith("- "):
             if buf:
