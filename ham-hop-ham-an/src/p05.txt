@@ -1,0 +1,350 @@
+@title: Bất phương trình, số nghiệm và cực trị hàm hợp nâng cao
+
+#Q 1
+TAGS: eploi, ts
+Q: Cho hàm số $f(x)=x^3-3x^2+1$. Tồn tại bao nhiêu số nguyên $m<2021$ để bất phương trình sau nghiệm đúng với mọi số tự nhiên $x,y$ (với $x+y\ne5$): $f\left(\dfrac{y}{5-x-y}\right)\le m$.
+OPT: $2004$ || $1994$ || $2007$ || $1996$
+ANS: A
+DH:
+Ép lõi trên tập **rời rạc**: $t=\dfrac{y}{5-x-y}$ với $x,y\in\mathbb N$. Đặt $d=5-x-y$ (số nguyên khác $0$) để chặn $t$. "Đúng với mọi $x,y$" ⇔ $m\ge\max f(t)$ trên tập giá trị đó.
+LG:
+## Ép miền của $t$
+- $d\ge1$: $y\le x+y=5-d$ ⇒ $0\le t=\dfrac yd\le\dfrac{5-d}d\le4$; $t=4$ khi $d=1,\ x=0,\ y=4$.
+- $d\le-1$: $t=-\dfrac{y}{|d|}\le0$ và $t\ge-\dfrac{5+|d|}{|d|}\ge-6$.
+Vậy mọi giá trị của $t$ nằm trong $[-6;4]$ và $t=4$ đạt được.
+## Giải trên lõi
+$f'(t)=3t(t-2)$: trên $[-6;4]$, $f$ đạt cực đại $f(0)=1$ và $f(4)=17>1$ ⇒ $\max f=f(4)=17$.
+Bất phương trình đúng với mọi $x,y\iff m\ge17$.
+!! $m\in\{17;18;\dots;2020\}$: **2004** giá trị.
+
+#Q 2
+TAGS: sdv, tg, tri
+Q: Cho hàm số $y=f(x)$ có đồ thị như hình vẽ bên. Có bao nhiêu giá trị nguyên $m$ để phương trình $2f\big(x^2-|x|\big)=m$ có đúng 4 nghiệm phân biệt?
+FIG:
+[[graph
+x: -2.3,2.3
+y: -1.7,3.6
+w: 4.0
+ry: 0.8
+fn: x**3-3*x+1
+dash: -1,3;1,-1
+xt: -1;1
+yt: 3;1;-1
+]]
+OPT: $4$ || $2$ || $3$ || $5$
+ANS: C
+DH:
+Đồ thị: CĐ $(-1;3)$, CT $(1;-1)$, qua $(0;1)$ ⇒ $f(x)=x^3-3x+1$. Lập "bảng trọng số" của biến trong $u=x^2-|x|\ge-\tfrac14$: mỗi giá trị $t$ cho bao nhiêu nghiệm $x$; rồi giải lớp ngoài $f(t)=\tfrac m2$ trên $\left[-\tfrac14;+\infty\right)$.
+LG:
+## Trọng số của $u=x^2-|x|$ (hàm chẵn, đáy $-\tfrac14$ tại $x=\pm\tfrac12$)
+- $t>0$: 2 nghiệm $x$; $\ t=0$: 3 nghiệm ($x=0,\pm1$); $\ t\in\left(-\tfrac14;0\right)$: 4 nghiệm; $\ t=-\tfrac14$: 2 nghiệm.
+## Lớp ngoài $f(t)=k$, $k=\tfrac m2$, $t\ge-\tfrac14$
+Trên $\left[-\tfrac14;+\infty\right)$: $f$ giảm từ $f\left(-\tfrac14\right)=\tfrac{111}{64}\approx1{,}73$ xuống $f(1)=-1$ rồi tăng.
+- $k\in(-1;1)$: $t_1\in(0;1)$, $t_2>1$ ⇒ $2+2=4$ nghiệm ✓.
+- $k=1$: $t=0$ (3 nghiệm) và $t>1$ (2) ⇒ 5. $\ k\in\left(1;\tfrac{111}{64}\right)$: $4+2=6$. $\ k=-1$: 2. $\ k>\tfrac{111}{64}$: 2.
+Đúng 4 nghiệm $\iff -1<\tfrac m2<1\iff -2<m<2$.
+!! $m\in\{-1;0;1\}$: **3** giá trị.
+> Hiệu chỉnh: đề gốc hỏi "số nghiệm là số chẵn" – khi đó mọi $m\ge4$ đều cho 2 nghiệm nên có vô số giá trị $m$. Đề đã sửa thành "đúng 4 nghiệm phân biệt".
+
+#Q 3
+TAGS: eploi, ts
+Q: Cho hàm số $f(x)=x^3-3x^2+3$. Với $a,b,c$ là độ dài ba cạnh của tam giác có chu vi bằng $2$, tồn tại bao nhiêu số nguyên $m$ để phương trình $f\left(a^2+b^2+c^2+2abc\right)=\dfrac{m}{1000}$ có nghiệm?
+OPT: $20$ || $25$ || $18$ || $16$
+ANS: D
+DH:
+Ép lõi bằng **bất đẳng thức tam giác**: $a+b+c=2$ ⇒ $a,b,c<1$. Đặt $P=(1-a)(1-b)(1-c)$, biến đổi $a^2+b^2+c^2+2abc$ theo $P$ để tìm chính xác miền giá trị.
+LG:
+## Ép miền
+$(1-a)(1-b)(1-c)=1-2+(ab+bc+ca)-abc$ ⇒ $ab+bc+ca-abc=1+P$.
+$t=a^2+b^2+c^2+2abc=4-2(ab+bc+ca)+2abc=2-2P$.
+Ba số dương $1-a,1-b,1-c$ có tổng $1$ ⇒ $0<P\le\tfrac1{27}$ (Cô-si, dấu bằng khi tam giác đều) ⇒ $t\in\left[\tfrac{52}{27};2\right)$.
+## Giải trên lõi
+$f'(t)=3t(t-2)<0$ trên $\left[\tfrac{52}{27};2\right)$ ⇒ $f$ nghịch biến: $f(t)\in\left(f(2);f\left(\tfrac{52}{27}\right)\right]=\left(-1;-\tfrac{19367}{19683}\right]\approx(-1;-0{,}98395]$.
+$\dfrac m{1000}\in(-1;-0{,}98395]\iff -1000<m\le-983{,}95$.
+!! $m\in\{-999;\dots;-984\}$: **16** giá trị.
+> Hiệu chỉnh: các phương án gốc ($20;25;18;12$) không chứa đáp số đúng; phương án D đã sửa thành $16$.
+
+#Q 4
+TAGS: tri, sdv
+Q: Cho $f(x)$ là hàm bậc bốn thỏa mãn $f(0)=0$. Hàm số $f'(x)$ có đồ thị như hình vẽ. Hàm số $g(x)=\big|2f(x^2+x)-x^4-2x^3+x^2+2x\big|$ có bao nhiêu điểm cực trị?
+FIG:
+[[graph
+x: -2.4,2.5
+y: -3.4,1.6
+w: 4.4
+fn: 0.5*x**3-x-1
+dash: -2,-3;2,1
+xt: -2;-1;1;2
+yt: 1;-1;-2;-3
+yt_side: right
+]]
+OPT: $4$ || $5$ || $6$ || $7$
+ANS: D
+DH:
+Nhận ra phần đa thức là $(x^2+x)^2-2(x^2+x)$ ⇒ **ép lõi** toàn bộ biểu thức về một biến $u=x^2+x$: $h=H(u)$ với $H(t)=2f(t)-t^2+2t$. Đồ thị qua $(-2;-3),(0;-1),(2;1)$, đối xứng tâm $(0;-1)$ ⇒ $f'(t)=\tfrac12t^3-t-1$.
+LG:
+## Hàm lõi $H$
+$H'(t)=2f'(t)-2t+2=t^3-4t=t(t-2)(t+2)$, $H(0)=2f(0)=0$ ⇒ $H(t)=\dfrac{t^4}4-2t^2=\dfrac{t^2(t^2-8)}4$.
+## Cực trị của $h(x)=H(u)$, $u=x^2+x\ge-\tfrac14$
+[[sdv
+x: -∞ | −1/2 | +∞
+u: +inf | -0.25=−1/4 | +inf
+lv: -2=t = −2 ; 0=t = 0 ; 2=t = 2
+title: u = x² + x
+]]
+Đỉnh: 1; mức $0$ và $2$: mỗi mức 2; mức $-2$: không cắt ⇒ $h$ có **5** cực trị.
+## Nghiệm bội lẻ của $h=0$
+$H(u)=0\iff u=0$ (nghiệm kép của $H$ ⇒ $h$ không đổi dấu) hoặc $u=2\sqrt2$ (2 nghiệm đơn) hoặc $u=-2\sqrt2$ (vô nghiệm).
+!! Số cực trị của $g=|h|$: $5+2=$ **7**.
+
+#Q 5
+TAGS: eploi, gtln, ts
+Q: Cho hàm số $f(x)=x^3-3x^2+1$. Có tất cả bao nhiêu giá trị nguyên của tham số $m$ để hàm số sau có giá trị nhỏ nhất không vượt quá $5$: $y=\left|f\left(\sin x+\sqrt3\cos x\right)+m\right|$.
+OPT: $31$ || $32$ || $30$ || $29$
+ANS: A
+DH:
+Ép lõi $t\in[-2;2]$ ⇒ tập giá trị của $f(t)+m$ là một đoạn $[m-19;m+1]$. GTNN của $|\cdot|$ trên một đoạn: bằng $0$ nếu đoạn chứa $0$, ngược lại bằng khoảng cách từ $0$ đến đầu mút gần nhất.
+LG:
+$f'(t)=3t(t-2)$; $f(-2)=-19$, $f(0)=1$, $f(2)=-3$ ⇒ $f([-2;2])=[-19;1]$ ⇒ $f+m\in[m-19;m+1]$.
+- $m-19\le0\le m+1\iff -1\le m\le19$: $\min=0\le5$ ✓.
+- $m+1<0$: $\min=-(m+1)\le5\iff m\ge-6$ ⇒ $-6\le m\le-2$.
+- $m-19>0$: $\min=m-19\le5\iff m\le24$ ⇒ $20\le m\le24$.
+!! $m\in[-6;24]$: **31** giá trị nguyên.
+
+#Q 6
+TAGS: sdv, tg, ts
+Q: Cho hàm số $y=f(x)$ có bảng biến thiên như hình vẽ bên. Tồn tại bao nhiêu số nguyên $m$ để phương trình $6f(x^2-4x)=m$ có ít nhất 3 nghiệm phân biệt dương?
+FIG:
+[[bbt
+x :: -\infty | -4 | -2 | 0 | +\infty
+y' :: - | 0 | + | 0 | - | 0 | +
+y :: t:+\infty | b:-2 | t:2 | b:-3 | t:+\infty
+]]
+OPT: $25$ || $29$ || $30$ || $24$
+ANS: C
+DH:
+Chỉ xét $x>0$: $u=x^2-4x$ đi từ $0$ xuống $-4$ (tại $x=2$) rồi lên $+\infty$. Lập trọng số (số nghiệm dương ứng với mỗi $t$), rồi duyệt các giá trị $k=\tfrac m6$ trên bảng biến thiên của $f$ thu hẹp về $[-4;+\infty)$.
+LG:
+## Trọng số ($x>0$)
+$t\in(-4;0)$: 2 nghiệm dương; $t=-4$: 1; $t\ge0$: 1 (với $t=0$ chỉ có $x=4$).
+## Duyệt $k$ trên $[-4;+\infty)$: $f$: $-2\nearrow2\searrow-3\nearrow+\infty$
+- $k>2$: 1 nghiệm. $\ k=2$: $t=-2$ (2) $+$ $t>0$ (1) $=3$ ✓.
+- $-2<k<2$: $t\in(-4;-2)$ (2) $+$ $t\in(-2;0)$ (2) $+$ $t>0$ (1) $=5$ ✓.
+- $k=-2$: $t=-4$ (1) $+$ $t\in(-2;0)$ (2) $+$ $t>0$ (1) $=4$ ✓.
+- $-3<k<-2$: $t\in(-2;0)$ (2) $+$ $t>0$ (1) $=3$ ✓.
+- $k=-3$: chỉ $t=0$ ⇒ 1. $\ k<-3$: 0.
+Điều kiện: $-3<\tfrac m6\le2\iff-18<m\le12$.
+!! $m\in\{-17;\dots;12\}$: **30** giá trị.
+
+#Q 7
+TAGS: dbt, ts, gtln
+Q: Cho hàm số $f(x)$ và đồ thị hàm số $y=f'(x)$ liên tục trên $\mathbb R$ như hình bên. Có bao nhiêu giá trị nguyên của tham số $m\in(-10;10)$ để hàm số $y=f(2x-1)-2\ln(1+x^2)-2mx$ đồng biến trên khoảng $(-1;2)$?
+FIG:
+[[graph
+x: -5.6,5.5
+y: -2.6,7.8
+w: 5.0
+ry: 0.45
+pts: -5,0;-2,7;-0.25,0;1,-2;2.4,0;3,2;3.6,0;5,-2.4
+dash: -2,7;1,-2;3,2
+xt: -5;-2;1;5
+yt: 7;2;-2
+]]
+OPT: $7$ || $6$ || $8$ || $5$
+ANS: A
+DH:
+Cô lập $m\le f'(2x-1)-\dfrac{2x}{1+x^2}$ với mọi $x\in(-1;2)$. Hai số hạng cùng đạt GTNN **tại cùng một điểm** $x=1$: $f'(1)=-2$ là GTNN của $f'$ trên $(-3;3)$, còn $-\dfrac{2x}{1+x^2}\ge-1$ (dấu bằng tại $x=1$).
+LG:
+$y'=2f'(2x-1)-\dfrac{4x}{1+x^2}-2m\ge0\ \forall x\in(-1;2)\iff m\le k(x)=f'(2x-1)-\dfrac{2x}{1+x^2}$.
+- $t=2x-1\in(-3;3)$: từ đồ thị $f'(t)\ge-2$, dấu bằng tại $t=1$ ($x=1$).
+- $\dfrac{2x}{1+x^2}\le1$ (Cô-si), dấu bằng tại $x=1$ ⇒ $-\dfrac{2x}{1+x^2}\ge-1$.
+⇒ $\min k=k(1)=-2-1=-3$ ⇒ điều kiện $m\le-3$.
+!! $m\in\{-9;\dots;-3\}$: **7** giá trị.
+
+#Q 8
+TAGS: eploi, ts
+Q: Cho hàm số $f(x)=x^3-3x^2+3$. Tồn tại bao nhiêu số nguyên $m$ lớn hơn $-20$ để bất phương trình sau luôn nghiệm đúng $\forall x\ne1$: $4f\left(\dfrac{3x^2-8x+6}{x^2-2x+1}\right)\ge m$.
+OPT: $15$ || $16$ || $17$ || $20$
+ANS: B
+DH:
+Viết tử theo $(x-1)$: $3x^2-8x+6=3(x-1)^2-2(x-1)+1$ ⇒ ép lõi qua $s=\dfrac1{x-1}$: $t=s^2-2s+3=(s-1)^2+2\ge2$.
+LG:
+$t=3-\dfrac{2}{x-1}+\dfrac1{(x-1)^2}=(s-1)^2+2$ với $s=\dfrac1{x-1}\ne0$; $t=2$ khi $s=1$ ($x=2$) ⇒ $t\in[2;+\infty)$.
+$f'(t)=3t(t-2)\ge0$ trên $[2;+\infty)$ ⇒ $\min f=f(2)=-1$.
+$4f(t)\ge m\ \forall t\ge2\iff m\le-4$.
+!! $m\in\{-19;\dots;-4\}$: **16** giá trị.
+
+#Q 9
+TAGS: tri, dh
+Q: Cho hàm số $y=f(x)$ thỏa mãn $f(0)=0$. Hàm số $y=f'(x)$ là hàm bậc bốn và có đồ thị như hình vẽ bên. Tìm số cực trị hàm số $y=\big|f(x^3)+x\big|$.
+FIG:
+[[graph
+x: -4.6,1.3
+y: -1.6,3.4
+w: 4.6
+pts: -4.3,-1.8;-4,0;-3,2.6;-1.7,1.1;-0.35,2.1;0.5,0;0.8,-1.8
+xt: -4=a;0.5=b
+]]
+OPT: $1$ || $2$ || $3$ || $5$
+ANS: D
+DH:
+Đặt $h=f(x^3)+x$, $h'=3x^2f'(x^3)+1$. Từ đồ thị: $f'>0$ trên $(a;b)$ ($a<0<b$), $f'<0$ ngoài đoạn; $f'$ tăng trên $(-\infty;a)$ và giảm trên $(b;+\infty)$. Phân tích $h'$ trên từng miền, rồi đếm nghiệm của $h$.
+LG:
+## Cực trị của $h$
+- Khi $x^3\in[a;b]$: $h'\ge1>0$.
+- Khi $x>\sqrt[3]b$: $3x^2>0$ tăng, $f'(x^3)<0$ giảm ⇒ $3x^2f'(x^3)$ giảm từ $0$ về $-\infty$ ⇒ $h'$ giảm từ $1$ xuống $-\infty$: đúng 1 nghiệm $x_2$.
+- Khi $x<\sqrt[3]a$: tương tự $h'$ đi từ $-\infty$ lên $1$ (đơn điệu): đúng 1 nghiệm $x_1$.
+⇒ $h$ giảm trên $(-\infty;x_1)$, tăng trên $(x_1;x_2)$, giảm trên $(x_2;+\infty)$: **2** cực trị.
+## Nghiệm của $h=0$
+$h(0)=0$, $h'(0)=1$ ⇒ nghiệm đơn $x=0\in(x_1;x_2)$, kéo theo $h(x_1)<0<h(x_2)$.
+$f$ bậc năm, hệ số cao nhất âm ⇒ $h\to+\infty$ khi $x\to-\infty$, $h\to-\infty$ khi $x\to+\infty$ ⇒ thêm 1 nghiệm trên $(-\infty;x_1)$ và 1 nghiệm trên $(x_2;+\infty)$ ⇒ **3** nghiệm đơn.
+!! Số cực trị của $|h|$: $2+3=$ **5**.
+> Hiệu chỉnh: các phương án gốc là $1;2;3;4$, không có đáp số đúng $5$ (kiểm chứng bằng một hàm bậc bốn cụ thể có dạng đồ thị như hình); phương án D đã sửa thành $5$.
+
+#Q 10
+TAGS: sdv, ts
+Q: Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=x^3(x-1)$. Tìm giá trị nhỏ nhất của tham số $m$ để hàm số $g(x)=f(x^2-3x+m)$ có đúng một điểm cực trị.
+OPT: $3$ || $1{,}5$ || $3{,}25$ || $7{,}25$
+ANS: C
+DH:
+Mức bội lẻ: $t=0$ ($x^3$) và $t=1$. Chữ V $u=x^2-3x+m$ có đáy $m-\tfrac94$ tại $x=\tfrac32$. Chỉ có đỉnh là cực trị ⇔ **không mức nào nằm trên đáy** (mức trùng đáy vẫn được).
+LG:
+[[sdv
+x: -∞ | 3/2 | +∞
+u: +inf | 1.4=m − 9/4 | +inf
+lv: 0=t = 0 ; 1=t = 1
+title: u = x² − 3x + m
+]]
+Đúng 1 cực trị $\iff m-\tfrac94\ge1\iff m\ge\tfrac{13}4$. (Khi $m-\tfrac94=1$: $u-1=\left(x-\tfrac32\right)^2$, $g'=(2x-3)u^3\left(x-\tfrac32\right)^2$ chỉ đổi dấu tại $x=\tfrac32$ ✓; còn khi $m=\tfrac94$ thì mức $t=1$ nằm trên đáy ⇒ 3 cực trị.)
+!! Giá trị nhỏ nhất $m=\tfrac{13}4=3{,}25$.
+> Hiệu chỉnh: đề gốc hỏi "tổng tất cả các giá trị $m$" nhưng tập các $m$ thỏa mãn là $\left[\tfrac{13}4;+\infty\right)$ (vô hạn); đáp án gốc $5{,}5=\tfrac94+\tfrac{13}4$ sai vì $m=\tfrac94$ cho 3 cực trị. Đề đã sửa thành "giá trị nhỏ nhất của $m$".
+
+#Q 11
+TAGS: dbt, tg
+Q: Cho hàm số $y=f(x)$ có đồ thị hàm số $y=f'(x)$ được cho như hình bên. Hàm số $y=-2f(2-x)+x^2$ nghịch biến trên khoảng
+FIG:
+[[graph
+x: -1.4,5.6
+y: -2.6,3.6
+w: 4.8
+pts: -1,-2.2;0,1;2,-2;4,3;5,1
+dash: 2,-2;4,3;5,1
+xt: -1;2;3;4;5
+yt: 3;1
+]]
+OPT: $(-1;0)$ || $(0;2)$ || $(-2;-1)$ || $(-3;-2)$
+ANS: A
+DH:
+$y'=2f'(2-x)+2x$. Đặt $t=2-x$ ⇒ $y'<0\iff f'(t)<t-2$: so sánh đồ thị $f'$ với **đường thẳng** $y=t-2$ (đi qua $(2;0),(3;1),(4;2),(5;3)$).
+LG:
+$y'<0\iff f'(2-x)<-x\iff f'(t)<t-2$ với $t=2-x$.
+- $(-1;0)\leftrightarrow t\in(2;3)$: $f'(t)$ đi từ $-2$ lên khoảng $0{,}5$, luôn dưới đường thẳng (đi từ $0$ lên $1$) ✓.
+- $(0;2)\leftrightarrow t\in(0;2)$: tại $t=0$: $f'=1>-2$ ✗.
+- $(-2;-1)\leftrightarrow t\in(3;4)$: tại $t=4$: $f'=3>2$ ✗.
+- $(-3;-2)\leftrightarrow t\in(4;5)$: tại $t=4$: $f'=3>2$ ✗.
+!! Hàm số nghịch biến trên $(-1;0)$.
+
+#Q 12
+TAGS: tg, eploi
+Q: Cho hàm số $f(x)=-x^3+3x$. Tìm số nghiệm của phương trình $f\big(f(x)\big)=-2$.
+OPT: $7$ || $9$ || $3$ || $5$
+ANS: D
+DH:
+Lớp ngoài: $f(t)=-2$ phân tích được thành $(t+1)^2(t-2)=0$. Lớp trong: tương giao $f(x)=-1$ và $f(x)=2$ (chú ý $2$ là giá trị cực đại).
+LG:
+$f(t)=-2\iff t^3-3t-2=0\iff(t+1)^2(t-2)=0\iff t=-1$ hoặc $t=2$.
+$f$ có CĐ $f(1)=2$, CT $f(-1)=-2$.
+- $f(x)=2$: $x=1$ (tiếp xúc) và $x=-2$ ⇒ 2 nghiệm.
+- $f(x)=-1\in(-2;2)$ ⇒ 3 nghiệm.
+!! Tổng **5** nghiệm.
+
+#Q 13
+TAGS: eploi, tg
+Q: Cho hàm số $y=f(x)$ có đồ thị như hình vẽ bên. Tìm số nghiệm $x\in\left(-\dfrac\pi2;\dfrac{29\pi}6\right]$ của phương trình $f(2\sin x+1)=\dfrac{19}{10}$.
+FIG:
+[[graph
+x: -1.6,3.3
+y: -0.6,4.6
+w: 3.8
+ry: 0.8
+fn: x**3-3*x**2+4
+dash: 1,2
+xt: -1;1;2
+yt: 2;3;4
+]]
+OPT: $16$ || $10$ || $15$ || $17$
+ANS: A
+DH:
+Ép lõi $t=2\sin x+1\in[-1;3]$, giải $f(t)=1{,}9$ trên đoạn này (3 nghiệm), đổi về $\sin x=s_k$ và **đếm theo chu kì** trên nửa khoảng dài $\tfrac{16\pi}3$.
+LG:
+## Lớp ngoài
+Đồ thị: $f(x)=x^3-3x^2+4$ (CĐ $(0;4)$, CT $(2;0)$). Trên $[-1;3]$: $0\nearrow4\searrow0\nearrow4$; $f(1)=2>1{,}9$ ⇒ $t_1\in(-1;0)$, $t_2\in(1;2)$, $t_3\in(2;3)$.
+⇒ $\sin x=s_k=\tfrac{t_k-1}2$: $s_1\in\left(-1;-\tfrac12\right)$, $s_2\in\left(0;\tfrac12\right)$, $s_3\in\left(\tfrac12;1\right)$.
+## Đếm nghiệm
+$\left(-\tfrac\pi2;\tfrac{29\pi}6\right]=\left(-\tfrac\pi2;\tfrac{7\pi}2\right]\cup\left(\tfrac{7\pi}2;\tfrac{29\pi}6\right]$.
+- Hai chu kì đầu: mỗi $s\in(-1;1)$ cho 4 nghiệm.
+- Phần còn lại tương ứng cung $\left(-\tfrac\pi2;\tfrac{5\pi}6\right]$: $\sin$ tăng từ $-1$ đến $1$ rồi giảm về $\tfrac12$ ⇒ mỗi $s$ cho 1 nghiệm, riêng $s\in\left[\tfrac12;1\right)$ cho 2.
+⇒ $s_1$: 5; $s_2$: 5; $s_3$: 6.
+!! Tổng **16** nghiệm.
+
+#Q 14
+TAGS: eploi, dbt
+Q: Cho hàm số $f(x)=x^5+2x^2+5x-1$. Tìm số nghiệm của bất phương trình sau trên đoạn $[-3\pi;3\pi]$: $f(\sin^2x-2\sin x-3)\ge f(0)$.
+OPT: $3$ || $2$ || $0$ || Vô số
+ANS: A
+DH:
+Nếu $f$ đồng biến trên $\mathbb R$ thì $f(a)\ge f(b)\iff a\ge b$ – "bỏ $f$". Kiểm tra $f'>0$, rồi giải bất phương trình lượng giác.
+LG:
+$f'(x)=5x^4+4x+5$. GTNN đạt tại $20x^3+4=0\iff x=-\sqrt[3]{0{,}2}\approx-0{,}585$, $f'\approx3{,}25>0$ ⇒ $f$ đồng biến.
+⇒ $\sin^2x-2\sin x-3\ge0\iff(\sin x-3)(\sin x+1)\ge0\iff\sin x\le-1\iff\sin x=-1$.
+$x=-\tfrac\pi2+k2\pi\in[-3\pi;3\pi]$: $x\in\left\{-\tfrac{5\pi}2;-\tfrac\pi2;\tfrac{3\pi}2\right\}$.
+!! Bất phương trình có **3** nghiệm.
+
+#Q 15
+TAGS: dbt, dh
+Q: Cho hàm số $y=f(x)$. Hàm số $y=f'(1-x)$ có đồ thị như hình vẽ bên. Hàm số $y=f(x^2-3)$ nghịch biến trên khoảng nào sau đây?
+FIG:
+[[graph
+x: -0.6,3.6
+y: -1.2,2.6
+w: 3.8
+fn: 0.75*x*(x-2)*(x-3)
+dom: -0.3,3.45
+xt: 2;3
+]]
+OPT: $(1;2)$ || $(-2;-1)$ || $(-1;0)$ || $(0;1)$
+ANS: C
+DH:
+Từ đồ thị đọc dấu của $f'(1-x)$ rồi đổi biến $t=1-x$ để có bảng dấu $f'(t)$. Sau đó xét dấu $y'=2x\,f'(x^2-3)$.
+LG:
+## Dấu $f'(t)$
+$f'(1-x)$: âm khi $x<0$, dương trên $(0;2)$, âm trên $(2;3)$, dương khi $x>3$. Với $t=1-x$:
+$f'(t)>0$ khi $t<-2$ hoặc $-1<t<1$; $\ f'(t)<0$ khi $-2<t<-1$ hoặc $t>1$.
+## Dấu $y'$
+$u=x^2-3$: $f'(u)>0\iff x^2<1$ hoặc $2<x^2<4$; $f'(u)<0\iff1<x^2<2$ hoặc $x^2>4$.
+- $(-1;0)$: $x<0$, $x^2<1$ ⇒ $f'(u)>0$ ⇒ $y'<0$ ✓.
+- $(0;1)$: $y'>0$ ✗. $(1;2)$: trên $(\sqrt2;2)$ thì $y'>0$ ✗. $(-2;-1)$: trên $(-\sqrt2;-1)$ thì $y'>0$ ✗.
+!! Hàm số nghịch biến trên $(-1;0)$.
+
+#Q 16
+TAGS: tg, tri, ts
+Q: Cho hàm số bậc ba $f(x)$ có đồ thị như hình vẽ bên. Có bao nhiêu số nguyên $m$ để phương trình sau có 7 nghiệm phân biệt: $f^2(x)-(m+5)\big|f(x)\big|+4m+4=0$.
+FIG:
+[[graph
+x: -3.4,1.6
+y: -4.6,1.4
+w: 3.8
+fn: x**3+3*x**2-4
+xt: -2;1
+yt: -4
+]]
+OPT: $1$ || $2$ || $3$ || $4$
+ANS: C
+DH:
+Ép lõi $s=|f(x)|\ge0$: phương trình bậc hai $s^2-(m+5)s+4m+4=0$ có nghiệm đẹp $s=4$, $s=m+1$. Sau đó tương giao $|f|=4$ và $|f|=m+1$ với đồ thị (CĐ $(-2;0)$, CT $(0;-4)$).
+LG:
+$(s-4)\big(s-(m+1)\big)=0$. Đồ thị: $f(x)=(x+2)^2(x-1)$.
+- $|f|=4$: $f=4$ có 1 nghiệm; $f=-4$ (bằng giá trị CT) có 2 nghiệm $x=0,\ x=-3$ ⇒ **3** nghiệm.
+- $|f|=c$, $c=m+1\ne4$: $c\in(0;4)$: $f=c$ (1) $+$ $f=-c$ (3) $=4$; $\ c=0$: 2; $\ c>4$: 2.
+Cần $3+4=7\iff 0<m+1<4\iff -1<m<3$.
+!! $m\in\{0;1;2\}$: **3** giá trị.
