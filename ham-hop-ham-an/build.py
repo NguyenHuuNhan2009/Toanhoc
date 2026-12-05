@@ -773,7 +773,7 @@ def cover_html():
 <div class="t1"><div class="k">TOÀN TẬP</div><h1>BÀI TOÁN<br><span class="g">HÀM HỢP – HÀM ẨN</span></h1>
 <div class="s">Vận dụng cao · Phân loại khảo sát hàm số lớp 12 THPT</div></div>
 <div class="chips"><span class="chip c1">Sơ đồ V</span><span class="chip c2">Ép lõi</span><span class="chip c3">Tương giao</span><span class="chip c4">Định hướng lời giải</span></div>
-<div class="feat"><div><b>20</b>phần bài tập</div><div><b>{{NQ}}</b>câu hỏi trắc nghiệm</div><div><b>100%</b>có lời giải chi tiết</div></div>
+<div class="feat"><div><b>{{NP}}</b>phần bài tập</div><div><b>{{NQ}}</b>câu hỏi trắc nghiệm</div><div><b>100%</b>có lời giải chi tiết</div></div>
 <div class="auth"><div class="l">BIÊN SOẠN</div><div class="n">NGUYỄN HỮU NHÂN</div><div class="y">Phiên bản 2026</div></div>
 <div class="band"></div></div></body></html>'''
 
@@ -858,7 +858,7 @@ def main():
     hp.write_text(page_html(content), encoding="utf-8")
     render_math_and_pdf(hp, DIST / "body.pdf")
     cv = DIST / "cover.html"
-    cv.write_text(cover_html().replace("{NQ}", str(nq)), encoding="utf-8")
+    cv.write_text(cover_html().replace("{NQ}", str(nq)).replace("{NP}", str(len(parts))), encoding="utf-8")
     render_math_and_pdf(cv, DIST / "cover.pdf", header=False)
     from pypdf import PdfWriter
     w = PdfWriter()

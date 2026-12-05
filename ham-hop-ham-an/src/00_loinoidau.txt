@@ -2,7 +2,7 @@
 
 Hàm hợp – hàm ẩn là lớp bài toán "khó nhưng có đường đi" trong đề thi tốt nghiệp THPT: đề không cho công thức của $f$ mà chỉ cho **đồ thị**, **bảng biến thiên** hoặc **biểu thức của $f'$**, rồi hỏi về cực trị, đơn điệu, số nghiệm, GTLN – GTNN của một hàm lồng $f\big(u(x)\big)$. Muốn làm nhanh và chắc, các em cần một **quy trình cố định** chứ không phải mẹo rời rạc.
 
-Tài liệu này hệ thống lại toàn bộ 20 phần bài tập hàm hợp – hàm ẩn theo một khung thống nhất. Mỗi câu gồm:
+Tài liệu này hệ thống lại toàn bộ 19 phần bài tập hàm hợp – hàm ẩn theo một khung thống nhất. Mỗi câu gồm:
 
 - **Định hướng**: đọc đề thế nào, nhận dạng loại bài, chọn công cụ nào và vì sao.
 - **Lời giải chi tiết**: trình bày từng bước, có bảng biến thiên, sơ đồ, kiểm tra trường hợp đặc biệt (nghiệm bội, điểm trùng, điểm mút).

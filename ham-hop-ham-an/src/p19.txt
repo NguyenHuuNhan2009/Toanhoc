@@ -1,0 +1,339 @@
+@title: Tổng hợp: cực trị hàm hợp, phương trình lượng giác hợp và phương trình hàm
+
+#Q 1
+TAGS: dh, tg
+Q: Cho hàm số $f(x)=\dfrac14x^4+ax^3+bx^2+cx$. Hàm số $y=f'(x)$ có đồ thị như hình vẽ bên. Tính tổng số cực trị hai hàm số $g(x)=f\big(f'(x)\big)$; $h(x)=f'\big(f(x)\big)$.
+FIG:
+[[graph
+x: -1.8,3.3
+y: -1.0,4.8
+w: 3.2
+fn: (x+1)*(x-2)**2
+dom: -1.25,3.05
+label: y = f'(x)
+lpos: 3.25,4.3
+dots: 0,4;-1,0;2,0
+xt: -1;2
+yt: 4
+]]
+OPT: $11$ || $12$ || $10$ || $8$
+ANS: D
+DH:
+Từ đồ thị: $f'(x)=(x+1)(x-2)^2$ (cắt tại $-1$, tiếp xúc tại $2$, $f'(0)=4$) ⇒ tìm được $f$. Với mỗi hàm hợp, đạo hàm là tích hai nhân tử; chỉ đếm các nghiệm làm **đổi dấu**.
+LG:
+$f'(x)=x^3-3x^2+4$ ⇒ $f(x)=\frac{x^4}4-x^3+4x$; $f''(x)=3x(x-2)$.
+## Hàm $g=f(f')$
+$g'=f''(x)\cdot f'\big(f'(x)\big)=3x(x-2)\cdot\big(f'(x)+1\big)\big(f'(x)-2\big)^2$.
+- $x=0$, $x=2$: đổi dấu.
+- $f'(x)=-1$ (dưới CT $f'(2)=0$): 1 nghiệm, đổi dấu.
+- $f'(x)=2$: nhân tử bình phương, không đổi dấu.
+⇒ $g$ có **3** cực trị.
+## Hàm $h=f'(f)$
+$h'=f'(x)\cdot f''\big(f(x)\big)=(x+1)(x-2)^2\cdot3f(x)\big(f(x)-2\big)$.
+$f$ giảm trên $(-\infty;-1)$, tăng trên $(-1;+\infty)$, $f(-1)=-\frac{11}4$.
+- $x=-1$: đổi dấu; $x=2$: không đổi dấu.
+- $f(x)=0$: 2 nghiệm; $f(x)=2$: 2 nghiệm (đều đổi dấu).
+⇒ $h$ có **5** cực trị.
+!! Tổng $3+5=$ **8** ⇒ chọn D.
+> Đề gốc tô đáp án A (11) là sai; đã kiểm tra lại bằng tính số.
+
+#Q 2
+TAGS: eploi, bt
+Q: Cho hàm số $f(x)$ có bảng biến thiên như sau. Tính tổng $S$ tất cả các nghiệm thuộc đoạn $[0;2020\pi]$ của phương trình $f^2(\cos x)-4f(\cos x)=0$.
+FIG:
+[[bbt
+x :: -\infty | -1 | 1 | +\infty
+f'(x) :: + | 0 | - | 0 | +
+f(x) :: b:-\infty | t:4 | b:0 | t:+\infty
+]]
+OPT: $S=2039190\pi$ || $S=4082420\pi$ || $S=4078380\pi$ || $S=2041210\pi$
+ANS: D
+DH:
+$f(\cos x)=0$ hoặc $f(\cos x)=4$. **Ép lõi** $t=\cos x\in[-1;1]$: trên đoạn này $f$ giảm từ $4$ xuống $0$ nên mỗi giá trị chỉ đạt tại một đầu mút.
+LG:
+- $f(t)=0$, $t\in[-1;1]\iff t=1\iff x=k2\pi$.
+- $f(t)=4$, $t\in[-1;1]\iff t=-1\iff x=\pi+k2\pi$.
+Gộp lại: $x=k\pi$, $k=0;1;\dots;2020$.
+$$S=\pi(0+1+\dots+2020)=\pi\cdot\frac{2020\cdot2021}2=2041210\pi.$$
+!! Chọn D.
+
+#Q 3
+TAGS: sdv, tg, ts
+Q: Cho hàm số $f(x)=x^3-3x^2+2$. Có bao nhiêu giá trị nguyên $m$ để phương trình $f(x^3-3x)=m$ có ít nhất 4 nghiệm thực.
+OPT: $5$ || $4$ || $7$ || $3$
+ANS: A
+DH:
+Đặt $u=x^3-3x$ (CĐ $u(-1)=2$, CT $u(1)=-2$): **sơ đồ V** cho "trọng số" của mỗi $u$: $u\in(-2;2)$ cho 3 nghiệm $x$, $u=\pm2$ cho 2, $|u|>2$ cho 1. Rồi **tương giao** $f(u)=m$ (CĐ $(0;2)$, CT $(2;-2)$).
+LG:
+[[sdv
+x: -∞ | −1 | 1 | +∞
+u: -inf | 2=2 | -2=−2 | +inf
+lv: 0=t = 0 ; 1=t = u₂
+title: u = x³ − 3x
+]]
+- $m=2$: $u=0$ (3 nghiệm) và $u=3$ (1 nghiệm) ⇒ 4 ✓.
+- $-2<m<2$: $u_1\in(-1;0)$, $u_2\in(0;2)$ (mỗi cái 3 nghiệm), $u_3\in(2;3)$ (1 nghiệm) ⇒ 7 ✓.
+- $m=-2$: $u=-1$ (3 nghiệm), $u=2$ (2 nghiệm) ⇒ 5 ✓.
+- $-18<m<-2$: chỉ $u\in(-2;-1)$ ⇒ 3; $m>2$: 1 nghiệm.
+!! $m\in\{-2;-1;0;1;2\}$: **5** giá trị ⇒ chọn A.
+
+#Q 4
+TAGS: sdv, tri, tg, bt
+Q: Cho hàm số $y=f(x)$ có bảng biến thiên như hình vẽ bên. Số nghiệm của phương trình $f\big(|x^3-6x^2+9x+3|\big)=0$ là
+FIG:
+[[bbt
+x :: -\infty | 0 | 3 | 7 | +\infty
+f'(x) :: - | 0 | + | 0 | - | 0 | +
+f(x) :: t:+\infty | b:0 | t:1 | b:-1 | t:+\infty
+]]
+OPT: $6$ || $7$ || $8$ || $9$
+ANS: B
+DH:
+Với $u\ge0$: $f(u)=0\iff u\in\{0;a;b\}$, $a\in(3;7)$, $b>7$. Đếm nghiệm $|v|=u$ với $v=x^3-6x^2+9x+3$ (CĐ $v(1)=7$, CT $v(3)=3$) bằng **sơ đồ V**.
+LG:
+$v$ có đúng 1 nghiệm $x_0<0$; $u=|v|$:
+[[sdv
+x: -∞ | x₀ | 1 | 3 | +∞
+u: +inf | 0=0 | 7=7 | 3=3 | +inf
+lv: 5=t = a ; 8.5=t = b
+title: u = |x³ − 6x² + 9x + 3|
+]]
+- $u=0$: $x=x_0$ ⇒ 1 nghiệm.
+- $u=a\in(3;7)$: cắt 4 lần.
+- $u=b>7$: cắt 2 lần.
+!! Tổng $1+4+2=$ **7** nghiệm ⇒ chọn B.
+> Đề gốc tô đáp án A (6) là thiếu nghiệm $x=x_0$ ứng với $u=0$ (cực tiểu $f(0)=0$).
+
+#Q 5
+TAGS: eploi, tg
+Q: Cho hàm số $f(x)=x^4-4x^2+3$. Tìm số nghiệm thuộc $\left[0;\dfrac{9\pi}2\right]$ của phương trình $f(\sin2x+2)=2$.
+OPT: $14$ || $13$ || $15$ || $8$
+ANS: D
+DH:
+**Ép lõi** $t=\sin2x+2\in[1;3]$. Giải $f(t)=2$ trên $[1;3]$, rồi đếm nghiệm $\sin\theta=c$ với $\theta=2x\in[0;9\pi]$.
+LG:
+$f(t)=2\iff t^4-4t^2+1=0\iff t^2=2\pm\sqrt3$. Trên $[1;3]$ chỉ có $t=\sqrt{2+\sqrt3}\approx1{,}932$.
+⇒ $\sin2x=c=\sqrt{2+\sqrt3}-2\approx-0{,}068\in(-1;0)$.
+$\theta=2x\in[0;9\pi]$: trên mỗi chu kì $2\pi$ có 2 nghiệm ⇒ $[0;8\pi]$: 8 nghiệm; trên $[8\pi;9\pi]$: $\sin\theta\ge0$ ⇒ 0 nghiệm.
+!! Phương trình có **8** nghiệm ⇒ chọn D.
+> Hiệu chỉnh: các phương án gốc $14;13;15;16$ đều sai (đã kiểm tra bằng số); phương án D đã sửa thành 8.
+
+#Q 6
+TAGS: eploi, gtln
+Q: Cho hàm số $y=f(x)$ thỏa mãn $f(\tan2x)=\tan^4x+\dfrac1{\tan^4x},\ \forall x\in\left(0;\dfrac\pi4\right)$. Tìm giá trị nhỏ nhất của hàm số $f(\sin x)+f(\cos x)$ trên $\left(0;\dfrac\pi2\right)$.
+OPT: $196$ || $200$ || $169$ || $140$
+ANS: A
+DH:
+Tìm $f$: đặt $s=\tan x$, $T=\tan2x=\frac{2s}{1-s^2}$ thì $\frac1s-s=\frac2T$. Biểu diễn $s^4+\frac1{s^4}$ theo $T$. Sau đó **ép lõi** $w=\frac4{\sin^22x}\ge4$.
+LG:
+## Tìm $f$
+$s^2+\frac1{s^2}=\left(\frac1s-s\right)^2+2=\frac4{T^2}+2$ ⇒ $f(T)=\left(\frac4{T^2}+2\right)^2-2=\frac{16}{T^4}+\frac{16}{T^2}+2$, $T>0$.
+## Biến đổi
+$\frac1{\sin^2x}+\frac1{\cos^2x}=\frac4{\sin^22x}=w\ge4$; $\frac1{\sin^4x}+\frac1{\cos^4x}=w^2-2w$.
+$F=f(\sin x)+f(\cos x)=16(w^2-2w)+16w+4=16w^2-16w+4$.
+$F$ đồng biến theo $w$ trên $[4;+\infty)$ ⇒ $F_{\min}=16\cdot16-64+4=196$ tại $w=4$, tức $x=\frac\pi4$.
+!! Chọn A: $196$.
+> Hiệu chỉnh: đề gốc lấy miền $\left(0;\frac\pi4\right)$ – khi đó $x=\frac\pi4$ không thuộc miền, hàm không đạt giá trị nhỏ nhất (chỉ có cận dưới 196). Đã đổi miền thành $\left(0;\frac\pi2\right)$.
+
+#Q 7
+TAGS: eploi
+Q: Cho hàm số $f(x)=x^3-3x^2+2$. Tìm số nghiệm thực thuộc $\left[-\dfrac{3\pi}2;\dfrac{9\pi}2\right]$ của phương trình $f(\sin x+\cos x+1)=3$.
+OPT: $0$ || $1$ || $2$ || $3$
+ANS: A
+DH:
+**Ép lõi** $t=\sqrt2\sin\left(x+\frac\pi4\right)+1\in[1-\sqrt2;1+\sqrt2]\approx[-0{,}41;2{,}41]$. Xét $f(t)=3$ trên đoạn này.
+LG:
+$f(t)=3\iff t^3-3t^2-1=0$. Hàm $t^3-3t^2-1$ có CĐ tại $t=0$ bằng $-1<0$ ⇒ chỉ có 1 nghiệm $t_0\approx3{,}1$.
+$t_0>1+\sqrt2$ ⇒ không thuộc tập giá trị của $t$.
+!! Phương trình vô nghiệm: **0** nghiệm ⇒ chọn A.
+
+#Q 8
+TAGS: dh, tg, eploi
+Q: Cho hàm số $y=f(x)$. Hàm số $y=f'(x)$ có đồ thị như hình vẽ bên. Trên đoạn $[-3;4]$, hàm số sau có bao nhiêu điểm cực trị: $g(x)=f\left(\dfrac x2+1\right)-\ln(x^2+8x+16)$.
+FIG:
+[[graph
+x: -1.4,3.7
+y: -2.0,3.4
+w: 3.6
+pts: -0.75,-1.6;0,2;0.2,2.08;1,1;2,-1.2;3,2.3;3.15,3.2
+label: y = f'(x)
+lpos: 3.6,3.1
+fn: 2/(x+1)
+dom: -0.35,3.6
+dashed:
+color: #e8590c
+label: y = 2/(x + 1)
+lpos: 3.6,-1.75
+dash: 1,1;3,2.3
+dots: 0,2;1,1;3,0.5
+xt: -1;1;3
+yt: 1;2
+yt_side: right
+]]
+OPT: $1$ || $2$ || $3$ || $0$
+ANS: C
+DH:
+Đặt $t=\frac x2+1\in\left[-\frac12;3\right]$ (**ép lõi**), $x+4=2(t+1)$ ⇒ $g'=\dfrac{(t+1)f'(t)-2}{2(t+1)}$. Dấu của $g'$ là dấu của $f'(t)-\frac2{t+1}$: **tương giao** đồ thị $f'$ với hypebol $y=\frac2{t+1}$ (đi qua $(0;2)$, $(1;1)$, $(3;\frac12)$).
+LG:
+$g'(x)=\frac12f'(t)-\frac{2}{x+4}=\frac12f'(t)-\frac1{t+1}$.
+Trên $\left(-\frac12;3\right)$ đồ thị $f'$ cắt hypebol tại $t=0$, $t=1$ và một điểm $t_3\in(2;3)$ (vì $f'(3)>\frac12$), đổi vị trí trên – dưới ở mỗi điểm:
+- $\left(-\frac12;0\right)$: dưới; $(0;1)$: trên; $(1;t_3)$: dưới; $(t_3;3)$: trên.
+⇒ $g'$ đổi dấu 3 lần trong khoảng mở.
+!! $g$ có **3** cực trị trên $[-3;4]$ ⇒ chọn C.
+
+#Q 9
+TAGS: sdv, eploi, ts, bt
+Q: Cho hàm số $y=f(x)$ có bảng biến thiên như hình vẽ. Có bao nhiêu số nguyên $m$ để phương trình sau có đúng 8 nghiệm dương phân biệt: $5f^2(x^2-4x)-(m+5)f(x^2-4x)+m=0$.
+FIG:
+[[bbt
+x :: -\infty | -4 | -2 | 0 | +\infty
+f'(x) :: - | 0 | + | 0 | - | 0 | +
+f(x) :: t:+\infty | b:-2 | t:2 | b:-3 | t:+\infty
+]]
+OPT: $6$ || $7$ || $5$ || $4$
+ANS: C
+DH:
+Phân tích: $(f-1)(5f-m)=0$ ⇒ $f(u)=1$ hoặc $f(u)=\frac m5$, $u=x^2-4x$. Với $x>0$ (**ép lõi**): $u\in[-4;+\infty)$; mỗi $u\in(-4;0)$ cho 2 nghiệm dương, $u=-4$ hoặc $u\ge0$ cho 1 nghiệm dương.
+LG:
+[[sdv
+x: 0 | 2 | 4 | +∞
+u: 0=0 | -4=−4 | 0=0 | +inf
+lv: -1=t = u₂ ; 2=t = u₃
+title: u = x² − 4x (x > 0)
+]]
+## $f(u)=1$
+$u_1<-4$ (0 nghiệm), $u_2\in(-4;-2)$ (2), $u_3\in(-2;0)$ (2), $u_4>0$ (1) ⇒ **5** nghiệm dương.
+## $f(u)=k$, $k=\frac m5\ne1$: cần đúng 3 nghiệm dương nữa
+- $k=2$: $u=-2$ (2) $+$ $u>0$ (1) ⇒ 3 ✓.
+- $-3<k<-2$: $u\in(-2;0)$ (2) $+$ $u>0$ (1) ⇒ 3 ✓.
+- $k>2$: 1; $-2<k<2$: 5; $k=-2$: 4; $k=-3$: 1; $k<-3$: 0.
+⇒ $m=10$ hoặc $-15<m<-10$.
+!! $m\in\{10;-14;-13;-12;-11\}$: **5** giá trị ⇒ chọn C.
+
+#Q 10
+TAGS: eploi, ts
+Q: Cho hàm số $y=f(x)$ có đồ thị như hình vẽ bên. Có bao nhiêu giá trị nguyên $m$ để phương trình $f\big(f(\cos x)\big)=m$ có nghiệm trên $\left(\dfrac\pi2;\dfrac{3\pi}2\right)$.
+FIG:
+[[graph
+x: -2.3,2.4
+y: -1.6,3.6
+w: 3.2
+fn: -x**3+3*x+1
+dom: -2.2,2.25
+dash: -1,-1;1,3
+dots: -1,-1;1,3;0,1
+xt: -1;1
+yt: 3;1;-1
+]]
+OPT: $4$ || $2$ || $5$ || $3$
+ANS: A
+DH:
+**Ép lõi** hai tầng: $\cos x\in[-1;0)$ ⇒ $u=f(\cos x)\in[-1;1)$ ⇒ $f(u)\in[-1;3)$. Trên $[-1;1]$, $f$ đồng biến nên tập giá trị lấy theo hai đầu mút.
+LG:
+Từ đồ thị: $f$ đồng biến trên $[-1;1]$, $f(-1)=-1$, $f(0)=1$, $f(1)=3$.
+- $x\in\left(\frac\pi2;\frac{3\pi}2\right)$ ⇒ $\cos x\in[-1;0)$ ⇒ $u\in[-1;1)$.
+- $u\in[-1;1)$ ⇒ $f(u)\in[-1;3)$.
+!! $m\in\{-1;0;1;2\}$: **4** giá trị ⇒ chọn A.
+> Hiệu chỉnh: đề gốc viết "để hàm số $y=f(f(\cos x))$ có nghiệm", đã sửa thành phương trình $f(f(\cos x))=m$; đề gốc có hai phương án cùng là 4 (A và D), đã đổi D thành 3.
+
+#Q 11
+TAGS: tg
+Q: Cho hàm số $y=f(x)$ thỏa mãn điều kiện $f\left(\sqrt{1+x}\right)=\sqrt{1+x^2},\ \forall x\ge-1$. Tìm số nghiệm thực của phương trình $f(x)=|x|$.
+OPT: $3$ || $2$ || $1$ || $4$
+ANS: B
+DH:
+Đặt $t=\sqrt{1+x}\ge0$, $x=t^2-1$ ⇒ $f(t)=\sqrt{1+(t^2-1)^2}$ – hàm $f$ chỉ xác định với $t\ge0$. Giải $f(x)=x$ trên $[0;+\infty)$.
+LG:
+$f(x)=\sqrt{1+(x^2-1)^2}$, $x\ge0$.
+$f(x)=|x|=x\iff1+(x^2-1)^2=x^2\iff x^4-3x^2+2=0\iff x^2\in\{1;2\}$.
+⇒ $x=1$ hoặc $x=\sqrt2$.
+!! Có **2** nghiệm ⇒ chọn B.
+
+#Q 12
+TAGS: dbt, tg, dh
+Q: Hàm số $y=f(x)$. Hàm số $y=f'(x)$ có đồ thị như hình vẽ bên. Xét hàm số $g(x)=\dfrac13f(x^3+1)+\dfrac12x^6+x^3+2022$. Mệnh đề nào sau đây đúng?
+FIG:
+[[graph
+x: -2.1,2.3
+y: -3.7,3.7
+w: 3.0
+fn: 1.5*x**3-4.5*x
+dom: -2.0,2.15
+fn: -3*x
+dom: -1.2,1.2
+dashed:
+color: #e8590c
+label: y = −3x
+lpos: -0.25,-2.6
+dash: -1,3;1,-3
+dots: -1,3;1,-3
+xt: -1;1
+yt: 3;-3
+yt_side: right
+]]
+OPT: $g(-5)>g(-4)$ || $g(1)>g(2)$ || $g(0)>g(-1)$ || $g\left(-\dfrac65\right)>g(-1)$
+ANS: A
+DH:
+$g'(x)=x^2\big[f'(t)+3t\big]$ với $t=x^3+1$. Dấu đọc bằng **tương giao** đồ thị $f'$ với đường thẳng $y=-3t$ (qua $(-1;3)$, $O$, $(1;-3)$). Với mỗi phương án, **ép lõi** $t$ rồi xét chiều biến thiên.
+LG:
+$g'=x^2f'(x^3+1)+3x^5+3x^2=x^2\big[f'(t)+3(x^3+1)\big]=x^2\big[f'(t)+3t\big]$.
+Từ hình: $f'(t)+3t<0$ khi $t<-1$ hoặc $0<t<1$; $>0$ khi $-1<t<0$ hoặc $t>1$.
+- A: $x\in(-5;-4)\Rightarrow t<-1$ ⇒ $g'<0$ ⇒ $g$ giảm ⇒ $g(-5)>g(-4)$ ✓.
+- B: $x\in(1;2)\Rightarrow t\in(2;9)$ ⇒ $g$ tăng ⇒ $g(1)<g(2)$ ✗.
+- C: $x\in(-1;0)\Rightarrow t\in(0;1)$ ⇒ $g$ giảm ⇒ $g(-1)>g(0)$ ✗.
+- D: $x\in\left(-\frac65;-1\right)\Rightarrow t\in(-0{,}73;0)$ ⇒ $g$ tăng ⇒ $g\left(-\frac65\right)<g(-1)$ ✗.
+!! Chọn A.
+
+#Q 13
+TAGS: gtln
+Q: Cho hàm số $y=f(x)$ thỏa mãn điều kiện $f(x)+2f\left(\dfrac1x\right)=x,\ \forall x\ne0$. Tìm giá trị nhỏ nhất của hàm số $g(x)=f(x)+x$ trên $(0;+\infty)$.
+OPT: $2$ || $\dfrac43$ || $\dfrac73$ || $2\sqrt2$
+ANS: B
+DH:
+Thay $x\to\frac1x$, giải hệ hai ẩn ra $f$; $g$ có dạng $k\left(x+\frac1x\right)$: dùng **Cô-si**.
+LG:
+$\begin{cases}f(x)+2f\left(\frac1x\right)=x\\2f(x)+f\left(\frac1x\right)=\frac1x\end{cases}$ ⇒ $3f(x)=\frac2x-x$ ⇒ $f(x)=\frac{2-x^2}{3x}$.
+$g(x)=\frac2{3x}-\frac x3+x=\frac23\left(x+\frac1x\right)\ge\frac43$, dấu bằng tại $x=1$.
+!! Chọn B: $\frac43$.
+
+#Q 14
+TAGS: eploi, ts, gtln
+Q: Cho hàm số $y=f(x)$ có đồ thị như hình vẽ bên. Tính tổng các số nguyên $m\in[0;10]$ để phương trình sau có nghiệm $x\in[4;8]$: $\dfrac12\sqrt{3x+36}+\sqrt{4-\dfrac x2}=m\cdot f\left(\dfrac x4\right)$.
+FIG:
+[[graph
+x: -0.5,3.4
+y: -0.9,4.6
+w: 3.0
+pts: -0.1,-0.5;0,0;0.6,1.2;1,1;2,4;2.9,0;3.05,-0.8
+dash: 1,1;2,4
+xt: 1;2
+yt: 1;4
+]]
+OPT: $10$ || $6$ || $15$ || $45$
+ANS: A
+DH:
+Đặt $t=\frac x4\in[1;2]$ (**ép lõi**): vế trái thành $N(t)=\sqrt{3t+9}+\sqrt{4-2t}$, còn $f(t)$ tăng từ $1$ lên $4$. Cô lập $m=\dfrac{N(t)}{f(t)}$ và tìm tập giá trị.
+LG:
+$\frac12\sqrt{3x+36}=\frac12\sqrt{12t+36}=\sqrt{3t+9}$; $\sqrt{4-\frac x2}=\sqrt{4-2t}$.
+$N'(t)=\frac3{2\sqrt{3t+9}}-\frac1{\sqrt{4-2t}}<0$ trên $[1;2)$ (vì $\frac3{2\sqrt{12}}<\frac1{\sqrt2}$) ⇒ $N$ giảm: $N(1)=2\sqrt3+\sqrt2\approx4{,}88$, $N(2)=\sqrt{15}\approx3{,}87$.
+$f$ tăng trên $[1;2]$ từ $1$ lên $4$ ⇒ $\frac Nf$ giảm từ $\approx4{,}88$ xuống $\frac{\sqrt{15}}4\approx0{,}97$.
+⇒ Có nghiệm $\iff m\in\left[\frac{\sqrt{15}}4;2\sqrt3+\sqrt2\right]$.
+!! $m\in\{1;2;3;4\}$, tổng $=$ **10** ⇒ chọn A.
+
+#Q 15
+TAGS: gtln
+Q: Cho hàm số $y=f(x)$ thỏa mãn $f(x)+f\left(\dfrac1{1-x}\right)=x+1-\dfrac1x,\ \forall x\ne0;1$. Tìm số nghiệm của phương trình $f(x)+x+\dfrac1x=2\sqrt{\dfrac{x^2+1}6}+\sqrt{\dfrac x6}$.
+OPT: $3$ || $2$ || $4$ || $0$
+ANS: D
+DH:
+Phép thế $x\mapsto\frac1{1-x}\mapsto\frac{x-1}x\mapsto x$ quay vòng sau 3 bước ⇒ được hệ 3 phương trình, giải ra $f(x)=1-\frac1x$. Phương trình còn $1+x=\dots$; đánh giá vế phải bằng **Bunhiacôpxki**.
+LG:
+## Tìm $f$
+Đặt $a=x$, $b=\frac1{1-x}$, $c=\frac{x-1}x$: $f(a)+f(b)$, $f(b)+f(c)$, $f(c)+f(a)$ đã biết ⇒ cộng lại rồi trừ, được $f(x)=1-\frac1x$.
+Thử lại: $f(x)+f\left(\frac1{1-x}\right)=1-\frac1x+1-(1-x)=x+1-\frac1x$ ✓.
+## Giải phương trình (điều kiện $x>0$)
+Phương trình $\iff1+x=\frac1{\sqrt6}\left(2\sqrt{x^2+1}+\sqrt x\right)$.
+Bunhiacôpxki: $\left(2\sqrt{x^2+1}+1\cdot\sqrt x\right)^2\le(4+1)(x^2+1+x)=5(x^2+x+1)$.
+Mà $6(1+x)^2-5(x^2+x+1)=x^2+7x+1>0$ ⇒ vế phải $<1+x$ với mọi $x>0$.
+!! Phương trình vô nghiệm: **0** nghiệm ⇒ chọn D.
+> Hiệu chỉnh: các phương án gốc $3;2;4;1$ đều sai (vế trái luôn lớn hơn vế phải); phương án D đã sửa thành 0.
