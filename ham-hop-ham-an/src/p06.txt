@@ -1,0 +1,377 @@
+@title: Cực trị – đơn điệu – số nghiệm: tổng hợp nâng cao
+
+#Q 1
+TAGS: dh
+Q: Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=x^2(x-1)(x-4)^2$. Tìm số điểm cực trị của hàm số $f(x^2)$.
+OPT: $4$ || $5$ || $3$ || $2$
+ANS: C
+DH:
+Viết hẳn $g'(x)=2xf'(x^2)$ thành tích rồi **gom bội** từng nhân tử: chỉ nhân tử bội lẻ mới cho cực trị.
+LG:
+$g'(x)=2x\cdot x^4(x^2-1)(x^2-4)^2=2x^5(x-1)(x+1)(x-2)^2(x+2)^2$.
+Nghiệm bội lẻ: $x=0$ (bội 5), $x=\pm1$ (bội 1); $x=\pm2$ bội chẵn.
+!! $g$ có **3** điểm cực trị.
+
+#Q 2
+TAGS: sdv, tg, ts
+Q: Cho hàm số bậc ba $y=f(x)$ có bảng biến thiên như hình vẽ bên. Tồn tại bao nhiêu giá trị nguyên $m$ để phương trình sau có ít nhất 4 nghiệm thực: $f(x^3-3x)=m$.
+FIG:
+[[bbt
+x :: -\infty | 1 | 3 | +\infty
+f'(x) :: + | 0 | - | 0 | +
+f(x) :: b:-\infty | t:2 | b:-2 | t:+\infty
+]]
+OPT: $5$ || $6$ || $3$ || $4$
+ANS: A
+DH:
+Bậc ba có CĐ $(1;2)$, CT $(3;-2)$ được xác định duy nhất: $f(x)=x^3-6x^2+9x-2$ ⇒ biết được $f(\pm2)$ để so các nghiệm $t$ với $\pm2$ (cực trị của $u=x^3-3x$). Trọng số: $|t|<2$: 3 nghiệm $x$; $|t|=2$: 2; $|t|>2$: 1.
+LG:
+$f'(x)=3(x-1)(x-3)$, $f(1)=2$ ⇒ $f(x)=x^3-6x^2+9x-2$; $f(2)=0$, $f(-2)=-52$.
+- $m\in\{-1;0;1\}$: $f(t)=m$ có $t_1\in(-2;1)$ (3 nghiệm $x$), $t_2\in(1;3)$, $t_3>3$ (1). $t_2<2$ khi $m>0$ (3), $=2$ khi $m=0$ (2), $>2$ khi $m<0$ (1) ⇒ lần lượt $7,6,5$ nghiệm ✓.
+- $m=2$: $t=1$ (3) và $t=4$ (1) ⇒ 4 ✓. $\ m=-2$: $t=0$ (3) và $t=3$ (1) ⇒ 4 ✓.
+- $m>2$: 1 nghiệm. $\ m<-2$: $t<0$ duy nhất ⇒ tối đa 3 nghiệm ✗.
+!! $m\in\{-2;-1;0;1;2\}$: **5** giá trị.
+
+#Q 3
+TAGS: sdv
+Q: Cho $y=f(x)$ có đạo hàm $f'(x)=x^2(x-1)(13x-15)^3$. Tìm số điểm cực trị của $g(x)=f\left(\dfrac{5x}{x^2+4}\right)$.
+OPT: $4$ || $7$ || $2$ || $6$
+ANS: D
+DH:
+Mức bội lẻ: $t=1$, $t=\tfrac{15}{13}$. Biến trong $u=\dfrac{5x}{x^2+4}\in\left[-\tfrac54;\tfrac54\right]$ có dáng "chữ N nằm": $0\searrow-\tfrac54\nearrow\tfrac54\searrow0$. Hai mức đều nằm trong $\left(0;\tfrac54\right)$.
+LG:
+$u'=\dfrac{5(4-x^2)}{(x^2+4)^2}$: $u$ đạt CT $-\tfrac54$ tại $x=-2$, CĐ $\tfrac54$ tại $x=2$, $u\to0$ khi $x\to\pm\infty$.
+[[sdv
+x: -∞ | −2 | 2 | +∞
+u: 0=0 | -1.25=−5/4 | 1.25=5/4 | 0=0
+lv: 1=t = 1 ; 1.154=t = 15/13
+title: u = 5x/(x² + 4)
+]]
+- 2 đỉnh $x=\pm2$ ($f'(\pm\tfrac54)\ne0$) ⇒ 2.
+- Mỗi mức $1$, $\tfrac{15}{13}$ cắt nhánh đi lên $(-2;2)$ và nhánh đi xuống $(2;+\infty)$ ⇒ 4.
+!! Tổng **6** điểm cực trị.
+
+#Q 4
+TAGS: dbt, dh
+Q: Cho hàm số $y=f(x)$ có đồ thị $y=f'(x)$ như hình vẽ bên. Hỏi hàm số $g(x)=f(x^2-5)$ nghịch biến trên khoảng nào?
+FIG:
+[[graph
+x: -4.8,2.8
+y: -2.2,2.4
+w: 4.4
+fn: 0.12*(x+4)*(x+1)*(x-2)
+dom: -4.6,2.6
+xt: -4;-1;2
+label: y = f'(x)
+lpos: 0.2,1.6
+]]
+OPT: $(-4;-1)$ || $\left(2;\dfrac52\right)$ || $(-1;1)$ || $(1;2)$
+ANS: B
+DH:
+$f'$ đổi dấu tại $-4,-1,2$: âm trên $(-\infty;-4)\cup(-1;2)$, dương trên $(-4;-1)\cup(2;+\infty)$. Chuyển các khoảng của $u=x^2-5$ về khoảng của $x^2$.
+LG:
+$g'=2x\,f'(x^2-5)$.
+$f'(u)<0\iff u<-4$ hoặc $-1<u<2\iff x^2<1$ hoặc $4<x^2<7$; $\ f'(u)>0\iff 1<x^2<4$ hoặc $x^2>7$.
+$g'<0\iff x\in(0;1)\cup(2;\sqrt7)\cup(-2;-1)\cup(-\infty;-\sqrt7)$.
+Vì $\tfrac52<\sqrt7\approx2{,}65$ nên $\left(2;\tfrac52\right)\subset(2;\sqrt7)$ ✓; các phương án khác đều chứa đoạn $g'>0$.
+!! Chọn $\left(2;\dfrac52\right)$.
+
+#Q 5
+TAGS: sdv
+Q: Cho $y=f(x)$ có $f'(x)=x^2(x-1)^3(x-3)$. Số điểm cực trị của hàm số $g(x)=f\left(\sqrt{x^2-2x+10}\right)$ là
+OPT: 3 điểm || 4 điểm || 5 điểm || 1 điểm
+ANS: D
+DH:
+$u=\sqrt{(x-1)^2+9}\ge3$: chữ V với đáy **đúng bằng** $3$. Mọi mức $0,1,3$ đều không nằm trên đáy ⇒ chỉ còn đỉnh có thể là cực trị.
+LG:
+$g'=\dfrac{x-1}{u}\cdot u^2(u-1)^3(u-3)$. Với $u\ge3$: $u^2(u-1)^3(u-3)\ge0$, chỉ bằng $0$ tại $x=1$.
+[[sdv
+x: -∞ | 1 | +∞
+u: +inf | 3=3 | +inf
+lv: 3=t = 3 ; 1=t = 1
+title: u = √(x² − 2x + 10)
+]]
+⇒ $g'$ cùng dấu với $x-1$, chỉ đổi dấu tại $x=1$.
+!! $g$ có đúng **1** điểm cực trị (cực tiểu tại $x=1$).
+> Hiệu chỉnh: đáp án gốc "2 điểm" không đúng; phương án D đã sửa thành "1 điểm".
+
+#Q 6
+TAGS: dbt, gtln, tg
+Q: Cho hàm số $y=f(x)$. Hàm số $y=f'(x)$ có đồ thị như hình bên. Tìm giá trị nhỏ nhất của hàm số $g(x)=f(1-2x)+6x-1$ trên miền $\left[-\dfrac12;2\right]$.
+FIG:
+[[graph
+x: -3.6,6.4
+y: -1.2,7.2
+w: 4.8
+ry: 0.5
+pts: -3.3,-1.2;-3,0;-2,3;-1,1.3;0.4,2;1.2,1.8;2,3;3,5.4;4,6.5;5,4;5.8,0;6.1,-1.4
+dash: -2,3;2,3;4,6.5
+hl: 3
+xt: -3;-2;2;4
+yt: 3
+]]
+OPT: $f(2)-4$ || $f(4)$ || $f(-3)+11$ || $f(-2)+8$
+ANS: A
+DH:
+$g'=-2\big[f'(1-2x)-3\big]$. Ép lõi $t=1-2x\in[-3;2]$; tương giao: trên $[-3;2]$ đồ thị $f'$ **không vượt quá** đường $y=3$ (chạm tại $t=-2$, $t=2$).
+LG:
+$x\in\left[-\tfrac12;2\right]\iff t=1-2x\in[-3;2]$.
+Trên $[-3;2]$: $f'(t)\le3$ ⇒ $g'(x)=-2\big(f'(t)-3\big)\ge0$ ⇒ $g$ đồng biến trên $\left[-\tfrac12;2\right]$.
+!! $\min g=g\left(-\tfrac12\right)=f(2)-3-1=f(2)-4$.
+
+#Q 7
+TAGS: sdv, ts
+Q: Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=x^3(x-1)$. Tồn tại bao nhiêu giá trị nguyên dương $m$ để hàm số $g(x)=f(x^2-3x+m)$ có 5 điểm cực trị?
+OPT: 2 giá trị || 3 giá trị || 4 giá trị || 1 giá trị
+ANS: A
+DH:
+Mức bội lẻ $t=0,\ t=1$; chữ V đáy $m-\tfrac94$. 5 cực trị ⇔ cả hai mức nằm trên đáy.
+LG:
+[[sdv
+x: -∞ | 3/2 | +∞
+u: +inf | -0.6=m − 9/4 | +inf
+lv: 0=t = 0 ; 1=t = 1
+title: u = x² − 3x + m
+]]
+Cần $m-\tfrac94<0\iff m<\tfrac94$.
+!! $m\in\{1;2\}$: **2** giá trị.
+
+#Q 8
+TAGS: sdv, tri, ts
+Q: Cho hàm số $y=f(x)$ có bảng biến thiên như hình vẽ bên. Tìm số điểm cực đại tối đa của hàm số $g(x)=\big|f(x^4-4x^2+2)+m\big|$.
+FIG:
+[[bbt
+x :: -\infty | 0 | 2 | +\infty
+f'(x) :: + | 0 | - | 0 | +
+f(x) :: b:-\infty | t:0 | b:-4 | t:+\infty
+]]
+OPT: $9$ || $4$ || $5$ || $10$
+ANS: A
+DH:
+Đặt $h=f(u)+m$, $u=x^4-4x^2+2$ dáng chữ W (CT $-2$ tại $x=\pm\sqrt2$, CĐ $2$ tại $x=0$). Đếm và **xếp thứ tự** các cực trị của $h$ cùng giá trị của chúng. Khi lấy trị tuyệt đối: CĐ của $h$ mang giá trị dương và CT của $h$ mang giá trị âm đều trở thành CĐ của $|h|$.
+LG:
+## Các cực trị của $h$
+[[sdv
+x: -∞ | −√2 | 0 | √2 | +∞
+u: +inf | -2=−2 | 2=2 | -2=−2 | +inf
+lv: 0=t = 0 ; 2=t = 2
+title: u = x⁴ − 4x² + 2
+]]
+- 3 đỉnh ($x=0$ trùng mức $t=2$ nhưng vẫn đổi dấu).
+- Mức $t=0$: 4 nghiệm; mức $t=2$ còn cắt hai nhánh ngoài tại $x=\pm2$: 2 nghiệm.
+⇒ $h$ có **9** cực trị. Theo thứ tự từ trái sang phải, giá trị là:
+$m-4$ (CT), $m$ (CĐ), $m+f(-2)$ (CT), $m$ (CĐ), $m-4$ (CT), $m$ (CĐ), $m+f(-2)$ (CT), $m$ (CĐ), $m-4$ (CT), với $f(-2)<0$.
+## Số cực đại của $|h|$
+Chọn $0<m<\min\{4;-f(-2)\}$: 4 CĐ của $h$ có giá trị $m>0$ (vẫn là CĐ của $|h|$), 5 CT của $h$ đều âm (thành CĐ của $|h|$) ⇒ $9$ cực đại; không thể nhiều hơn vì $|h|$ chỉ có thêm các điểm cực tiểu tại nghiệm của $h$.
+!! Số điểm cực đại tối đa là **9**.
+
+#Q 9
+TAGS: sdv, ts
+Q: Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=x^2(x^2-1)$. Gọi $a$ là giá trị nhỏ nhất của $m$ để hàm số $g(x)=f(x^2-4x+m)$ có đúng 1 điểm cực trị và $b$ là giá trị nguyên lớn nhất của $m$ để $g$ có đúng 3 điểm cực trị. Tính $2a+3b$.
+OPT: $20$ || $22$ || $18$ || $16$
+ANS: B
+DH:
+Mức bội lẻ: $t=\pm1$. Chữ V $u=(x-2)^2+m-4$, đáy $m-4$. Số cực trị $=1+2k$ ($k$ là số mức nằm **trên** đáy) – luôn là số lẻ.
+LG:
+[[sdv
+x: -∞ | 2 | +∞
+u: +inf | -0.3=m − 4 | +inf
+lv: -1=t = −1 ; 1=t = 1
+title: u = x² − 4x + m
+]]
+- Đúng 1 cực trị ⇔ không mức nào trên đáy ⇔ $m-4\ge1\iff m\ge5$ ⇒ $a=5$.
+- Đúng 3 cực trị ⇔ đúng một mức trên đáy ⇔ $-1\le m-4<1\iff3\le m<5$ ⇒ $b=4$.
+!! $2a+3b=10+12=22$.
+> Hiệu chỉnh: đề gốc nói "lần lượt có 2 điểm cực trị và 3 điểm cực trị" – nhưng $g=f(\text{tam thức bậc hai})$ luôn có số lẻ cực trị (đối xứng qua đỉnh). Đề đã chỉnh để giữ đúng đáp án $22$.
+
+#Q 10
+TAGS: sdv, dh
+Q: Cho hàm số $y=f(x)$. Hàm số $y=f'(3-x)$ có đồ thị như hình vẽ bên. Tìm số cực trị của hàm số $f(x^2-2x+3)$.
+FIG:
+[[graph
+x: -7,7.4
+y: -1.7,2.6
+w: 5.0
+pts: -6.6,-1.6;-6,0;-4.6,2.2;-3,0;-2.3,-0.9;-1,0;3.6,1.6;4.6,0;5.1,-0.95;6,0;7.2,2.6
+xt: -6;-3;-1;4.6=4;6
+]]
+OPT: $3$ || $7$ || $6$ || $5$
+ANS: B
+DH:
+Đồ thị $f'(3-x)$ cắt trục hoành tại $x=-6,-3,-1,4,6$ ⇒ $f'(t)$ đổi dấu tại $t=3-x$: $t=9,6,4,-1,-3$. Biến trong $u=(x-1)^2+2\ge2$ ⇒ chỉ các mức lớn hơn $2$ tạo cực trị.
+LG:
+Các nghiệm bội lẻ của $f'$: $-3,\,-1,\,4,\,6,\,9$.
+[[sdv
+x: -∞ | 1 | +∞
+u: +inf | 2=2 | +inf
+lv: -1=t = −1 ; 4=t = 4 ; 6=t = 6 ; 9=t = 9
+title: u = x² − 2x + 3
+]]
+- Đỉnh $x=1$ ($u=2$, $f'(2)\ne0$): 1.
+- Mức $4,6,9>2$: mỗi mức 2 ⇒ 6. Mức $-3,-1<2$: không cắt.
+!! Tổng **7** điểm cực trị.
+
+#Q 11
+TAGS: eploi, dbt, ts
+Q: Cho hàm số $f(x)=\dfrac16x^3+ax^2+bx+c$ $(a,b,c\in\mathbb R)$ thỏa mãn $f(0)=f(1)=f(2)$. Gọi $c_1,c_2$ lần lượt là giá trị nhỏ nhất và lớn nhất của $c$ để hàm số $g(x)=f\big(f(x^2+2)\big)$ nghịch biến trên $(0;1)$. Tính $c_1+c_2$.
+OPT: $1$ || $1-\sqrt3$ || $\sqrt3$ || $1+\sqrt3$
+ANS: A
+DH:
+Ba giá trị bằng nhau ⇒ $f(x)-c$ có ba nghiệm $0,1,2$ ⇒ $f(x)=\tfrac16x(x-1)(x-2)+c$. Xét dấu từng nhân tử của $g'$: hai nhân tử đầu dương sẵn, nhân tử cuối buộc phải $\le0$ ⇒ **ép lõi** $f(u)$ vào đoạn nghịch biến của $f$.
+LG:
+$f(x)=\tfrac16(x^3-3x^2+2x)+c$, $f'(x)=\tfrac16(3x^2-6x+2)$, nghiệm $1\pm\tfrac1{\sqrt3}$ ⇒ $f'\le0\iff t\in\left[1-\tfrac{\sqrt3}3;1+\tfrac{\sqrt3}3\right]$.
+$g'(x)=2x\cdot f'(u)\cdot f'\big(f(u)\big)$, $u=x^2+2\in(2;3)$ khi $x\in(0;1)$.
+- $2x>0$; $u>1+\tfrac{\sqrt3}3$ ⇒ $f'(u)>0$.
+- Cần $f'\big(f(u)\big)\le0\ \forall u\in(2;3)$. Trên $(2;3)$, $f$ đồng biến từ $f(2)=c$ đến $f(3)=c+1$.
+⇒ $(c;c+1)\subset\left[1-\tfrac{\sqrt3}3;1+\tfrac{\sqrt3}3\right]\iff1-\tfrac{\sqrt3}3\le c\le\tfrac{\sqrt3}3$.
+!! $c_1+c_2=1-\tfrac{\sqrt3}3+\tfrac{\sqrt3}3=1$.
+
+#Q 12
+TAGS: dbt, tg
+Q: Cho hàm số $f(x)=ax^3+bx^2+cx+1$ và hàm số $g(x)$ có đạo hàm $g'(x)=dx^2+e$, đồ thị như hình vẽ. Biết đồ thị hàm số $f(x)$ cắt đồ thị hàm số $g'(x)$ tại ba điểm phân biệt có hoành độ $-2;\,-1;\,1$ (tích các hoành độ bằng $2$) và diện tích $S$ được cho như hình vẽ bằng $\dfrac94$. Hỏi hàm số $h(x)=f(x)-g'(x)$ nghịch biến trên khoảng nào sau đây?
+FIG:
+[[graph
+x: -2.6,1.9
+y: -4.4,4.6
+w: 4.4
+ry: 0.45
+fn: 3.84-2*x*x+1.421*(x**3+2*x*x-x-2)
+label: f(x)
+lpos: 1.85,3.6
+fn: 3.84-2*x*x
+label: g'(x)
+lpos: -1.55,-3.6
+xt: -2;-1;1
+]]
+OPT: $\left(0;\dfrac2{11}\right)$ || $(0;1)$ || $(-\infty;0)$ || $\left(\dfrac2{11};+\infty\right)$
+ANS: A
+DH:
+Hiệu $h=f-g'$ là đa thức bậc ba nhận $-2,-1,1$ làm nghiệm ⇒ $h(x)=a(x+2)(x+1)(x-1)$. Dấu của $a$ đọc từ hình (trên $(0;1)$ đồ thị $g'$ nằm trên $f$, diện tích dương) ⇒ khảo sát $h$.
+LG:
+$h(x)=a(x+2)(x^2-1)=a(x^3+2x^2-x-2)$.
+$S=\displaystyle\int_0^1\big(g'(x)-f(x)\big)dx=-\int_0^1h(x)\,dx=a\cdot\frac{19}{12}=\frac94\Rightarrow a=\frac{27}{19}>0$.
+$h'(x)=a(3x^2+4x-1)<0\iff x\in\left(\dfrac{-2-\sqrt7}3;\dfrac{-2+\sqrt7}3\right)\approx(-1{,}55;0{,}215)$.
+Vì $\tfrac2{11}\approx0{,}18<0{,}215$ nên $\left(0;\tfrac2{11}\right)$ nằm trong khoảng nghịch biến; các phương án còn lại đều chứa điểm có $h'>0$.
+!! $h$ nghịch biến trên $\left(0;\dfrac2{11}\right)$.
+> Hiệu chỉnh: đề gốc hỏi tính đơn điệu của $y=f(2x-1)-3g(x+1)$, nhưng các dữ kiện (giao điểm, diện tích) chỉ xác định được hiệu $f-g'$, không đủ để xác định riêng $f'$ và $g'$. Đề đã được chỉnh về hàm $h=f-g'$ và ghi rõ hoành độ giao điểm đọc từ hình.
+
+#Q 13
+TAGS: eploi, dbt, ts
+Q: Cho hàm số $f(x)=\dfrac16x^3+ax^2+bx+c$ $(a,b,c\in\mathbb R)$ thỏa mãn $f(-1)=f(0)=f(1)$. Giá trị nhỏ nhất của $c$ để hàm số $g(x)=f\big(f(x^2+1)\big)$ nghịch biến trên khoảng $(0;1)$ là
+OPT: $\dfrac{-3+\sqrt3}3$ || $\dfrac{\sqrt3}3$ || $-\dfrac{\sqrt3}3$ || $\dfrac{-3-\sqrt3}3$
+ANS: C
+DH:
+Giống Câu 11: $f(x)-c$ có nghiệm $-1,0,1$ ⇒ $f(x)=\tfrac16(x^3-x)+c$. Ép $f(u)$, $u=x^2+1\in(1;2)$, vào đoạn nghịch biến $\left[-\tfrac{\sqrt3}3;\tfrac{\sqrt3}3\right]$ của $f$.
+LG:
+$f'(x)=\tfrac16(3x^2-1)\le0\iff|x|\le\tfrac{\sqrt3}3$.
+$g'=2x\,f'(u)\,f'\big(f(u)\big)$ với $u\in(1;2)$: $2x>0$, $f'(u)>0$ ⇒ cần $f(u)\in\left[-\tfrac{\sqrt3}3;\tfrac{\sqrt3}3\right]$ với mọi $u\in(1;2)$.
+$f$ đồng biến trên $(1;2)$, $f(1)=c$, $f(2)=1+c$ ⇒ cần $c\ge-\tfrac{\sqrt3}3$ và $1+c\le\tfrac{\sqrt3}3$.
+!! $c\in\left[-\tfrac{\sqrt3}3;\tfrac{\sqrt3}3-1\right]$ ⇒ $c_{\min}=-\dfrac{\sqrt3}3$.
+
+#Q 14
+TAGS: dbt, ts, gtln
+Q: Cho hàm số $y=f(x)$ có đồ thị $y=f'(x)$ như hình vẽ. Có bao nhiêu giá trị nguyên dương của tham số $m$ để hàm số $g(x)=f(x^2+x-1)+\dfrac{480}{m(x^2+x+2)}$ nghịch biến trên $(0;1)$?
+FIG:
+[[graph
+x: -2.4,2.6
+y: -0.9,4.6
+w: 4.0
+ry: 0.7
+fn: -(x+1)**2*(x-2)
+dom: -2.1,2.2
+dash: 1,4;-2,4
+xt: -2;-1;1;2
+yt: 2;4
+]]
+OPT: $4$ || $6$ || $7$ || $8$
+ANS: C
+DH:
+$f'(x)=-(x+1)^2(x-2)$ (tiếp xúc tại $-1$, cắt tại $2$, qua $(0;2)$). Đặt $u=x^2+x-1\in(-1;1)$ thì $x^2+x+2=u+3$ ⇒ điều kiện $g'\le0$ chỉ còn một biến $u$; cô lập $m$.
+LG:
+$g'=(2x+1)\left[f'(u)-\dfrac{480}{m(x^2+x+2)^2}\right]$, $2x+1>0$.
+Với $u=x^2+x-1\in(-1;1)$: $x^2+x+2=u+3$, $f'(u)=(u+1)^2(2-u)$.
+$g'\le0\iff m\,k(u)\le480$ với $k(u)=(u+3)^2(u+1)^2(2-u)$, $\forall u\in(-1;1)$.
+$\dfrac{k'}{k}=\dfrac2{u+3}+\dfrac2{u+1}-\dfrac1{2-u}>0$ trên $(-1;1)$ (vì $\tfrac2{u+1}>1\ge\tfrac1{2-u}$) ⇒ $k$ đồng biến, $k(u)<k(1)=64$.
+⇒ cần $64m\le480\iff m\le7{,}5$.
+!! $m\in\{1;\dots;7\}$: **7** giá trị.
+
+#Q 15
+TAGS: sdv
+Q: Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=x^2(x^2-1)$. Hàm số $g(x)=f(x^3+2x+m)$ có tối đa bao nhiêu điểm cực trị?
+OPT: 3 điểm || 2 điểm || 5 điểm || 4 điểm
+ANS: B
+DH:
+Biến trong $u=x^3+2x+m$ có $u'=3x^2+2>0$: đường đi **không có đỉnh**, đi thẳng từ $-\infty$ lên $+\infty$ ⇒ mỗi mức cắt đúng 1 lần, bất kể $m$.
+LG:
+$g'=(3x^2+2)\,u^2(u-1)(u+1)$. Mức bội lẻ $t=\pm1$, mỗi mức cho đúng 1 nghiệm $x$; mức $t=0$ bội chẵn.
+!! $g$ luôn có đúng **2** điểm cực trị ⇒ tối đa 2.
+
+#Q 16
+TAGS: eploi, tg
+Q: Cho hàm số $y=f(x)$ có bảng biến thiên như hình vẽ bên. Tìm số nghiệm thuộc $[0;2\pi]$ của phương trình $3f(\sin2x)-2=0$.
+FIG:
+[[bbt
+x :: -\infty | -1 | 0 | 1 | +\infty
+y' :: + | 0 | - | 0 | + | 0 | -
+y :: b:-\infty | t:2 | b:0 | t:2 | b:-\infty
+]]
+OPT: $8$ || $7$ || $5$ || $6$
+ANS: A
+DH:
+Ép lõi $t=\sin2x\in[-1;1]$; trên đoạn này $f$ đi $2\searrow0\nearrow2$ ⇒ $f(t)=\tfrac23$ có 2 nghiệm $t_1\in(-1;0)$, $t_2\in(0;1)$. Khi $x\in[0;2\pi]$ thì $2x$ quét **hai** vòng lượng giác.
+LG:
+$f(t)=\tfrac23$, $t\in[-1;1]$ ⇒ $t_1\in(-1;0)$, $t_2\in(0;1)$.
+$2x\in[0;4\pi]$: mỗi giá trị $\sin2x=t\in(-1;1)\setminus\{0\}$ cho 2 nghiệm trên mỗi vòng ⇒ 4 nghiệm.
+!! Tổng $4+4=$ **8** nghiệm.
+> Hiệu chỉnh: đề gốc ghi miền $[0;\pi]$ – khi đó chỉ có $4$ nghiệm, không có trong các phương án. Đề đã sửa thành $[0;2\pi]$ để khớp đáp án $8$.
+
+#Q 17
+TAGS: sdv, tg, tri
+Q: Cho hàm số bậc ba $y=f(x)$ có đồ thị như hình vẽ bên. Tìm số nghiệm của phương trình $\big|f(x^3-3x+2)-1\big|=1$.
+FIG:
+[[graph
+x: -3.2,5.6
+y: -3.6,2.8
+w: 4.6
+ry: 0.8
+fn: (15/32)*(x**3/3-x*x-3*x)+39/32
+dash: -1,2;3,-3
+xt: -1;3
+yt: 2;-3
+]]
+OPT: $8$ || $10$ || $9$ || $7$
+ANS: D
+DH:
+Bỏ trị tuyệt đối: $f(u)=2$ hoặc $f(u)=0$ với $u=x^3-3x+2$ (chữ N: CĐ $4$, CT $0$). Bậc ba có CĐ $(-1;2)$, CT $(3;-3)$ xác định được ⇒ biết chính xác vị trí các nghiệm $t$ so với $0$ và $4$.
+LG:
+## Xác định $f$
+$f'=k(x+1)(x-3)$, $f(-1)-f(3)=5\Rightarrow k=\tfrac{15}{32}$; $f(-1)=2\Rightarrow f(x)=\tfrac{15}{32}\left(\tfrac{x^3}3-x^2-3x\right)+\tfrac{39}{32}$.
+Một số giá trị: $f(0)=\tfrac{39}{32}>0$, $f(1)=-\tfrac12<0$, $f(4)=-\tfrac{61}{32}<0$, $f(5)=2$.
+## Lớp ngoài
+- $f(t)=2$: $t=-1$ (tiếp xúc) và $t=5$.
+- $f(t)=0$: $t_1<-1$, $t_2\in(0;1)$, $t_3\in(4;5)$.
+## Lớp trong (trọng số của $u$: $t\in(0;4)$ → 3 nghiệm; $t<0$ hoặc $t>4$ → 1 nghiệm)
+[[sdv
+x: -∞ | −1 | 1 | +∞
+u: -inf | 4=4 | 0=0 | +inf
+lv: -1=t = −1 ; 5=t = 5 ; -2.5=t₁ ; 0.6=t₂ ; 4.6=t₃
+title: u = x³ − 3x + 2
+]]
+$t=-1$: 1; $\ t=5$: 1; $\ t_1$: 1; $\ t_2$: 3; $\ t_3$: 1.
+!! Tổng $1+1+1+3+1=$ **7** nghiệm.
+> Hiệu chỉnh: các phương án gốc ($8;10;9;11$) không chứa đáp số đúng; phương án D đã sửa thành $7$.
+
+#Q 18
+TAGS: eploi, ts
+Q: Cho hàm số $f(x)=x^3-3x$. Với $a,b$ là các số nguyên dương, tồn tại bao nhiêu giá trị nguyên $m<100$ để phương trình $f\big(|11^a-5^b|\big)=m$ có nghiệm?
+OPT: $1$ || $2$ || $3$ || $0$
+ANS: A
+DH:
+Ép lõi trên tập số nguyên: $N=|11^a-5^b|$ chỉ nhận một số giá trị đặc biệt (dùng tính chẵn lẻ và đồng dư mod 5). Vì $f$ tăng nhanh nên chỉ vài giá trị $N$ nhỏ cho $f(N)<100$.
+LG:
+- $11^a,5^b$ đều lẻ ⇒ $N$ chẵn ⇒ $N\ne1,3$.
+- $11^a\equiv1$, $5^b\equiv0\pmod5$ ⇒ $11^a-5^b\equiv1\pmod5$ ⇒ $N\equiv\pm1\pmod5$ ⇒ $N\ne2$; $N\ne0$.
+⇒ $N\ge4$, và $N=4$ đạt được ($a=2,b=3$: $|121-125|=4$).
+$f$ đồng biến trên $[1;+\infty)$: $f(4)=52<100$, $f(6)=198>100$ (và $N=5$ không chẵn).
+!! Chỉ có $m=52$ ⇒ **1** giá trị.
+> Hiệu chỉnh: các phương án gốc ($56;48;36;24$) không phù hợp với đề; đã thay bằng $1;2;3;0$.
