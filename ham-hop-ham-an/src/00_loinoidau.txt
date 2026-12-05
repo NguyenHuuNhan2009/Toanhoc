@@ -1,0 +1,15 @@
+<div class="parthead" style="break-before:auto"><div class="kicker">LỜI NÓI ĐẦU</div><h2>Gửi các em học sinh</h2><div class="sub">Biên soạn: Nguyễn Hữu Nhân</div></div>
+
+Hàm hợp – hàm ẩn là lớp bài toán "khó nhưng có đường đi" trong đề thi tốt nghiệp THPT: đề không cho công thức của $f$ mà chỉ cho **đồ thị**, **bảng biến thiên** hoặc **biểu thức của $f'$**, rồi hỏi về cực trị, đơn điệu, số nghiệm, GTLN – GTNN của một hàm lồng $f\big(u(x)\big)$. Muốn làm nhanh và chắc, các em cần một **quy trình cố định** chứ không phải mẹo rời rạc.
+
+Tài liệu này hệ thống lại toàn bộ 20 phần bài tập hàm hợp – hàm ẩn theo một khung thống nhất. Mỗi câu gồm:
+
+- **Định hướng**: đọc đề thế nào, nhận dạng loại bài, chọn công cụ nào và vì sao.
+- **Lời giải chi tiết**: trình bày từng bước, có bảng biến thiên, sơ đồ, kiểm tra trường hợp đặc biệt (nghiệm bội, điểm trùng, điểm mút).
+- **Nhãn phương pháp** ở đầu mỗi câu: Sơ đồ V, Ép lõi, Tương giao, Đạo hàm hàm hợp, Trị tuyệt đối, Tham số $m$, … để các em ôn theo dạng.
+
+Ba công cụ xuyên suốt là **Sơ đồ V** (đếm cực trị và số nghiệm của $f(u)$ bằng đường đi của biến trong), **Ép lõi** (đặt ẩn, ép biến vào miền giá trị rồi giải trên hàm lõi $f$) và **Tương giao** (đọc số nghiệm, dấu, bất phương trình qua giao điểm đồ thị). Phần lý thuyết ngay sau mục lục trình bày ba công cụ này kèm ví dụ mẫu.
+
+> Ghi chú biên soạn: hệ thống câu hỏi tham khảo từ bộ "Toàn tập bài toán hàm hợp, hàm ẩn" (tác giả Giang Sơn, Thái Bình, 2021). Toàn bộ lời giải được viết mới và kiểm chứng lại bằng tính toán. Một số câu đề gốc có sai sót (thiếu dữ kiện, trùng hoặc sai phương án) đã được **hiệu chỉnh** và ghi chú rõ ngay trong lời giải.
+
+Chúc các em học tốt và tự tin chinh phục câu vận dụng cao!

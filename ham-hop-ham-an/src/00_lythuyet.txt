@@ -1,0 +1,100 @@
+<div class="parthead" style="break-before:auto"><div class="kicker">PHẦN MỞ ĐẦU</div><h2>Các phương pháp giải</h2><div class="sub">Nền tảng · Sơ đồ V · Ép lõi · Tương giao · Công thức nhanh</div><div class="num">00</div></div>
+
+<h2>I. Kiến thức nền tảng</h2>
+
+<div class="mcard base"><div class="mt">1. Đạo hàm hàm hợp</div>
+
+Với $g(x)=f\big(u(x)\big)$ ta có $\;g'(x)=u'(x)\cdot f'\big(u(x)\big)$. Do đó
+$$g'(x)=0\iff \left[\begin{array}{l} u'(x)=0\\ f'\big(u(x)\big)=0\iff u(x)=a_i\end{array}\right.$$
+trong đó $a_i$ là các nghiệm của $f'$. Ta gọi $u$ là **biến trong (vỏ)**, $f$ là **hàm lõi**.
+</div>
+
+<div class="mcard base"><div class="mt">2. Điểm cực trị = điểm đạo hàm đổi dấu</div>
+
+- $x_0$ là điểm cực trị của $g$ khi $g'$ **đổi dấu** qua $x_0$ (và $x_0$ nằm trong tập xác định, không phải điểm mút).
+- Nghiệm **bội lẻ** của $g'$ làm $g'$ đổi dấu; nghiệm **bội chẵn** thì không. Vì vậy với $f'(x)=(x-1)^2x(x-2)$ chỉ có $x=0,\ x=2$ là điểm cực trị của $f$.
+- Khi một nghiệm của $u'=0$ **trùng** với nghiệm của $u=a_i$, phải gộp bội: ví dụ $u=x^2-2x$, $a=-1$ thì $u+1=(x-1)^2$, $u'=2(x-1)$ ⇒ tích có $(x-1)^3$ – vẫn đổi dấu, vẫn là **một** điểm cực trị.
+</div>
+
+<div class="mcard base"><div class="mt">3. Đọc dấu từ đồ thị và bảng biến thiên</div>
+
+- Đồ thị $y=f'(x)$ **nằm trên** trục hoành ⇒ $f'>0$ ⇒ $f$ đồng biến; **cắt** trục hoành ⇒ $f$ có cực trị; **tiếp xúc** trục hoành ⇒ nghiệm bội chẵn, không là cực trị.
+- Từ bảng biến thiên của $f$: các hoành độ tại "đỉnh" mũi tên là các $a_i$; các tung độ tại "đỉnh" là giá trị cực trị, dùng cho bài toán số nghiệm.
+</div>
+
+<h2>II. Phương pháp Sơ đồ V</h2>
+
+<div class="mcard sdv"><div class="mt">Ý tưởng</div>
+
+Khi $x$ chạy từ trái sang phải, biến trong $t=u(x)$ "đi" lên – xuống tạo thành một đường gấp khúc có dáng **chữ V** (hoặc $\Lambda$, N, W – thực chất là nhiều chữ V nối nhau). Hàm $f(t)$ chỉ "đổi chiều" tại các mức $t=a_i$. Mỗi lần đường đi của $t$ **cắt ngang** một mức $t=a_i$ thì $g=f(u)$ có thêm một điểm cực trị; mỗi **đỉnh** của chữ V (cực trị của $u$) cũng là một điểm cực trị của $g$.
+</div>
+
+<div class="mcard sdv"><div class="mt">Quy trình 3 bước</div>
+
+- **Bước 1 – Vẽ chữ V:** lập bảng biến thiên rút gọn của $u(x)$: ghi giá trị của $u$ tại các mút và tại các điểm cực trị của $u$, nối bằng mũi tên.
+- **Bước 2 – Kẻ mức:** kẻ các đường ngang $t=a_i$, trong đó $a_i$ là nghiệm **bội lẻ** của $f'$ (đếm cực trị) hoặc là nghiệm của $f(t)=m$ (đếm nghiệm).
+- **Bước 3 – Đếm:** mỗi giao điểm cắt ngang (chấm đỏ) cho một nghiệm đơn. Khi đếm cực trị cộng thêm số đỉnh của V. Mức đi **qua đúng đỉnh** (vòng tròn đỏ) không tạo cực trị mới (đỉnh đã được đếm) nhưng khi đếm nghiệm phương trình thì đỉnh đó là **1 nghiệm**.
+</div>
+
+**Ví dụ mẫu.** $f'(x)=(x-1)^2(x^2-2x)$. Tìm $m$ để $g(x)=f(x^2-8x+m)$ có 5 điểm cực trị.
+
+Nghiệm bội lẻ của $f'$: $t=0,\ t=2$ (còn $t=1$ là nghiệm kép, bỏ). Biến trong $u=x^2-8x+m$ có đỉnh tại $x=4$, $u(4)=m-16$: chữ V.
+
+[[sdv
+x: -∞ | 4 | +∞
+u: +inf | -3=m − 16 | +inf
+lv: 0=t = 0 ; 2=t = 2
+title: u = x² − 8x + m
+]]
+
+Đỉnh V cho 1 cực trị. Muốn có 5 cực trị cần thêm 4 giao điểm, tức là cả hai mức $0$ và $2$ đều phải nằm **trên** đáy V: $m-16<0\iff m<16$.
+
+<h2>III. Phương pháp Ép lõi</h2>
+
+<div class="mcard ep"><div class="mt">Ý tưởng</div>
+
+Trong $f\big(u(x)\big)$, phần "vỏ" $u(x)$ chỉ có nhiệm vụ tạo ra một tập giá trị $K=u(D)$. Ta **ép** biến $t=u(x)$ vào đúng miền $K$, rồi giải bài toán trên **hàm lõi** $f(t)$, $t\in K$ – một hàm quen thuộc, thường là bậc ba đã biết bảng biến thiên.
+</div>
+
+<div class="mcard ep"><div class="mt">Quy trình 3 bước</div>
+
+- **Bước 1 – Đặt lõi:** $t=u(x)$.
+- **Bước 2 – Ép miền:** tìm chính xác $K=\{u(x)\mid x\in D\}$ bằng bảng biến thiên, bất đẳng thức, lượng giác ($a\sin x+b\cos x\in[-\sqrt{a^2+b^2};\sqrt{a^2+b^2}]$), …
+- **Bước 3 – Giải trên lõi:**
+- GTLN – GTNN: $\max_D f(u)=\max_K f(t)$, $\min_D f(u)=\min_K f(t)$ – không cần đạo hàm hàm hợp.
+- Bất phương trình "đúng với mọi $x$": $f(u)\le m\ \forall x\iff \max_K f\le m$. "Có nghiệm": $\iff \min_K f\le m$.
+- Số nghiệm: giải $f(t)=m$ trên $K$, sau đó trả về $x$ (mỗi $t$ ứng với bao nhiêu $x$ – dùng sơ đồ V).
+- Hàm ẩn kiểu $f\big(u(x)\big)=v(x)$: đạo hàm hai vế rồi "ép" $u(x)$ bằng giá trị cần tính.
+</div>
+
+**Ví dụ mẫu.** $f(x)=x^3-3x+3$. Tìm GTLN, GTNN của $f(\sin x+\cos x)$.
+
+Ép lõi: $t=\sin x+\cos x=\sqrt2\sin\left(x+\tfrac{\pi}{4}\right)\in[-\sqrt2;\sqrt2]$. Trên lõi $f'(t)=3t^2-3=0\iff t=\pm1$. So sánh $f(-\sqrt2)=3+\sqrt2$, $f(-1)=5$, $f(1)=1$, $f(\sqrt2)=3-\sqrt2$ ⇒ $\max=5$, $\min=1$.
+
+<h2>IV. Phương pháp Tương giao</h2>
+
+<div class="mcard tg"><div class="mt">Ý tưởng</div>
+
+Số nghiệm của phương trình $F(x)=G(x)$ bằng số giao điểm của hai đồ thị $y=F(x)$ và $y=G(x)$. Dấu của $F(x)-G(x)$ đọc bằng vị trí "trên – dưới" của hai đồ thị.
+</div>
+
+<div class="mcard tg"><div class="mt">Các tình huống thường gặp</div>
+
+- $f(x)=m$: số giao điểm của đồ thị $f$ với **đường ngang** $y=m$ (đọc trên bảng biến thiên).
+- $f\big(f(x)\big)=m$ hay $f\big(u(x)\big)=m$: giải **lớp ngoài** trước $f(t)=m\Rightarrow t=t_1,t_2,\dots$; sau đó đếm giao điểm của $y=u(x)$ với từng đường $y=t_k$ (các nghiệm $t_k$ khác nhau cho các $x$ khác nhau).
+- Đơn điệu của $g(x)=f(u)+h(x)$: $g'\ge0\iff f'(u)\ge -h'(x)/u'(x)$ ⇒ so sánh đồ thị $y=f'(t)$ với một đường thẳng/đường cong $y=k(t)$.
+- Bất phương trình $f(x)<\varphi(x)+m$ đúng $\forall x\in(a;b)$: xét $h(x)=f(x)-\varphi(x)$, dấu $h'$ đọc từ tương giao $y=f'(x)$ với $y=\varphi'(x)$.
+- Hàm $|f(x)|$, $f(|x|)$: dùng phép đối xứng đồ thị.
+</div>
+
+<h2>V. Công thức nhanh cần nhớ</h2>
+
+<div class="mcard base"><div class="mt">Bảng tra cứu</div>
+
+- Số cực trị của $y=\big|h(x)\big|$ $=$ (số cực trị của $h$) $+$ (số nghiệm bội lẻ của $h(x)=0$).
+- Số cực trị của $y=f\big(|x|\big)$ $=2a+1$, với $a$ là số điểm cực trị **dương** của $f$.
+- Số cực trị của $y=\big|f(|x|)\big|$ $=2b+1$, với $b$ là số cực trị dương của $f$ cộng số nghiệm dương bội lẻ của $f=0$.
+- $f(x+c)$, $f(kx+c)$ ($k\ne0$) có cùng số cực trị với $f$; $f(x)+c$ chỉ làm tịnh tiến đồ thị theo phương đứng.
+- Đa thức bậc $n$ có $n$ nghiệm phân biệt ⇒ có đúng $n-1$ điểm cực trị, xen kẽ cực đại – cực tiểu.
+- $a\sin x+b\cos x\in\big[-\sqrt{a^2+b^2};\sqrt{a^2+b^2}\big]$; $\ x+\dfrac1x\ge2$ với $x>0$; $\ \sqrt{x}+\sqrt{2-x}\in[\sqrt2;2]$.
+</div>
