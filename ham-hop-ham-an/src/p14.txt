@@ -1,0 +1,283 @@
+@title: Bất phương trình hàm, phương trình hàm hợp và cực trị hàm mũ hợp
+
+#Q 1
+TAGS: ts, gtln, bt
+Q: Cho hàm số $y=f(x)$. Hàm số $y=f'(x)$ có bảng biến thiên như hình vẽ. Tìm điều kiện tham số $m$ sao cho $f(x)-\dfrac12x^2<m,\ \forall x\in[1;2]$.
+FIG:
+[[bbt
+x :: -\infty | -1 | 1 | 3 | +\infty
+f'(x) :: b:-\infty | t:1 | b:-1 | t:0 | b:-\infty
+]]
+OPT: $m\ge f(2)-2$ || $m>f(2)-2$ || $m\ge f(1)-\dfrac12$ || $m>f(1)-\dfrac12$
+ANS: D
+DH:
+Cô lập $m>h(x)=f(x)-\frac{x^2}2$ trên $[1;2]$. **Ép lõi** giá trị $f'$ trên $[1;2]$: $f'$ tăng từ $-1$ lên dưới $0$ ⇒ $f'(x)<0$, còn $-x\le-1$ ⇒ $h'<0$.
+LG:
+$h'(x)=f'(x)-x$. Trên $[1;2]$: $-1\le f'(x)<0$ và $x\ge1$ ⇒ $h'(x)<0$ ⇒ $h$ nghịch biến.
+$\max_{[1;2]}h=h(1)=f(1)-\frac12$ (đạt được).
+!! Yêu cầu $\iff m>f(1)-\frac12$ ⇒ chọn D.
+
+#Q 2
+TAGS: tg
+Q: Cho hàm số bậc ba $y=f(x)=ax^3+bx^2+cx+d$ có đồ thị như hình vẽ bên. Tìm số nghiệm của phương trình $f(x)=f(8a+4b+2c+d)$.
+FIG:
+[[graph
+x: -1.2,4.6
+y: -2.6,3.0
+w: 3.8
+fn: x**3-6*x*x+9*x-2
+dom: -0.1,4.1
+dash: 1,2;3,-2;0,-2
+xt: -1;1;2;3;4
+yt: 1;2;-1;-2
+grid:
+]]
+OPT: $1$ || $2$ || $3$ || $0$
+ANS: B
+DH:
+Nhận ra $8a+4b+2c+d=f(2)$ – đọc trên đồ thị. Phương trình trở thành $f(x)=$ hằng số: **tương giao** với đường ngang.
+LG:
+$f(2)=8a+4b+2c+d$; đồ thị đi qua $(2;0)$ ⇒ $8a+4b+2c+d=0$.
+Phương trình $\iff f(x)=f(0)$. Từ đồ thị $f(0)=-2$ = giá trị cực tiểu (tại $x=3$).
+Đường $y=-2$ cắt đồ thị tại $x=0$ và tiếp xúc tại $x=3$. (Cụ thể $f(x)=x^3-6x^2+9x-2$, $f(x)+2=x(x-3)^2$.)
+!! Phương trình có **2** nghiệm ⇒ chọn B.
+
+#Q 3
+TAGS: eploi
+Q: Cho hàm số $f(x)=x^3-3x+1$. Có bao nhiêu giá trị nguyên $k$ để phương trình $f\big(f(\sin x)\big)=k$ có nghiệm trong khoảng $(0;\pi)$.
+OPT: $1$ || $2$ || $3$ || $4$
+ANS: D
+DH:
+**Ép lõi** hai tầng: $s=\sin x\in(0;1]$ ⇒ $u=f(s)\in[-1;1)$ ⇒ $f(u)\in(-1;3]$. Trên $[-1;1]$, $f$ nghịch biến nên mỗi tầng tính được tập giá trị bằng hai đầu mút.
+LG:
+$f'(x)=3x^2-3<0$ trên $(-1;1)$ ⇒ $f$ nghịch biến trên $[-1;1]$; $f(-1)=3$, $f(0)=1$, $f(1)=-1$.
+- $s\in(0;1]$ ⇒ $u=f(s)\in[-1;1)$.
+- $u\in[-1;1)$ ⇒ $f(u)\in(-1;3]$.
+Phương trình có nghiệm $\iff k\in(-1;3]$.
+!! $k\in\{0;1;2;3\}$: **4** giá trị ⇒ chọn D.
+
+#Q 4
+TAGS: dbt, dh
+Q: Hàm số $y=f(x)$. Hàm số $y=f'(3x+5)$ có đồ thị như hình vẽ. Hàm số $y=f(x)$ nghịch biến trên khoảng nào sau đây?
+FIG:
+[[graph
+x: -3.4,1.8
+y: -2.6,2.4
+w: 3.6
+fn: 0.4*(x+2)**2*(x-1)
+dom: -3.2,1.5
+xt: -2;1
+]]
+OPT: $\left(-\dfrac73;+\infty\right)$ || $(-\infty;10)$ || $\left(\dfrac43;+\infty\right)$ || $(-\infty;8)$
+ANS: D
+DH:
+Đồ thị **tiếp xúc** trục hoành tại $x=-2$ (không đổi dấu) và cắt tại $x=1$ ⇒ $f'(3x+5)\le0$ khi $x<1$. Đổi biến $t=3x+5$ (đồng biến).
+LG:
+$f'(3x+5)\le0\iff x\le1$ (bằng 0 tại $x=-2$, $x=1$); $f'(3x+5)>0\iff x>1$.
+$t=3x+5$: $x<1\iff t<8$ ⇒ $f'(t)\le0$ trên $(-\infty;8)$, chỉ bằng 0 tại $t=-1$.
+!! $f$ nghịch biến trên $(-\infty;8)$ ⇒ chọn D.
+> Đề gốc tô đáp án A $\left(-\frac73;+\infty\right)$ là sai: với $t>8$ thì $f'(t)>0$.
+
+#Q 5
+TAGS: ts, eploi
+Q: Cho hàm số $y=f(x)$ có đồ thị như hình vẽ bên. Tồn tại bao nhiêu số nguyên dương $m$ sao cho $m-\cos x<f(\cos x),\ \forall x\in\left(-\dfrac\pi2;\dfrac\pi2\right)$.
+FIG:
+[[graph
+x: -1.9,2.2
+y: -2.2,3.5
+w: 3.4
+fn: -x**3+3*x+1
+dom: -1.7,2.1
+dash: -1,-1;1,3
+xt: -1;1
+yt: 1;3;-1
+]]
+OPT: $1$ || $2$ || $3$ || $0$
+ANS: A
+DH:
+**Ép lõi** $t=\cos x\in(0;1]$ (với $x\in\left(-\frac\pi2;\frac\pi2\right)$). Cô lập: $m<\varphi(t)=f(t)+t$ với mọi $t\in(0;1]$.
+LG:
+Từ đồ thị: $f(x)=-x^3+3x+1$ (CT $(-1;-1)$, CĐ $(1;3)$, $f(0)=1$).
+$\varphi(t)=-t^3+4t+1$, $\varphi'(t)=4-3t^2>0$ trên $(0;1]$ ⇒ $\varphi$ đồng biến, $\varphi(t)>\varphi(0)=1$ và tiến tới $1$.
+$m<\varphi(t)\ \forall t\in(0;1]\iff m\le1$.
+!! Chỉ có $m=1$ ⇒ chọn A.
+
+#Q 6
+TAGS: ts, gtln, bt
+Q: Cho hàm số $y=f(x)$. Hàm số $y=f'(x)$ có bảng biến thiên như hình vẽ bên. Biết $f(0)=5$; $f\left(\dfrac\pi2\right)=7$. Tìm điều kiện tham số $m$ để $f(x)>2^{\cos x}+3m,\ \forall x\in\left(0;\dfrac\pi2\right)$.
+FIG:
+[[bbt
+x :: -\infty | 0 | \frac{\pi}{2} | +\infty
+f'(x) :: t:+\infty | b:1 | t:6 | b:-\infty
+]]
+OPT: $m<1$ || $m\le1$ || $m<2$ || $m\le2$
+ANS: B
+DH:
+Cô lập: $3m<h(x)=f(x)-2^{\cos x}$. Trên $\left(0;\frac\pi2\right)$: $f'(x)\ge1>0$ và $-2^{\cos x}$ tăng ⇒ $h$ đồng biến ⇒ $h(x)>h(0)$, **không đạt** tại $0$.
+LG:
+$h'(x)=f'(x)+\sin x\cdot2^{\cos x}\ln2>0$ trên $\left(0;\frac\pi2\right)$ ⇒ $h$ đồng biến.
+⇒ $h(x)>h(0)=f(0)-2^1=3$, và $h(x)$ tiến tới $3$ khi $x\to0^+$.
+$3m<h(x)\ \forall x\in\left(0;\frac\pi2\right)\iff3m\le3\iff m\le1$.
+!! Chọn B: $m\le1$.
+> Đề gốc tô đáp án A ($m<1$); vì khoảng mở nên $m=1$ vẫn thỏa, đáp án đúng là $m\le1$.
+
+#Q 7
+TAGS: dbt, dh
+Q: Cho hàm số $y=f(x)$ có bảng xét dấu đạo hàm như hình vẽ. Hàm số $y=f(2x+1)+\dfrac23x^3-8x+5$ nghịch biến trên khoảng nào?
+FIG:
+[[bbt
+x :: -\infty | -4 | -1 | 2 | 7 | +\infty
+f'(x) :: + | 0 | - | 0 | - | 0 | + | 0 | -
+]]
+OPT: $(1;+\infty)$ || $(-\infty;-2)$ || $\left(-1;\dfrac12\right)$ || $(-1;7)$
+ANS: C
+DH:
+$y'=2\big[f'(2x+1)+x^2-4\big]$. Tìm khoảng mà cả hai số hạng đều âm: $f'(t)<0$ với $t=2x+1\in(-4;2)$, và $x^2-4<0$.
+LG:
+Trên $\left(-1;\frac12\right)$: $t=2x+1\in(-1;2)$ ⇒ $f'(t)<0$; $x^2-4<0$ ⇒ $y'<0$.
+- $(1;+\infty)$ chứa $x\in(1;2)$ với $t\in(3;5)$, $f'>0$; $(-\infty;-2)$ chứa $x<-3$ với $x^2-4>5$ và $t<-5$, $f'>0$ ⇒ $y'>0$: loại; $(-1;7)$ chứa $(1;2)$: loại.
+!! Chọn C: $\left(-1;\frac12\right)$.
+
+#Q 8
+TAGS: eploi
+Q: Cho hàm số $y=f(x)$ có đồ thị như hình vẽ bên. Tìm tổng các giá trị nguyên $m$ để phương trình $f\big(2f(\sin x)-3\big)=m$ có nghiệm $x\in\left[0;\dfrac\pi2\right]$.
+FIG:
+[[graph
+x: -1.8,1.8
+y: -1.2,2.6
+w: 3.4
+fn: -x**4+2*x*x+1
+dom: -1.65,1.65
+dash: -1,2;1,2
+xt: -1;1
+yt: 1;2
+]]
+OPT: $1$ || $2$ || $3$ || $4$
+ANS: C
+DH:
+**Ép lõi** từng tầng: $s=\sin x\in[0;1]$ ⇒ $f(s)\in[1;2]$ ⇒ $u=2f(s)-3\in[-1;1]$ ⇒ $f(u)\in[1;2]$.
+LG:
+Từ đồ thị: $f(x)=-x^4+2x^2+1$, trên $[0;1]$ đồng biến từ $1$ lên $2$; trên $[-1;1]$ có tập giá trị $[1;2]$.
+- $s\in[0;1]$ ⇒ $f(s)\in[1;2]$ ⇒ $u\in[-1;1]$ ⇒ $f(u)\in[1;2]$.
+Phương trình có nghiệm $\iff m\in[1;2]$.
+!! $m\in\{1;2\}$, tổng $=3$ ⇒ chọn C.
+
+#Q 9
+TAGS: tri, tg, ts
+Q: Cho hàm số $f(x)=x^3-3x+2$. Tìm tổng các giá trị nguyên $m$ để phương trình sau có đúng 7 nghiệm phân biệt: $\big|f(x)\big|^3-(m+2)f^2(x)+(2m+1)\big|f(x)\big|-m=0$.
+OPT: $5$ || $4$ || $6$ || $3$
+ANS: B
+DH:
+Đặt $u=|f(x)|\ge0$: đa thức bậc ba có nghiệm $u=1$, phân tích được $(u-1)^2(u-m)=0$. Đếm nghiệm $|f(x)|=k$ bằng **tương giao** với $y=\pm k$ (đồ thị $f$: CĐ $(-1;4)$, CT $(1;0)$).
+LG:
+$u^3-(m+2)u^2+(2m+1)u-m=(u-1)^2(u-m)$ ⇒ $|f(x)|=1$ hoặc $|f(x)|=m$.
+Số nghiệm của $|f(x)|=k$:
+- $k=0$: $f=0$ ⇒ $x=1;-2$ ⇒ 2.
+- $0<k<4$: $f=k$ có 3 nghiệm, $f=-k$ có 1 nghiệm ⇒ 4.
+- $k=4$: $f=4$ có 2 nghiệm ($x=-1;2$), $f=-4$ có 1 ⇒ 3.
+- $k>4$: 2.
+$|f|=1$ cho 4 nghiệm ⇒ cần $|f|=m$ ($m\ne1$) cho thêm đúng 3 nghiệm $\iff m=4$.
+!! Chỉ có $m=4$, tổng bằng **4** ⇒ chọn B.
+> Hiệu chỉnh: đề gốc hỏi "ít nhất 7 nghiệm"; khi đó $m\in\{2;3;4\}$, tổng bằng 9 (không có trong phương án). Đã sửa thành "đúng 7 nghiệm".
+
+#Q 10
+TAGS: eploi, ts, bt
+Q: Cho hàm số $y=f(x)$ có bảng biến thiên như hình vẽ bên. Hỏi có bao nhiêu giá trị nguyên $m$ để phương trình $f(2\tan2x)=-2m+1$ có nghiệm $x\in\left(0;\dfrac\pi8\right)$.
+FIG:
+[[bbt
+x :: -\infty | 0 | 2 | +\infty
+y' :: - | 0 | + | 0 | -
+y :: t:+\infty | b:1 | t:5 | b:-\infty
+]]
+OPT: $1$ || Vô số || $0$ || $4$
+ANS: A
+DH:
+**Ép lõi** $t=2\tan2x$: khi $x\in\left(0;\frac\pi8\right)$ thì $2x\in\left(0;\frac\pi4\right)$, $t\in(0;2)$ (song ánh). Trên $(0;2)$, $f$ đồng biến từ $1$ lên $5$ (không đạt hai đầu).
+LG:
+Phương trình có nghiệm $\iff-2m+1\in(1;5)\iff-2m\in(0;4)\iff-2<m<0$.
+!! Chỉ có $m=-1$ ⇒ **1** giá trị, chọn A.
+
+#Q 11
+TAGS: eploi, ts
+Q: Cho hàm số $f(x)=x^3-3x^2+1$. Tồn tại bao nhiêu giá trị nguyên $m$ để phương trình sau có nghiệm: $f\left(\dfrac{x^2+2x+2}{x^2+1}\right)=\dfrac m{10}$.
+OPT: $37$ || $16$ || $12$ || $20$
+ANS: A
+DH:
+**Ép lõi** $u=\dfrac{x^2+2x+2}{x^2+1}$: tìm tập giá trị bằng điều kiện có nghiệm. Sau đó tìm tập giá trị của $f$ trên đoạn đó.
+LG:
+## Tập giá trị của $u$
+$(u-1)x^2-2x+u-2=0$ có nghiệm $\iff1-(u-1)(u-2)\ge0\iff u^2-3u+1\le0\iff u\in\left[\frac{3-\sqrt5}2;\frac{3+\sqrt5}2\right]\approx[0{,}38;2{,}62]$.
+## Tập giá trị của $f$
+$f'=3x^2-6x$: trên đoạn trên $f$ giảm đến $f(2)=-3$ rồi tăng.
+$f\left(\frac{3-\sqrt5}2\right)=\frac{\sqrt5-1}2\approx0{,}618$; $f\left(\frac{3+\sqrt5}2\right)=-\frac{1+\sqrt5}2\approx-1{,}618$.
+⇒ $f(u)\in\left[-3;\frac{\sqrt5-1}2\right]$.
+$\frac m{10}\in[-3;0{,}618]\iff m\in[-30;6{,}18]$.
+!! $m\in\{-30;\dots;6\}$: **37** giá trị ⇒ chọn A.
+> Hiệu chỉnh: các phương án gốc $15;16;12;20$ đều không đúng; phương án A đã sửa thành 37.
+
+#Q 12
+TAGS: eploi, tg, bt
+Q: Cho hàm số $y=f(x)$ có bảng biến thiên như hình vẽ bên. Tìm số nghiệm thuộc $[-\pi;\pi]$ của phương trình $f(2\cos^2x-3)=3$.
+FIG:
+[[bbt
+x :: -\infty | -3 | -2 | -1 | +\infty
+f'(x) :: + | 0 | - | 0 | + | 0 | -
+f(x) :: b:-\infty | t:4 | b:-4 | t:2 | b:-\infty
+]]
+OPT: $4$ || $2$ || $6$ || $8$
+ANS: A
+DH:
+**Ép lõi** $t=2\cos^2x-3=\cos2x-2\in[-3;-1]$. Trên đoạn này $f$ đi $4\searrow-4\nearrow2$ ⇒ $f(t)=3$ chỉ có 1 nghiệm. Sau đó đếm nghiệm $\cos2x=c$ với $2x\in[-2\pi;2\pi]$.
+LG:
+Trên $[-3;-2]$: $f$ giảm từ $4$ xuống $-4$ ⇒ có 1 nghiệm $t_1\in(-3;-2)$; trên $[-2;-1]$: $f\le2<3$ ⇒ vô nghiệm.
+$\cos2x=t_1+2\in(-1;0)$; với $\theta=2x\in[-2\pi;2\pi]$ (2 chu kì) có 4 nghiệm.
+!! Phương trình có **4** nghiệm ⇒ chọn A.
+
+#Q 13
+TAGS: gtln
+Q: Hàm số $y=f(x)$ thỏa mãn $3f(x)+2f\left(\dfrac1x\right)=3x+2,\ \forall x\ne0$. Giá trị nhỏ nhất của hàm số $5f(x)+\dfrac8x$ trên miền $(0;+\infty)$ gần nhất giá trị nào sau đây?
+OPT: $10{,}5$ || $11{,}2$ || $13{,}6$ || $9{,}4$
+ANS: A
+DH:
+Thay $x\to\frac1x$ để có hệ hai ẩn $f(x)$, $f\left(\frac1x\right)$; giải ra $f$. Biểu thức cần tìm min có dạng $9x+\frac2x+2$: dùng **Cô-si**.
+LG:
+$\begin{cases}3f(x)+2f\left(\frac1x\right)=3x+2\\2f(x)+3f\left(\frac1x\right)=\frac3x+2\end{cases}$ ⇒ $5f(x)=9x+2-\frac6x$.
+$5f(x)+\frac8x=9x+\frac2x+2\ge2\sqrt{18}+2=6\sqrt2+2\approx10{,}49$ (dấu bằng khi $x=\frac{\sqrt2}3$).
+!! Giá trị nhỏ nhất $\approx10{,}49$, gần $10{,}5$ nhất ⇒ chọn A.
+
+#Q 14
+TAGS: eploi, tri, tg, bt
+Q: Cho hàm số $y=f(x)$ có bảng biến thiên như hình vẽ bên. Xác định số nghiệm của phương trình $\big|f(x^2-x)\big|=2$.
+FIG:
+[[bbt
+x :: -\infty | -1 | 1 | +\infty
+f'(x) :: + | 0 | - | 0 | +
+f(x) :: b:-\infty | t:1 | b:-2 | t:+\infty
+]]
+OPT: $4$ || $2$ || $3$ || $1$
+ANS: A
+DH:
+$|f(u)|=2\iff f(u)=2$ hoặc $f(u)=-2$. **Ép lõi** $u=x^2-x\ge-\frac14$; mỗi $u>-\frac14$ cho 2 nghiệm $x$.
+LG:
+Trên $\left[-\frac14;+\infty\right)$: $f$ giảm xuống $-2$ (tại $u=1$) rồi tăng ra $+\infty$; $f\left(-\frac14\right)<1$.
+- $f(u)=2$: 1 nghiệm $u_0>1$ ⇒ 2 nghiệm $x$.
+- $f(u)=-2$: $u=1$ ⇒ $x^2-x-1=0$ ⇒ 2 nghiệm $x$.
+!! Tổng **4** nghiệm ⇒ chọn A.
+
+#Q 15
+TAGS: tri, dh, bt
+Q: Cho hàm số $y=f(x)$ có bảng xét dấu đạo hàm như hình vẽ. Xét hàm số $g(x)=e^{3f(2-x)+1}+3^{f(2-x)}$. Tìm số điểm cực trị hàm số $g(|x|)$.
+FIG:
+[[bbt
+x :: -\infty | -1 | 1 | 4 | +\infty
+f'(x) :: - | 0 | + | 0 | - | 0 | +
+]]
+OPT: $2$ || $3$ || $7$ || $5$
+ANS: D
+DH:
+$g'(x)=-f'(2-x)\big[3e^{3f(2-x)+1}+3^{f(2-x)}\ln3\big]$: ngoặc vuông luôn dương ⇒ dấu $g'$ ngược dấu $f'(2-x)$. Hàm $g(|x|)$ chẵn: số cực trị $=2\times$(số cực trị của $g$ với $x>0$) $+1$ (điểm $x=0$).
+LG:
+$f'(2-x)$ đổi dấu khi $2-x\in\{-1;1;4\}\iff x\in\{3;1;-2\}$.
+Trên $(0;+\infty)$: $g$ có 2 cực trị ($x=1$, $x=3$).
+Tại $x=0$: $g'(0)=-f'(2)\cdot(\dots)>0$ (vì $f'(2)<0$) ⇒ $g(|x|)$ đạt cực tiểu tại $x=0$.
+!! $g(|x|)$ có $2\cdot2+1=$ **5** điểm cực trị ⇒ chọn D.
