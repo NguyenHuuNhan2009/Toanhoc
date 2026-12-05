@@ -1,0 +1,330 @@
+@title: Phương trình hàm, phương trình hàm hợp nhiều tầng và cực trị hàm hợp
+
+#Q 1
+TAGS: gtln
+Q: Cho hàm số $f(x)$ xác định trên $\mathbb R\setminus\{0\}$ thỏa mãn $2f(x)+f\left(\dfrac1x\right)=\dfrac{4x^2+3}x$. Giá trị nhỏ nhất của hàm số $f(x)$ trên miền $(0;+\infty)$ gần nhất giá trị nào?
+OPT: $3{,}2$ || $2{,}1$ || $4{,}5$ || $1{,}2$
+ANS: B
+DH:
+Thay $x\to\frac1x$ để được hệ hai ẩn $f(x)$, $f\left(\frac1x\right)$; giải ra $f$, rồi dùng **Cô-si**.
+LG:
+$\begin{cases}2f(x)+f\left(\frac1x\right)=4x+\frac3x\\f(x)+2f\left(\frac1x\right)=\frac4x+3x\end{cases}$ ⇒ $3f(x)=2\left(4x+\frac3x\right)-\left(\frac4x+3x\right)=5x+\frac2x$.
+$f(x)=\frac13\left(5x+\frac2x\right)\ge\frac23\sqrt{10}\approx2{,}108$ (dấu bằng tại $x=\sqrt{\frac25}$).
+!! Giá trị nhỏ nhất $\approx2{,}11$, gần $2{,}1$ nhất ⇒ chọn B.
+
+#Q 2
+TAGS: sdv, tri, tg
+Q: Cho hàm số $f(x)=x^3-3x^2+2$. Tìm số nghiệm của phương trình $f\big(|x^3-3x^2+4|\big)=1$.
+OPT: $8$ || $10$ || $5$ || $9$
+ANS: A
+DH:
+Giải $f(u)=1$ lấy nghiệm $u\ge0$, rồi đếm nghiệm $|x^3-3x^2+4|=u$ bằng **sơ đồ V** của $u=|v|$, $v=(x+1)(x-2)^2$.
+LG:
+$f(u)=1\iff u^3-3u^2+1=0$: ba nghiệm $\approx-0{,}53;\ 0{,}65;\ 2{,}88$. Nhận $u_1\approx0{,}65$, $u_2\approx2{,}88$ (đều thuộc $(0;4)$).
+$v=x^3-3x^2+4$: CĐ $v(0)=4$, CT $v(2)=0$, $v(-1)=0$.
+[[sdv
+x: -∞ | −1 | 0 | 2 | +∞
+u: +inf | 0=0 | 4=4 | 0=0 | +inf
+lv: 0.65=t = u₁ ; 2.88=t = u₂
+title: u = |x³ − 3x² + 4|
+]]
+Mỗi mức trong $(0;4)$ cắt **4** lần.
+!! Tổng $4+4=$ **8** nghiệm ⇒ chọn A.
+
+#Q 3
+TAGS: dh, bt
+Q: Tìm số điểm cực trị hàm số $y=f^3(x^3+3x)$ khi hàm số $y=f(x)$ có bảng biến thiên như hình vẽ.
+FIG:
+[[bbt
+x :: -\infty | -1 | 0 | 1 | +\infty
+f'(x) :: - | 0 | + | 0 | - | 0 | +
+f(x) :: t:+\infty | b:-2 | t:-1 | b:-2 | t:+\infty
+]]
+OPT: $2$ || $3$ || $4$ || $5$
+ANS: B
+DH:
+Hàm $s\mapsto s^3$ đồng biến nên $f^3(u)$ có cùng cực trị với $f(u)$. $u=x^3+3x$ đồng biến (song ánh $\mathbb R\to\mathbb R$) ⇒ số cực trị bằng số cực trị của $f$.
+LG:
+$y'=3f^2(u)\cdot f'(u)\cdot(3x^2+3)$. Nhân tử $f^2(u)\ge0$ và $3x^2+3>0$ không đổi dấu ⇒ $y'$ đổi dấu đúng khi $f'(u)$ đổi dấu: $u\in\{-1;0;1\}$.
+Mỗi giá trị $u$ ứng với đúng một $x$.
+!! Hàm số có **3** cực trị ⇒ chọn B.
+
+#Q 4
+TAGS: sdv, eploi, tg
+Q: Hàm số $y=f(x)$ thỏa mãn $f'(x)=3x^2-3$; $f(0)=1$. Tìm số nghiệm phương trình $f^2(x^2+3x)=\dfrac14$.
+OPT: $9$ || $10$ || $11$ || $12$
+ANS: D
+DH:
+$f(x)=x^3-3x+1$. Phương trình $\iff f(u)=\pm\frac12$ với $u=x^2+3x\ge-\frac94$ (**ép lõi**): mỗi $u>-\frac94$ cho 2 nghiệm $x$. Đếm nghiệm $u$ bằng **tương giao** (CĐ $(-1;3)$, CT $(1;-1)$).
+LG:
+$f(x)=x^3-3x+1$ (vì $f(0)=1$). $f\left(-\frac94\right)\approx-3{,}64$, $f(-2)=-1$.
+- $f(u)=\frac12$: 3 nghiệm $u$ thuộc $(-2;-1)$, $(0;1)$, $(1;2)$.
+- $f(u)=-\frac12$: 3 nghiệm $u$ thuộc $(-2;-1)$, $(0;1)$, $(1;2)$.
+Cả 6 giá trị $u$ đều $>-\frac94$ và khác nhau.
+[[sdv
+x: -∞ | −3/2 | +∞
+u: +inf | -2.25=−9/4 | +inf
+lv: -1.5=u₁ ; 0.5=u₂ ; 1.5=u₃
+title: u = x² + 3x (mỗi mức cắt 2 lần)
+]]
+!! Số nghiệm $=6\times2=$ **12** ⇒ chọn D.
+
+#Q 5
+TAGS: gtln, eploi, bt
+Q: Hàm số $y=f(x)$ có bảng biến thiên như hình vẽ. Tìm giá trị lớn nhất của hàm số $y=f(x^3-3x)-\dfrac15x^5-\dfrac23x^3+3x-\dfrac2{15}$ trên $[-1;2]$.
+FIG:
+[[bbt
+x :: -\infty | -2 | 4 | +\infty
+f'(x) :: + | 0 | - | 0 | +
+f(x) :: b:-\infty | t:2019 | b:-2018 | t:+\infty
+]]
+OPT: $2019$ || $2020$ || $2021$ || $2022$
+ANS: C
+DH:
+$y'=(x^2-1)\big[3f'(u)-(x^2+3)\big]$ với $u=x^3-3x$. **Ép lõi** $u\in[-2;2]$ khi $x\in[-1;2]$ ⇒ $f'(u)\le0$ ⇒ ngoặc vuông luôn âm.
+LG:
+$x^4+2x^2-3=(x^2-1)(x^2+3)$ ⇒ $y'=3(x^2-1)f'(u)-(x^2-1)(x^2+3)=(x^2-1)\big[3f'(u)-x^2-3\big]$.
+$x\in[-1;2]$ ⇒ $u=x^3-3x\in[-2;2]\subset[-2;4]$ ⇒ $f'(u)\le0$ ⇒ $3f'(u)-x^2-3<0$.
+⇒ $y'>0$ trên $(-1;1)$, $y'<0$ trên $(1;2)$ ⇒ $\max=y(1)$.
+$$y(1)=f(-2)-\tfrac15-\tfrac23+3-\tfrac2{15}=2019+2=2021.$$
+!! Chọn C.
+
+#Q 6
+TAGS: tg
+Q: Cho hàm số $y=f(x)$ thỏa mãn $f(x+2)=x^3+6x^2+9x+2$. Tìm số nghiệm của phương trình $f\big[f^2(x)-2f(x)\big]=0$.
+OPT: $7$ || $9$ || $8$ || $10$
+ANS: B
+DH:
+Đổi biến $x\to x-2$ được $f(x)=x^3-3x$. Giải từ ngoài vào: $f(w)=0\iff w\in\{0;\pm\sqrt3\}$, rồi $y^2-2y=w$ với $y=f(x)$, cuối cùng **tương giao** $f(x)=y$ (CĐ $(-1;2)$, CT $(1;-2)$).
+LG:
+$f(x)=(x-2)^3+6(x-2)^2+9(x-2)+2=x^3-3x$.
+$f(w)=0\iff w\in\{0;\sqrt3;-\sqrt3\}$, với $w=y^2-2y$:
+- $w=0$: $y=0$ hoặc $y=2$.
+- $w=\sqrt3$: $y=1\pm\sqrt{1+\sqrt3}$, tức $y\approx2{,}65$ hoặc $y\approx-0{,}65$.
+- $w=-\sqrt3$: $\Delta'=1-\sqrt3<0$ ⇒ vô nghiệm.
+Đếm $f(x)=y$: $y=0$: 3; $y=2$: 2 ($x=-1$; $x=2$); $y\approx2{,}65$: 1; $y\approx-0{,}65$: 3.
+!! Tổng $3+2+1+3=$ **9** nghiệm ⇒ chọn B.
+
+#Q 7
+TAGS: dbt, tg, ts
+Q: Cho hàm số $y=f(x)$. Hàm số $y=f'(x)$ có đồ thị như hình vẽ bên. Có bao nhiêu số nguyên dương $m$ để hàm số $y=4f(x-m)+x^2-2mx$ đồng biến trên $(1;2)$.
+FIG:
+[[graph
+x: -3.4,5.6
+y: -2.7,1.8
+w: 3.8
+fn: x*(x+2)*(x-4)/24-x/2
+dom: -3.3,5.3
+label: y = f'(x)
+lpos: 5.5,1.3
+fn: -x/2
+dom: -3.2,5.4
+dashed:
+color: #e8590c
+label: y = −x/2
+lpos: -0.9,-1.7
+dash: -2,1;4,-2
+dots: -2,1;0,0;4,-2
+xt: -2;4
+yt: 1;-2
+]]
+OPT: $2$ || $1$ || $3$ || $0$
+ANS: A
+DH:
+$y'=4f'(t)+2t$ với $t=x-m$. Điều kiện $f'(t)\ge-\frac t2$: **tương giao** đồ thị $f'$ với đường thẳng $y=-\frac t2$ (đi qua $(-2;1)$, $O$, $(4;-2)$). **Ép lõi**: $t\in(1-m;2-m)$ phải nằm trong miền đồ thị $f'$ ở trên đường thẳng.
+LG:
+$y'=4f'(x-m)+2x-2m=4\left[f'(t)+\frac t2\right]$, $t=x-m$.
+Từ hình: $f'(t)\ge-\frac t2\iff t\in[-2;0]\cup[4;+\infty)$.
+Cần $(1-m;2-m)\subset[-2;0]$ hoặc $\subset[4;+\infty)$:
+- $1-m\ge-2$ và $2-m\le0\iff2\le m\le3$.
+- $1-m\ge4\iff m\le-3$ (không dương).
+!! $m\in\{2;3\}$: **2** giá trị ⇒ chọn A.
+
+#Q 8
+TAGS: tg
+Q: Cho hàm số $f(x)=x^3-3x^2-6x+1$. Tìm số nghiệm của phương trình $\sqrt{f\big(f(x)+1\big)+1}=f(x)+2$.
+OPT: $4$ || $6$ || $7$ || $9$
+ANS: A
+DH:
+Đặt $t=f(x)+1$: phương trình thành $\sqrt{f(t)+1}=t+1$ ⇔ $t\ge-1$ và $f(t)+1=(t+1)^2$. Tìm $t$, rồi **tương giao** $f(x)=t-1$.
+LG:
+$f(t)+1=(t+1)^2\iff t^3-4t^2-8t+1=0$: ba nghiệm $t\approx5{,}44;\ 0{,}12;\ -1{,}56$. Điều kiện $t\ge-1$ ⇒ nhận $t_1\approx5{,}44$, $t_2\approx0{,}12$.
+$f'(x)=3x^2-6x-6=0\iff x=1\pm\sqrt3$: CĐ $\approx3{,}39$, CT $\approx-17{,}39$.
+- $f(x)=t_1-1\approx4{,}44>3{,}39$: 1 nghiệm.
+- $f(x)=t_2-1\approx-0{,}88\in(-17{,}39;3{,}39)$: 3 nghiệm.
+!! Tổng **4** nghiệm ⇒ chọn A.
+
+#Q 9
+TAGS: dh, ts
+Q: Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=x^2(x+1)^4(x-3)^3(x^2+mx)$. Có bao nhiêu giá trị nguyên $m$ để hàm số $f(2x+1)$ có đúng 1 điểm cực trị.
+OPT: $1$ || $3$ || $4$ || $2$
+ANS: D
+DH:
+$f(2x+1)$ có cùng số cực trị với $f$ (đổi biến tuyến tính). Gộp các thừa số: $f'=x^3(x+1)^4(x-3)^3(x+m)$; cực trị là nghiệm **bội lẻ**.
+LG:
+- $m=0$: $f'=x^4(x+1)^4(x-3)^3$ ⇒ chỉ đổi dấu tại $x=3$ ⇒ 1 cực trị ✓.
+- $m\ne0$: $x=0$ bội 3 (lẻ) luôn là cực trị. Để không thêm cực trị nào nữa, nghiệm $x=-m$ phải "khử" $x=3$: $-m=3$ ⇒ $(x-3)^4$ ⇒ chỉ còn cực trị $x=0$ ✓.
+- $-m=-1$: $(x+1)^5$ thêm cực trị ⇒ 3 cực trị. Các $m$ khác: 3 cực trị.
+!! $m\in\{0;-3\}$: **2** giá trị ⇒ chọn D.
+
+#Q 10
+TAGS: eploi, tri
+Q: Cho hàm số $f(x)=(x+2)^2-2x$. Tìm số nghiệm của phương trình $f\big(|x^2-3x+2|\big)=\sqrt5$.
+OPT: $0$ || $6$ || $7$ || $9$
+ANS: A
+DH:
+**Ép lõi**: $u=|x^2-3x+2|\ge0$ và $f(u)=u^2+2u+4=(u+1)^2+3$. Với $u\ge0$ thì $f(u)\ge4$.
+LG:
+$f(u)=(u+2)^2-2u=u^2+2u+4\ge4$ với mọi $u\ge0$.
+Mà $\sqrt5\approx2{,}24<4$ ⇒ phương trình vô nghiệm.
+!! Phương trình có **0** nghiệm ⇒ chọn A.
+> Hiệu chỉnh: với $f$ như đề, phương trình vô nghiệm nên các phương án gốc $5;6;7;9$ đều sai; đã sửa phương án A thành 0.
+
+#Q 11
+TAGS: tg
+Q: Cho hàm số $y=f(x)$ có đồ thị như hình vẽ bên. Tìm số nghiệm phương trình $2f\big(f(x)\big)+f(x)=0$.
+FIG:
+[[graph
+x: -4.2,5.8
+y: -2.7,1.8
+w: 3.8
+fn: x*(x+2)*(x-4)/24-x/2
+dom: -4.0,5.4
+label: y = f(x)
+lpos: 5.5,1.3
+fn: -x/2
+dom: -3.5,5.4
+dashed:
+color: #e8590c
+dash: -2,1;4,-2
+dots: -2,1;0,0;4,-2
+xt: -2;4
+yt: 1;-2
+]]
+OPT: $6$ || $7$ || $8$ || $9$
+ANS: B
+DH:
+Đặt $y=f(x)$: $f(y)=-\frac y2$ – **tương giao** đồ thị $f$ với đường thẳng $y=-\frac x2$ (nét đứt), cắt tại $x=-2;0;4$. Rồi đếm $f(x)=-2$, $f(x)=0$, $f(x)=4$.
+LG:
+Đường $y=-\frac x2$ đi qua $(-2;1)$, $O$, $(4;-2)$ – đều thuộc đồ thị ⇒ $f(x)\in\{-2;0;4\}$.
+- $f(x)=-2$: CT của $f$ thấp hơn $-2$ ⇒ 3 nghiệm (một nghiệm là $x=4$).
+- $f(x)=0$: 3 nghiệm.
+- $f(x)=4$: lớn hơn CĐ $f(-2)=1$ ⇒ 1 nghiệm.
+!! Tổng $3+3+1=$ **7** nghiệm ⇒ chọn B.
+
+#Q 12
+TAGS: eploi, tg, ts, bt
+Q: Hàm số $y=f(x)$ có bảng biến thiên như hình vẽ, biết thêm $f(6)=-1$. Có bao nhiêu số nguyên $m\in[-5;5]$ để phương trình $f\left(\sqrt{x^2+2x+10}\right)=f(m^2+3)$ có hai nghiệm phân biệt.
+FIG:
+[[bbt
+x :: -\infty | 1 | 3 | 5 | +\infty
+y' :: + | 0 | - | 0 | + | 0 | -
+y :: b:-\infty | t:3 | b:-1 | t:2 | b:-\infty
+]]
+OPT: $6$ || $7$ || $8$ || $9$
+ANS: C
+DH:
+**Ép lõi** $u=\sqrt{(x+1)^2+9}\ge3$: $u=3$ cho 1 nghiệm, mỗi $u>3$ cho 2 nghiệm. Đặt $k=f(m^2+3)$ và đếm nghiệm $f(u)=k$ trên $[3;+\infty)$ (**tương giao**).
+LG:
+Trên $[3;+\infty)$: $f$ tăng từ $-1$ lên $2$ (tại $u=5$) rồi giảm ra $-\infty$, qua $f(6)=-1$.
+- $-1<k<2$: 2 giá trị $u>3$ ⇒ 4 nghiệm. $k=-1$: $u=3$, $u=6$ ⇒ 3 nghiệm.
+- $k=2$: $u=5$ ⇒ **2** ✓. $k<-1$: 1 giá trị $u>6$ ⇒ **2** ✓.
+Với $a=m^2+3\ge3$: $f(a)=2\iff a=5\iff m^2=2$ (loại); $f(a)<-1\iff a>6\iff m^2>3\iff|m|\ge2$.
+!! $m\in\{\pm2;\pm3;\pm4;\pm5\}$: **8** giá trị ⇒ chọn C.
+
+#Q 13
+TAGS: sdv, dh, eploi
+Q: Cho hàm số $y=f(x)$. Hàm số $y=f'(x)$ có đồ thị như hình vẽ bên. Hàm số $g(x)=f(x^2-2\ln x)$ có bao nhiêu cực trị?
+FIG:
+[[graph
+x: -3.6,6.0
+y: -2.7,3.3
+w: 3.8
+pts: -3.25,3;-2,-0.9;1,1.8;4,-2.3;5.65,3
+dash: -2,-0.9;1,1.8;4,-2.3
+xt: -2;1;4
+]]
+OPT: $3$ || $6$ || $5$ || $4$
+ANS: C
+DH:
+**Ép lõi** $u=x^2-2\ln x\ge1$ (min tại $x=1$). Chỉ các nghiệm của $f'$ **lớn hơn 1** mới có tác dụng: từ đồ thị có 2 nghiệm $c_1\in(1;4)$, $c_2>4$. Dùng **sơ đồ V** cho $u$.
+LG:
+$g'(x)=\frac{2(x^2-1)}x\,f'(u)$, $x>0$; $u$ giảm trên $(0;1)$ từ $+\infty$ về $1$, tăng trên $(1;+\infty)$.
+[[sdv
+x: 0 | 1 | +∞
+u: +inf | 1=1 | +inf
+lv: 2.5=t = c₁ ; 4.8=t = c₂
+title: u = x² − 2ln x
+]]
+- Đỉnh $x=1$: $f'(1)>0$ ⇒ 1 cực trị.
+- Mức $c_1$, $c_2$ (đổi dấu): mỗi mức cắt 2 lần ⇒ 4 cực trị.
+!! $g$ có $1+4=$ **5** cực trị ⇒ chọn C.
+
+#Q 14
+TAGS: dbt, dh, bt
+Q: Cho hàm số $y=f(x)$ có bảng xét dấu đạo hàm như sau. Hàm số $y=f(3-x)$ nghịch biến trên khoảng $(2;b)$. Giá trị lớn nhất của $b$ bằng
+FIG:
+[[bbt
+x :: -\infty | 0 | 1 | 2 | +\infty
+f'(x) :: - | 0 | + | 0 | - | 0 | +
+]]
+OPT: $3$ || $5$ || $4$ || $6$
+ANS: A
+DH:
+$y'=-f'(3-x)<0\iff f'(3-x)>0$. **Ép lõi** $t=3-x$: với $x>2$ thì $t<1$; cần $t\in(0;1)$.
+LG:
+$f'(t)>0\iff t\in(0;1)\cup(2;+\infty)$.
+$t=3-x\in(0;1)\iff x\in(2;3)$; $t\in(2;+\infty)\iff x<1$.
+⇒ $y$ nghịch biến trên $(2;3)$ và không nghịch biến trên khoảng nào rộng hơn chứa $(2;3)$ về phía phải.
+!! $b_{\max}=3$ ⇒ chọn A.
+
+#Q 15
+TAGS: dbt, ts, gtln
+Q: Cho hàm số $y=f(x)$ có $f'(x)=x^3-3x+1$. Có bao nhiêu số nguyên $m\in[-5;5]$ để hàm số sau nghịch biến trên khoảng $(2;3)$: $y=f(2-x)-(1-m)x-6$.
+OPT: $7$ || $8$ || $10$ || $9$
+ANS: B
+DH:
+$y'=-f'(2-x)+m-1\le0\iff m\le1+f'(t)$ với $t=2-x\in(-1;0)$ (**ép lõi**). Tìm cận dưới của $f'$ trên $(-1;0)$.
+LG:
+$f''(t)=3t^2-3<0$ trên $(-1;0)$ ⇒ $f'$ giảm từ $f'(-1)=3$ xuống $f'(0)=1$ ⇒ $f'(t)>1$ và tiến tới $1$.
+$m\le1+f'(t)\ \forall t\in(-1;0)\iff m\le2$.
+!! $m\in\{-5;\dots;2\}$: **8** giá trị ⇒ chọn B.
+
+#Q 16
+TAGS: dh, tri
+Q: Cho hàm số $y=f(x)$ có đồ thị như hình vẽ bên (đa thức bậc bốn tiếp xúc trục hoành tại $x=-1$ và $x=2$). Tìm số cực trị của hàm số $g(x)=\big(f(x)\big)^2+\big(f'(x)\big)^2-2f(x)\cdot f'(x)$.
+FIG:
+[[graph
+x: -2.0,3.0
+y: -0.4,2.6
+w: 3.4
+fn: 0.25*(x+1)**2*(x-2)**2
+dom: -1.85,2.85
+xt: -1;2
+]]
+OPT: $5$ || $7$ || $3$ || $4$
+ANS: B
+DH:
+Nhận ra hằng đẳng thức: $g=(f-f')^2$. Với $f=a(x+1)^2(x-2)^2$ thì $f-f'$ phân tích được thành tích 4 nhân tử bậc nhất. $g=h^2$: cực trị gồm các nghiệm đơn của $h$ và các cực trị của $h$.
+LG:
+$f'=2a(x+1)(x-2)(2x-1)$ ⇒ $h=f-f'=a(x+1)(x-2)\big[(x+1)(x-2)-2(2x-1)\big]=a\,x(x+1)(x-2)(x-5)$.
+$h$ bậc bốn có 4 nghiệm đơn $-1;0;2;5$ ⇒ $h$ có 3 cực trị (giá trị khác 0).
+$g'=2h\cdot h'$ đổi dấu tại 4 nghiệm của $h$ và 3 nghiệm của $h'$.
+!! $g$ có $4+3=$ **7** cực trị ⇒ chọn B.
+
+#Q 17
+TAGS: eploi, gtln, ts, bt
+Q: Hàm số $y=f(x)$ có bảng biến thiên như hình vẽ. Tìm điều kiện tham số $m$ để bất phương trình $f\big(-f(x)\big)\ge m$ có nghiệm $x\in[-2;1]$.
+FIG:
+[[bbt
+x :: -\infty | -2 | 0 | 1 | +\infty
+f(x) :: t:+\infty | b:1 | t:2 | b:-1 | t:+\infty
+]]
+OPT: $m\ge1$ || $m\le1$ || $m\le-1$ || $m\le2$
+ANS: D
+DH:
+**Ép lõi** hai tầng: $x\in[-2;1]$ ⇒ $f(x)\in[-1;2]$ ⇒ $t=-f(x)\in[-2;1]$. Bất phương trình có nghiệm ⇔ $m\le\max_{[-2;1]}f(t)$.
+LG:
+Trên $[-2;1]$: $f$ đi $1\nearrow2\searrow-1$ ⇒ $f(x)\in[-1;2]$ ⇒ $t=-f(x)\in[-2;1]$ (đạt mọi giá trị).
+$\max_{t\in[-2;1]}f(t)=f(0)=2$, đạt khi $f(x)=0$ (có nghiệm trong $(0;1)$).
+!! Điều kiện: $m\le2$ ⇒ chọn D.
