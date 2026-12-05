@@ -1,0 +1,291 @@
+@title: Đơn điệu hàm hợp có tham số, GTLN và hàm lặp
+
+#Q 1
+TAGS: dbt, tg, eploi, ts
+Q: Cho hàm số bậc bốn $y=f(x)$. Hàm $y=f'(x)$ có đồ thị như hình vẽ bên. Có bao nhiêu giá trị nguyên của $m$ để hàm số sau nghịch biến trên khoảng $(0;3)$: $y=g(x)=3f\left(-\sqrt{x-m}\right)+(x-m)\sqrt{x-m}$.
+FIG:
+[[graph
+x: -4.2,3.0
+y: -1.6,7.0
+w: 4.0
+ry: 0.75
+fn: 0.25*(x+2)**2*(x-2)+4
+dom: -3.9,2.5
+label: f'(x)
+lpos: -3.3,3.6
+fn: x*x
+dom: -2.45,2.45
+color: #e8590c
+dashed:
+label: y = x²
+lpos: 1.3,6.2
+dash: -2,4;2,4
+xt: -4;-2;2
+yt: 2;4
+]]
+OPT: $1$ || $2$ || $3$ || $4$
+ANS: B
+DH:
+Đặt $s=\sqrt{x-m}\ge0$ và $t=-s\le0$: $g'(x)=\dfrac{3}{2s}\big[t^2-f'(t)\big]$. Dấu $g'$ đọc bằng **tương giao** đồ thị $f'$ với parabol $y=t^2$ (cắt nhau tại $t=\pm2$). **Ép lõi**: khi $x\in(0;3)$ thì $t$ chạy trong $\left(-\sqrt{3-m};-\sqrt{-m}\right)$.
+LG:
+## Điều kiện xác định
+$g$ xác định trên $[m;+\infty)$; cần $(0;3)\subset[m;+\infty)\iff m\le0$.
+## Đạo hàm
+$g(x)=3f(-s)+s^3$, $s'=\dfrac1{2s}$ ⇒ $g'(x)=\dfrac1{2s}\big[-3f'(-s)+3s^2\big]=\dfrac3{2s}\big[t^2-f'(t)\big]$, $t=-s$.
+## Tương giao $f'$ với $y=t^2$
+Trên $[-2;2]$ đồ thị $f'$ nằm trên (hoặc chạm) parabol; khi $t<-2$, $f'$ giảm còn $t^2$ tăng ⇒ $f'(t)<t^2$.
+⇒ Với $t\le0$: $t^2-f'(t)\le0\iff t\in[-2;0]$.
+## Ép lõi
+$x\in(0;3)$ ⇒ $t\in\left(-\sqrt{3-m};-\sqrt{-m}\right)$. Cần khoảng này nằm trong $[-2;0]$:
+$$\sqrt{3-m}\le2\iff m\ge-1.$$
+!! Kết hợp $m\le0$: $m\in\{-1;0\}$ ⇒ **2** giá trị, chọn B.
+> Đề gốc tô đáp án A (1 giá trị); kiểm tra lại cả $m=0$ ($t\in(-\sqrt3;0)$) và $m=-1$ ($t\in(-2;-1)$) đều thỏa, nên đáp án đúng là 2.
+
+#Q 2
+TAGS: dbt, ts
+Q: Có bao nhiêu số nguyên $m$ để hàm số $y=x^8+(m-4)x^5+(16-m^2)x^4$ đồng biến trên $(0;+\infty)$?
+OPT: $7$ || $6$ || $9$ || $8$
+ANS: D
+DH:
+$y'=x^3\big[8x^4+5(m-4)x+4(16-m^2)\big]$. Cần $h(x)=8x^4+5(m-4)x+4(16-m^2)\ge0$ trên $(0;+\infty)$: điều kiện cần khi $x\to0^+$ là $16-m^2\ge0$, rồi kiểm tra giá trị nhỏ nhất của $h$.
+LG:
+## Điều kiện cần
+$h(0^+)=4(16-m^2)\ge0\iff-4\le m\le4$. Với $m=-4$: $h=8x^4-40x<0$ khi $x$ nhỏ ⇒ loại. Với $m=4$: $h=8x^4\ge0$ ⇒ nhận.
+## Trường hợp $-4<m<4$
+Đặt $k=4-m\in(0;8)$: $h=8x^4-5kx+4k(8-k)$. $h'=32x^3-5k=0\iff x_0=\sqrt[3]{\tfrac{5k}{32}}$, khi đó $8x_0^3=\tfrac{5k}4$ và
+$$\min_{x>0}h=h(x_0)=4k(8-k)-\tfrac{15k}4x_0\ge0\iff 4(8-k)\ge\tfrac{15}4\sqrt[3]{\tfrac{5k}{32}}.$$
+Vế trái giảm, vế phải tăng theo $k$. Với $k=7$ ($m=-3$): $4\ge3{,}75\cdot1{,}03\approx3{,}86$ ✔ ⇒ mọi $k=1;\dots;7$ đều thỏa.
+!! $m\in\{-3;-2;\dots;4\}$: **8** giá trị ⇒ chọn D.
+
+#Q 3
+TAGS: gtln, eploi, ts
+Q: Cho hàm số $y=f(x)$ trên đoạn $[-2;4]$ như hình vẽ. Gọi $S$ là tập chứa các giá trị của $m$ để hàm số $y=\big(f(2-x)+m\big)^2$ có giá trị lớn nhất trên đoạn $[-2;4]$ bằng $49$. Tổng các phần tử của $S$ bằng
+FIG:
+[[graph
+x: -2.6,4.6
+y: -4.8,6.8
+w: 3.8
+ry: 0.7
+pts: -2,-2;-1.2,-2.9;0,-4;2,6;4,-2
+dom: -2,4
+dash: -2,-2;2,6;4,-2;0,-2
+xt: -2;2;4
+yt: 6;-2;-4
+]]
+OPT: $-9$ || $-23$ || $-2$ || $-42$
+ANS: C
+DH:
+**Ép lõi** $t=2-x$: khi $x\in[-2;4]$ thì $t\in[-2;4]$, nên $f(2-x)$ có tập giá trị $[-4;6]$. Biểu thức $(T+m)^2$ với $T\in[-4;6]$ đạt max tại một đầu mút ⇒ $\max=\max\{(m-4)^2;(m+6)^2\}$.
+LG:
+$u=f(2-x)+m\in[m-4;m+6]$ ⇒ $\max u^2=\max\{(m-4)^2;(m+6)^2\}=49$.
+- $(m+6)^2=49$ và $(m-4)^2\le49$: $m=1$ ✔ ($(m-4)^2=9$); $m=-13$ ✘ ($289>49$).
+- $(m-4)^2=49$ và $(m+6)^2\le49$: $m=-3$ ✔ ($9$); $m=11$ ✘.
+!! $S=\{1;-3\}$, tổng $=-2$ ⇒ chọn C.
+
+#Q 4
+TAGS: dbt, dh
+Q: Cho hàm số $y=f(x)$ có đạo hàm trên $\mathbb R$. Hàm số $y=f'(3x-1)$ có đồ thị như hình vẽ sau. Hàm số $f(x)$ đồng biến trên khoảng nào sau đây?
+FIG:
+[[graph
+x: -2.7,3.0
+y: -3.4,2.2
+w: 3.8
+fn: -0.5*(x+2)*(x-1)*(x-2)
+dom: -2.45,2.65
+xt: -2;1;2
+]]
+OPT: $(2;6)$ || $(-\infty;-7)$ || $(-\infty;-6)$ || $(1;5)$
+ANS: B
+DH:
+Đồ thị cho dấu của $f'(3x-1)$ theo $x$; muốn dấu của $f'(t)$ thì "dịch" khoảng qua phép đặt $t=3x-1$ (tăng).
+LG:
+$f'(3x-1)>0\iff x<-2$ hoặc $1<x<2$.
+Với $t=3x-1$: $x<-2\iff t<-7$; $1<x<2\iff 2<t<5$.
+⇒ $f'(t)>0$ trên $(-\infty;-7)$ và $(2;5)$; $f'(t)<0$ trên $(-7;2)$ và $(5;+\infty)$.
+!! $f$ đồng biến trên $(-\infty;-7)$ ⇒ chọn B.
+
+#Q 5
+TAGS: dbt, tri, ts
+Q: Cho hàm số $f(x)=x^4+2x^2+1$. Có bao nhiêu giá trị nguyên dương của tham số $m$ để hàm số $g(x)=f\big(3|x-m|+m^2\big)$ đồng biến trên $(5;+\infty)$?
+OPT: $2$ || $3$ || Vô số || $5$
+ANS: D
+DH:
+$f'(t)=4t(t^2+1)>0$ khi $t>0$, và $u=3|x-m|+m^2>0$ (với $m$ nguyên dương) ⇒ $g$ đồng biến ⇔ $u$ đồng biến trên $(5;+\infty)$ ⇔ đỉnh chữ V $x=m$ nằm bên trái $5$.
+LG:
+$g'(x)=u'(x)f'(u)$ với $f'(u)>0$ (vì $u\ge m^2>0$).
+$u=3|x-m|+m^2$ đồng biến trên $[m;+\infty)$, nghịch biến trên $(-\infty;m]$.
+$g$ đồng biến trên $(5;+\infty)\iff(5;+\infty)\subset[m;+\infty)\iff m\le5$.
+!! $m\in\{1;2;3;4;5\}$: **5** giá trị ⇒ chọn D.
+
+#Q 6
+TAGS: dbt, dh
+Q: Cho hàm số $y=f(x)$ có bảng xét dấu của đạo hàm $f'(x)$ như sau. Hàm số $y=f(2x+1)+\dfrac23x^3-8x+2019$ nghịch biến trên khoảng nào sau đây?
+FIG:
+[[bbt
+x :: -\infty | -4 | -1 | 2 | 7 | +\infty
+f'(x) :: + | 0 | - | 0 | - | 0 | + | 0 | -
+]]
+OPT: $(1;+\infty)$ || $(-\infty;-2)$ || $\left(-1;\dfrac12\right)$ || $(-1;7)$
+ANS: C
+DH:
+$y'=2\big[f'(2x+1)+x^2-4\big]$. Tìm khoảng mà **cả hai** số hạng đều âm: $f'(t)<0$ với $t=2x+1\in(-4;2)$ và $x^2-4<0$ với $x\in(-2;2)$.
+LG:
+$y'=2f'(2x+1)+2x^2-8=2\big[f'(2x+1)+(x^2-4)\big]$.
+Trên $\left(-1;\frac12\right)$: $t=2x+1\in(-1;2)$ ⇒ $f'(t)<0$; đồng thời $x^2-4<0$ ⇒ $y'<0$.
+- Các khoảng khác chứa điểm mà hai số hạng trái dấu (VD $x\in(1;2)$: $t\in(3;5)$, $f'>0$), không khẳng định được.
+!! Chọn C: $\left(-1;\frac12\right)$.
+
+#Q 7
+TAGS: dbt, eploi, ts
+Q: Cho hàm số $f(x)$ có đạo hàm trên $(0;+\infty)$ và có bảng biến thiên như hình vẽ kèm theo. Tìm tập hợp tất cả các tham số $m$ sao cho hàm số sau nghịch biến trên $(0;+\infty)$: $g(x)=m\big[f(x)\big]^2-f(x)$.
+FIG:
+[[bbt
+x :: 0 | 1 | +\infty
+f(x) :: t:2 | b:1 | t:3
+]]
+OPT: $\left[\dfrac16;\dfrac12\right]$ || $\left(\dfrac16;\dfrac12\right)$ || $\mathbb R$ || $\varnothing$
+ANS: D
+DH:
+$g'=f'(x)\big[2mf(x)-1\big]$. Tách hai khoảng theo dấu $f'$ và **ép lõi** giá trị $f(x)$ trên từng khoảng: $(0;1)$: $f\in(1;2)$; $(1;+\infty)$: $f\in(1;3)$.
+LG:
+- Trên $(0;1)$: $f'<0$ ⇒ cần $2mf-1\ge0\iff m\ge\dfrac1{2f}$ với mọi $f\in(1;2)$ ⇒ $m\ge\dfrac12$.
+- Trên $(1;+\infty)$: $f'>0$ ⇒ cần $2mf-1\le0\iff m\le\dfrac1{2f}$ với mọi $f\in(1;3)$ ⇒ $m\le\dfrac16$.
+Hai điều kiện $m\ge\frac12$ và $m\le\frac16$ mâu thuẫn.
+!! Không có $m$ nào thỏa ⇒ chọn D: $\varnothing$.
+
+#Q 8
+TAGS: dbt, dh
+Q: Cho hàm số $y=f(x^2+1)$ có đồ thị như hình vẽ. Hàm số $y=f(x)$ nghịch biến trong khoảng nào dưới đây?
+FIG:
+[[graph
+x: -2.2,2.2
+y: -5.6,1.6
+w: 3.4
+ry: 0.8
+fn: (x*x-1)**2-5
+dom: -1.95,1.95
+dash: -1,-5;1,-5
+xt: -1;1
+yt: -4
+]]
+OPT: $(1;2)$ || $(2;+\infty)$ || $(-\infty;3)$ || $(2;3)$
+ANS: A
+DH:
+$h(x)=f(x^2+1)$, $h'=2x\,f'(x^2+1)$. Chỉ cần xét $x>0$: dấu $h'$ trùng dấu $f'(u)$ với $u=x^2+1$ chạy trên $(1;+\infty)$ (**ép lõi**).
+LG:
+Từ đồ thị: trên $(0;1)$ $h$ giảm, trên $(1;+\infty)$ $h$ tăng.
+Với $x>0$: $h'<0\iff f'(x^2+1)<0$. $x\in(0;1)\iff u=x^2+1\in(1;2)$ ⇒ $f'(u)<0$ trên $(1;2)$.
+$x>1\iff u>2$ ⇒ $f'(u)>0$ trên $(2;+\infty)$.
+!! $f$ nghịch biến trên $(1;2)$ ⇒ chọn A.
+
+#Q 9
+TAGS: dbt, eploi, ts
+Q: Cho hàm số $y=f(x)$ liên tục và có đạo hàm trên $\mathbb R$. Biết hàm số $f'(x)$ có đồ thị được cho như trong hình vẽ. Tìm điều kiện của $m$ để hàm số $g(x)=f\left(2019^x\right)-mx+2$ đồng biến trên đoạn $[0;1]$.
+FIG:
+[[graph
+x: -3.6,2.3
+y: -1.4,3.0
+w: 3.6
+fn: 0.25*(x+3)*(x+1)*(x-1)
+dom: -3.4,1.95
+xt: -3;-1;1
+]]
+OPT: $m\le0$ || $m\le\ln2019$ || $0<m<\ln2019$ || $m>\ln2019$
+ANS: A
+DH:
+$g'(x)=2019^x\ln2019\cdot f'(2019^x)-m\ge0$. **Ép lõi** $t=2019^x\in[1;2019]$: trên miền này $f'(t)\ge0$, tăng, và $f'(1)=0$. Cô lập $m\le\min$.
+LG:
+$g'(x)\ge0\ \forall x\in[0;1]\iff m\le\varphi(x)=\ln2019\cdot t\,f'(t)$, $t=2019^x\in[1;2019]$.
+Trên $[1;+\infty)$: $f'(t)\ge0$ và $f'$ đồng biến; $t$ dương, đồng biến ⇒ $\varphi$ đồng biến, $\min\varphi=\varphi(0)=\ln2019\cdot1\cdot f'(1)=0$.
+!! $m\le0$ ⇒ chọn A.
+
+#Q 10
+TAGS: dbt, eploi, gtln
+Q: Cho hàm số $f(x)=x^3-2x^2+7x+2021$. Với hai số $a,b$ nhỏ hơn $2$ thỏa mãn $ab<2$. Tìm giá trị nhỏ nhất của tham số $m$ sao cho $f(a+b)<m$ (với mọi $a,b$ như vậy).
+OPT: $2051$ || $2021$ || $2020$ || $2023$
+ANS: A
+DH:
+$f'(x)=3x^2-4x+7>0$ ⇒ $f$ đồng biến; chỉ cần **ép lõi** $S=a+b$: chứng minh $S<3$ và $S$ tiến tới $3$ được.
+LG:
+## $f$ đồng biến
+$f'(x)=3x^2-4x+7$ có $\Delta'=4-21<0$ ⇒ $f'>0$.
+## Chặn $a+b$
+Giả sử $a+b\ge3$ với $a,b<2$ ⇒ $a,b>1$ và $(2-a)(2-b)>0\iff ab>2(a+b)-4\ge2$: mâu thuẫn với $ab<2$. Vậy $a+b<3$.
+Lấy $a\to2^-$, $b=1$ thì $ab<2$ và $a+b\to3$ ⇒ $\sup(a+b)=3$ (không đạt).
+!! $f(a+b)<f(3)=27-18+21+2021=2051$ và $f(a+b)$ tiến tới $2051$ ⇒ $m_{\min}=$ **2051**, chọn A.
+
+#Q 11
+TAGS: dbt, eploi, ts
+Q: Cho hàm số $y=f(x)$ có đạo hàm trên $\mathbb R$ và có bảng xét dấu đạo hàm như hình vẽ bên. Có bao nhiêu số nguyên $m$ để hàm số $y=f(x^2+4x+m)$ nghịch biến trên khoảng $(-1;1)$?
+FIG:
+[[bbt
+x :: -\infty | -10 | -2 | 3 | 8 | +\infty
+f'(x) :: + | 0 | + | 0 | - | 0 | - | 0 | +
+]]
+OPT: $3$ || $1$ || $0$ || $2$
+ANS: A
+DH:
+$y'=(2x+4)f'(u)$, $u=x^2+4x+m$; trên $(-1;1)$ có $2x+4>0$ ⇒ cần $f'(u)\le0$. **Ép lõi**: $u$ đồng biến trên $(-1;1)$ nên $u\in(m-3;m+5)$; đoạn này phải nằm trong $[-2;8]$.
+LG:
+Từ bảng: $f'(t)\le0\iff t\in[-2;8]$.
+$u=(x+2)^2+m-4$ đồng biến trên $(-1;1)$ ⇒ $u\in(m-3;m+5)$.
+Cần $(m-3;m+5)\subset[-2;8]\iff m-3\ge-2$ và $m+5\le8\iff1\le m\le3$.
+!! $m\in\{1;2;3\}$: **3** giá trị ⇒ chọn A.
+
+#Q 12
+TAGS: dh, dbt, ts
+Q: Cho các hàm số $f(x)=x^2-4x+m$ và $g(x)=(x^2+1)(x^2+2)^2(x^2+3)^3$. Tập hợp tất cả các giá trị của tham số $m$ để hàm số $g\big(f(x)\big)$ đồng biến trên $(3;+\infty)$ là
+OPT: $[3;4)$ || $[0;3)$ || $[4;+\infty)$ || $[3;+\infty)$
+ANS: D
+DH:
+$g$ là hàm đồng biến theo $x^2$ ⇒ $g'(t)$ cùng dấu với $t$. Vậy $\big[g(f(x))\big]'=f'(x)\,g'(f(x))$ cùng dấu với $(2x-4)f(x)$; trên $(3;+\infty)$ cần $f(x)\ge0$.
+LG:
+$g(x)=G(x^2)$ với $G(s)=(s+1)(s+2)^2(s+3)^3$ đồng biến trên $[0;+\infty)$ ⇒ $g'(x)=2x\,G'(x^2)$ cùng dấu với $x$.
+$\big[g(f(x))\big]'=(2x-4)\cdot g'(f(x))$; với $x>3$: $2x-4>0$ ⇒ cần $f(x)\ge0\ \forall x>3$.
+$f$ đồng biến trên $(3;+\infty)$ ⇒ điều kiện $\iff f(3)=m-3\ge0$.
+!! $m\in[3;+\infty)$ ⇒ chọn D.
+
+#Q 13
+TAGS: eploi, tg, ts, bt
+Q: Cho hàm số $y=f(x)$ có bảng biến thiên như hình vẽ bên. Tồn tại bao nhiêu số nguyên $m$ để phương trình $2f(\sin x-\cos x)=m-1$ có hai nghiệm phân biệt $\in\left(-\dfrac\pi4;\dfrac{3\pi}4\right)$.
+FIG:
+[[bbt
+x :: -\infty | -\sqrt2 | 0 | \sqrt2 | +\infty
+y' :: + | 0 | - | 0 | + | 0 | -
+y :: b:-\infty | t:3 | b:-4 | t:5 | b:-\infty
+]]
+OPT: $13$ || $12$ || $15$ || $14$
+ANS: A
+DH:
+**Ép lõi** $t=\sin x-\cos x=\sqrt2\sin\left(x-\frac\pi4\right)$: khi $x\in\left(-\frac\pi4;\frac{3\pi}4\right)$ thì $t\in(-\sqrt2;\sqrt2)$ và **mỗi $t$ ứng đúng một $x$**. Bài toán: $f(t)=\frac{m-1}2$ có 2 nghiệm $t\in(-\sqrt2;\sqrt2)$ (**tương giao**).
+LG:
+$x-\frac\pi4\in\left(-\frac\pi2;\frac\pi2\right)$, hàm $\sin$ đồng biến ⇒ $t$ là song ánh lên $(-\sqrt2;\sqrt2)$.
+Trên $(-\sqrt2;\sqrt2)$: $f$ giảm từ $3$ (không đạt) xuống $-4$ rồi tăng lên $5$ (không đạt).
+Đường thẳng $y=k$ cắt 2 lần $\iff -4<k<3$.
+$-4<\dfrac{m-1}2<3\iff-7<m<7$.
+!! $m\in\{-6;\dots;6\}$: **13** giá trị ⇒ chọn A.
+
+#Q 14
+TAGS: dbt, eploi, ts
+Q: Cho hàm số $y=f(x)$ có biểu thức đạo hàm là $f'(x)=x^2+mx+2$. Tìm tất cả các giá trị của tham số $m$ để hàm số $g(x)=f(\sin^2x)$ nghịch biến trên khoảng $\left(\dfrac\pi2;\pi\right)$.
+OPT: $m\ge-5$ || $m<-3$ || $m>-3$ || $m\ge-3$
+ANS: D
+DH:
+$g'=\sin2x\cdot f'(\sin^2x)$; trên $\left(\frac\pi2;\pi\right)$: $\sin2x<0$ ⇒ cần $f'(t)\ge0$ với $t=\sin^2x\in(0;1)$ (**ép lõi**). Cô lập $m$.
+LG:
+$t^2+mt+2\ge0\ \forall t\in(0;1)\iff m\ge-\left(t+\dfrac2t\right)\ \forall t\in(0;1)$.
+$\varphi(t)=t+\frac2t$ nghịch biến trên $(0;1)$ (vì $\varphi'=1-\frac2{t^2}<0$) ⇒ $\varphi(t)>\varphi(1)=3$ ⇒ $-\varphi(t)<-3$ và tiến tới $-3$.
+!! Điều kiện $\iff m\ge-3$ ⇒ chọn D.
+
+#Q 15
+TAGS: eploi
+Q: Cho hàm số $f(x)=\dfrac x{\sqrt{x^2+1}}$. Ký hiệu $f_1(x)=f(x);\ f_2(x)=f\big(f(x)\big);\ \dots$ Tìm $n$ biết phương trình $f_n(x)=\dfrac{\sqrt{x^2+6}}{10}$ nhận nghiệm $x=\sqrt2$.
+OPT: $n=12$ || $n=14$ || $n=15$ || $n=16$
+ANS: A
+DH:
+Tính vài hàm lặp để đoán quy luật $f_n(x)=\dfrac x{\sqrt{nx^2+1}}$, chứng minh bằng quy nạp, rồi thay $x=\sqrt2$.
+LG:
+Giả sử $f_n(x)=\dfrac x{\sqrt{nx^2+1}}$. Khi đó
+$$f_{n+1}(x)=\frac{f_n}{\sqrt{f_n^2+1}}=\frac{\frac x{\sqrt{nx^2+1}}}{\sqrt{\frac{x^2}{nx^2+1}+1}}=\frac x{\sqrt{(n+1)x^2+1}}.$$
+Thay $x=\sqrt2$: $\dfrac{\sqrt2}{\sqrt{2n+1}}=\dfrac{\sqrt8}{10}=\dfrac{\sqrt2}5\iff\sqrt{2n+1}=5\iff n=12$.
+!! Chọn A: $n=12$.

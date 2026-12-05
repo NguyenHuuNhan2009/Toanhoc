@@ -705,7 +705,9 @@ svg.arrows line{ stroke:#1864ab; stroke-width:1.3; vector-effect:non-scaling-str
 .keytab td{ border:1px solid #c9d5ee; text-align:center; padding:2px 0;}
 .keytab td.h{ background:#e7f0ff; font-weight:700; color:var(--navy);}
 .keytab td.a{ font-weight:800; color:var(--green);}
-.keybox{ break-inside:avoid; margin:6px 0 0; }
+.keybox{ margin:6px 0 0; }
+.keybox .keytab{ break-inside:avoid; }
+.keybox .kt{ break-after:avoid; }
 .keybox .kt{ font-family:'Be Vietnam Pro'; font-weight:800; color:var(--navy); font-size:10pt;}
 """
 
