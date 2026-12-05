@@ -243,7 +243,8 @@ def parse_bbt(body):
     colw = 100.0 / (n - 1) if n > 1 else 100
     out = ['<div class="bbt"><table>']
     for ri, (lab, cells) in enumerate(rows):
-        kind = "x" if ri == 0 else ("s" if len(cells) == 2 * n - 1 or len(cells) == 2 * n - 3 else "v")
+        isval = any(c.strip()[:2] in ("t:", "b:", "m:") for c in cells)
+        kind = "x" if ri == 0 else ("s" if not isval and (len(cells) == 2 * n - 1 or len(cells) == 2 * n - 3) else "v")
         out.append('<tr class="r-%s"><th>$%s$</th><td><div class="cellwrap %s">' % (kind, lab, kind))
         if kind == "x":
             for i, c in enumerate(cells):
