@@ -71,6 +71,9 @@ def fmt_num(v):
     return str(v).replace(".", ",")
 
 
+_CLIP_N = 0
+
+
 def graph_svg(spec):
     """spec: dict(x=(a,b), y=(c,d), w=cm, curves=[...], xt=[...], yt=[...], dash=[...], dots=[...], label=...)"""
     xa, xb = spec["x"]
@@ -80,6 +83,9 @@ def graph_svg(spec):
     uy = unit * float(spec.get("ry", 1.0))
     H = (yb - ya) * uy
     pad = 14
+    global _CLIP_N
+    _CLIP_N += 1
+    cid = _CLIP_N
 
     def X(x):
         return pad + (x - xa) * unit
@@ -91,7 +97,7 @@ def graph_svg(spec):
     tw, th = W + 2 * pad, H + 2 * pad
     out.append(f'<svg class="graph" viewBox="0 0 {tw:.1f} {th:.1f}" width="{tw:.1f}" height="{th:.1f}" xmlns="http://www.w3.org/2000/svg">')
     out.append('<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#1f2a44"/></marker>'
-               '<clipPath id="cl%d"><rect x="%f" y="%f" width="%f" height="%f"/></clipPath></defs>' % (id(spec), pad, pad, W, H))
+               '<clipPath id="cl%d"><rect x="%f" y="%f" width="%f" height="%f"/></clipPath></defs>' % (cid, pad, pad, W, H))
     # grid (light)
     if spec.get("grid"):
         for gx in range(math.ceil(xa), math.floor(xb) + 1):
@@ -133,7 +139,7 @@ def graph_svg(spec):
             seg.append(f"{X(x):.2f},{Y(y):.2f}")
         col = cv.get("color", colors[k % len(colors)])
         dashed = ' stroke-dasharray="5,3"' if cv.get("dashed") else ""
-        out.append(f'<polyline clip-path="url(#cl{id(spec)})" points="{" ".join(seg)}" fill="none" stroke="{col}" stroke-width="1.9" stroke-linejoin="round"{dashed}/>')
+        out.append(f'<polyline clip-path="url(#cl{cid})" points="{" ".join(seg)}" fill="none" stroke="{col}" stroke-width="1.9" stroke-linejoin="round"{dashed}/>')
         if cv.get("label"):
             lx, ly = cv.get("lpos", (xb - 0.2, yb - 0.3))
             out.append(f'<text x="{X(lx):.1f}" y="{Y(ly):.1f}" class="lb" fill="{col}" text-anchor="end">{esc(cv["label"])}</text>')
