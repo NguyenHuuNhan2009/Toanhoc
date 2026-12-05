@@ -1,0 +1,363 @@
+@title: Cực trị, đơn điệu, phương trình và bất phương trình hàm hợp
+
+#Q 1
+TAGS: sdv, ts
+Q: Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=x^3(x-3)$. Tìm điều kiện của tham số $m$ để hàm số $g=f(x^2-2x+m)$ có 5 điểm cực trị.
+OPT: $1<m<2$ || $m<1$ || $\begin{cases}2<m<6\\m\ne4\end{cases}$ || $\begin{cases}4<m<6\\m\ne5\end{cases}$
+ANS: B
+DH:
+Mức bội lẻ của $f'$: $t=0$ (bội 3) và $t=3$. Biến trong $u=(x-1)^2+m-1$ có đáy $m-1$ tại $x=1$. **Sơ đồ V**: đỉnh cho 1 cực trị, mỗi mức nằm trên đáy cho 2 cực trị.
+LG:
+$g'(x)=(2x-2)\,u^3(u-3)$, $u=x^2-2x+m$.
+[[sdv
+x: -∞ | 1 | +∞
+u: +inf | -2=m − 1 | +inf
+lv: 0=t = 0 ; 3=t = 3
+title: u = x² − 2x + m
+]]
+- Cả hai mức $0$ và $3$ trên đáy: $m-1<0$ ⇒ $1+2+2=5$ cực trị ✔.
+- $m-1=0$: mức $0$ qua đỉnh ⇒ chỉ còn 3 cực trị; $0<m-1<3$: chỉ mức $3$ cắt ⇒ 3 cực trị.
+!! Điều kiện: $m<1$ ⇒ chọn B.
+> Hiệu chỉnh: phương án gốc B ghi "$0\ne m<1$"; thực ra $m=0$ vẫn thỏa ($u=x^2-2x$, các nghiệm $u=0$ là nghiệm đơn), nên sửa thành "$m<1$".
+
+#Q 2
+TAGS: dbt, tg
+Q: Cho hàm số $f(x)$ có đồ thị hàm số $y=f'(x)$ như hình bên. Hàm số $y=f(x-1)+x^2-2x$ đồng biến trên khoảng
+FIG:
+[[graph
+x: -2.5,2.6
+y: -1.5,1.6
+w: 3.8
+fn: -(x**3-3*x)/2
+dom: -2.1,2.1
+label: y = f'(x)
+lpos: 1.6,1.35
+dash: -2,1;1,1;-1,-1;2,-1
+xt: -2;-1;1;2
+yt: 1;-1
+]]
+OPT: $(1;2)$ || $(-1;0)$ || $(0;1)$ || $(-2;-1)$
+ANS: A
+DH:
+Đặt $t=x-1$: $x^2-2x=t^2-1$ nên $y'=f'(t)+2t$. Cần $f'(t)>-2t$: so sánh đồ thị $f'$ với đường thẳng $y=-2t$ (**tương giao**), hoặc dùng công thức $f'$ đọc từ đồ thị.
+LG:
+Từ đồ thị: $f'(x)=-\frac12(x^3-3x)$ (qua $(\pm1;\pm1)$, $(\pm2;\mp1)$, $O$).
+$y'=f'(t)+2t=\frac{-t^3+7t}2=\frac{t(7-t^2)}2$, $t=x-1$.
+- $x\in(1;2)\iff t\in(0;1)$: $y'>0$ ✔.
+- $x\in(0;1)$, $(-1;0)$, $(-2;-1)$ ứng với $t\in(-1;0)$, $(-2;-1)$, $(-3;-2)$: $t<0$, $7-t^2>0$ ⇒ $y'<0$.
+!! Hàm số đồng biến trên $(1;2)$ ⇒ chọn A.
+> Hình gốc của câu này bị cắt (chỉ còn một đoạn đồ thị); đã dùng đồ thị $f'$ giống Câu 4 của cùng phần trong đề gốc.
+
+#Q 3
+TAGS: eploi, tg, tri
+Q: Cho hàm số $f(x)=\left|x^3-3x^2+2\right|$. Tìm số nghiệm thực của phương trình $\sqrt[3]{f^3(x)+4f^2(x)+3}=f(x)+1$.
+OPT: $15$ || $6$ || $10$ || $12$
+ANS: C
+DH:
+Lập phương hai vế ⇒ phương trình bậc hai theo $f$: $f=1$ hoặc $f=2$. Sau đó **tương giao** đồ thị $y=x^3-3x^2+2$ (CĐ $2$, CT $-2$) với các đường $y=\pm1$, $y=\pm2$.
+LG:
+$f^3+4f^2+3=(f+1)^3\iff f^2-3f+2=0\iff f=1$ hoặc $f=2$.
+$p(x)=x^3-3x^2+2$: CĐ $p(0)=2$, CT $p(2)=-2$.
+- $|p|=1$: $p=1$ (3 nghiệm), $p=-1$ (3 nghiệm) ⇒ 6.
+- $|p|=2$: $p=2\iff x^2(x-3)=0$ ⇒ $x=0;3$; $p=-2\iff(x-2)^2(x+1)=0$ ⇒ $x=2;-1$ ⇒ 4.
+!! Tổng **10** nghiệm ⇒ chọn C.
+
+#Q 4
+TAGS: dbt, eploi
+Q: Cho hàm số $y=f(x)$ có đạo hàm trên $\mathbb R$ và có đồ thị hàm số $y=f'(x)$ như hình vẽ bên. Hàm số $y=f(\cos x)+x^2-x$ đồng biến trên khoảng nào dưới đây?
+FIG:
+[[graph
+x: -2.5,2.6
+y: -1.5,1.6
+w: 3.8
+fn: -(x**3-3*x)/2
+dom: -2.1,2.1
+label: y = f'(x)
+lpos: 1.6,1.35
+dash: -2,1;1,1;-1,-1;2,-1
+xt: -2;-1;1;2
+yt: 1;-1
+]]
+OPT: $(1;2)$ || $(-1;0)$ || $(0;1)$ || $(-2;-1)$
+ANS: A
+DH:
+$y'=-\sin x\,f'(\cos x)+2x-1$. **Ép lõi**: $\cos x\in[-1;1]$ ⇒ $f'(\cos x)\in[-1;1]$ ⇒ $\big|\sin x\,f'(\cos x)\big|\le1$. Dùng đánh giá này để chặn dấu $y'$.
+LG:
+Từ đồ thị: trên $[-1;1]$, $-1\le f'(t)\le1$ ⇒ $-1\le-\sin x\,f'(\cos x)\le1$.
+- $x\in(1;2)$: $y'\ge-1+2x-1=2x-2>0$ ✔.
+- $x\in(-2;-1)$ và $(-1;0)$: $y'\le1+2x-1=2x<0$.
+- $x\in(0;1)$: gần $x=0$, $f'(\cos x)\approx f'(1)=1$ ⇒ $y'\approx x-1<0$.
+!! Hàm số đồng biến trên $(1;2)$ ⇒ chọn A.
+
+#Q 5
+TAGS: dbt, dh
+Q: Cho hàm số $y=f(x)$. Đồ thị hàm số $f'(x)$ như hình vẽ bên. Biết $f(-2)=f(2)=0$. Hỏi hàm số $g(x)=\big[f(3-x)\big]^2$ nghịch biến trên khoảng nào trong các khoảng sau?
+FIG:
+[[graph
+x: -2.6,2.8
+y: -2.4,1.4
+w: 3.8
+fn: -0.4*(x+2)*(x-1)*(x-2)
+dom: -2.3,2.55
+xt: -2;1;2
+]]
+OPT: $(2;+\infty)$ || $(2;5)$ || $(1;2)$ || $(5;+\infty)$
+ANS: B
+DH:
+Từ đồ thị $f'$ lập BBT của $f$: $f$ đạt CĐ tại $-2$ và $2$ với giá trị $0$ ⇒ $f(x)\le0$ với mọi $x$. Khi đó $g'=-2f(3-x)f'(3-x)$ cùng dấu với $f'(3-x)$.
+LG:
+$f'>0$ trên $(-\infty;-2)\cup(1;2)$, $f'<0$ trên $(-2;1)\cup(2;+\infty)$.
+[[bbt
+x :: -\infty | -2 | 1 | 2 | +\infty
+f' :: + | 0 | - | 0 | + | 0 | -
+f :: b:-\infty | t:0 | b:f(1) | t:0 | b:-\infty
+]]
+⇒ $f(x)\le0\ \forall x$ ⇒ $-2f(3-x)\ge0$ ⇒ $\operatorname{sign}g'=\operatorname{sign}f'(3-x)$.
+$g'<0\iff f'(t)<0$, $t=3-x\in(-2;1)\cup(2;+\infty)\iff x\in(2;5)\cup(-\infty;1)$.
+!! $g$ nghịch biến trên $(2;5)$ ⇒ chọn B.
+
+#Q 6
+TAGS: dbt, eploi
+Q: Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=(x^2-1)(x^2-x-2)$. Hỏi hàm số $g(x)=f(x-x^2)$ nghịch biến trên khoảng nào dưới đây?
+OPT: $(1;+\infty)$ || $(-\infty;-1)$ || $(0;2)$ || $(-1;1)$
+ANS: A
+DH:
+$f'(x)=(x-1)(x-2)(x+1)^2$. **Ép lõi** $u=x-x^2\le\frac14$: khi đó $(u-1)(u-2)>0$ ⇒ $f'(u)\ge0$, nên dấu $g'$ chỉ phụ thuộc $1-2x$.
+LG:
+$g'(x)=(1-2x)\,f'(u)=(1-2x)(u-1)(u-2)(u+1)^2$, $u=x-x^2\le\frac14<1$.
+⇒ $(u-1)(u-2)>0$, $(u+1)^2\ge0$ ⇒ $g'\le0\iff1-2x\le0\iff x\ge\frac12$ (các điểm $u=-1$ cô lập).
+!! $g$ nghịch biến trên $\left(\frac12;+\infty\right)\supset(1;+\infty)$ ⇒ chọn A.
+
+#Q 7
+TAGS: eploi, tg, bt
+Q: Hàm số $y=f(x)$ có bảng biến thiên như hình vẽ bên. Tìm số nghiệm thuộc $\left[-\dfrac\pi4;\dfrac\pi4\right]$ của phương trình $3f(\sin x+\cos x)+4=0$.
+FIG:
+[[bbt
+x :: -\infty | -\sqrt2 | 0 | \sqrt2 | +\infty
+f'(x) :: - | 0 | + | 0 | - | 0 | +
+f(x) :: t:+\infty | b:-2 | t:-1 | b:-2 | t:+\infty
+]]
+OPT: $1$ || $2$ || $3$ || $4$
+ANS: A
+DH:
+**Ép lõi** $t=\sin x+\cos x=\sqrt2\sin\left(x+\frac\pi4\right)$: với $x\in\left[-\frac\pi4;\frac\pi4\right]$, $x+\frac\pi4\in\left[0;\frac\pi2\right]$ nên $t$ đồng biến, chạy hết $[0;\sqrt2]$, mỗi $t$ ứng một $x$. Giải $f(t)=-\frac43$ trên $[0;\sqrt2]$.
+LG:
+Trên $[0;\sqrt2]$: $f$ nghịch biến từ $f(0)=-1$ xuống $f(\sqrt2)=-2$.
+$-2<-\frac43<-1$ ⇒ $f(t)=-\frac43$ có đúng 1 nghiệm $t_0\in(0;\sqrt2)$ ⇒ đúng 1 nghiệm $x$.
+!! Phương trình có **1** nghiệm ⇒ chọn A.
+> Hiệu chỉnh: đề gốc lấy miền $\left[-2\pi;\frac\pi4\right]$; trên miền đó $f(t)=-\frac43$ có hai nghiệm $t_1<0<t_2$ và số nghiệm $x$ là 4 hoặc 5 tùy $t_2<1$ hay $t_2>1$ – bảng biến thiên không đủ dữ kiện. Đã đổi miền để bài toán xác định.
+
+#Q 8
+TAGS: eploi, ts, tri
+Q: Cho hàm số $y=\left|x^3-3x^2+3\right|$. Có bao nhiêu số nguyên $m<20$ để bất phương trình sau luôn đúng: $f\left(\dfrac{x^2+6x+12}{x^2+2x+4}\right)\le m$.
+OPT: $3$ || $17$ || $18$ || $15$
+ANS: B
+DH:
+**Ép lõi** $u=\dfrac{x^2+6x+12}{x^2+2x+4}$: tìm tập giá trị bằng điều kiện có nghiệm (miền giá trị phân thức bậc hai/bậc hai). Sau đó $m\ge\max f$ trên tập đó.
+LG:
+## Tập giá trị của $u$
+$u$ có nghiệm $x\iff(u-1)x^2+(2u-6)x+4u-12=0$ có nghiệm $\iff\Delta'=(u-3)^2-(u-1)(4u-12)\ge0$
+$\iff(u-3)(1-3u)\ge0\iff u\in\left[\frac13;3\right]$.
+## Max của $f$ trên $\left[\frac13;3\right]$
+$p(x)=x^3-3x^2+3$ giảm trên $\left[\frac13;2\right]$ (từ $\frac{73}{27}$ xuống $-1$), tăng trên $[2;3]$ (lên $3$) ⇒ $|p|\le3$, đạt tại $u=3$.
+Bất phương trình luôn đúng $\iff m\ge3$.
+!! $m\in\{3;4;\dots;19\}$: **17** giá trị ⇒ chọn B.
+
+#Q 9
+TAGS: eploi, dbt
+Q: Cho hàm số $f(x)=x+\sqrt{x^2+4}$. Hỏi phương trình $f(4\cos^2x-5)\cdot f(4-2\cos x)=4$ có bao nhiêu nghiệm thuộc đoạn $\left[-\dfrac\pi2;3\pi\right]$?
+OPT: $6$ || $9$ || $8$ || $7$
+ANS: D
+DH:
+Hai tính chất then chốt: $f(x)\cdot f(-x)=4$ và $f$ đồng biến. Vì vậy $f(a)f(b)=4\iff f(b)=f(-a)\iff b=-a$.
+LG:
+$f(x)f(-x)=\big(\sqrt{x^2+4}+x\big)\big(\sqrt{x^2+4}-x\big)=4$; $f'(x)=1+\frac x{\sqrt{x^2+4}}>0$.
+Phương trình $\iff 4-2\cos x=-(4\cos^2x-5)\iff4\cos^2x-2\cos x-1=0\iff\cos x=\dfrac{1\pm\sqrt5}4$.
+- $\cos x=c_1=\frac{1+\sqrt5}4\in(0;1)$, $\alpha=\arccos c_1$: nghiệm $-\alpha,\ \alpha,\ 2\pi-\alpha,\ 2\pi+\alpha$ ⇒ 4.
+- $\cos x=c_2=\frac{1-\sqrt5}4\in(-1;0)$, $\beta\in\left(\frac\pi2;\pi\right)$: nghiệm $\beta,\ 2\pi-\beta,\ 2\pi+\beta$ ⇒ 3 ($-\beta<-\frac\pi2$ bị loại).
+!! Tổng **7** nghiệm ⇒ chọn D.
+
+#Q 10
+TAGS: dbt, eploi, ts
+Q: Cho hàm số $f(x)=ax^8+bx^6+cx^4+d\cos2x+e$ nghịch biến trên $(-\infty;-1)$. Tồn tại bao nhiêu số nguyên dương $m<2020$ để bất phương trình $f(x^2-4x+5)\le f(x^2-4x+4+m)$ có tập nghiệm $S=\mathbb R$.
+OPT: $0$ || $2017$ || $2018$ || $2019$
+ANS: D
+DH:
+$f$ là hàm **chẵn**, nghịch biến trên $(-\infty;-1)$ ⇒ đồng biến trên $(1;+\infty)$. **Ép lõi** $s=(x-2)^2\ge0$: hai vế là $f(s+1)$ và $f(s+m)$, cả hai biến đều $\ge1$.
+LG:
+$f(-x)=f(x)$ ⇒ $f$ đồng biến trên $[1;+\infty)$.
+Với $s=(x-2)^2\ge0$ và $m$ nguyên dương: $s+1\ge1$, $s+m\ge1$.
+Bất phương trình $\iff f(s+1)\le f(s+m)\iff s+1\le s+m\iff m\ge1$ (đúng với mọi $s$).
+!! Mọi $m\in\{1;\dots;2019\}$ đều thỏa: **2019** giá trị ⇒ chọn D.
+
+#Q 11
+TAGS: dbt, tg
+Q: Cho hàm số $y=f(x)$ có đồ thị hàm số $y=f'(x)$ được cho như hình bên. Hỏi hàm số $y=-2f(3-x)+\dfrac72x^2-10x$ nghịch biến trên khoảng nào dưới đây?
+FIG:
+[[graph
+x: -2.5,3.5
+y: -2.6,5.6
+w: 4.0
+ry: 0.75
+pts: -2,4;-1.4,0.7;0,2;1,-2;2.4,2.0;2.75,1.5;3,5
+fn: (7*x-11)/2
+dom: 0.6,3.15
+color: #e8590c
+dashed:
+label: y = (7x − 11)/2
+lpos: 0.9,5.3
+dash: -2,4;3,5;1,-2
+xt: -2;1;3
+yt: 2;4;5;-2
+]]
+OPT: $(0;2)$ || $(1;3)$ || $(-2;3)$ || $(2;3)$
+ANS: A
+DH:
+Đặt $t=3-x$: $y'=2f'(t)+7x-10=2f'(t)+11-7t=2\left[f'(t)-\frac{7t-11}2\right]$. Đường thẳng $y=\frac{7t-11}2$ đi qua hai điểm đánh dấu $(1;-2)$ và $(3;5)$: **tương giao** đồ thị $f'$ với đường thẳng này.
+LG:
+$y'=2f'(3-x)+7x-10$; với $t=3-x$: $7x-10=11-7t$.
+Trên $(1;3)$ đồ thị $f'$ nằm **dưới** đường thẳng nối $(1;-2)$ và $(3;5)$ ⇒ $f'(t)<\frac{7t-11}2$ ⇒ $y'<0$.
+$t\in(1;3)\iff x\in(0;2)$.
+- Với $t\in(0;1)$ (tức $x\in(2;3)$): $f'(t)>-2>\frac{7t-11}2$ ⇒ $y'>0$, nên B, C, D bị loại.
+!! Hàm số nghịch biến trên $(0;2)$ ⇒ chọn A.
+
+#Q 12
+TAGS: tri, dh
+Q: Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=(x^3-2x^2)(x^3-2x)$. Hàm số $y=\big|f(1-2018x)\big|$ có tối đa bao nhiêu điểm cực trị?
+OPT: $9$ || $2022$ || $11$ || $2018$
+ANS: A
+DH:
+Số cực trị của $|h|$ = số cực trị của $h$ + số nghiệm đổi dấu của $h=0$. Phép biến đổi $x\mapsto1-2018x$ không làm đổi số cực trị và số nghiệm.
+LG:
+$f'(x)=x^3(x-2)(x^2-2)$ đổi dấu tại $x=0;\ 2;\ \pm\sqrt2$ ⇒ $f$ (bậc 7) có 4 cực trị ⇒ $h(x)=f(1-2018x)$ có 4 cực trị.
+Hàm có 4 cực trị (5 khoảng đơn điệu) cắt trục hoành tối đa 5 lần.
+!! $|h|$ có tối đa $4+5=$ **9** cực trị ⇒ chọn A.
+
+#Q 13
+TAGS: tri, tg, ts
+Q: Cho đồ thị hàm số bậc ba $y=f(x)$ có đồ thị như hình vẽ bên. Tồn tại bao nhiêu số nguyên $m$ để phương trình $3f^2(x)-(m+9)\big|f(x)\big|+m+6=0$ có 9 nghiệm phân biệt.
+FIG:
+[[graph
+x: -2.0,2.5
+y: -1.6,3.6
+w: 3.4
+fn: -x**3+3*x+1
+dom: -1.95,2.2
+dash: -1,-1;1,3
+xt: -1;1
+yt: 1;3;-1
+]]
+OPT: $5$ || $6$ || $3$ || $4$
+ANS: A
+DH:
+Phương trình bậc hai theo $u=|f(x)|$ phân tích được: $(u-1)\big(3u-(m+6)\big)=0$. Đếm nghiệm của $|f(x)|=k$ bằng **tương giao** (nhớ $|f|=k\iff f=\pm k$).
+LG:
+Từ đồ thị: $f(x)=-x^3+3x+1$ (CT $(-1;-1)$, CĐ $(1;3)$).
+Số nghiệm của $|f(x)|=k$: $k\in(0;1)$: $3+3=6$; $k=1$: $f=1$ (3 nghiệm) và $f=-1$ (2 nghiệm) ⇒ 5; $k\in(1;3)$: $3+1=4$; $k=3$: 3; $k>3$: 2.
+$|f|=1$ cho 5 nghiệm ⇒ cần $|f|=\frac{m+6}3$ cho thêm 4 nghiệm $\iff1<\frac{m+6}3<3\iff-3<m<3$.
+!! $m\in\{-2;\dots;2\}$: **5** giá trị ⇒ chọn A.
+
+#Q 14
+TAGS: gtln, eploi, bt
+Q: Cho hàm số có bảng xét dấu đạo hàm như hình vẽ. Tìm giá trị lớn nhất của hàm số $g(x)=f(x^2-2x)-3x^2+6x-5$ trên miền $[0;2]$ bằng
+FIG:
+[[bbt
+x :: -\infty | -1 | 2 | +\infty
+f'(x) :: + | 0 | - | 0 | +
+]]
+OPT: $f(-1)-2$ || $f(2)-2$ || $f(2)+2$ || $f(-1)+2$
+ANS: A
+DH:
+$g'=(2x-2)\big[f'(u)-3\big]$ với $u=x^2-2x$. **Ép lõi**: $x\in[0;2]\Rightarrow u\in[-1;0]$, ở đó $f'(u)\le0$ ⇒ $f'(u)-3<0$.
+LG:
+$g'(x)=(2x-2)f'(u)-6x+6=(2x-2)\big[f'(u)-3\big]$.
+$u=(x-1)^2-1\in[-1;0]$ ⇒ $f'(u)\le0$ ⇒ dấu $g'$ ngược dấu $2x-2$: $g$ tăng trên $[0;1]$, giảm trên $[1;2]$.
+!! $\max_{[0;2]}g=g(1)=f(-1)-3+6-5=f(-1)-2$ ⇒ chọn A.
+
+#Q 15
+TAGS: eploi, tg, bt
+Q: Cho hàm số $y=f(x)$. Bảng biến thiên của hàm số $y=f(x)$ như hình vẽ. Tìm số nghiệm của phương trình $f(x^2-4x+2)=f(-2)$.
+FIG:
+[[bbt
+x :: -\infty | -2 | 0 | 1 | 2 | +\infty
+f(x) :: t:+\infty | b:-5 | t:7 | b:0 | t:7 | b:-\infty
+]]
+OPT: $3$ || $4$ || $5$ || $6$
+ANS: A
+DH:
+$f(-2)=-5$. **Ép lõi** $t=(x-2)^2-2\ge-2$: giải $f(t)=-5$ trên $[-2;+\infty)$ bằng **tương giao**; mỗi $t>-2$ cho 2 nghiệm $x$, $t=-2$ cho 1.
+LG:
+Trên $[-2;+\infty)$: $f$ tăng từ $-5$ lên $7$, giảm về $0$, tăng lên $7$, rồi giảm về $-\infty$.
+$f(t)=-5$ có nghiệm $t=-2$ (đầu mút, điểm cực tiểu) và một nghiệm $t_0>2$.
+- $t=-2\iff x=2$: 1 nghiệm.
+- $t=t_0\iff(x-2)^2=t_0+2>0$: 2 nghiệm.
+!! Tổng **3** nghiệm ⇒ chọn A.
+> Hiệu chỉnh: đề gốc ghi đây là bảng biến thiên của $y=f(x^3-12x)$; điều đó không thể xảy ra (với $u=x^3-12x$, trên $(2;+\infty)$ hàm phải nhận lại các giá trị $f(-11)=0$ và $f(0)=7$ khi đang giảm). Bảng phù hợp với $y=f(x)$, đã sửa lại.
+
+#Q 16
+TAGS: ts, gtln, bt
+Q: Cho hàm số $y=f(x)$ có bảng biến thiên của $f'(x)$ như hình vẽ bên. Tìm điều kiện tham số $m$ để $f(x)\le e^{x^2}+m,\ \forall x\in(-1;1)$.
+FIG:
+[[bbt
+x :: -\infty | -2 | 0 | +\infty
+f'(x) :: b:-\infty | t:2 | m:0 | b:-\infty
+]]
+OPT: $m\ge f(-1)-e$ || $m>f(-1)-e$ || $m>f(0)-1$ || $m\ge f(0)-1$
+ANS: D
+DH:
+Cô lập $m\ge h(x)=f(x)-e^{x^2}$ trên $(-1;1)$. Từ bảng: $f'>0$ trên $(-1;0)$, $f'<0$ trên $(0;1)$; còn $-2xe^{x^2}$ cũng đổi dấu đúng tại $0$ ⇒ $h$ đạt max tại $x=0$.
+LG:
+$h'(x)=f'(x)-2xe^{x^2}$.
+- $x\in(-1;0)$: $f'(x)>0$ (vì $f'$ giảm từ $2$ về $0$), $-2xe^{x^2}>0$ ⇒ $h'>0$.
+- $x\in(0;1)$: $f'(x)<0$, $-2xe^{x^2}<0$ ⇒ $h'<0$.
+⇒ $\max_{(-1;1)}h=h(0)=f(0)-1$ (đạt được).
+!! $m\ge f(0)-1$ ⇒ chọn D.
+> Đề gốc tô đáp án A; theo lập luận trên (max đạt tại $x=0$) đáp án đúng là D.
+
+#Q 17
+TAGS: tg, ts
+Q: Tồn tại bao nhiêu số nguyên $m\in[-15;20]$ để phương trình sau có 3 nghiệm $x_1,x_2,x_3$ thỏa mãn điều kiện $x_1<-2<x_2<x_3$: $2x^3-x^2+(2m+4)x-2m-8=0$.
+OPT: $11$ || $10$ || $9$ || $8$
+ANS: C
+DH:
+Cô lập tham số: $x=1$ không là nghiệm, $m=\varphi(x)=-\dfrac{2x^3-x^2+4x-8}{2(x-1)}$. Đếm giao điểm của đường thẳng $y=m$ với đồ thị $\varphi$ (**tương giao**) và vị trí so với $x=-2$.
+LG:
+$P(1)=-3\ne0$ nên phương trình $\iff m=\varphi(x)$, $x\ne1$.
+- Trên $(1;+\infty)$: $\varphi$ giảm từ $+\infty$ xuống $-\infty$ ⇒ luôn có đúng 1 nghiệm $x_3>1$.
+- Trên $(-\infty;1)$: $\varphi$ tăng từ $-\infty$ lên một giá trị cực đại rồi giảm về $-\infty$; $\varphi(-2)=-6$.
+Cần thêm hai nghiệm nằm hai phía của $-2$ trên $(-\infty;1)$ $\iff m<\varphi(-2)=-6$ (tương đương $P(-2)=-36-6m>0$).
+!! $m\in\{-15;\dots;-7\}$: **9** giá trị ⇒ chọn C.
+
+#Q 18
+TAGS: dbt, tg, ts
+Q: Cho hàm số $y=f(x)$. Hàm số $y=f'(x)$ có đồ thị như hình vẽ bên. Có tất cả bao nhiêu giá trị nguyên $m\in(-10;10)$ để hàm số sau nghịch biến trên khoảng $(1;2)$: $g(x)=f(1-2x+m)+x^2-(m+1)x+m^2$.
+FIG:
+[[graph
+x: -3.2,5.4
+y: -3.4,2.4
+w: 4.2
+fn: 0.1*x*(x+2)*(x-4)-x/2
+dom: -3.0,5.1
+label: f'(x)
+lpos: 4.5,1.9
+fn: -x/2
+dom: -3.0,5.1
+color: #e8590c
+dashed:
+label: y = −x/2
+lpos: -2.3,-2.6
+dash: -2,1;4,-2
+xt: -2;4
+yt: 1;-2
+]]
+OPT: $6$ || $3$ || $5$ || $4$
+ANS: D
+DH:
+Đặt $t=1-2x+m$: $2x-(m+1)=-t$ nên $g'=-2\left[f'(t)+\frac t2\right]$. Đường thẳng $y=-\frac t2$ đi qua ba điểm đánh dấu $(-2;1)$, $O$, $(4;-2)$: **tương giao**. **Ép lõi**: $x\in(1;2)\Rightarrow t\in(m-3;m-1)$.
+LG:
+$g'(x)=-2f'(t)+2x-(m+1)=-2f'(t)-t$.
+$g'\le0\iff f'(t)\ge-\frac t2$: đồ thị $f'$ nằm trên đường thẳng khi $t\in[-2;0]\cup[4;+\infty)$.
+Cần $(m-3;m-1)\subset[-2;0]$ hoặc $(m-3;m-1)\subset[4;+\infty)$:
+- $m-3\ge-2$ và $m-1\le0$ ⇒ $m=1$.
+- $m-3\ge4$ ⇒ $m\ge7$ ⇒ $m\in\{7;8;9\}$.
+!! $m\in\{1;7;8;9\}$: **4** giá trị ⇒ chọn D.
