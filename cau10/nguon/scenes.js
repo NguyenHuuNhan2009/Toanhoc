@@ -7,13 +7,15 @@ const cue = id => SC[id].cues;
 const c1 = cue('de_bai'), c2 = cue('thu_nghiem'), c3 = cue('he_truc'), c4 = cue('tam_banh'), c5 = cue('thang'),
   c6 = cue('khoang_cach'), c7 = cue('dieu_kien'), c8 = cue('casio'), c9 = cue('vi_sao'), c10 = cue('y_nghia');
 const T_END = TL.end;
+const OUT0 = TL.outro.t0, CO = TL.outro.cues;          // thẻ kết: trang web mới + mã QR
+const BADGE0 = SC.thu_nghiem.t0 - .9;                    // huy hiệu kênh bay lên góc trái
 const EV = [];                                   // sự kiện âm thanh (xuất ra cho bước trộn tiếng)
 const ev = (t, type, o = {}) => EV.push({ t: +t.toFixed(3), type, ...o });
 
 /* =========================== MỞ ĐẦU "KÉT! Tua lại" =========================== */
 const CH_HOOK = 45;                               // gầm thấp hơn IJ 45 (> 27) → chắc chắn cạ
 const P_HIT = bisect(p => pose(p).clear, CH_HOOK, P_TOP, P_TOP + 265);
-const T_HIT = 3.00, T_FRZ = 3.25, T_RW0 = 5.60, T_RW1 = 6.60, T_SC0 = 6.70, T_SC1 = 7.70;
+const { T_HIT, T_FRZ, T_RW0, T_RW1, T_SC0, T_SC1, T_TXT2, T_PILL } = TL.hookT;   // mốc mở đầu bám theo lời dẫn
 const SPEED = 205, P_START = P_HIT - SPEED * T_HIT, ST_RW = 1.25;
 function sceneT(t) {
   if (t < T_FRZ) return t;
@@ -72,9 +74,9 @@ function hookOverlays(g, t, H0) {
     const inP = prog(t, T_FRZ, T_FRZ + .22), outP = prog(t, T_RW0, T_RW0 + .15);
     const sc = lerp(1.9, 1, eBack(inP)) * (1 - eOut(outP));
     text(g, 'CẠ GẦM!', W / 2, 420, { size: 168, w: 900, font: INTER, color: '#ff3b3b', stroke: '#ffffff', sw: 14, rot: -.11, sc, shadow: 'rgba(0,0,0,.7)', blur: 30 });
-    const sa = prog(t, 3.75, 4.0) * (1 - outP);
+    const sa = prog(t, T_TXT2, T_TXT2 + .25) * (1 - outP);
     rich(g, [['Lỗi tài xế… hay lỗi ', '#f8fafc'], ['Toán', '#fbbf24'], ['?', '#f8fafc']], W / 2, 590, { size: 60, w: 800, a: sa, dy: (1 - eOut(sa)) * 16, shadow: 'rgba(0,0,0,.9)' });
-    const sb = prog(t, 5.05, 5.25) * (1 - outP);
+    const sb = prog(t, T_PILL, T_PILL + .2) * (1 - outP);
     pill(g, '◀◀  Tua lại xem nào!', W / 2, 700, { a: sb, size: 40, w: 800, font: FONT, border: '#fbbf24', color: '#fde68a', bg: 'rgba(30,20,0,.85)', sc: lerp(.8, 1, eBack(sb)) });
   }
 }
@@ -123,7 +125,7 @@ ev(0.02, 'hook');
 /* =========================== CAMERA + VỊ TRÍ XE =========================== */
 const CAM0 = (() => { const P = pose(P_RW), c = hookCam(T_RW1 + .01, P, ST_RW); return { k: c.k, wx: c.camX, wy: 0, sy: c.cy }; })();
 const CAMS = [
-  [7.75, 1.5, { k: .48, wx: 0, wy: 0, sy: 700 }],
+  [T_SC1 + .05, 1.5, { k: .48, wx: 0, wy: 0, sy: 700 }],
   [c1.ask + .1, 1.4, { k: .75, wx: 0, wy: 80, sy: 700 }],
   [c2.go - .4, 1.2, { k: .58, wx: 70, wy: 275, sy: 640 }],
   [c3.s - .2, 1.3, { k: .46, wx: 0, wy: 0, sy: 600 }],
@@ -136,7 +138,7 @@ const camTracks = ['k', 'wx', 'wy', 'sy'].map(key => track(CAM0[key], CAMS.map((
 function camAt(t) { const [k, wx, wy, sy] = camTracks.map(f => f(t)); return { k, camX: wx, camY: wy, cx: 540, cy: sy }; }
 const D8 = 8 * DEG;
 const P1 = track(P_RW, [
-  [7.9, 1.7, p1Of(0)],
+  [T_SC1 + .2, 1.7, p1Of(0)],
   [c2.go + .05, 1.2, P_TOP - 140],
   [c2.go + 1.45, c2.m1 - c2.go - 1.45, P_TOP, eio],
   [c2.m1 + 1.45, c2.m2 - c2.m1 - 1.45, p1Of(0), eio],
@@ -498,7 +500,7 @@ function figurePills(g, t, F) {
 
 /* =========================== TIÊU ĐỀ, THẺ, CHÚ THÍCH =========================== */
 const TITLES = [
-  [c1.title, 33.95, ['Câu 10 · Toán thực tế', 'Máy cày vượt đỉnh dốc']],
+  [c1.title, BADGE0 + .35, ['Câu 10 · Toán thực tế', 'Máy cày vượt đỉnh dốc']],
   [SC.thu_nghiem.t0 + .2, SC.he_truc.t0 + .25, ['Thử nghiệm: đo khoảng cách d']],
   [SC.he_truc.t0 + .2, SC.tam_banh.t0 + .25, ['Bước 1 · Đặt hệ trục']],
   [SC.tam_banh.t0 + .2, SC.thang.t0 + .25, ['Bước 2 · Tâm bánh xe', 'chạy trên đường thẳng']],
@@ -507,7 +509,7 @@ const TITLES = [
   [SC.dieu_kien.t0 + .2, SC.casio.t0 + .25, ['Miền giá trị của θ']],
   [SC.casio.t0 + .2, SC.vi_sao.t0 + .25, ['Bước 5 · Tìm giá trị nhỏ nhất']],
   [SC.vi_sao.t0 + .2, SC.y_nghia.t0 + .25, ['Vì sao không phải', 'lúc nằm ngang?']],
-  [SC.y_nghia.t0 + .3, T_END + 1, ['Ý nghĩa thực tế']],
+  [SC.y_nghia.t0 + .3, OUT0 + .45, ['Ý nghĩa thực tế']],
 ];
 TITLES.forEach(([t0]) => ev(t0, 'whoosh'));
 function drawTitles(g, t) {
@@ -956,10 +958,12 @@ function ynOverlays(g, t) {
 }
 ev(YN0 + .2, 'drive', { d: 8.4, loud: 1 }); ev(c10.pass, 'chime'); ev(c10.q, 'pop', { n: 2 }); ev(c10.q + 1.4, 'pop', { n: 3 }); ev(c10.q + 1.7, 'pop', { n: 4 }); ev(c10.cmt, 'pop', { n: 1 });
 
+ev(OUT0 + .05, 'outro'); ev(CO.qr, 'qrscan', { d: 1.3 }); ev(CO.follow - .12, 'pop', { n: 4 });
+
 /* =========================== HUY HIỆU KÊNH =========================== */
 function badgeState(t) {
-  const a = clamp((t - 8.0) / .5);
-  const m = ease(prog(t, 33.6, 34.5));
+  const a = clamp((t - T_SC1 - .3) / .5) * (1 - prog(t, OUT0, OUT0 + .4));
+  const m = ease(prog(t, BADGE0, BADGE0 + .9));
   return { a, cx: lerp(325, 63, m), cy: lerp(1813, 63, m), sc: lerp(1, .52, m) };
 }
 
@@ -988,21 +992,21 @@ function render(t) {
     g.save(); g.beginPath(); g.rect(xb, 0, W - xb, H); g.clip(); H0 = drawHookColor(g, t); g.restore();
     g.save(); g.beginPath(); g.rect(0, 0, xb, H); g.clip(); drawSolution(g, t); g.restore();
     drawScanBar(g, xb);
-    text(g, 'Soi X-quang chiếc máy cày…', W / 2, 300, { size: 56, w: 800, color: '#f1f5f9', a: vis(t, T_SC0 + .05, T_SC1 + .2, .15, .2), shadow: 'rgba(0,0,0,.85)', blur: 18 });
   } else if (t < YN0) drawSolution(g, t);
   else if (t < YN0 + .9) {
     const xb = W * (1 - ease(prog(t, YN0, YN0 + .9)));
     g.save(); g.beginPath(); g.rect(0, 0, xb, H); g.clip(); drawSolution(g, t); g.restore();
     g.save(); g.beginPath(); g.rect(xb, 0, W - xb, H); g.clip(); drawYN(g, t); g.restore();
     drawScanBar(g, xb, -1);
-  } else drawYN(g, t);
+  } else if (t < OUT0 + OUT_XF) drawYN(g, t);
   if (t < T_SC0) hookOverlays(g, t, H0);
-  if (t >= T_SC0) {
+  if (t >= T_SC0 && t < OUT0 + OUT_XF) {
     drawTitles(g, t);
     drawCaptions(g, t);
     if (t >= YN0) { ynOverlays(g, t); }
     const b = badgeState(t); drawBadge(g, b.cx, b.cy, b.sc, b.a);
   }
+  if (t >= OUT0) drawOutro(g, t, clamp((t - OUT0) / OUT_XF));
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   if (t >= T_RW0 && t < T_RW1 + .08) {
     const amt = clamp(prog(t, T_RW0, T_RW0 + .1)) * (1 - prog(t, T_RW1 - .04, T_RW1 + .08));
@@ -1018,11 +1022,13 @@ function render(t) {
 window.render = render;
 window.T_END = T_END;
 window.EV = EV;
-window.INFO = { P_HIT, P_TOP, D_MIN, TH_MIN: TH_MIN / DEG, TH_LO: TH_LO / DEG, TH_HI: TH_HI / DEG, CLEAR_OK, T_END, p1min: p1Of(TH_MIN) };
+window.INFO = { P_HIT, P_TOP, D_MIN, TH_MIN: TH_MIN / DEG, TH_LO: TH_LO / DEG, TH_HI: TH_HI / DEG, CLEAR_OK, T_END, p1min: p1Of(TH_MIN), HOOK: TL.hookT, OUT0, YN0 };
 (async () => {
   AVATAR.src = window.ASSETS.avatar;
   await new Promise(r => { if (AVATAR.complete) r(); else { AVATAR.onload = r; AVATAR.onerror = r; } });
   const fams = ['500', '600', '700', '800'].map(w => document.fonts.load(`${w} 40px "Be Vietnam Pro"`, 'Aaữ'));
+  fams.push(document.fonts.load('300 40px "Be Vietnam Pro"', 'Nguyễn Hữu'), document.fonts.load('400 40px "Be Vietnam Pro"', 'Thêm nhiều mẹo'),
+    document.fonts.load('italic 400 40px "Playfair Display"', 'Nhân Think Create'), document.fonts.load('400 40px "JetBrains Mono"', 'nguyenhuunhan2009'));
   fams.push(document.fonts.load('700 40px "JetBrains Mono"', 'X0'), document.fonts.load('600 40px "JetBrains Mono"', 'X0'), document.fonts.load('900 100px Inter', 'A'), document.fonts.load('700 60px "DejaVu Sans Mono"', '◀'));
   await Promise.all(fams);
   for (let t = 0; t < T_END; t += .5) render(t);      // lượt 1: ghi nhận mọi công thức cần dựng

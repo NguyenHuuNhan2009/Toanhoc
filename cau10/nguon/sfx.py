@@ -14,7 +14,10 @@ MUS = np.zeros((N, 2))
 J = json.load(open(EVP))
 EV = J['EV']
 T_MAIN = J['INFO']['T_END']
-T_HIT, T_FRZ, T_RW0, T_RW1, T_SC0, T_SC1 = 3.00, 3.25, 5.60, 6.60, 6.70, 7.70
+HK = J['INFO']['HOOK']   # mốc đoạn mở đầu (do kichban.py tính theo lời dẫn)
+T_HIT, T_FRZ, T_RW0, T_RW1, T_SC0, T_SC1 = (HK[k] for k in ('T_HIT', 'T_FRZ', 'T_RW0', 'T_RW1', 'T_SC0', 'T_SC1'))
+T_TXT2, T_PILL = HK['T_TXT2'], HK['T_PILL']
+OUT0 = J['INFO']['OUT0']   # bắt đầu thẻ kết
 SCN = {s['id']: s for s in J['TL']['scenes']}
 YN0 = SCN['y_nghia']['t0']
 
@@ -265,6 +268,23 @@ def s_dun(f=55.0, d=1.2):
     return norm(fftfilt(x, hi=900))
 
 
+def s_beep():
+    """Tiếng 'bíp-bíp' nhẹ khi quét mã QR xong."""
+    t = tt(.42); x = np.zeros(len(t))
+    for o, f in [(0, 1567.98), (.11, 2093.0)]:
+        tl = np.clip(t - o, 0, None)
+        x += (t >= o) * (np.sin(2 * np.pi * f * tl) + .2 * np.sin(4 * np.pi * f * tl)) * ad(tl, .003, .07)
+    return norm(x)
+
+
+def s_space(d):
+    """Nền 'không gian' rất nhẹ cho thẻ kết: gió sao lấp lánh + âm trầm ấm."""
+    t = tt(d); p = t / d
+    air = tvbp(noise(len(t)), 900 * 2.2 ** np.sin(np.pi * p), .9)
+    low = sum(np.sin(2 * np.pi * f * t + rng.uniform(0, 6.28)) for f in (87.31, 87.31 * 1.003, 130.81))
+    return norm(.6 * norm(air) + .5 * norm(low)) * fade(t, d, 1.2, 2.5)
+
+
 def crickets(d, seed):
     r = np.random.default_rng(seed); t = tt(d); x = np.zeros(len(t))
     tc = r.uniform(0, .5)
@@ -276,7 +296,7 @@ def crickets(d, seed):
     return norm(x) * fade(t, d, .4, .5)
 
 
-# ---------------------------------------------------------------- 1) đoạn mở đầu (0–7.7 s)
+# ---------------------------------------------------------------- 1) đoạn mở đầu (0 → T_SC1)
 HD = 8.4
 th = tt(HD)
 hk = np.zeros(len(th))
@@ -325,9 +345,9 @@ for line, a0, a1 in [(l1, .12, 1.85), (l2, 1.95, 2.75)]:
         g = .05 if line[k - 1] == ' ' else .085
         put(tk, s_tick(), g, rng.uniform(-.35, .35))
 # "Lỗi tài xế… hay lỗi Toán?" + "Tua lại xem nào!"
-put(3.75, s_dun(55.0), .30)
-put(3.75, s_whoosh(.45, 400, 3000, .3, -.3), .10)
-put(5.05, s_pop(4), .20, .1)
+put(T_TXT2, s_dun(55.0), .30)
+put(T_TXT2, s_whoosh(.45, 400, 3000, .3, -.3), .10)
+put(T_PILL, s_pop(4), .20, .1)
 # tiếng dế đêm (cảnh màu)
 put(0, crickets(T_FRZ + .1, 3), .022, -.5)
 put(.4, crickets(T_FRZ - .3, 4), .018, .55)
@@ -377,15 +397,20 @@ for e in EV:
         put(t0, s_draw(e['d']), .05)
     elif ty == 'chime':
         put(t0, s_chime(), .22)
+    elif ty == 'outro':
+        put(t0 - .5, s_whoosh(.8, 200, 2400, -.4, .4), .13)
+        put(t0 + .1, s_dun(87.31, 1.6), .12)
+        put(t0 + .2, s_shimmer(9, .55), .08)
+        put(t0 + .3, s_space(DUR - t0 - .3), .035)
+    elif ty == 'qrscan':
+        put(t0, s_scan(e['d']), .045)
+        put(t0 + e['d'] - .02, s_beep(), .07, .1)
     else:
         print('bỏ qua sự kiện lạ:', ty)
-# chuyển cảnh X-quang ngược vào phần ý nghĩa thực tế + tiếng dế đêm
+# chuyển cảnh X-quang ngược vào phần ý nghĩa thực tế + tiếng dế đêm (tắt dần khi sang thẻ kết)
 put(YN0, s_scan(.9, up=False), .09)
-put(YN0 + .3, crickets(T_MAIN - YN0 - .3, 5), .02, -.5)
-put(YN0 + .8, crickets(T_MAIN - YN0 - .8, 6), .016, .55)
-# vào phần kết (outro)
-put(T_MAIN - .75, s_whoosh(.7, 220, 2400, -.4, .4), .14)
-put(T_MAIN - .3, s_shimmer(), .08)
+put(YN0 + .3, crickets(OUT0 + .6 - YN0 - .3, 5), .02, -.5)
+put(YN0 + .8, crickets(OUT0 + .6 - YN0 - .8, 6), .016, .55)
 
 # ---------------------------------------------------------------- 3) nhạc nền nhẹ (lo-fi, Am–F–C–G, 84 BPM)
 BPM = 84.0; BEAT = 60 / BPM; BAR = 4 * BEAT

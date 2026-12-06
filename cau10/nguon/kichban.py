@@ -1,14 +1,16 @@
-# Lời dẫn Câu 10 + mốc thời gian ước lượng (nhịp đọc Vbee đo từ Câu 2: ~3,9 âm tiết/giây).
+# Lời dẫn Câu 10 + mốc thời gian ước lượng (nhịp đọc Vbee ~4 âm tiết/giây, các đoạn nối liền nhau).
 # Sinh: timeline.js (cho trang dựng hình), loi-dan-vbee.txt, loi-dan-vbee-doan-ket.txt, moc-thoi-gian.txt, cau10-video-doc.srt
 import math, json, re
 
-RATE = 3.9
-HOOK_END = 7.7          # mở đầu "KÉT! Tua lại" dựng cố định 0 → 7,7 s
-OUTRO_CLIP = 11.1333    # thẻ hồ sơ + QR (cắt từ video Câu 2: 3:56,4 → hết)
-XF = 0.5                # hoà hình 0,5 s từ cảnh cuối sang thẻ kết
+RATE = 4.0              # âm tiết/giây (Vbee ~3,9–4,1)
+GAP = 0.4               # nghỉ giữa hai đoạn lời: lời dẫn nối liền, không ngắt quãng lâu
+LEAD = 0.15             # hình của cảnh mới vào trước lời 0,15 s
+EXTRA = {'vi_sao': 0.5, 'outro': 0.4}   # nghỉ thêm chút xíu: sau đáp án, trước thẻ kết
+OUT_LEAD = 0.5          # thẻ kết (trang web mới + QR) hiện trước lời 0,5 s
+OUT_HOLD = 1.8          # giữ mã QR thêm sau câu cuối để kịp quét
 FPS = 30
 
-# (mã cảnh, tiêu đề hiện trên màn hình, lời dẫn có mốc {tên}, trễ đầu, đuôi)
+# (mã cảnh, tiêu đề hiện trên màn hình, lời dẫn có mốc {tên}, —, —)  hai số cuối không còn dùng
 SCENES = [
   ('de_bai', 'Câu 10 · Toán thực tế',
    '{title}Câu mười, Toán thực tế. {abc}Tam giác A B C cân tại A, {ab}cạnh bên bằng một nghìn, {phi}góc ở đỉnh là phi, '
@@ -70,13 +72,17 @@ SCENES = [
    '{q}Câu hỏi cho bạn: đổi bánh to lên trước thì xe sát đỉnh hơn hay xa hơn? {cmt}Bình luận dự đoán của bạn nhé!',
    0.6, 1.8),
 ]
-HOOK = [  # (thời điểm bắt đầu, câu)
-  (0.15, 'Máy cày này vượt được đỉnh dốc, hay sẽ cạ gầm?'),
-  (3.75, 'Lỗi tài xế, hay lỗi Toán? Tua lại xem nào!'),
+HOOK = [  # lời mở đầu, đọc liền: câu 2 có mốc {rw} = lúc hiện "Tua lại xem nào!"
+  'Máy cày này vượt được đỉnh dốc, hay sẽ cạ gầm?',
+  'Lỗi tài xế, hay lỗi Toán? {rw}Tua lại xem nào!',
 ]
-OUTRO = 'Muốn tự tay kéo tham số và xem mô phỏng Toán 3D trực quan? Quét mã QR trên màn hình để vào trang web của Hữu Nhân nhé! Theo dõi kênh để xem thêm nhiều mẹo giải Toán hay.'
+OUTRO = ('{web}Muốn tự tay kéo tham số và xem mô phỏng Toán 3D trực quan? '
+         '{qr}Quét mã QR trên màn hình để vào trang web của Hữu Nhân nhé! '
+         '{follow}Theo dõi kênh để xem thêm nhiều mẹo giải Toán hay.')
 
-syl = lambda s: len(re.findall(r'[\wÀ-ỹ]+', s))
+WORD = r'[\wÀ-ỹ]+'
+def syl(s):  # "3D", "QR" đọc thành 2 âm tiết
+    return sum(2 if re.fullmatch(r'\d+[A-Za-z]+|[A-Z]{2,}', w) else 1 for w in re.findall(WORD, s))
 def weight(s):  # trọng số thời gian: âm tiết + chút cho dấu câu
     return syl(s) + 0.6 * len(re.findall(r'[.?!]', s)) + 0.25 * len(re.findall(r'[,:]', s))
 def dur(s):
@@ -91,7 +97,6 @@ def layout(text, t0):
     for i, p in enumerate(parts):
         if i % 2: cues[p] = round(t0 + total_d * acc / total_w, 3)
         else: acc += weight(p)
-    # cụm phụ đề: tách theo câu, câu dài tách tiếp theo dấu phẩy
     chunks = []
     for sent in re.findall(r'[^.?!]+[.?!]?', clean):
         sent = sent.strip()
@@ -109,25 +114,40 @@ def layout(text, t0):
         subs.append([a, t0 + total_d * min(acc, total_w) / total_w, c])
     return clean, cues, t0 + total_d, subs
 
-tl = {'hookEnd': HOOK_END, 'scenes': [], 'hook': []}
+tl = {'scenes': [], 'hook': []}
 paras, srt = [], []
-for t0, s in HOOK:
-    clean, _, t1, subs = layout(s, t0)
-    tl['hook'].append({'t0': t0, 't1': round(t1, 3), 'text': clean}); paras.append(('Mở đầu (KÉT! Tua lại)', t0, t1, clean)); srt += subs
-t = HOOK_END
-for sid, title, text, lead, tail in SCENES:
-    clean, cues, nend, subs = layout(text, t + lead)
-    end = nend + tail
-    tl['scenes'].append({'id': sid, 'title': title, 't0': round(t, 3), 't1': round(end, 3), 'n0': round(t + lead, 3), 'n1': round(nend, 3), 'cues': cues})
-    paras.append((title, t + lead, nend, clean)); srt += subs
-    t = end
-T_MAIN = math.ceil(t * FPS - 1e-6) / FPS      # phần canvas dài đúng số khung đã dựng
-O0 = T_MAIN - XF
-TOTAL = O0 + OUTRO_CLIP
-clean, _, nend, subs = layout(OUTRO, O0 + 0.2)
-tl['outro'] = {'t0': round(O0, 3), 't1': round(TOTAL, 3)}
-paras.append(('Kết: thẻ hồ sơ + mã QR', O0 + 0.2, nend, clean)); srt += subs
-tl['end'] = round(t, 3)   # phần dựng bằng canvas kết thúc ở đây; thẻ kết nối sau
+# ---- mở đầu: hai câu đọc liền, hình (va chạm, đóng băng, tua lại, quét X-quang) bám theo lời
+n1 = None
+for i, s in enumerate(HOOK):
+    n0 = 0.15 if i == 0 else n1 + GAP
+    clean, cues, n1, subs = layout(s, n0)
+    tl['hook'].append({'t0': round(n0, 3), 't1': round(n1, 3), 'text': clean, 'cues': cues})
+    paras.append(('Mở đầu (KÉT! Tua lại)', n0, n1, clean)); srt += subs
+T_HIT, T_FRZ = 3.00, 3.25
+T_PILL = tl['hook'][1]['cues']['rw']
+T_RW0 = round(T_PILL + 0.30, 3); T_RW1 = round(T_RW0 + 0.80, 3)
+T_SC0 = round(T_RW1 + 0.05, 3); T_SC1 = round(T_SC0 + 0.80, 3)
+tl['hookT'] = {'T_HIT': T_HIT, 'T_FRZ': T_FRZ, 'T_TXT2': tl['hook'][1]['t0'], 'T_PILL': T_PILL,
+               'T_RW0': T_RW0, 'T_RW1': T_RW1, 'T_SC0': T_SC0, 'T_SC1': T_SC1}
+tl['hookEnd'] = T_SC1
+assert tl['hook'][0]['t1'] < T_HIT + 0.3 and tl['hook'][1]['t0'] > T_FRZ
+# ---- các cảnh giải: đoạn sau nối ngay đoạn trước (nghỉ GAP)
+for idx, (sid, title, text, _, _) in enumerate(SCENES):
+    n0 = n1 + GAP + EXTRA.get(sid, 0)
+    t0 = T_SC1 if idx == 0 else n0 - LEAD
+    if idx: tl['scenes'][-1]['t1'] = round(t0, 3)
+    clean, cues, n1, subs = layout(text, n0)
+    tl['scenes'].append({'id': sid, 'title': title, 't0': round(t0, 3), 't1': None, 'n0': round(n0, 3), 'n1': round(n1, 3), 'cues': cues})
+    paras.append((title, n0, n1, clean)); srt += subs
+# ---- thẻ kết: trang web mới + mã QR (vẽ trong canvas)
+n0 = n1 + GAP + EXTRA['outro']
+OUT0 = round(n0 - OUT_LEAD, 3)
+tl['scenes'][-1]['t1'] = OUT0
+clean, cues, n1, subs = layout(OUTRO, n0)
+T_END = math.ceil((n1 + OUT_HOLD) * FPS) / FPS
+tl['outro'] = {'t0': OUT0, 't1': round(T_END, 4), 'n0': round(n0, 3), 'n1': round(n1, 3), 'cues': cues}
+paras.append(('Kết: trang web + mã QR', n0, n1, clean)); srt += subs
+tl['end'] = round(T_END, 4)
 
 fmt = lambda x: f'{int(x // 60)}:{x % 60:04.1f}'.replace('.', ',')
 def srt_t(x):
@@ -136,14 +156,17 @@ open('timeline.js', 'w', encoding='utf-8').write('window.TL = ' + json.dumps(tl,
 open('loi-dan-vbee.txt', 'w', encoding='utf-8').write('\n\n'.join(p[3] for p in paras[:-1]) + '\n')
 open('loi-dan-vbee-doan-ket.txt', 'w', encoding='utf-8').write(paras[-1][3] + '\n')
 with open('moc-thoi-gian.txt', 'w', encoding='utf-8') as f:
-    f.write('CÂU 10 · MÁY CÀY VƯỢT ĐỈNH DỐC — mốc đặt lời dẫn (ước lượng theo nhịp đọc Vbee ~3,9 âm tiết/giây)\n')
-    f.write('Mỗi đoạn: [bắt đầu → kết thúc] tên cảnh. Đọc nhanh/chậm hơn thì kéo giãn đoạn đó trong CapCut cho khớp cảnh.\n\n')
+    f.write('CÂU 10 · MÁY CÀY VƯỢT ĐỈNH DỐC — mốc đặt lời dẫn (ước lượng theo nhịp đọc Vbee ~4 âm tiết/giây)\n')
+    f.write('Các đoạn đọc nối liền nhau, chỉ nghỉ khoảng 0,4 giây giữa hai đoạn.\n')
+    f.write('Cách đơn giản nhất: dán cả file loi-dan-vbee.txt + đoạn kết vào Vbee thành MỘT file giọng, đặt ở 0:00,15.\n')
+    f.write('Nếu giọng nhanh/chậm hơn một chút, kéo giãn/thu ngắn đoạn đó trong CapCut cho khớp mốc bên dưới.\n\n')
     for title, a, b, s in paras:
         f.write(f'[{fmt(a)} → {fmt(b)}] {title}\n{s}\n\n')
-    f.write(f'Tổng thời lượng video: {fmt(TOTAL)}\n')
+    f.write(f'Tổng thời lượng video: {fmt(T_END)}\n')
 with open('cau10-video-doc.srt', 'w', encoding='utf-8') as f:
     for i, (a, b, s) in enumerate(srt, 1):
         f.write(f'{i}\n{srt_t(a)} --> {srt_t(b)}\n{s}\n\n')
-print('canvas end', fmt(t), '| total', fmt(TOTAL), '| syllables', sum(syl(p[3]) for p in paras))
+print('hook', tl['hookT'])
+print('outro', fmt(OUT0), '→', fmt(T_END), '| total', fmt(T_END), f'({T_END:.2f}s)', '| syllables', sum(syl(p[3]) for p in paras))
 for sc in tl['scenes']:
-    print(f"{sc['id']:12s} {fmt(sc['t0'])} → {fmt(sc['t1'])} ({sc['t1'] - sc['t0']:.1f}s)")
+    print(f"{sc['id']:12s} {fmt(sc['t0'])} → {fmt(sc['t1'])} ({sc['t1'] - sc['t0']:.1f}s)  lời {sc['n0']:.2f}–{sc['n1']:.2f}")

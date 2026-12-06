@@ -20,7 +20,7 @@ assets/js/icons.js         Biểu tượng nét mảnh (kiểu Lucide), nhúng s
 assets/img/                Biểu tượng ứng dụng, ảnh xem trước dự án, ảnh chia sẻ (og)
 cyber-midnight.html        Phiên bản trước của trang (giữ lại như một dự án)
 cau2/                      Mô phỏng 3D Câu 2 và video
-cau10/                     Video giải Câu 10 (máy cày vượt đỉnh dốc), lời dẫn cho Vbee, nhạc nền + hiệu ứng tách riêng, mã dựng video
+cau10/                     Video giải Câu 10 (máy cày vượt đỉnh dốc), lời dẫn cho Vbee, nhạc nền + hiệu ứng tách riêng, mã QR trang web, mã dựng video
 sw.js, manifest.webmanifest  Cài trang như ứng dụng (PWA)
 ```
 

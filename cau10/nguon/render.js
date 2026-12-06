@@ -1,6 +1,7 @@
 // node render.js shots <thư mục> t1,t2,...      → ảnh PNG tại các thời điểm
 // node render.js chunk <ra.mp4> <khung đầu> <khung cuối> [fps]  → dựng một đoạn, đẩy thẳng vào ffmpeg
 // node render.js info <events.json>             → xuất danh sách sự kiện âm thanh
+// node render.js qrimg <ra.png> [cỡ] [logo 0/1]  → ảnh mã QR riêng (mặc định 1200 px, có biểu tượng)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -24,6 +25,10 @@ const { spawn } = require('child_process');
       const d = await grab(t, 'image/png');
       fs.writeFileSync(path.join(out, `t_${t.toFixed(2)}.png`), Buffer.from(d.split(',')[1], 'base64'));
     }
+  } else if (mode === 'qrimg') {
+    const d = await page.evaluate(([n, lg, rf]) => window.renderQRImage(n, lg, rf), [+(a3 || 1200), a4 !== '0', a5 !== '0']);
+    fs.writeFileSync(out, Buffer.from(d.split(',')[1], 'base64'));
+    console.log('qr image', out);
   } else if (mode === 'chunk') {
     const f0 = +a3, f1 = +a4, fps = +(a5 || 30);
     const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-',
