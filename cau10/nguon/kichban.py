@@ -1,5 +1,6 @@
 # Lời dẫn Câu 10 + mốc thời gian ước lượng (nhịp đọc Vbee ~4 âm tiết/giây, các đoạn nối liền nhau).
-# Sinh: timeline.js (cho trang dựng hình), loi-dan-vbee.txt, loi-dan-vbee-doan-ket.txt, moc-thoi-gian.txt, cau10-video-doc.srt
+# Sinh: timeline.js (cho trang dựng hình), loi-dan-tts.txt (toàn bộ lời dẫn, một file, không mốc thời gian),
+#       moc-thoi-gian.txt (tham khảo), cau10-video-doc.srt
 import math, json, re
 
 RATE = 4.0              # âm tiết/giây (Vbee ~3,9–4,1)
@@ -153,12 +154,12 @@ fmt = lambda x: f'{int(x // 60)}:{x % 60:04.1f}'.replace('.', ',')
 def srt_t(x):
     ms = int(round(x * 1000)); return f'{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}'
 open('timeline.js', 'w', encoding='utf-8').write('window.TL = ' + json.dumps(tl, ensure_ascii=False, indent=1) + ';\n')
-open('loi-dan-vbee.txt', 'w', encoding='utf-8').write('\n\n'.join(p[3] for p in paras[:-1]) + '\n')
-open('loi-dan-vbee-doan-ket.txt', 'w', encoding='utf-8').write(paras[-1][3] + '\n')
+# toàn bộ lời dẫn từ câu mở đầu đến lời kết trong MỘT file, chỉ có chữ để dán thẳng vào Vbee
+open('loi-dan-tts.txt', 'w', encoding='utf-8').write('\n\n'.join(p[3] for p in paras) + '\n')
 with open('moc-thoi-gian.txt', 'w', encoding='utf-8') as f:
     f.write('CÂU 10 · MÁY CÀY VƯỢT ĐỈNH DỐC — mốc đặt lời dẫn (ước lượng theo nhịp đọc Vbee ~4 âm tiết/giây)\n')
     f.write('Các đoạn đọc nối liền nhau, chỉ nghỉ khoảng 0,4 giây giữa hai đoạn.\n')
-    f.write('Cách đơn giản nhất: dán cả file loi-dan-vbee.txt + đoạn kết vào Vbee thành MỘT file giọng, đặt ở 0:00,15.\n')
+    f.write('Cách đơn giản nhất: dán cả file loi-dan-tts.txt vào Vbee thành MỘT file giọng, đặt ở 0:00,15.\n')
     f.write('Nếu giọng nhanh/chậm hơn một chút, kéo giãn/thu ngắn đoạn đó trong CapCut cho khớp mốc bên dưới.\n\n')
     for title, a, b, s in paras:
         f.write(f'[{fmt(a)} → {fmt(b)}] {title}\n{s}\n\n')

@@ -1,6 +1,6 @@
 CÂU 10 · MÁY CÀY VƯỢT ĐỈNH DỐC — mốc đặt lời dẫn (ước lượng theo nhịp đọc Vbee ~4 âm tiết/giây)
 Các đoạn đọc nối liền nhau, chỉ nghỉ khoảng 0,4 giây giữa hai đoạn.
-Cách đơn giản nhất: dán cả file loi-dan-vbee.txt + đoạn kết vào Vbee thành MỘT file giọng, đặt ở 0:00,15.
+Cách đơn giản nhất: dán cả file loi-dan-tts.txt vào Vbee thành MỘT file giọng, đặt ở 0:00,15.
 Nếu giọng nhanh/chậm hơn một chút, kéo giãn/thu ngắn đoạn đó trong CapCut cho khớp mốc bên dưới.
 
 [0:00,1 → 0:02,9] Mở đầu (KÉT! Tua lại)

@@ -4,7 +4,7 @@ Video được vẽ bằng canvas (1080×1920, 30 khung/giây). Mỗi khung đư
 
 | Tệp | Vai trò |
 | --- | --- |
-| `kichban.py` | Lời dẫn từng cảnh và mốc thời gian. Ước lượng theo nhịp đọc Vbee khoảng 4 âm tiết/giây, các đoạn nối liền nhau, chỉ nghỉ 0,4 s giữa hai đoạn. Sinh ra `timeline.js`, `loi-dan-vbee.txt`, `loi-dan-vbee-doan-ket.txt`, `moc-thoi-gian.txt` và `cau10-video-doc.srt`. |
+| `kichban.py` | Lời dẫn từng cảnh và mốc thời gian. Ước lượng theo nhịp đọc Vbee khoảng 4 âm tiết/giây, các đoạn nối liền nhau, chỉ nghỉ 0,4 s giữa hai đoạn. Sinh ra `timeline.js`, `loi-dan-tts.txt` (toàn bộ lời dẫn trong một file, không có mốc thời gian), `moc-thoi-gian.txt` và `cau10-video-doc.srt`. |
 | `video.html`, `lib.js`, `scenes.js` | Trang dựng hình: thư viện vẽ (máy cày, công thức MathJax, thẻ, chú thích) và toàn bộ các cảnh. |
 | `outro.js` | Thẻ kết theo phong cách trang web mới: nền sao, quả cầu với các vành đai bạc và vàng, tên "Nguyễn Hữu *Nhân*", khẩu hiệu "Think logically. *Create beautifully.*", mã QR có biểu tượng quỹ đạo ở giữa, nút "Theo dõi kênh". |
 | `qrdata.js`, `taoqr.py` | Ma trận mã QR dẫn tới https://nguyenhuunhan2009.github.io/Toanhoc/ (phiên bản 5, mức sửa lỗi H). Đổi địa chỉ: `python3 taoqr.py <địa_chỉ>` (cần `pip install segno`). |

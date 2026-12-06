@@ -21,3 +21,5 @@ Bước năm: tìm giá trị nhỏ nhất. Đồ thị của d đi xuống rồ
 Vì sao không phải lúc nằm ngang? Lúc nằm ngang, tam giác K I J cao nhất. Nhưng nghiêng thêm một chút, khoảng cách từ A đến đen ta giảm nhanh hơn chiều cao h, nên d còn giảm tiếp, đến khoảng ba phẩy ba độ mới cân bằng.
 
 Ý nghĩa thực tế: nếu gầm xe thấp hơn đường nối tâm hai bánh không quá hai mươi bảy, máy cày sẽ vượt đỉnh an toàn. Câu hỏi cho bạn: đổi bánh to lên trước thì xe sát đỉnh hơn hay xa hơn? Bình luận dự đoán của bạn nhé!
+
+Muốn tự tay kéo tham số và xem mô phỏng Toán 3D trực quan? Quét mã QR trên màn hình để vào trang web của Hữu Nhân nhé! Theo dõi kênh để xem thêm nhiều mẹo giải Toán hay.
