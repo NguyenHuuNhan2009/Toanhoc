@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Câu 10 · Máy cày vượt đỉnh dốc — Mô phỏng Toán 3D</title>
+<meta name="description" content="Mô phỏng 3D tương tác Câu 10: máy cày vượt đỉnh dốc. Kéo xe qua đỉnh, đổi bánh xe, độ dốc, khoảng cách hai tâm và xem khoảng cách từ đỉnh A đến đường nối tâm IJ thay đổi — nhỏ nhất ≈ 27,25." />
+<meta name="theme-color" content="#0a0a0b" />
+<meta name="color-scheme" content="dark" />
+<link rel="canonical" href="https://nguyenhuunhan2009.github.io/Toanhoc/cau10/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Câu 10 · Máy cày vượt đỉnh dốc — Mô phỏng Toán 3D" />
+<meta property="og:description" content="Kéo máy cày qua đỉnh dốc và tự kiểm chứng: gầm xe thấp hơn đường nối tâm hai bánh không quá 27 thì vượt đỉnh an toàn." />
+<meta property="og:image" content="https://nguyenhuunhan2009.github.io/Toanhoc/cau10/cau10-mo-phong.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Prata&family=Playfair+Display:ital@1&family=JetBrains+Mono&display=swap" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin />
+<script>
+  // ?anh: chế độ chụp ảnh xem trước (chỉ khung 3D)
+  if (new URLSearchParams(location.search).has('anh')) document.documentElement.classList.add('shot');
+</script>
+<style>
+/* =====================================================================
+   CÂU 10 · MÁY CÀY VƯỢT ĐỈNH DỐC — mô phỏng Toán 3D
+   Cùng hệ màu với trang chính: nền đen ấm, chữ ngà, nhấn vàng kim.
+   ===================================================================== */
+:root {
+  --bg: #0a0a0b; --ink: #ece8e0; --ink-2: #c3bfb7; --ink-3: #908c85;
+  --gold: #d6b97c; --gold-strong: #e6cf9c; --gold-soft: rgba(214, 185, 124, 0.13);
+  --ice: #b8cde2; --violet: #c7b8ff; --coral: #ff8f7e; --ok: #9fd8b0;
+  --line: rgba(236, 232, 224, 0.09); --line-2: rgba(236, 232, 224, 0.17);
+  --name-gold: linear-gradient(100deg, #bf9a56 0%, #f7e8c3 26%, #d8bb7e 46%, #fff4d6 64%, #c8a768 82%, #f1dcab 100%);
+  --f-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ease: cubic-bezier(0.22, 0.8, 0.18, 1);
+  --gx: clamp(14px, 4vw, 40px);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+  font-family: var(--f-sans); font-size: 15px; line-height: 1.65; font-weight: 400;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip;
+}
+a { color: inherit; }
+main i { font-family: var(--f-serif); font-style: italic; }
+.aura {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 8% -10%, rgba(214, 185, 124, 0.1), transparent 62%),
+    radial-gradient(760px 560px at 106% 12%, rgba(150, 140, 255, 0.07), transparent 60%),
+    radial-gradient(1100px 700px at 50% 118%, rgba(184, 205, 226, 0.05), transparent 60%);
+}
+.top {
+  max-width: 1360px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) var(--gx) 6px;
+}
+.back {
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: 13.5px; color: var(--ink-2);
+  padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.25s, color 0.25s, background 0.25s;
+}
+.back:hover { color: var(--ink); border-color: rgba(214, 185, 124, 0.5); background: var(--gold-soft); }
+.brand { font-weight: 300; letter-spacing: 0.02em; font-size: 15px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.brand em { font-family: var(--f-serif); font-style: italic; color: var(--gold); font-size: 1.1em; }
+.wrap { max-width: 1360px; margin: 0 auto; padding: 0 var(--gx) 40px; }
+.intro { margin: 14px 0 20px; }
+.eyebrow {
+  display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--f-mono); font-size: 11.5px;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3);
+}
+.eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px var(--gold); flex: none; }
+h1 { font-weight: 300; font-size: clamp(32px, 5.4vw, 60px); line-height: 1.08; letter-spacing: -0.012em; margin: 12px 0 12px; text-wrap: balance; }
+h1 em {
+  font-family: var(--f-serif); font-style: italic; font-weight: 400; padding-right: 0.08em;
+  background: var(--name-gold); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.lead { margin: 0; max-width: 66ch; color: var(--ink-2); font-weight: 300; font-size: 16px; }
+.lead b { color: var(--ink); font-weight: 500; }
+
+/* ---------- bố cục ---------- */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; }
+.stage-col { position: sticky; top: 12px; min-width: 0; }
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+@media (max-width: 1080px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .stage-col { position: static; }
+}
+
+/* ---------- khung 3D ---------- */
+.stage {
+  position: relative; height: min(76vh, 760px); min-height: 440px; border-radius: 22px; overflow: hidden;
+  border: 1px solid var(--line-2);
+  background: radial-gradient(120% 90% at 50% 0%, #16161b 0%, #0c0c0f 55%, #060607 100%);
+  box-shadow: 0 50px 100px -40px rgba(0, 0, 0, 0.85), 0 20px 40px -24px rgba(0, 0, 0, 0.6);
+  isolation: isolate;
+}
+@media (max-width: 1080px) { .stage { height: min(66vh, 640px); min-height: 380px; } }
+@media (max-width: 640px) { .stage { height: 64vh; min-height: 360px; border-radius: 18px; } }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+#gl:active { cursor: grabbing; }
+.loading {
+  position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; color: var(--ink-3);
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; transition: opacity 0.6s;
+}
+.loading.done { opacity: 0; pointer-events: none; }
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.lb {
+  position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform;
+  font-family: var(--f-serif); font-style: italic; font-size: 18px; line-height: 1; color: var(--ink);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.85);
+}
+.lb sub { font-size: 0.62em; font-style: normal; font-family: var(--f-sans); }
+.lb.val {
+  font-family: var(--f-mono); font-style: normal; font-size: 12px; padding: 4px 8px; border-radius: 8px;
+  background: rgba(12, 12, 14, 0.78); border: 1px solid var(--line-2); text-shadow: none;
+}
+.lb.val i { font-family: var(--f-serif); font-size: 1.18em; }
+.lb.gold { color: var(--gold-strong); } .lb.ice { color: var(--ice); } .lb.vio { color: var(--violet); }
+.lb.coral { color: var(--coral); } .lb.dim { color: var(--ink-3); font-size: 15px; }
+.lb.val.gold { border-color: rgba(214, 185, 124, 0.45); }
+.lb.val.coral { border-color: rgba(255, 143, 126, 0.5); }
+
+.float {
+  position: absolute; z-index: 3; background: rgba(16, 16, 19, 0.74); border: 1px solid var(--line-2); border-radius: 14px;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-size: 12.5px; color: var(--ink-2);
+}
+.legend { top: 10px; left: 10px; max-width: min(300px, 62%); }
+.fhead {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 8px 12px; cursor: pointer;
+  background: none; border: 0; color: var(--ink); font: 500 12.5px/1.2 var(--f-sans); text-align: left;
+}
+.fhead .chev { transition: transform 0.25s; opacity: 0.7; }
+.collapsed .fhead .chev { transform: rotate(-90deg); }
+.float.collapsed .fbody { display: none; }
+.fbody { padding: 0 12px 10px; }
+.leg { display: flex; align-items: center; gap: 9px; margin-top: 6px; line-height: 1.3; }
+.leg i { font-size: 1.08em; color: var(--ink); }
+.sw { width: 18px; height: 0; border-top: 2.5px solid; flex: none; }
+.sw.dash { border-top-style: dashed; }
+.sw.fill { height: 10px; border: 1px solid; border-radius: 3px; }
+.hud { top: 10px; right: 10px; padding: 8px 12px; text-align: right; font-family: var(--f-mono); font-size: 13px; line-height: 1.5; color: var(--ink); min-width: 118px; }
+.hud .k { color: var(--ink-3); }
+.hud b { font-weight: 400; color: var(--gold-strong); }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font: 500 11.5px/1.4 var(--f-sans);
+  letter-spacing: 0.02em; border: 1px solid; white-space: nowrap;
+}
+.pill.ok { color: var(--ok); border-color: rgba(159, 216, 176, 0.45); background: rgba(159, 216, 176, 0.1); }
+.pill.bad { color: var(--coral); border-color: rgba(255, 143, 126, 0.55); background: rgba(255, 143, 126, 0.12); }
+.pill.mute { color: var(--ink-3); border-color: var(--line-2); background: rgba(255, 255, 255, 0.03); }
+.hud .pill { margin-top: 4px; }
+.views { left: 10px; bottom: 10px; max-width: calc(100% - 150px); }
+.views .fbody { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
+.zoom { right: 10px; bottom: 10px; display: flex; gap: 6px; padding: 6px; }
+.stamp {
+  position: absolute; left: 50%; top: 22%; z-index: 4; pointer-events: none; opacity: 0;
+  transform: translate(-50%, -50%) rotate(-7deg) scale(0.6); transition: opacity 0.2s, transform 0.35s var(--ease);
+  font: 600 clamp(34px, 7vw, 68px)/1 var(--f-sans); letter-spacing: 0.02em; color: #ff6e5e;
+  text-shadow: 0 0 26px rgba(255, 80, 60, 0.55), 0 3px 0 rgba(0, 0, 0, 0.6);
+  -webkit-text-stroke: 1.5px rgba(255, 240, 236, 0.85);
+}
+.stamp.on { opacity: 1; transform: translate(-50%, -50%) rotate(-7deg) scale(1); }
+.toast {
+  position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); z-index: 4; padding: 7px 14px; border-radius: 999px;
+  background: rgba(16, 16, 19, 0.86); border: 1px solid var(--line-2); font-size: 12.5px; color: var(--ink-2);
+  opacity: 0; transition: opacity 0.4s; pointer-events: none; white-space: nowrap;
+}
+.toast.on { opacity: 1; }
+
+/* ---------- nút & thanh trượt ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 16px;
+  border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.04); color: var(--ink);
+  font: 500 13.5px/1.1 var(--f-sans); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.12s; text-decoration: none; white-space: nowrap;
+}
+.btn:hover { border-color: rgba(214, 185, 124, 0.55); background: var(--gold-soft); }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible, input:focus-visible, .fhead:focus-visible, .opt:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.btn.primary { background: #ece8e0; color: #0d0d0f; border-color: transparent; font-weight: 600; }
+.btn.primary:hover { background: #fffdf8; }
+.btn.sm { min-height: 32px; padding: 6px 11px; font-size: 12.5px; }
+.btn.ico { width: 34px; min-height: 34px; padding: 0; font-size: 16px; }
+.btn.on { border-color: rgba(214, 185, 124, 0.75); background: rgba(214, 185, 124, 0.16); color: var(--gold-strong); }
+.btn svg { width: 16px; height: 16px; flex: none; }
+input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; background: transparent; cursor: pointer; margin: 0; --p: 50%; }
+input[type='range']::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--gold) var(--p), rgba(236, 232, 224, 0.14) var(--p));
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: #fbf8f1;
+  border: 2px solid var(--gold); box-shadow: 0 0 0 5px rgba(214, 185, 124, 0.14), 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+input[type='range']::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(236, 232, 224, 0.14); }
+input[type='range']::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--gold); }
+input[type='range']::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%; background: #fbf8f1; border: 2px solid var(--gold);
+  box-shadow: 0 0 0 5px rgba(214, 185, 124, 0.14);
+}
+
+/* ---------- dải điều khiển dưới khung 3D ---------- */
+.dock { margin-top: 12px; padding: 12px 14px; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 10px 12px; align-items: center; }
+.dock .phase { grid-column: 1 / -1; margin: -2px 0 0; font-size: 13px; color: var(--ink-2); min-height: 1.4em; }
+.dock .phase b { color: var(--ink); font-weight: 500; }
+.pos-wrap { display: grid; gap: 0; min-width: 0; }
+.pos-wrap label { font-size: 11px; font-family: var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+@media (max-width: 520px) { .dock { grid-template-columns: auto auto; } .pos-wrap { grid-column: 1 / -1; } }
+
+/* ---------- thẻ ---------- */
+.card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.014));
+  border: 1px solid var(--line); border-radius: 18px; padding: 16px 16px 15px;
+}
+.kicker { margin: 0 0 8px; font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); }
+.card h2 { margin: 0 0 8px; font-size: 16px; font-weight: 500; letter-spacing: 0.005em; color: var(--ink); }
+.card p { margin: 0.4em 0; color: var(--ink-2); }
+.muted { color: var(--ink-3); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.big { font-family: var(--f-mono); font-size: clamp(36px, 4.2vw, 46px); line-height: 1; letter-spacing: -0.02em; color: var(--gold-strong); }
+.big small { font-size: 0.4em; color: var(--ink-3); letter-spacing: 0; margin-left: 6px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.stat-line { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-family: var(--f-mono); font-size: 12.5px; color: var(--ink-2); }
+.stat-line i { font-family: var(--f-serif); font-size: 1.15em; color: var(--ink); }
+.ctrl { margin-top: 10px; }
+.ctrl .lab { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; color: var(--ink-2); }
+.ctrl .lab b { font-family: var(--f-mono); font-weight: 400; color: var(--ink); white-space: nowrap; }
+.ctrl .lab i { font-family: var(--f-serif); font-size: 1.12em; color: var(--ink); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.note { font-size: 12.5px; color: var(--ink-3); margin-top: 10px !important; }
+.note.warn { color: var(--coral); }
+#minNote b { color: var(--gold-strong); font-weight: 500; }
+#graph { width: 100%; height: 230px; display: block; border-radius: 12px; background: #0b0b0d; border: 1px solid var(--line); touch-action: none; cursor: crosshair; }
+@media (max-width: 640px) { #graph { height: 210px; } }
+.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+@media (max-width: 380px) { .toggles { grid-template-columns: 1fr; } }
+.tg { display: flex; align-items: center; gap: 9px; padding: 6px 0; font-size: 13px; color: var(--ink-2); cursor: pointer; line-height: 1.3; }
+.tg input { width: 16px; height: 16px; accent-color: var(--gold); flex: none; margin: 0; }
+
+/* ---------- các bước giải ---------- */
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: thin; scroll-snap-type: x proximity; }
+.tabs .btn { flex: none; scroll-snap-align: start; }
+.step-body { margin-top: 10px; }
+.step-body h3 { margin: 0 0 6px; font-size: 18px; font-weight: 400; }
+.step-body h3 em { font-family: var(--f-serif); font-style: italic; color: var(--gold-strong); }
+.fx { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.025); border: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; }
+.fx .katex-display { margin: 0.15em 0; }
+.katex { font-size: 1.06em; color: var(--ink); }
+.answer { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 6px; padding: 6px 12px; border-radius: 12px; border: 1px solid rgba(214, 185, 124, 0.45); background: var(--gold-soft); color: var(--gold-strong); }
+.casio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; font-family: var(--f-mono); font-size: 12px; margin-top: 8px; }
+@media (max-width: 460px) { .casio { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.casio div { display: flex; justify-content: space-between; padding: 3px 6px; border-radius: 6px; color: var(--ink-2); }
+.casio div.min { background: rgba(214, 185, 124, 0.18); color: var(--gold-strong); }
+
+/* ---------- câu hỏi ---------- */
+.quiz { display: grid; gap: 12px; }
+.q { padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02); }
+.q h3 { margin: 0 0 8px; font-size: 14.5px; font-weight: 500; line-height: 1.45; }
+.q h3 span { font-family: var(--f-mono); color: var(--gold); margin-right: 6px; font-weight: 400; }
+.opts { display: grid; gap: 6px; }
+.opt {
+  text-align: left; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03);
+  color: var(--ink); font: 400 13.5px/1.4 var(--f-sans); cursor: pointer; transition: border-color 0.2s, background 0.2s;
+}
+.opt:hover { border-color: rgba(214, 185, 124, 0.5); }
+.opt.right { border-color: rgba(159, 216, 176, 0.7); background: rgba(159, 216, 176, 0.12); }
+.opt.wrong { border-color: rgba(255, 143, 126, 0.6); background: rgba(255, 143, 126, 0.1); }
+.explain { margin-top: 10px; font-size: 13.5px; color: var(--ink-2); }
+.explain b { color: var(--ink); font-weight: 500; }
+
+/* ---------- video & chân trang ---------- */
+.video-sec { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 22px; align-items: center; }
+@media (max-width: 860px) { .video-sec { grid-template-columns: 1fr; } }
+.video-sec video { width: 100%; max-height: 72vh; aspect-ratio: 9 / 16; object-fit: contain; display: block; margin: 0 auto; border-radius: 16px; background: #000; border: 1px solid var(--line); }
+.video-sec .vbox { max-width: 380px; width: 100%; justify-self: center; }
+.foot { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--ink-3); font-size: 13px; }
+.foot em { font-family: var(--f-serif); color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ---------- chế độ chụp ảnh xem trước ---------- */
+.shot body { overflow: hidden; }
+.shot .top, .shot .intro, .shot .side, .shot .dock, .shot .video-sec, .shot .foot, .shot .legend, .shot .views, .shot .zoom, .shot .loading { display: none !important; }
+.shot .stage { position: fixed; inset: 0; height: 100vh; min-height: 0; border-radius: 0; border: 0; }
+.shot .hud { top: 22px; right: 22px; font-size: 16px; padding: 12px 16px; }
+</style>
+</head>
+<body>
+<div class="aura" aria-hidden="true"></div>
+<header class="top">
+  <a class="back" href="../#projects" aria-label="Về mục Dự án ở trang chính">← Trang chính</a>
+  <a class="brand" href="../">Nguyễn Hữu <em>Nhân</em></a>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p class="eyebrow">Mô phỏng Toán 3D · Câu 10</p>
+    <h1>Máy cày <em>vượt đỉnh dốc</em></h1>
+    <p class="lead">Kéo máy cày qua đỉnh dốc, đổi bánh xe, độ dốc… và xem <b>khoảng cách từ đỉnh A đến đường nối tâm hai bánh IJ</b> thay đổi thế nào. Gầm xe chỉ an toàn khi thấp hơn IJ không quá khoảng cách nhỏ nhất đó.</p>
+  </section>
+
+  <div class="grid">
+    <section class="stage-col" aria-label="Mô phỏng 3D">
+      <div class="stage" id="stage">
+        <canvas id="gl" tabindex="0" aria-label="Khung 3D: kéo để xoay, chụm hai ngón hoặc lăn chuột để phóng to"></canvas>
+        <div id="labels" aria-hidden="true"></div>
+        <div class="loading" id="loading">Đang dựng mô hình 3D…</div>
+
+        <div class="float legend" id="legend">
+          <button class="fhead" type="button" aria-expanded="true"><span>Chú giải</span><span class="chev">▾</span></button>
+          <div class="fbody">
+            <div class="leg"><span class="sw" style="color:#e6cf9c"></span><span>Sườn dốc <i>AB</i>, <i>AC</i></span></div>
+            <div class="leg"><span class="sw" style="color:#fbf8f1"></span><span>Đoạn <i>IJ</i> nối tâm hai bánh</span></div>
+            <div class="leg"><span class="sw" style="color:#f1dcab;border-top-width:3.5px"></span><span><i>d</i>: khoảng cách từ <i>A</i> đến <i>IJ</i></span></div>
+            <div class="leg"><span class="sw dash" style="color:#b8cde2"></span><span><i>ℓ</i><sub>1</sub>: đường tâm bánh trước</span></div>
+            <div class="leg"><span class="sw dash" style="color:#d6b97c"></span><span><i>ℓ</i><sub>2</sub>: đường tâm bánh sau</span></div>
+            <div class="leg"><span class="sw fill" style="color:#c7b8ff;background:rgba(199,184,255,.18)"></span><span>Tam giác <i>KIJ</i></span></div>
+            <div class="leg"><span class="sw dash" style="color:#ff8f7e"></span><span>Đáy gầm xe</span></div>
+          </div>
+        </div>
+
+        <div class="float hud" id="hud" aria-live="off">
+          <div><span class="k">θ</span> = <b id="hudTh">—</b></div>
+          <div><span class="k">d</span> = <b id="hudD">—</b></div>
+          <span class="pill ok" id="hudPill">An toàn</span>
+        </div>
+
+        <div class="stamp" id="stamp" aria-hidden="true">CẠ GẦM!</div>
+        <div class="toast" id="toast" role="status"></div>
+
+        <div class="float views" id="views">
+          <button class="fhead" type="button" aria-expanded="true"><span>Góc nhìn</span><span class="chev">▾</span></button>
+          <div class="fbody">
+            <button class="btn sm" type="button" data-view="3d">3D chuẩn</button>
+            <button class="btn sm" type="button" data-view="cut">Mặt cắt</button>
+            <button class="btn sm" type="button" data-view="apex">Cận cảnh đỉnh</button>
+            <button class="btn sm" type="button" data-view="top">Từ trên</button>
+            <button class="btn sm" type="button" data-view="back">Phía sau</button>
+            <button class="btn sm" type="button" id="followBtn" aria-pressed="false">Bám theo xe</button>
+          </div>
+        </div>
+        <div class="float zoom">
+          <button class="btn ico" type="button" id="zIn" aria-label="Phóng to">+</button>
+          <button class="btn ico" type="button" id="zOut" aria-label="Thu nhỏ">−</button>
+          <button class="btn ico" type="button" id="autoBtn" aria-label="Tự xoay" aria-pressed="false" title="Tự xoay">⟳</button>
+        </div>
+      </div>
+
+      <div class="card dock">
+        <button class="btn primary" type="button" id="playBtn" aria-label="Cho máy cày chạy qua đỉnh">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" id="playIco"><path d="M4 2.5v11l9-5.5z"/></svg><span id="playTxt">Chạy</span>
+        </button>
+        <button class="btn" type="button" id="resetBtn" aria-label="Đưa máy cày về đầu dốc">↺ Đầu dốc</button>
+        <div class="pos-wrap">
+          <label for="pos">Vị trí máy cày</label>
+          <input type="range" id="pos" min="0" max="1000" step="1" value="500" />
+        </div>
+        <p class="phase" id="phase">—</p>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card" id="stepsCard" aria-labelledby="stepsTitle">
+        <p class="kicker" id="stepsTitle">Xem theo từng bước giải</p>
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <div class="step-body" id="stepBody"></div>
+      </section>
+
+      <section class="card" aria-labelledby="dTitle">
+        <p class="kicker" id="dTitle">Khoảng cách từ A đến IJ</p>
+        <div class="row">
+          <div class="big"><span id="bigD">—</span><small>đơn vị</small></div>
+          <span class="pill ok" id="sidePill">An toàn</span>
+        </div>
+        <div class="stat-line">
+          <span><i>θ</i> = <span id="sTh">—</span></span>
+          <span><i>KI</i> = <span id="sKI">—</span></span>
+          <span><i>KJ</i> = <span id="sKJ">—</span></span>
+        </div>
+        <p class="note" id="minNote">—</p>
+        <div class="btns"><button class="btn sm" type="button" id="goMin">Tới lúc sát đỉnh nhất</button><button class="btn sm" type="button" id="goFlat">Thân xe nằm ngang</button></div>
+      </section>
+
+      <section class="card" aria-labelledby="gTitle">
+        <p class="kicker" id="gTitle">Đồ thị d(θ) khi hai bánh ở hai sườn</p>
+        <canvas id="graph" aria-label="Đồ thị khoảng cách d theo góc θ. Chạm để đưa xe tới góc đó."></canvas>
+        <p class="note">Chạm hoặc kéo trên đồ thị để đưa máy cày tới góc <i>θ</i> đó. Vùng đỏ: gầm xe chạm đỉnh.</p>
+      </section>
+
+      <section class="card" aria-labelledby="cTitle">
+        <p class="kicker" id="cTitle">Độ hạ gầm</p>
+        <div class="ctrl">
+          <div class="lab"><span>Gầm xe thấp hơn <i>IJ</i> một đoạn <i>c</i></span><b id="cVal">20</b></div>
+          <input type="range" id="cIn" min="0" max="90" step="1" value="20" aria-label="Độ hạ gầm c" />
+        </div>
+        <p id="cVerdict" class="note">—</p>
+      </section>
+
+      <section class="card" aria-labelledby="pTitle">
+        <p class="kicker" id="pTitle">Tự tay đổi tham số</p>
+        <div class="ctrl">
+          <div class="lab"><span>Bán kính bánh trước <i>r</i><sub>1</sub></span><b id="r1Val">100</b></div>
+          <input type="range" id="r1In" min="60" max="240" step="5" value="100" aria-label="Bán kính bánh trước" />
+        </div>
+        <div class="ctrl">
+          <div class="lab"><span>Bán kính bánh sau <i>r</i><sub>2</sub></span><b id="r2Val">180</b></div>
+          <input type="range" id="r2In" min="60" max="240" step="5" value="180" aria-label="Bán kính bánh sau" />
+        </div>
+        <div class="ctrl">
+          <div class="lab"><span>Khoảng cách hai tâm <i>IJ</i></span><b id="LVal">700</b></div>
+          <input type="range" id="LIn" min="400" max="900" step="10" value="700" aria-label="Khoảng cách hai tâm IJ" />
+        </div>
+        <div class="ctrl">
+          <div class="lab"><span>Góc ở đỉnh <i>φ</i></span><b id="phiVal">143,13°</b></div>
+          <input type="range" id="phiIn" min="120" max="170" step="0.01" value="143.13" aria-label="Góc ở đỉnh phi" />
+        </div>
+        <div class="btns">
+          <button class="btn sm" type="button" id="swapBtn">⇄ Đổi bánh to lên trước</button>
+          <button class="btn sm" type="button" id="origBtn">Về số liệu đề bài</button>
+        </div>
+        <p class="note" id="paramNote">Đang dùng số liệu của đề bài.</p>
+      </section>
+
+      <section class="card" aria-labelledby="lTitle">
+        <p class="kicker" id="lTitle">Hiển thị lớp hình</p>
+        <div class="toggles" id="toggles"></div>
+      </section>
+
+      <section class="card" aria-labelledby="qTitle">
+        <p class="kicker" id="qTitle">Kiểm tra nhanh</p>
+        <div class="quiz" id="quiz"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card video-sec" id="video" aria-labelledby="vTitle">
+    <div>
+      <p class="kicker">Video giải chi tiết</p>
+      <h2 id="vTitle" style="font-size:22px;font-weight:300;margin:0 0 8px">Xem lại lời giải <em style="font-family:var(--f-serif);color:var(--gold-strong)">từng bước</em></h2>
+      <p>Video dọc 9:16: mở đầu bằng cú cạ gầm, thử đo khoảng cách, đặt hệ trục, cái thang trượt, công thức khoảng cách và cách bấm Casio tìm giá trị nhỏ nhất.</p>
+      <p class="muted">Đáp án: khoảng cách nhỏ nhất ≈ 27,25 → làm tròn <b style="color:var(--gold-strong);font-weight:500">27</b>.</p>
+    </div>
+    <div class="vbox">
+      <video controls playsinline preload="none" poster="cau10-poster.jpg" src="cau10-video-doc.mp4" aria-label="Video giải Câu 10"></video>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>© Nguyễn Hữu <em>Nhân</em> · Think logically. Create beautifully.</span>
+    <a href="../#projects">Xem các dự án khác →</a>
+  </footer>
+</main>
+
+<script>
+  setTimeout(function () {
+    if (window.SIM) return;
+    var l = document.getElementById('loading');
+    if (l) l.textContent = 'Chưa tải được thư viện 3D — kiểm tra mạng rồi tải lại trang';
+  }, 15000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* =====================================================================
+   1. MÔ HÌNH TOÁN
+   A ở gốc toạ độ, trục tung là trục đối xứng; xe chạy từ phải sang trái.
+   θ: góc nghiêng của IJ (J cao hơn I thì θ > 0). Đơn vị: đơn vị độ dài của đề.
+   ===================================================================== */
+const DEG = Math.PI / 180;
+const SIDE = 1000;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+function makeModel({ phi, r1, r2, L }) {
+  const beta = (Math.PI - phi * DEG) / 2;
+  const sb = Math.sin(beta), cb = Math.cos(beta), S2 = Math.sin(2 * beta);
+  const uB = [-cb, -sb], uC = [cb, -sb], nB = [-sb, cb], nC = [sb, cb];
+  const K = [(r2 - r1) / (2 * sb), (r1 + r2) / (2 * cb)];
+  const kB = K[0] * uB[0] + K[1] * uB[1], kC = K[0] * uC[0] + K[1] * uC[1];
+  const P = th => L * Math.sin(beta + th) / S2, Q = th => L * Math.sin(beta - th) / S2;
+  const dOf = th => (-Math.sin(th) * K[0] + Math.cos(th) * K[1]) - L * Math.sin(beta + th) * Math.sin(beta - th) / S2;
+  const argLo = -kB * S2 / L, argHi = -kC * S2 / L;
+  const thLo = Math.asin(clamp(argLo, -1, 1)) - beta;
+  const thHi = beta - Math.asin(clamp(argHi, -1, 1));
+  // giá trị nhỏ nhất trên [θlo; θhi]: quét rồi thu hẹp (tam phân)
+  let best = thLo, bd = Infinity, dMax = -Infinity;
+  const NS = 1200;
+  for (let i = 0; i <= NS; i++) {
+    const t = thLo + (thHi - thLo) * i / NS, v = dOf(t);
+    if (v < bd) { bd = v; best = t; }
+    if (v > dMax) dMax = v;
+  }
+  let lo = Math.max(thLo, best - (thHi - thLo) / NS), hi = Math.min(thHi, best + (thHi - thLo) / NS);
+  for (let k = 0; k < 70; k++) { const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; if (dOf(m1) < dOf(m2)) hi = m2; else lo = m1; }
+  const thMin = (lo + hi) / 2, dMin = dOf(thMin);
+
+  // đường đi của tâm bánh bán kính r; σ tăng theo chiều xe chạy
+  const path = (r, s) => {
+    if (s <= 0) return [r * nC[0] - s * uC[0], r * nC[1] - s * uC[1]];
+    const arc = 2 * r * beta;
+    if (s <= arc) { const g = beta - s / r; return [r * Math.sin(g), r * Math.cos(g)]; }
+    const t = s - arc;
+    return [r * nB[0] + t * uB[0], r * nB[1] + t * uB[1]];
+  };
+  const sameSpot = s1 => {           // cùng vị trí tiếp xúc trên mặt dốc
+    if (s1 <= 0) return s1;
+    const a1 = 2 * r1 * beta;
+    return s1 <= a1 ? s1 / r1 * r2 : 2 * r2 * beta + (s1 - a1);
+  };
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  function pose(s1, c = 0) {
+    const I = path(r1, s1);
+    let hiS = sameSpot(s1), loS = hiS - 3 * L;
+    while (dist(path(r2, loS), I) < L) loS -= L;
+    for (let k = 0; k < 56; k++) { const mid = (loS + hiS) / 2; if (dist(path(r2, mid), I) > L) loS = mid; else hiS = mid; }
+    const s2 = (loS + hiS) / 2, J = path(r2, s2);
+    const th = Math.atan2(J[1] - I[1], J[0] - I[0]);
+    const dir = [Math.cos(th), Math.sin(th)], n = [-Math.sin(th), Math.cos(th)];
+    const d = n[0] * I[0] + n[1] * I[1];                 // A ở dưới IJ thì d > 0
+    const uA = -(dir[0] * I[0] + dir[1] * I[1]);         // hình chiếu của A trên IJ, tính từ I
+    const front = s1 < 0 ? 'C' : s1 <= 2 * r1 * beta ? 'top' : 'B';
+    const rear = s2 < 0 ? 'C' : s2 <= 2 * r2 * beta ? 'top' : 'B';
+    const M = front === 'C' ? [I[0] - r1 * nC[0], I[1] - r1 * nC[1]] : front === 'B' ? [I[0] - r1 * nB[0], I[1] - r1 * nB[1]] : [0, 0];
+    const N = rear === 'C' ? [J[0] - r2 * nC[0], J[1] - r2 * nC[1]] : rear === 'B' ? [J[0] - r2 * nB[0], J[1] - r2 * nB[1]] : [0, 0];
+    const under = uA >= 0 && uA <= L;
+    return { s1, s2, I, J, th, dir, n, d, uA, front, rear, M, N, straddle: front === 'B' && rear === 'C', collide: under && d < c };
+  }
+  const span = Math.sqrt(Math.max(L * L - (r2 - r1) ** 2, 0));
+  const sStart = -(0.93 * SIDE - span), sEnd = 2 * r1 * beta + 0.93 * SIDE;
+  const sOfTheta = th => 2 * r1 * beta + (kB + P(clamp(th, thLo, thHi)));
+  // các khoảng θ mà d < c (gầm xe chạm đỉnh)
+  function badIntervals(c) {
+    const out = [], n = 600;
+    let prev = dOf(thLo) < c, start = prev ? thLo : null, tPrev = thLo;
+    const edge = (a, b) => { const fa = dOf(a) < c; for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if ((dOf(m) < c) === fa) a = m; else b = m; } return (a + b) / 2; };
+    for (let i = 1; i <= n; i++) {
+      const t = thLo + (thHi - thLo) * i / n, cur = dOf(t) < c;
+      if (cur !== prev) { const e = edge(tPrev, t); if (cur) start = e; else { out.push([start, e]); start = null; } }
+      prev = cur; tPrev = t;
+    }
+    if (start !== null) out.push([start, thHi]);
+    return out;
+  }
+  const valid = Math.abs(argLo) <= 1 && Math.abs(argHi) <= 1 && thLo < thHi - 1e-4 && sStart < sEnd;
+  return {
+    beta, sb, cb, uB, uC, nB, nC, K, P, Q, dOf, thLo, thHi, thMin, dMin, dMax, pose, path, sStart, sEnd, sOfTheta, badIntervals, valid,
+    B: [SIDE * uB[0], SIDE * uB[1]], C: [SIDE * uC[0], SIDE * uC[1]], r1, r2, L, phi
+  };
+}
+
+/* =====================================================================
+   2. TRẠNG THÁI
+   ===================================================================== */
+const PHI0 = 180 - 2 * Math.atan(1 / 3) / DEG;        // tan φ = −3/4  →  φ ≈ 143,13°
+const ORIG = Object.freeze({ phi: PHI0, r1: 100, r2: 180, L: 700 });
+const SHOT = document.documentElement.classList.contains('shot');
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S = {
+  ...ORIG, c: 20, s: 0, playing: false, view: '3d', step: 0, auto: false, follow: false, low: false,
+  lay: { names: true, lengths: false, paths: false, tri: false, dist: true, theta: true, axes: false, belly: true, shadows: true }
+};
+let M = makeModel(S);
+const M0 = makeModel(ORIG);
+S.s = M.sOfTheta(-2 * DEG);
+let P = M.pose(S.s, S.c);
+
+const $ = s => document.querySelector(s);
+const fmt = (x, k = 2) => Number.isFinite(x) ? x.toFixed(k).replace('.', ',').replace(/^-/, '−') : '—';
+const fdeg = (r, k = 2) => fmt(r / DEG, k) + '°';
+
+/* =====================================================================
+   3. KHUNG 3D
+   ===================================================================== */
+const stage = $('#stage'), canvas = $('#gl'), labelsEl = $('#labels');
+const isTouch = matchMedia('(pointer: coarse)').matches;
+const weak = isTouch && ((navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 3);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !weak, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: SHOT });
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x0b0b0d, 4200, 10500);
+const camera = new THREE.PerspectiveCamera(36, 1, 20, 24000);
+{
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+  pm.dispose();
+}
+const Z_FACE = 300, Z_BACK = -950, ZO = Z_FACE + 1.2;   // mặt cắt phía trước; lớp hình học vẽ ngay trên mặt cắt
+
+// ánh sáng
+scene.add(new THREE.HemisphereLight(0xdfe6f2, 0x2a2118, 0.65));
+const key = new THREE.DirectionalLight(0xfff0d8, 2.4);
+key.position.set(-1300, 2100, 1500); key.target.position.set(0, -120, -250);
+key.castShadow = true;
+key.shadow.mapSize.set(weak ? 1024 : 2048, weak ? 1024 : 2048);
+Object.assign(key.shadow.camera, { left: -1700, right: 1700, top: 1500, bottom: -1500, near: 400, far: 6000 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 2.5; key.shadow.camera.updateProjectionMatrix();
+scene.add(key, key.target);
+const rim = new THREE.DirectionalLight(0x9db6ff, 1.1);
+rim.position.set(900, 700, -1800); scene.add(rim);
+
+// sao nền
+{
+  const n = 900, pos = new Float32Array(n * 3), rnd = mulberry(7);
+  for (let i = 0; i < n; i++) {
+    const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = 9000 + rnd() * 2500, s = Math.sqrt(1 - u * u);
+    pos.set([r * s * Math.cos(a), Math.abs(r * u) * 0.9 - 800, r * s * Math.sin(a)], i * 3);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xd9d4c8, size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.75, toneMapped: false })));
+}
+function mulberry(a) { return () => { a |= 0; a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- vân bề mặt (vẽ bằng canvas) ---------- */
+function canvasTex(w, h, draw, rep) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  t.repeat.set(rep[0], rep[1]);
+  return t;
+}
+const gridTex = canvasTex(256, 256, (g, w, h) => {      // giấy kẻ ô 100 × 100 trên mặt cắt
+  g.fillStyle = '#1d1b19'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(236,232,224,0.07)'; g.lineWidth = 1;
+  for (let i = 1; i < 5; i++) { const p = i * w / 5 + 0.5; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, h); g.moveTo(0, p); g.lineTo(w, p); g.stroke(); }
+  g.strokeStyle = 'rgba(236,232,224,0.15)'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(1, 0); g.lineTo(1, h); g.moveTo(0, 1); g.lineTo(w, 1); g.stroke();
+}, [0.01, 0.01]);
+const furrowTex = canvasTex(512, 16, (g, w, h) => {     // luống cày trên sườn dốc
+  g.fillStyle = '#211c17'; g.fillRect(0, 0, w, h);
+  const k = 8, step = w / k;
+  for (let i = 0; i < k; i++) {
+    const x = i * step, gr = g.createLinearGradient(x, 0, x + step, 0);
+    gr.addColorStop(0, '#16120f'); gr.addColorStop(0.35, '#2b241c'); gr.addColorStop(0.55, '#3a3024'); gr.addColorStop(0.7, '#241e18'); gr.addColorStop(1, '#16120f');
+    g.fillStyle = gr; g.fillRect(x, 0, step, h);
+  }
+}, [1 / 240, 1 / 300]);
+const discTex = canvasTex(64, 64, (g) => {
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 31);
+  r.addColorStop(0, '#fff'); r.addColorStop(0.62, '#fff'); r.addColorStop(0.78, 'rgba(255,255,255,0.35)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+}, [1, 1]);
+discTex.wrapS = discTex.wrapT = THREE.ClampToEdgeWrapping;
+
+/* ---------- ngọn đồi (lăng trụ có mặt cắt là tam giác ABC) ---------- */
+const capMat = new THREE.MeshStandardMaterial({ map: gridTex, roughness: 0.95, metalness: 0.02, envMapIntensity: 0.25 });
+const sideMat = new THREE.MeshStandardMaterial({ map: furrowTex, roughness: 0.96, metalness: 0, envMapIntensity: 0.2 });
+let hill = null, ridge = null;
+function buildHill() {
+  if (hill) { scene.remove(hill); hill.geometry.dispose(); }
+  const [xb, yb] = M.B, xc = M.C[0], EXT = 900, BASE = 700;
+  const sh = new THREE.Shape();
+  sh.moveTo(xb - EXT, yb - BASE); sh.lineTo(xb - EXT, yb); sh.lineTo(xb, yb); sh.lineTo(0, 0);
+  sh.lineTo(xc, yb); sh.lineTo(xc + EXT, yb); sh.lineTo(xc + EXT, yb - BASE); sh.closePath();
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: Z_FACE - Z_BACK, bevelEnabled: false, curveSegments: 1 });
+  geo.translate(0, 0, Z_BACK);
+  hill = new THREE.Mesh(geo, [capMat, sideMat]);
+  hill.receiveShadow = true;
+  scene.add(hill);
+  if (!ridge) { ridge = mkLine(0xd6b97c, 1.6, { opacity: 0.55, depth: true }); scene.add(ridge); }
+  ridge.geometry.setPositions([0, 0.6, Z_BACK, 0, 0.6, Z_FACE]);
+}
+
+/* ---------- máy cày ---------- */
+const MAT = {
+  body: new THREE.MeshStandardMaterial({ color: 0xd2b072, metalness: 0.6, roughness: 0.32, envMapIntensity: 0.9 }),
+  bodyDark: new THREE.MeshStandardMaterial({ color: 0x8e7444, metalness: 0.55, roughness: 0.4, envMapIntensity: 0.7 }),
+  ivory: new THREE.MeshStandardMaterial({ color: 0xece6da, metalness: 0.08, roughness: 0.5, envMapIntensity: 0.6 }),
+  graphite: new THREE.MeshStandardMaterial({ color: 0x222226, metalness: 0.4, roughness: 0.5, envMapIntensity: 0.6 }),
+  rubber: new THREE.MeshStandardMaterial({ color: 0x151517, metalness: 0, roughness: 0.93, envMapIntensity: 0.25 }),
+  rim: new THREE.MeshStandardMaterial({ color: 0xe0c68c, metalness: 0.85, roughness: 0.24, envMapIntensity: 1 }),
+  chrome: new THREE.MeshStandardMaterial({ color: 0xcfd3da, metalness: 0.95, roughness: 0.18, envMapIntensity: 1 }),
+  glass: new THREE.MeshStandardMaterial({ color: 0x7f93a8, metalness: 0.2, roughness: 0.06, transparent: true, opacity: 0.32, depthWrite: false, envMapIntensity: 1.2 }),
+  lamp: new THREE.MeshStandardMaterial({ color: 0xfff4dc, emissive: 0xffe2a8, emissiveIntensity: 2.4 })
+};
+const tractor = new THREE.Group();   // gốc tại I, trục x dọc IJ về phía J, trục y vuông góc hướng lên
+scene.add(tractor);
+let wheelsF = [], wheelsR = [], shapeGeoms = [];
+const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; return m; };
+function profile(points, depth, mat, z, bevel = 5) {
+  const sh = new THREE.Shape(); sh.moveTo(points[0][0], points[0][1]);
+  for (let i = 1; i < points.length; i++) {
+    const p = points[i];
+    if (p.length === 4) sh.quadraticCurveTo(p[0], p[1], p[2], p[3]); else sh.lineTo(p[0], p[1]);
+  }
+  sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth: depth - 2 * bevel, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2, curveSegments: 10 });
+  g.translate(0, 0, z - depth / 2 + bevel);
+  const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+function arcBand(r0, r1, a0, a1, depth, mat, cx, cy, z) {
+  const sh = new THREE.Shape();
+  sh.absarc(cx, cy, r1, a0, a1, false);
+  sh.absarc(cx, cy, r0, a1, a0, true);
+  sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 3, bevelSize: 3, bevelSegments: 2, curveSegments: 28 });
+  g.translate(0, 0, z - depth / 2);
+  const m = new THREE.Mesh(g, mat); m.castShadow = true;
+  return m;
+}
+const lugGeo = new THREE.BoxGeometry(1, 1, 1);
+function wheel(r, w, side, chevron) {
+  const g = new THREE.Group();
+  const cyl = (rad, h, mat, seg = 40) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, h, seg), mat); c.rotation.x = Math.PI / 2; c.castShadow = true; return c; };
+  g.add(cyl(S.low ? r : r * 0.93, w, MAT.rubber, 48));
+  const rimM = cyl(r * 0.63, w + 4, MAT.rim, 40); g.add(rimM);
+  const dish = cyl(r * 0.47, w + 10, MAT.graphite, 32); g.add(dish);
+  const hub = cyl(r * 0.16, w + 22, MAT.ivory, 20); g.add(hub);
+  // bu lông và lỗ vành: thấy rõ bánh xe đang lăn
+  const holes = 6, hz = side * (w / 2 + 6);
+  for (let k = 0; k < holes; k++) {
+    const a = k / holes * Math.PI * 2, b = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.06, r * 0.06, 6, 12), MAT.ivory);
+    b.rotation.x = Math.PI / 2; b.position.set(Math.cos(a) * r * 0.3, Math.sin(a) * r * 0.3, hz); g.add(b);
+    const hole = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.075, r * 0.075, 5, 14), MAT.rubber);
+    hole.rotation.x = Math.PI / 2; hole.position.set(Math.cos(a + 0.52) * r * 0.55, Math.sin(a + 0.52) * r * 0.55, side * (w / 2 + 3)); g.add(hole);
+  }
+  // gai lốp
+  if (!S.low) {
+    const nl = chevron ? 22 : 18, cnt = chevron ? nl * 2 : nl;
+    const lug = new THREE.InstancedMesh(lugGeo, MAT.rubber, cnt);
+    const q = new THREE.Quaternion(), qz = new THREE.Quaternion(), qx = new THREE.Quaternion(), mtx = new THREE.Matrix4(), v = new THREE.Vector3(), sc = new THREE.Vector3();
+    let i = 0;
+    for (let k = 0; k < nl; k++) {
+      const a = k / nl * Math.PI * 2;
+      qz.setFromAxisAngle(new THREE.Vector3(0, 0, 1), a);
+      const halves = chevron ? [-1, 1] : [0];
+      for (const hs of halves) {
+        qx.setFromAxisAngle(new THREE.Vector3(1, 0, 0), chevron ? hs * 0.5 : 0);
+        q.copy(qz).multiply(qx);
+        const rr = r * 0.965;
+        v.set(Math.cos(a) * rr, Math.sin(a) * rr, chevron ? hs * w * 0.24 : 0);
+        sc.set(r * 0.07, chevron ? r * 0.1 : r * 0.07, chevron ? w * 0.5 : w * 0.92);
+        mtx.compose(v, q, sc); lug.setMatrixAt(i++, mtx);
+      }
+    }
+    lug.castShadow = true; g.add(lug);
+  }
+  return g;
+}
+function disposeGroup(o) { o.traverse(c => { if (c.geometry && c.geometry !== lugGeo) c.geometry.dispose(); }); }
+function buildTractor() {
+  for (const c of [...tractor.children]) { tractor.remove(c); disposeGroup(c); }
+  const { r1, r2, L, c } = S;
+  const HW = 100, wF = clamp(0.72 * r1, 50, 110), wR = clamp(0.6 * r2, 60, 130);
+  const zF = HW + 16 + wF / 2, zR = HW + 22 + wR / 2;
+  const vb = -c;
+  const uF = -0.8 * r1 - 24;
+  const vtF = Math.max(0.82 * r1, vb + 70), vtR = Math.max(1.02 * r1 + 20, vb + 90);
+  const uC0 = Math.max(0.56 * L, 220), uC1 = L + 0.22 * r2;
+  const vDeck = Math.max(0.55 * r2, vtR - 10), vRoof = vDeck + Math.max(240, 1.25 * r2);
+  const R = 22;
+  // mui động cơ (thân trước) — đáy là gầm xe
+  tractor.add(profile([[uF + R, vb], [uC0 + 30, vb], [uC0 + 30, vtR], [uF + 26, vtF], [uF, vtF, uF, vtF - R], [uF, vb + R], [uF, vb, uF + R, vb]], 2 * HW - 24, MAT.body, 0, 6));
+  // gờ trang trí dọc thân
+  tractor.add(box(uC0 + 30 - uF - 20, 6, 2 * HW - 8, MAT.bodyDark, (uF + uC0 + 30) / 2 + 8, vtF * 0.55 + vtR * 0.45 - 34, 0));
+  // khối hộp số dưới cabin (cũng sát gầm)
+  tractor.add(profile([[uC0 - 10, vb], [uC1, vb], [uC1, vDeck], [uC0 - 10, vDeck]], 2 * HW, MAT.graphite, 0, 6));
+  // ca-lăng, đèn pha, đối trọng
+  tractor.add(box(8, vtF - vb - 24, 2 * HW - 40, MAT.graphite, uF - 3, (vb + vtF) / 2, 0));
+  for (let k = 0; k < 5; k++) tractor.add(box(10, 5, 2 * HW - 52, MAT.chrome, uF - 7, vb + 18 + k * (vtF - vb - 36) / 4, 0));
+  for (const zs of [-1, 1]) {
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(13, 13, 10, 20), MAT.lamp);
+    lamp.rotation.z = Math.PI / 2; lamp.position.set(uF - 6, vtF - 30, zs * (HW - 26)); tractor.add(lamp);
+  }
+  tractor.add(box(46, 50, 2 * HW - 10, MAT.graphite, uF - 18, vb + 30, 0));
+  // ống xả
+  const ex = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, vRoof - vtR + 10, 16), MAT.chrome);
+  const exU = uF + 0.42 * (uC0 - uF);
+  ex.position.set(exU, vtR + (vRoof - vtR + 10) / 2 - 20, -HW * 0.45); ex.castShadow = true; tractor.add(ex);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(15, 13, 26, 16), MAT.graphite); cap.position.set(exU, vRoof - 4, -HW * 0.45); tractor.add(cap);
+  // cabin: cột, kính, mái
+  const posts = [[uC0 + 10, -1], [uC0 + 10, 1], [uC1 - 10, -1], [uC1 - 10, 1]];
+  for (const [u, zs] of posts) tractor.add(box(14, vRoof - vDeck, 14, MAT.graphite, u, (vDeck + vRoof) / 2, zs * (HW - 9)));
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(uC1 - uC0 - 16, vRoof - vDeck - 10, 2 * HW - 14), MAT.glass);
+  glass.position.set((uC0 + uC1) / 2, (vDeck + vRoof) / 2 - 3, 0); tractor.add(glass);
+  tractor.add(profile([[uC0 - 22, vRoof - 4], [uC1 + 22, vRoof - 4], [uC1 + 22, vRoof + 14], [uC1 + 8, vRoof + 26], [uC0 - 8, vRoof + 26], [uC0 - 22, vRoof + 14]], 2 * HW + 30, MAT.ivory, 0, 5));
+  tractor.add(box(70, 70, 90, MAT.graphite, uC1 - 70, vDeck + 40, 0));                 // ghế
+  const sw = new THREE.Mesh(new THREE.TorusGeometry(26, 4, 8, 24), MAT.graphite);       // vô lăng
+  sw.position.set(uC0 + 60, vDeck + 115, 0); sw.rotation.set(0, Math.PI / 2, 0.5); tractor.add(sw);
+  // chắn bùn
+  for (const zs of [-1, 1]) {
+    tractor.add(arcBand(r2 + 14, r2 + 40, 0.18, Math.PI - 0.12, wR + 18, MAT.body, L, 0, zs * zR));
+    tractor.add(arcBand(r1 + 10, r1 + 24, 0.45, Math.PI - 0.35, wF + 10, MAT.bodyDark, 0, 0, zs * zF));
+  }
+  // trục bánh
+  for (const [u, z] of [[0, zF], [L, zR]]) {
+    const ax = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 2 * z, 12), MAT.graphite);
+    ax.rotation.x = Math.PI / 2; ax.position.set(u, 0, 0); tractor.add(ax);
+  }
+  // bánh xe
+  wheelsF = []; wheelsR = [];
+  for (const zs of [-1, 1]) {
+    const f = wheel(r1, wF, zs, false); f.position.set(0, 0, zs * zF); tractor.add(f); wheelsF.push(f);
+    const r = wheel(r2, wR, zs, true); r.position.set(L, 0, zs * zR); tractor.add(r); wheelsR.push(r);
+  }
+  tractor.traverse(o => { if (o.isMesh && o.material !== MAT.glass) o.castShadow = S.lay.shadows && !S.low; });
+}
+
+/* ---------- lớp hình học trên mặt cắt ---------- */
+const overlay = new THREE.Group(); scene.add(overlay);
+const lineMats = [];
+function mkLine(color, width, { dashed = false, dash = 20, gap = 14, opacity = 1, depth = true } = {}) {
+  const mat = new LineMaterial({ color, linewidth: width, dashed, dashSize: dash, gapSize: gap, transparent: true, opacity, depthTest: depth, depthWrite: false, toneMapped: false });
+  lineMats.push(mat);
+  const g = new LineGeometry(); g.setPositions([0, 0, 0, 1, 0, 0]);
+  const ln = new Line2(g, mat); ln.frustumCulled = false; ln.renderOrder = 5;
+  return ln;
+}
+const OV = {};
+function ovLine(name, color, width, opt) { const l = mkLine(color, width, opt); overlay.add(l); OV[name] = l; return l; }
+ovLine('axX', 0x908c85, 1.2, { opacity: 0.8 }); ovLine('axY', 0x908c85, 1.2, { opacity: 0.8 }); ovLine('axArrX', 0x908c85, 1.2, { opacity: 0.8 }); ovLine('axArrY', 0x908c85, 1.2, { opacity: 0.8 });
+ovLine('AB', 0xe6cf9c, 2.4); ovLine('AC', 0xe6cf9c, 2.4);
+ovLine('l1', 0xb8cde2, 1.5, { dashed: true }); ovLine('l2', 0xd6b97c, 1.5, { dashed: true });
+ovLine('cI', 0xece8e0, 1.3, { opacity: 0.8 }); ovLine('cJ', 0xece8e0, 1.3, { opacity: 0.8 });
+ovLine('IM', 0xb8cde2, 1.2, { dashed: true, dash: 12, gap: 9 }); ovLine('JN', 0xd6b97c, 1.2, { dashed: true, dash: 12, gap: 9 });
+ovLine('KI', 0xc7b8ff, 1.8); ovLine('KJ', 0xc7b8ff, 1.8);
+ovLine('delta', 0xece8e0, 1.2, { dashed: true, dash: 16, gap: 12, opacity: 0.6 }); ovLine('hK', 0xc7b8ff, 1.4, { dashed: true, dash: 10, gap: 8 });
+ovLine('IJx', 0xfbf8f1, 1, { dashed: true, dash: 16, gap: 12, opacity: 0.45 }); ovLine('IJ', 0xfbf8f1, 3.2);
+ovLine('belly', 0xff8f7e, 1.6, { dashed: true, dash: 14, gap: 10, opacity: 0.85 });
+ovLine('AH', 0xf1dcab, 3.4); ovLine('right', 0xf1dcab, 1.4);
+ovLine('thRef', 0xe6cf9c, 1.1, { dashed: true, dash: 10, gap: 8, opacity: 0.7 }); ovLine('thArc', 0xe6cf9c, 1.8);
+const triFill = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xc7b8ff, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+triFill.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); triFill.frustumCulled = false; overlay.add(triFill);
+const PT = {};
+for (const [k, col, sz] of [['A', 0xf1dcab, 12], ['B', 0xece8e0, 9], ['C', 0xece8e0, 9], ['I', 0xb8cde2, 11], ['J', 0xd6b97c, 11], ['K', 0xc7b8ff, 11], ['M', 0xb8cde2, 8], ['N', 0xd6b97c, 8], ['H', 0xf1dcab, 9]]) {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ color: col, size: sz, sizeAttenuation: false, map: discTex, transparent: true, alphaTest: 0.2, depthWrite: false, toneMapped: false }));
+  p.userData.sz = sz; p.frustumCulled = false; p.renderOrder = 6; overlay.add(p); PT[k] = p;
+}
+const setLine = (name, pts) => { const a = []; for (const p of pts) a.push(p[0], p[1], ZO); const l = OV[name]; l.geometry.setPositions(a); if (l.material.dashed) l.computeLineDistances(); };
+const setPt = (k, p) => { const a = PT[k].geometry.attributes.position; a.setXYZ(0, p[0], p[1], ZO + 0.5); a.needsUpdate = true; };
+const add = (p, v, s = 1) => [p[0] + v[0] * s, p[1] + v[1] * s];
+const circle = (c, r, a0 = 0, a1 = Math.PI * 2, n = 72) => { const o = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; o.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); } return o; };
+
+const thR = () => Math.min(125, S.L * 0.18);   // bán kính cung góc θ tại I
+function updateOverlay() {
+  const p = P, L = S.L, { I, J, dir, n } = p, A = [0, 0], K = M.K;
+  const lay = S.lay;
+  setLine('AB', [A, M.B]); setLine('AC', [A, M.C]);
+  // trục toạ độ
+  const showAx = lay.axes;
+  OV.axX.visible = OV.axY.visible = OV.axArrX.visible = OV.axArrY.visible = showAx;
+  if (showAx) {
+    setLine('axX', [[-1150, 0], [1150, 0]]); setLine('axY', [[0, M.B[1] - 60], [0, 720]]);
+    setLine('axArrX', [[1120, 14], [1150, 0], [1120, -14]]); setLine('axArrY', [[-14, 690], [0, 720], [14, 690]]);
+  }
+  // hai đường tâm bánh và điểm K
+  const showP = lay.paths;
+  for (const k of ['l1', 'l2', 'IM', 'JN']) OV[k].visible = showP;
+  PT.K.visible = showP || lay.tri; PT.M.visible = (showP || lay.names) && p.front !== 'top'; PT.N.visible = (showP || lay.names) && p.rear !== 'top';
+  if (showP) {
+    setLine('l1', [add(K, M.uB, -420), add(K, M.uB, 1250)]);
+    setLine('l2', [add(K, M.uC, -420), add(K, M.uC, 1250)]);
+    setLine('IM', [I, p.M]); setLine('JN', [J, p.N]);
+  }
+  setPt('K', K); setPt('M', p.M); setPt('N', p.N);
+  // bánh xe (mặt cắt)
+  setLine('cI', circle(I, S.r1)); setLine('cJ', circle(J, S.r2));
+  // tam giác KIJ, đường Δ qua K song song IJ, chiều cao h
+  const showT = lay.tri;
+  OV.KI.visible = OV.KJ.visible = OV.delta.visible = OV.hK.visible = triFill.visible = showT;
+  if (showT) {
+    setLine('KI', [K, I]); setLine('KJ', [K, J]);
+    setLine('delta', [add(K, dir, -760), add(K, dir, 760)]);
+    const tK = (K[0] - I[0]) * dir[0] + (K[1] - I[1]) * dir[1], F = add(I, dir, tK);
+    setLine('hK', [K, F]);
+    triFill.geometry.attributes.position.array.set([K[0], K[1], ZO - 0.4, I[0], I[1], ZO - 0.4, J[0], J[1], ZO - 0.4]);
+    triFill.geometry.attributes.position.needsUpdate = true;
+  }
+  // IJ, đường thẳng IJ kéo dài, đáy gầm
+  setLine('IJ', [I, J]); setLine('IJx', [add(I, dir, -340), add(J, dir, 300)]);
+  OV.belly.visible = lay.belly;
+  if (lay.belly) setLine('belly', [add(I, n, -S.c), add(add(I, dir, L), n, -S.c)]);
+  OV.belly.material.color.set(p.collide ? 0xff5a48 : 0xff8f7e); OV.belly.material.opacity = p.collide ? 1 : 0.8;
+  // khoảng cách d = AH
+  const H = add(I, dir, p.uA);
+  const showD = lay.dist;
+  OV.AH.visible = OV.right.visible = PT.H.visible = showD;
+  if (showD) {
+    setLine('AH', [A, H]);
+    const toA = [A[0] - H[0], A[1] - H[1]], len = Math.hypot(...toA) || 1, ua = [toA[0] / len, toA[1] / len], q = 20;
+    const sideDir = p.uA > L / 2 ? -1 : 1;
+    setLine('right', [add(H, dir, q * sideDir), add(add(H, dir, q * sideDir), ua, q), add(H, ua, q)]);
+    setPt('H', H);
+  }
+  OV.AH.material.color.set(p.collide ? 0xff6e5e : 0xf1dcab);
+  // góc θ tại I
+  const showTh = lay.theta;
+  OV.thRef.visible = OV.thArc.visible = showTh;
+  if (showTh) {
+    const rr = thR();
+    setLine('thRef', [I, [I[0] + rr * 1.35, I[1]]]);
+    setLine('thArc', circle(I, rr, 0, p.th, 24));
+  }
+  setPt('A', A); setPt('B', M.B); setPt('C', M.C); setPt('I', I); setPt('J', J);
+  PT.B.visible = PT.C.visible = true;
+}
+
+/* ---------- nhãn chữ (HTML, chiếu từ toạ độ 3D) ---------- */
+const LB = {};
+function lab(key, cls) {
+  let e = LB[key];
+  if (!e) { e = document.createElement('div'); e.className = 'lb ' + cls; labelsEl.appendChild(e); LB[key] = { el: e, html: '' }; e = LB[key]; }
+  return e;
+}
+const vtmp = new THREE.Vector3(), vtmp2 = new THREE.Vector3();
+let W = 1, H = 1;
+function proj(p, z = ZO) { vtmp.set(p[0], p[1], z).project(camera); return [(vtmp.x + 1) / 2 * W, (1 - vtmp.y) / 2 * H, vtmp.z]; }
+function screenDir(p, v) { const a = proj(p), b = proj([p[0] + v[0] * 40, p[1] + v[1] * 40]); const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; }
+function updateLabels() {
+  const faceVisible = camera.position.z > ZO + 5 && Math.cos(cam.az) * Math.cos(cam.el) > 0.3;
+  const list = [];
+  const p = P, lay = S.lay, A = [0, 0];
+  const nm = (key, html, pt, off, cls = '') => list.push({ key, html, pt, off, cls });
+  if (lay.names) {
+    nm('A', lay.axes ? 'A ≡ O' : 'A', A, [0, 1], 'gold'); nm('B', 'B', M.B, [-0.7, 0.7]); nm('C', 'C', M.C, [0.7, 0.7]);
+    nm('I', 'I', p.I, [-0.75, -0.75], 'ice'); nm('J', 'J', p.J, [0.75, -0.75], 'gold');
+    if (p.front !== 'top') nm('M', 'M', p.M, screenDirFlip(p.M, p.I), 'ice'); if (p.rear !== 'top') nm('N', 'N', p.N, screenDirFlip(p.N, p.J), 'gold');
+    if (lay.paths || lay.tri) nm('K', 'K', M.K, [0, -1], 'vio');
+    if (lay.dist) nm('H', 'H', add(p.I, p.dir, p.uA), [-0.8, -0.6], 'gold');
+  }
+  if (lay.axes) { nm('ax', 'x', [1150, 0], [0.3, 1], 'dim'); nm('ay', 'y', [0, 720], [1, 0], 'dim'); }
+  if (lay.paths) { nm('l1', 'ℓ<sub>1</sub>', add(M.K, M.uB, 1180), [0, -1], 'ice'); nm('l2', 'ℓ<sub>2</sub>', add(M.K, M.uC, 1180), [0, -1], 'gold'); }
+  if (lay.tri) {
+    nm('delta', 'Δ', add(M.K, p.dir, 700), [0, -1], 'dim');
+    const tK = (M.K[0] - p.I[0]) * p.dir[0] + (M.K[1] - p.I[1]) * p.dir[1], F = add(p.I, p.dir, tK);
+    nm('h', 'h', [(M.K[0] + F[0]) / 2, (M.K[1] + F[1]) / 2], [1, 0], 'vio');
+  }
+  if (lay.dist) {
+    const Hh = add(p.I, p.dir, p.uA);
+    list.push({ key: 'dval', html: `<i>d</i> = ${fmt(p.d)}`, pt: [Hh[0] / 2, Hh[1] / 2], off: [1, 0], cls: 'val ' + (p.collide ? 'coral' : 'gold'), gap: 44 });
+  }
+  if (lay.theta) list.push({ key: 'th', html: `<i>θ</i> = ${fdeg(p.th, 1)}`, pt: [p.I[0] + thR() * 1.2, p.I[1]], off: [-0.15, p.th >= 0 ? 1 : -1], cls: 'val', gap: 18 });
+  if (lay.lengths) {
+    list.push({ key: 'lAB', html: `<i>AB</i> = <i>AC</i> = ${SIDE}`, pt: [M.B[0] * 0.55, M.B[1] * 0.55], off: [-0.6, 1], cls: 'val', gap: 26 });
+    const q1 = add(p.I, [-0.62, 0.78], S.r1), q2 = add(p.J, [0.62, 0.78], S.r2), qIJ = add(p.I, p.dir, S.L * 0.7);
+    list.push({ key: 'lr1', html: `<i>r</i><sub>1</sub> = ${S.r1}`, pt: q1, off: screenDirFlip(q1, p.I), cls: 'val', gap: 34 });
+    list.push({ key: 'lr2', html: `<i>r</i><sub>2</sub> = ${S.r2}`, pt: q2, off: screenDirFlip(q2, p.J), cls: 'val', gap: 34 });
+    list.push({ key: 'lIJ', html: `<i>IJ</i> = ${S.L}`, pt: qIJ, off: screenDir(qIJ, p.n), cls: 'val', gap: 20 });
+  }
+  if (lay.belly && !lay.lengths && W > 520) list.push({ key: 'c', html: `<i>c</i> = ${fmt(S.c, 0)}`, pt: add(add(p.I, p.dir, S.L * 0.78), p.n, -S.c), off: [0, 1], cls: 'val coral', gap: 16 });
+  const used = new Set();
+  for (const it of list) {
+    const e = lab(it.key, it.cls); used.add(it.key);
+    if (e.html !== it.html) { e.el.innerHTML = it.html; e.html = it.html; }
+    if (e.cls !== it.cls) { e.el.className = 'lb ' + it.cls; e.cls = it.cls; }
+    const s = proj(it.pt);
+    const g = it.gap ?? 16;
+    const x = s[0] + it.off[0] * g, y = s[1] + it.off[1] * g;
+    const show = faceVisible && s[2] < 1 && x > -60 && x < W + 60 && y > -30 && y < H + 30;
+    e.el.style.display = show ? '' : 'none';
+    if (show) e.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+  }
+  for (const k in LB) if (!used.has(k)) LB[k].el.style.display = 'none';
+}
+function screenDirFlip(pt, center) { const d = screenDir(pt, [pt[0] - center[0], pt[1] - center[1]]); return [d[0], d[1]]; }
+
+/* ---------- tia lửa khi cạ gầm ---------- */
+const SPN = 70;
+const sparkGeo = new THREE.BufferGeometry();
+sparkGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SPN * 3), 3));
+const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: 0xffc46b, size: 5, sizeAttenuation: false, map: discTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+sparks.visible = false; sparks.frustumCulled = false; scene.add(sparks);
+const spV = new Float32Array(SPN * 3); let spT = 0;
+function fireSparks() {
+  const a = sparkGeo.attributes.position.array, rnd = Math.random;
+  for (let i = 0; i < SPN; i++) {
+    a.set([(rnd() - 0.5) * 20, 4, -HWZ() + rnd() * 2 * HWZ()], i * 3);
+    const ang = Math.PI * (0.15 + 0.7 * rnd()), sp = 300 + 500 * rnd();
+    spV.set([Math.cos(ang) * sp * (rnd() < 0.5 ? -1 : 1), Math.sin(ang) * sp, (rnd() - 0.5) * 300], i * 3);
+  }
+  sparkGeo.attributes.position.needsUpdate = true; spT = 0.75; sparks.visible = true;
+}
+const HWZ = () => 95;
+function stepSparks(dt) {
+  if (spT <= 0) return false;
+  spT -= dt; const a = sparkGeo.attributes.position.array;
+  for (let i = 0; i < SPN; i++) { spV[i * 3 + 1] -= 1400 * dt; for (let k = 0; k < 3; k++) a[i * 3 + k] += spV[i * 3 + k] * dt; }
+  sparkGeo.attributes.position.needsUpdate = true;
+  sparks.material.opacity = clamp(spT / 0.75, 0, 1);
+  if (spT <= 0) sparks.visible = false;
+  return true;
+}
+
+/* =====================================================================
+   4. CAMERA: xoay quỹ đạo, phóng to, góc nhìn có sẵn
+   ===================================================================== */
+const VIEWS = {
+  '3d': { az: 0.4, el: 0.2, box: [2100, 1050], mbox: [1300, 900], t: [30, 20, 60] },
+  cut: { az: 0, el: 0, box: [2150, 1060], mbox: [1450, 900], t: [0, 30, ZO] },
+  apex: { az: 0, el: 0.02, box: [820, 470], mbox: [560, 520], t: [-60, 40, ZO] },
+  top: { az: 0.0001, el: 1.32, box: [2100, 1500], mbox: [1500, 1500], t: [0, 0, -300] },
+  back: { az: -2.5, el: 0.2, box: [1900, 1000], mbox: [1300, 1000], t: [0, 60, -250] }
+};
+const cam = { az: 0.95, el: 0.55, dist: 6000, tx: 0, ty: 0, tz: 0 };
+const goal = { ...cam };
+const viewBox = v => (camera.aspect < 0.8 && v.mbox ? v.mbox : v.box);
+function fitDist(bx) {
+  const vf = camera.fov * DEG / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
+  return Math.max(bx[1] / 2 / Math.tan(vf), bx[0] / 2 / Math.tan(hf)) * 1.04;
+}
+function setView(name, instant = false) {
+  const v = VIEWS[name]; if (!v) return;
+  S.view = name;
+  const wrap = x => x - Math.PI * 2 * Math.round(x / (Math.PI * 2));
+  goal.az = cam.az + wrap(v.az - cam.az); goal.el = v.el; goal.dist = fitDist(viewBox(v));
+  [goal.tx, goal.ty, goal.tz] = v.t;
+  if (S.follow) goal.tx = followX();
+  if (instant) Object.assign(cam, goal);
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+  wake();
+}
+const followX = () => (P.I[0] + P.J[0]) / 2 + (VIEWS[S.view]?.t[0] || 0) * 0.3;
+function placeCamera() {
+  const ce = Math.cos(cam.el);
+  camera.position.set(cam.tx + cam.dist * Math.sin(cam.az) * ce, cam.ty + cam.dist * Math.sin(cam.el), cam.tz + cam.dist * Math.cos(cam.az) * ce);
+  camera.lookAt(cam.tx, cam.ty, cam.tz);
+}
+function stepCamera(dt) {
+  const k = 1 - Math.exp(-dt * 6.5);
+  let moving = false;
+  for (const key of ['az', 'el', 'dist', 'tx', 'ty', 'tz']) {
+    const dv = goal[key] - cam[key], eps = key === 'dist' ? 0.4 : key[0] === 't' ? 0.2 : 2e-5;
+    if (Math.abs(dv) > eps) { cam[key] += dv * k; moving = true; } else cam[key] = goal[key];
+  }
+  placeCamera();
+  return moving;
+}
+// thao tác chuột / cảm ứng
+const ptrs = new Map(); let pinch = null;
+const pinchInfo = () => { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+function pan(dx, dy) {
+  const s = cam.dist * 0.0011;
+  vtmp.setFromMatrixColumn(camera.matrix, 0); vtmp2.setFromMatrixColumn(camera.matrix, 1);
+  goal.tx += (-dx * vtmp.x + dy * vtmp2.x) * s; goal.ty += (-dx * vtmp.y + dy * vtmp2.y) * s; goal.tz += (-dx * vtmp.z + dy * vtmp2.z) * s;
+}
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button });
+  if (ptrs.size === 2) pinch = pinchInfo();
+  if (S.auto) toggleAuto(false);
+  wake();
+});
+canvas.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 1) {
+    if (p.b === 2 || e.shiftKey) pan(dx, dy);
+    else { goal.az -= dx * 0.0065; goal.el = clamp(goal.el + dy * 0.005, -0.1, 1.45); }
+  } else if (ptrs.size === 2 && pinch) {
+    const q = pinchInfo();
+    goal.dist = clamp(goal.dist * pinch.d / q.d, 300, 11000); pan(q.x - pinch.x, q.y - pinch.y); pinch = q;
+  }
+  wake();
+});
+const endPtr = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; };
+canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('wheel', e => { e.preventDefault(); goal.dist = clamp(goal.dist * Math.exp(e.deltaY * 0.0011), 300, 11000); wake(); }, { passive: false });
+canvas.addEventListener('keydown', e => {
+  const k = e.key, step = 0.08;
+  if (k === 'ArrowLeft') goal.az += step; else if (k === 'ArrowRight') goal.az -= step;
+  else if (k === 'ArrowUp') goal.el = clamp(goal.el + step, -0.1, 1.45); else if (k === 'ArrowDown') goal.el = clamp(goal.el - step, -0.1, 1.45);
+  else if (k === '+' || k === '=') goal.dist *= 0.88; else if (k === '-') goal.dist *= 1.13; else return;
+  e.preventDefault(); wake();
+});
+// các hộp nổi không được làm xoay hình khi chạm
+document.querySelectorAll('.float').forEach(f => f.addEventListener('pointerdown', e => e.stopPropagation()));
+document.querySelectorAll('.float .fhead').forEach(h => h.addEventListener('click', () => {
+  const box = h.parentElement, c = box.classList.toggle('collapsed'); h.setAttribute('aria-expanded', String(!c));
+}));
+if (innerWidth < 640) for (const id of ['#legend', '#views']) { $(id).classList.add('collapsed'); $(id + ' .fhead').setAttribute('aria-expanded', 'false'); }
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+$('#zIn').addEventListener('click', () => { goal.dist = clamp(goal.dist * 0.8, 300, 11000); wake(); });
+$('#zOut').addEventListener('click', () => { goal.dist = clamp(goal.dist * 1.25, 300, 11000); wake(); });
+function toggleAuto(on = !S.auto) { S.auto = on; $('#autoBtn').classList.toggle('on', on); $('#autoBtn').setAttribute('aria-pressed', String(on)); wake(); }
+$('#autoBtn').addEventListener('click', () => toggleAuto());
+$('#followBtn').addEventListener('click', () => {
+  S.follow = !S.follow; $('#followBtn').classList.toggle('on', S.follow); $('#followBtn').setAttribute('aria-pressed', String(S.follow));
+  if (!S.follow) goal.tx = VIEWS[S.view].t[0];
+  wake();
+});
+
+/* =====================================================================
+   5. CẬP NHẬT TƯ THẾ, SỐ LIỆU
+   ===================================================================== */
+const posIn = $('#pos');
+let wasCollide = false, needs = true;
+const wake = () => { needs = true; };
+function sToPos(s) { return Math.round((s - M.sStart) / (M.sEnd - M.sStart) * 1000); }
+function posToS(v) { return M.sStart + (M.sEnd - M.sStart) * v / 1000; }
+function fillRange(el) { const p = (el.value - el.min) / (el.max - el.min) * 100; el.style.setProperty('--p', p + '%'); }
+function applyPose() {
+  S.s = clamp(S.s, M.sStart, M.sEnd);
+  P = M.pose(S.s, S.c);
+  tractor.position.set(P.I[0], P.I[1], 0);
+  tractor.rotation.z = P.th;
+  for (const w of wheelsF) w.rotation.z = P.s1 / S.r1 - P.th;
+  for (const w of wheelsR) w.rotation.z = P.s2 / S.r2 - P.th;
+  updateOverlay();
+  if (S.follow) goal.tx = followX();
+  const v = sToPos(S.s); if (+posIn.value !== v) posIn.value = v; fillRange(posIn);
+  posIn.setAttribute('aria-valuetext', `θ = ${fdeg(P.th, 1)}, d = ${fmt(P.d)}`);
+  // số liệu
+  const txt = fmt(P.d);
+  $('#hudTh').textContent = fdeg(P.th); $('#hudD').textContent = txt; $('#bigD').textContent = txt;
+  $('#sTh').textContent = fdeg(P.th);
+  $('#sKI').textContent = P.straddle ? fmt(M.P(P.th), 1) : '—'; $('#sKJ').textContent = P.straddle ? fmt(M.Q(P.th), 1) : '—';
+  const pills = [$('#hudPill'), $('#sidePill')];
+  for (const pl of pills) {
+    pl.className = 'pill ' + (P.collide ? 'bad' : P.uA >= 0 && P.uA <= S.L ? 'ok' : 'mute');
+    pl.textContent = P.collide ? 'Cạ gầm!' : P.uA >= 0 && P.uA <= S.L ? 'An toàn' : 'Đỉnh chưa ở dưới gầm';
+  }
+  $('#phase').innerHTML = phaseText(P);
+  // cạ gầm
+  if (P.collide && !wasCollide) { fireSparks(); if (S.playing) pause(); }
+  $('#stamp').classList.toggle('on', P.collide);
+  wasCollide = P.collide;
+  drawGraph();
+  wake();
+}
+function updateMinNote() {
+  const el = $('#minNote');
+  if (!M.valid) { el.textContent = 'Bộ tham số này không có lúc hai bánh ở hai sườn.'; return; }
+  const tilt = M.thMin > 5e-4 ? 'đuôi xe hơi cao hơn đầu xe' : M.thMin < -5e-4 ? 'đầu xe hơi cao hơn đuôi xe' : 'thân xe nằm ngang';
+  el.innerHTML = `Nhỏ nhất <b>${fmt(M.dMin)}</b> lúc <i>θ</i> ≈ ${fdeg(M.thMin)} (${tilt}). Hai bánh ở hai sườn khi <i>θ</i> từ ${fdeg(M.thLo, 1)} đến ${fdeg(M.thHi, 1)}.`;
+}
+function phaseText(p) {
+  if (p.collide) return '<b>Gầm xe chạm đỉnh A!</b> Giảm độ hạ gầm c xuống dưới ' + fmt(M.dMin) + ' rồi chạy lại.';
+  if (p.straddle) return '<b>Hai bánh ở hai sườn</b> — đúng tình huống của bài toán: bánh trước tiếp xúc AB, bánh sau tiếp xúc AC.';
+  if (p.front === 'top') return '<b>Bánh trước đang lăn qua đỉnh A.</b>';
+  if (p.rear === 'top') return '<b>Bánh sau đang lăn qua đỉnh A.</b>';
+  if (p.front === 'C') return '<b>Máy cày đang leo sườn AC</b> (chạy từ phải sang trái).';
+  return '<b>Máy cày đã qua đỉnh</b>, đang xuống sườn AB.';
+}
+posIn.addEventListener('input', () => { if (S.playing) pause(); S.s = posToS(+posIn.value); applyPose(); });
+
+// chạy / dừng
+let playSpeed = 0;
+function play() {
+  if (S.s >= M.sEnd - 1) S.s = M.sStart;
+  if (P.collide) { S.s = M.sStart; }
+  S.playing = true; wasCollide = false; playSpeed = (M.sEnd - M.sStart) / 11;
+  $('#playTxt').textContent = 'Dừng'; $('#playIco').innerHTML = '<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/>';
+  wake();
+}
+function pause() {
+  S.playing = false; $('#playTxt').textContent = 'Chạy'; $('#playIco').innerHTML = '<path d="M4 2.5v11l9-5.5z"/>';
+}
+$('#playBtn').addEventListener('click', () => (S.playing ? pause() : play()));
+$('#resetBtn').addEventListener('click', () => { pause(); S.s = M.sStart; applyPose(); });
+$('#goMin').addEventListener('click', () => { pause(); S.s = M.sOfTheta(M.thMin); applyPose(); });
+$('#goFlat').addEventListener('click', () => { pause(); S.s = M.sOfTheta(clamp(0, M.thLo, M.thHi)); applyPose(); });
+
+/* ---------- đồ thị d(θ) ---------- */
+const gc = $('#graph'), g2 = gc.getContext('2d');
+let GX = null;
+function drawGraph() {
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = gc.clientWidth, h = gc.clientHeight;
+  if (!w) return;
+  if (gc.width !== Math.round(w * dpr) || gc.height !== Math.round(h * dpr)) { gc.width = Math.round(w * dpr); gc.height = Math.round(h * dpr); }
+  const g = g2; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const pl = 42, pr = 14, pt = 16, pb = 28, iw = w - pl - pr, ih = h - pt - pb;
+  const t0 = M.thLo / DEG, t1 = M.thHi / DEG, padT = (t1 - t0) * 0.04;
+  const x0 = t0 - padT, x1 = t1 + padT;
+  const lo = Math.min(0, M.dMin), hi = Math.max(M.dMax, S.c, 1), sp = hi - lo;
+  const yTop = niceCeil(hi + sp * 0.08), y0 = lo < 0 ? -niceCeil(-lo + sp * 0.08) : 0;
+  const X = t => pl + (t - x0) / (x1 - x0) * iw, Y = d => pt + (1 - (d - y0) / (yTop - y0)) * ih;
+  GX = { X, Y, x0, x1, pl, iw };
+  g.font = '11px "JetBrains Mono", monospace'; g.textBaseline = 'middle';
+  // lưới
+  const ys = niceStep((yTop - y0) / 4);
+  for (let v = Math.ceil(y0 / ys - 1e-9) * ys; v <= yTop + 1e-6; v += ys) {
+    g.strokeStyle = Math.abs(v) < 1e-9 && y0 < 0 ? 'rgba(236,232,224,0.22)' : 'rgba(236,232,224,0.07)'; g.beginPath(); g.moveTo(pl, Y(v)); g.lineTo(w - pr, Y(v)); g.stroke();
+    g.fillStyle = '#908c85'; g.textAlign = 'right'; g.fillText((v < -1e-9 ? '−' : '') + Math.abs(Math.round(v)), pl - 6, Y(v));
+  }
+  const xs = (x1 - x0) > 30 ? 10 : 5;
+  g.textAlign = 'center';
+  for (let v = Math.ceil(x0 / xs) * xs; v <= x1; v += xs) {
+    g.strokeStyle = v === 0 ? 'rgba(236,232,224,0.18)' : 'rgba(236,232,224,0.05)'; g.beginPath(); g.moveTo(X(v), pt); g.lineTo(X(v), pt + ih); g.stroke();
+    g.fillStyle = '#908c85'; g.fillText((v < 0 ? '−' : '') + Math.abs(v) + '°', X(v), h - 12);
+  }
+  // vùng cạ gầm
+  if (M.valid) {
+    const bad = M.badIntervals(S.c);
+    for (const [a, b] of bad) {
+      g.beginPath(); g.moveTo(X(a / DEG), Y(S.c));
+      for (let i = 0; i <= 60; i++) { const t = a + (b - a) * i / 60; g.lineTo(X(t / DEG), Y(M.dOf(t))); }
+      g.lineTo(X(b / DEG), Y(S.c)); g.closePath(); g.fillStyle = 'rgba(255,110,94,0.22)'; g.fill();
+    }
+  }
+  // đường c
+  g.setLineDash([6, 5]); g.strokeStyle = 'rgba(255,143,126,0.85)'; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(pl, Y(S.c)); g.lineTo(w - pr, Y(S.c)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#ff8f7e'; g.textAlign = 'right'; g.fillText('c = ' + fmt(S.c, 0), w - pr - 2, Y(S.c) - 9);
+  // đường cong d(θ)
+  g.strokeStyle = '#ece8e0'; g.lineWidth = 2; g.beginPath();
+  for (let i = 0; i <= 240; i++) { const t = M.thLo + (M.thHi - M.thLo) * i / 240, x = X(t / DEG), y = Y(M.dOf(t)); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+  g.stroke();
+  for (const t of [M.thLo, M.thHi]) { g.fillStyle = '#ece8e0'; g.beginPath(); g.arc(X(t / DEG), Y(M.dOf(t)), 3, 0, 7); g.fill(); }
+  // điểm nhỏ nhất
+  const mx = X(M.thMin / DEG), my = Y(M.dMin);
+  g.fillStyle = '#e6cf9c'; g.beginPath(); g.arc(mx, my, 4.5, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(230,207,156,0.4)'; g.beginPath(); g.arc(mx, my, 9, 0, 7); g.stroke();
+  g.font = '11.5px "JetBrains Mono", monospace'; g.fillStyle = '#e6cf9c';
+  const lt = 'min ' + fmt(M.dMin) + ' · θ ' + fmt(M.thMin / DEG, 2) + '°';
+  const tw = g.measureText(lt).width;
+  g.textAlign = 'left'; g.fillText(lt, clamp(mx - tw / 2, pl + 2, w - pr - tw - 2), clamp(my + 18, pt + 8, pt + ih - 6));
+  // vị trí hiện tại
+  if (P.straddle) {
+    const cx = X(P.th / DEG), cy = Y(P.d);
+    g.strokeStyle = 'rgba(251,248,241,0.35)'; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(cx, pt); g.lineTo(cx, pt + ih); g.stroke(); g.setLineDash([]);
+    g.fillStyle = P.collide ? '#ff6e5e' : '#fbf8f1'; g.beginPath(); g.arc(cx, cy, 5.5, 0, 7); g.fill();
+    g.strokeStyle = '#0b0b0d'; g.lineWidth = 2; g.stroke();
+  } else {
+    g.fillStyle = '#908c85'; g.textAlign = 'center'; g.font = '11.5px "Be Vietnam Pro", sans-serif';
+    g.fillText('Xe chưa ở tình huống hai bánh ở hai sườn', pl + iw / 2, pt + 10);
+  }
+}
+function niceStep(x) { const p = 10 ** Math.floor(Math.log10(x)), m = x / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
+function niceCeil(x) { const s = niceStep(x / 4); return Math.ceil(x / s) * s; }
+function graphPick(e) {
+  if (!GX || !M.valid) return;
+  const r = gc.getBoundingClientRect(), x = e.clientX - r.left;
+  const t = GX.x0 + (x - GX.pl) / GX.iw * (GX.x1 - GX.x0);
+  pause(); S.s = M.sOfTheta(clamp(t * DEG, M.thLo, M.thHi)); applyPose();
+}
+let gDrag = false;
+gc.addEventListener('pointerdown', e => { gDrag = true; gc.setPointerCapture(e.pointerId); graphPick(e); });
+gc.addEventListener('pointermove', e => { if (gDrag) graphPick(e); });
+gc.addEventListener('pointerup', () => { gDrag = false; });
+gc.addEventListener('pointercancel', () => { gDrag = false; });
+
+/* ---------- độ hạ gầm, tham số ---------- */
+const cIn = $('#cIn');
+function updateVerdict() {
+  const el = $('#cVerdict'), bad = M.valid ? M.badIntervals(S.c) : [];
+  if (!M.valid) { el.className = 'note warn'; el.textContent = 'Với bộ tham số này không có tình huống hai bánh ở hai sườn.'; return; }
+  if (!bad.length) { el.className = 'note'; el.innerHTML = `c = ${fmt(S.c, 0)} ≤ d<sub>min</sub> ≈ ${fmt(M.dMin)} → máy cày <b style="color:var(--ok);font-weight:500">vượt đỉnh an toàn</b>.`; }
+  else {
+    const seg = bad.map(([a, b]) => `${fmt(a / DEG, 1)}° → ${fmt(b / DEG, 1)}°`).join('; ');
+    el.className = 'note warn'; el.innerHTML = `c = ${fmt(S.c, 0)} > d<sub>min</sub> ≈ ${fmt(M.dMin)} → <b style="font-weight:500">cạ gầm</b> khi θ chạy từ ${seg}.`;
+  }
+}
+cIn.addEventListener('input', () => {
+  S.c = +cIn.value; $('#cVal').textContent = S.c; fillRange(cIn);
+  tractorDirty = true; applyPose(); updateVerdict();
+});
+let tractorDirty = false, hillDirty = false;
+const PARAMS = [['r1', '#r1In', '#r1Val', v => String(v)], ['r2', '#r2In', '#r2Val', v => String(v)], ['L', '#LIn', '#LVal', v => String(v)], ['phi', '#phiIn', '#phiVal', v => fmt(v, 2) + '°']];
+function syncParamInputs() {
+  for (const [k, inp, out, f] of PARAMS) { $(inp).value = S[k]; $(out).textContent = f(S[k]); fillRange($(inp)); }
+  const cMax = Math.max(10, Math.min(S.r1, S.r2) - 10);
+  cIn.max = cMax; if (S.c > cMax) { S.c = cMax; }
+  cIn.value = S.c; $('#cVal').textContent = S.c; fillRange(cIn);
+  const tphi = Math.tan(S.phi * DEG);
+  $('#phiVal').textContent = `${fmt(S.phi, 2)}° (tan φ = ${fmt(tphi, 2)})`;
+  const same = Math.abs(S.phi - PHI0) < 0.02 && S.r1 === 100 && S.r2 === 180 && S.L === 700;
+  $('#paramNote').textContent = same ? 'Đang dùng số liệu của đề bài.' : 'Đã đổi tham số — các bước giải bên trên vẫn theo số liệu của đề bài.';
+}
+function rebuildModel(keepTheta = true) {
+  const f = (S.s - M.sStart) / (M.sEnd - M.sStart), th = P.th, wasStr = P.straddle;
+  M = makeModel(S);
+  S.s = keepTheta && wasStr && M.valid && th >= M.thLo && th <= M.thHi ? M.sOfTheta(th) : M.sStart + f * (M.sEnd - M.sStart);
+  hillDirty = true; tractorDirty = true;
+  syncParamInputs(); updateVerdict(); updateMinNote(); applyPose();
+}
+for (const [k, inp] of PARAMS) $(inp).addEventListener('input', () => { S[k] = +$(inp).value; if (k === 'phi' && Math.abs(S.phi - 143.13) < 0.02) S.phi = PHI0; rebuildModel(); });
+$('#swapBtn').addEventListener('click', () => { [S.r1, S.r2] = [S.r2, S.r1]; rebuildModel(false); toast('Đã đổi: bánh trước r₁ = ' + S.r1 + ', bánh sau r₂ = ' + S.r2); });
+$('#origBtn').addEventListener('click', () => { Object.assign(S, { phi: PHI0, r1: 100, r2: 180, L: 700 }); rebuildModel(); });
+
+/* ---------- các lớp hiển thị ---------- */
+const LAYERS = [
+  ['names', 'Tên các điểm'], ['lengths', 'Nhãn độ dài'], ['paths', 'Đường tâm bánh ℓ₁, ℓ₂ và K'], ['tri', 'Tam giác KIJ, Δ và h'],
+  ['dist', 'Khoảng cách d'], ['theta', 'Góc θ'], ['axes', 'Hệ trục Oxy'], ['belly', 'Đáy gầm xe'], ['shadows', 'Bóng đổ'], ['low', 'Đồ hoạ nhẹ']
+];
+const tgBox = $('#toggles');
+tgBox.innerHTML = LAYERS.map(([k, t]) => `<label class="tg"><input type="checkbox" data-lay="${k}" />${t}</label>`).join('');
+function syncToggles() { tgBox.querySelectorAll('input').forEach(i => { i.checked = i.dataset.lay === 'low' ? S.low : !!S.lay[i.dataset.lay]; }); }
+tgBox.addEventListener('change', e => {
+  const k = e.target.dataset.lay; if (!k) return;
+  if (k === 'low') setLow(e.target.checked);
+  else { S.lay[k] = e.target.checked; if (k === 'shadows') { renderer.shadowMap.enabled = S.lay.shadows && !S.low; tractorDirty = true; refreshMaterials(); } }
+  applyPose();
+});
+function refreshMaterials() { scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
+function setLow(on) {
+  S.low = on; renderer.setPixelRatio(on ? 1 : Math.min(devicePixelRatio || 1, weak ? 1.5 : 2));
+  renderer.shadowMap.enabled = S.lay.shadows && !on; refreshMaterials();
+  tractorDirty = true; resize(); syncToggles();
+}
+
+/* =====================================================================
+   6. CÁC BƯỚC GIẢI (theo số liệu của đề bài)
+   ===================================================================== */
+const T = (tex, display = true) => `<span data-tex="${tex.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"${display ? ' data-display' : ''}></span>`;
+const fx = (...ts) => `<div class="fx">${ts.map(t => T(t)).join('')}</div>`;
+const STEPS = [
+  {
+    tab: 'Đề bài', view: '3d', lay: { names: 1, lengths: 0, paths: 0, tri: 0, dist: 1, theta: 0, axes: 0, belly: 1 },
+    html: () => `<h3>Máy cày <em>vượt đỉnh dốc</em></h3>
+      <p>Tam giác ${T('ABC', false)} cân tại ${T('A', false)}, ${T('AB=AC=1000', false)}, góc ở đỉnh ${T('\\varphi', false)} với ${T('\\tan\\varphi=-\\tfrac34', false)}. Bánh trước tâm ${T('I', false)}, bán kính ${T('100', false)}, tiếp xúc ${T('AB', false)} tại ${T('M', false)}; bánh sau tâm ${T('J', false)}, bán kính ${T('180', false)}, tiếp xúc ${T('AC', false)} tại ${T('N', false)}; ${T('IJ=700', false)}, hai bánh nằm ngoài tam giác.</p>
+      <p><b style="color:var(--ink);font-weight:500">Hỏi:</b> khoảng cách nhỏ nhất từ ${T('A', false)} đến đường thẳng ${T('IJ', false)}?</p>
+      <div class="answer"><span>Đáp án</span>${T('d_{\\min}\\approx 27{,}25\\ \\Rightarrow\\ 27', false)}</div>
+      <p class="note">Bấm <b style="color:var(--ink);font-weight:500">Chạy</b> để xem máy cày leo dốc, lăn qua đỉnh rồi xuống dốc. Khoảng cách <i>d</i> chỉ có ý nghĩa khi đỉnh A nằm dưới gầm xe.</p>`
+  },
+  {
+    tab: '1 · Hệ trục', view: 'cut', lay: { names: 1, lengths: 0, paths: 0, tri: 0, dist: 0, theta: 0, axes: 1, belly: 0 },
+    html: () => `<h3>Bước 1 · <em>Đặt hệ trục</em></h3>
+      <p>Lấy ${T('A', false)} làm gốc toạ độ, trục tung là trục đối xứng của tam giác. Góc ${T('\\varphi', false)} tù và ${T('\\tan\\varphi=-\\tfrac34', false)} nên:</p>
+      ${fx('\\cos\\varphi=-\\dfrac45', '\\tan^2\\dfrac{\\varphi}{2}=\\dfrac{1-\\cos\\varphi}{1+\\cos\\varphi}=9\\ \\Rightarrow\\ \\tan\\dfrac{\\varphi}{2}=3')}
+      <p>Mỗi sườn dốc nghiêng với phương ngang góc ${T('\\beta', false)}, với ${T('\\tan\\beta=\\tfrac13', false)}. Phương trình hai sườn:</p>
+      ${fx('AB:\\ x-3y=0,\\qquad AC:\\ x+3y=0')}`
+  },
+  {
+    tab: '2 · Tâm bánh', view: 'cut', lay: { names: 1, lengths: 0, paths: 1, tri: 0, dist: 0, theta: 0, axes: 0, belly: 0 },
+    html: () => `<h3>Bước 2 · <em>Tâm bánh chạy trên đường thẳng</em></h3>
+      <p>Bánh trước luôn tiếp xúc ${T('AB', false)} nên ${T('I', false)} luôn cách ${T('AB', false)} đúng ${T('100', false)}: ${T('I', false)} chạy trên đường thẳng ${T('\\ell_1', false)} song song ${T('AB', false)}, phía ngoài tam giác. Tương tự ${T('J', false)} chạy trên ${T('\\ell_2', false)} song song ${T('AC', false)}, cách ${T('180', false)}.</p>
+      ${fx('\\ell_1:\\ x-3y+100\\sqrt{10}=0', '\\ell_2:\\ x+3y-180\\sqrt{10}=0', 'K=\\ell_1\\cap\\ell_2=\\left(40\\sqrt{10};\\ \\dfrac{140\\sqrt{10}}{3}\\right)')}
+      <p class="note">Kéo thanh “Vị trí máy cày”: hai chấm ${T('I', false)}, ${T('J', false)} luôn trượt trên hai đường nét đứt.</p>`
+  },
+  {
+    tab: '3 · Cái thang', view: 'cut', lay: { names: 1, lengths: 0, paths: 1, tri: 1, dist: 0, theta: 1, axes: 0, belly: 0 },
+    html: () => `<h3>Bước 3 · <em>Cái thang trượt</em></h3>
+      <p>Chiếc máy cày lúc này chỉ còn là đoạn ${T('IJ=700', false)} có hai đầu trượt trên hai đường thẳng cố định — như một cái thang trượt. Gọi ${T('\\theta', false)} là góc nghiêng của ${T('IJ', false)} so với phương ngang. Trong tam giác ${T('KIJ', false)}:</p>
+      ${fx('\\widehat{K}=\\varphi,\\qquad \\widehat{I}=\\beta-\\theta,\\qquad \\widehat{J}=\\beta+\\theta', 'KI=\\dfrac{IJ\\cdot\\sin\\widehat{J}}{\\sin\\varphi}=\\dfrac{3500}{3}\\sin(\\beta+\\theta)', 'KJ=\\dfrac{3500}{3}\\sin(\\beta-\\theta)')}
+      <p class="note">Chỉ cần biết góc ${T('\\theta', false)} là biết hết vị trí chiếc xe.</p>`
+  },
+  {
+    tab: '4 · Khoảng cách', view: 'apex', lay: { names: 1, lengths: 0, paths: 1, tri: 1, dist: 1, theta: 1, axes: 0, belly: 0 },
+    html: () => `<h3>Bước 4 · <em>Công thức khoảng cách</em></h3>
+      <p>Kẻ ${T('\\Delta', false)} qua ${T('K', false)} song song ${T('IJ', false)}. Khoảng cách từ ${T('A', false)} đến ${T('IJ', false)} bằng khoảng cách từ ${T('A', false)} đến ${T('\\Delta', false)} trừ chiều cao ${T('h', false)} của tam giác ${T('KIJ', false)}:</p>
+      ${fx('d=d(A,\\Delta)-h', 'd(A,\\Delta)=\\dfrac{140\\sqrt{10}}{3}\\cos\\theta-40\\sqrt{10}\\sin\\theta', 'h=KI\\cdot\\sin\\widehat{I}=\\dfrac{350}{3}-\\dfrac{3500}{3}\\sin^2\\theta')}
+      ${fx('\\begin{aligned}d(\\theta)={}&\\dfrac{140\\sqrt{10}}{3}\\cos\\theta-40\\sqrt{10}\\sin\\theta\\\\&-\\dfrac{350}{3}+\\dfrac{3500}{3}\\sin^2\\theta\\end{aligned}')}`
+  },
+  {
+    tab: '5 · Nhỏ nhất', view: 'apex', goMin: true, lay: { names: 1, lengths: 0, paths: 0, tri: 0, dist: 1, theta: 1, axes: 0, belly: 1 },
+    html: () => {
+      const rows = []; let mi = 0, mv = Infinity;
+      for (let i = 0; i <= 20; i++) { const X = 2 + i / 10, v = M0.dOf(X * DEG); rows.push([X, v]); if (v < mv) { mv = v; mi = i; } }
+      return `<h3>Bước 5 · <em>Tìm giá trị nhỏ nhất</em></h3>
+      <p>Điều kiện ${T('M\\in AB', false)}, ${T('N\\in AC', false)} cho ${T('\\theta\\in[-10{,}2^\\circ;\\ 22{,}0^\\circ]', false)}: từ lúc bánh trước ở đỉnh đến lúc bánh sau ở đỉnh. Bấm máy ở chế độ độ, vào <b style="color:var(--ink);font-weight:500">MODE → TABLE</b>, nhập</p>
+      ${fx('\\begin{aligned}f(X)={}&\\dfrac{140\\sqrt{10}}{3}\\cos X-40\\sqrt{10}\\sin X\\\\&-\\dfrac{350}{3}+\\dfrac{3500}{3}\\sin^2 X\\end{aligned}')}
+      <p>Cho ${T('X', false)} từ ${T('0', false)} đến ${T('10', false)}, bước ${T('1', false)}: nhỏ nhất tại ${T('X=3', false)}. Thu hẹp ${T('X', false)} từ ${T('2', false)} đến ${T('4', false)}, bước ${T('0{,}1', false)}:</p>
+      <div class="casio">${rows.map(([X, v], i) => `<div class="${i === mi ? 'min' : ''}"><span>${fmt(X, 1)}</span><span>${fmt(v, 4)}</span></div>`).join('')}</div>
+      <div class="answer" style="margin-top:12px"><span>Kết luận</span>${T('d_{\\min}\\approx 27{,}25\\ \\text{khi}\\ \\theta\\approx 3{,}3^\\circ\\ \\Rightarrow\\ \\boxed{27}', false)}</div>
+      <p class="note">Gầm xe thấp hơn ${T('IJ', false)} không quá ${T('27', false)} thì máy cày vượt đỉnh an toàn.</p>`;
+    }
+  }
+];
+const tabs = $('#tabs');
+tabs.innerHTML = STEPS.map((s, i) => `<button class="btn sm" type="button" role="tab" data-step="${i}" aria-selected="false">${s.tab}</button>`).join('');
+tabs.addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) selectStep(+b.dataset.step, true); });
+function renderStep() {
+  const s = STEPS[S.step];
+  $('#stepBody').innerHTML = s.html();
+  typeset($('#stepBody'));
+  tabs.querySelectorAll('[data-step]').forEach(b => { const on = +b.dataset.step === S.step; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+}
+function selectStep(i, user = false) {
+  S.step = i; const s = STEPS[i];
+  Object.assign(S.lay, Object.fromEntries(Object.entries(s.lay).map(([k, v]) => [k, !!v])));
+  syncToggles(); renderStep();
+  if (user) { pause(); setView(s.view); }
+  if (s.goMin && M.valid) S.s = M.sOfTheta(M.thMin);
+  else if (user && !P.straddle && M.valid) S.s = M.sOfTheta(clamp(-2 * DEG, M.thLo, M.thHi));
+  applyPose();
+}
+function typeset(root) {
+  if (!window.katex) { root.querySelectorAll('[data-tex]').forEach(n => { if (!n.textContent) n.textContent = n.dataset.tex; }); return; }
+  root.querySelectorAll('[data-tex]').forEach(n => {
+    try { window.katex.render(n.dataset.tex, n, { throwOnError: false, strict: 'ignore', displayMode: n.hasAttribute('data-display') }); } catch (e) { n.textContent = n.dataset.tex; }
+  });
+}
+
+/* =====================================================================
+   7. KIỂM TRA NHANH
+   ===================================================================== */
+const QUIZ = [
+  {
+    q: 'Lúc thân xe nằm ngang (θ = 0), khoảng cách d bằng khoảng bao nhiêu?',
+    o: ['27,25', '30,9', '87,75', '0'], a: 1,
+    e: 'Thay θ = 0: d = (140√10 − 350)/3 ≈ <b>30,9</b>. Đây chưa phải lúc xe sát đỉnh nhất!',
+    act: ['Đặt θ = 0', () => { pause(); setView('apex'); S.s = M0Valid() ? M.sOfTheta(0) : S.s; applyPose(); }]
+  },
+  {
+    q: 'Khoảng cách d nhỏ nhất khi nào?',
+    o: ['Lúc thân xe nằm ngang', 'Khi đuôi xe hơi cao hơn đầu xe, θ ≈ 3,3°', 'Lúc bánh trước vừa lên đỉnh', 'Lúc bánh sau lên tới đỉnh'], a: 1,
+    e: 'Nghiêng thêm một chút, khoảng cách từ A đến Δ giảm nhanh hơn chiều cao h, nên d còn giảm tiếp đến θ ≈ 3,3° (d ≈ <b>27,25</b>) rồi mới tăng.',
+    act: ['Tới θ ≈ 3,3°', () => { pause(); setView('apex'); S.s = M.sOfTheta(M.thMin); applyPose(); }]
+  },
+  {
+    q: 'Đổi bánh to lên trước (r₁ = 180, r₂ = 100) thì khoảng cách nhỏ nhất sẽ…',
+    o: ['Nhỏ hơn: xe sát đỉnh hơn', 'Lớn hơn: xe xa đỉnh hơn', 'Vẫn ≈ 27,25'], a: 2,
+    e: 'Đổi bánh cho ta đúng hình đối xứng qua trục tung (θ đổi dấu), nên d nhỏ nhất <b>không đổi</b>: vẫn ≈ 27,25, chỉ xảy ra lúc θ ≈ −3,3°.',
+    act: ['Đổi bánh và chạy thử', () => { Object.assign(S, { phi: PHI0, r1: 180, r2: 100, L: 700 }); rebuildModel(false); S.s = M.sStart; applyPose(); play(); }]
+  },
+  {
+    q: 'Gầm xe được thấp hơn IJ tối đa bao nhiêu (làm tròn đến hàng đơn vị) để máy cày vượt đỉnh an toàn?',
+    o: ['31', '27', '28', '88'], a: 1,
+    e: 'Cần c ≤ d nhỏ nhất ≈ 27,25, nên tối đa <b>27</b>. Lấy c = 28 thì xe cạ gầm quanh θ ≈ 3,3°.',
+    act: ['Thử c = 28', () => { if (S.r1 !== 100 || S.r2 !== 180 || S.L !== 700 || Math.abs(S.phi - PHI0) > 0.01) { Object.assign(S, ORIG); rebuildModel(false); } S.c = 28; syncParamInputs(); tractorDirty = true; updateVerdict(); setView('3d'); S.s = M.sStart; applyPose(); play(); }]
+  }
+];
+const M0Valid = () => M.valid && 0 >= M.thLo && 0 <= M.thHi;
+$('#quiz').innerHTML = QUIZ.map((q, i) => `<div class="q" data-q="${i}"><h3><span>${i + 1}.</span>${q.q}</h3><div class="opts">${q.o.map((o, j) => `<button class="opt" type="button" data-o="${j}">${o}</button>`).join('')}</div><div class="explain" hidden></div></div>`).join('');
+$('#quiz').addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if (b) {
+    const box = b.closest('.q'), q = QUIZ[+box.dataset.q], j = +b.dataset.o;
+    box.querySelectorAll('.opt').forEach(o => o.classList.remove('right', 'wrong'));
+    b.classList.add(j === q.a ? 'right' : 'wrong');
+    if (j !== q.a) box.querySelector(`[data-o="${q.a}"]`).classList.add('right');
+    const ex = box.querySelector('.explain'); ex.hidden = false;
+    ex.innerHTML = `${j === q.a ? '<b style="color:var(--ok)">Chính xác!</b> ' : '<b style="color:var(--coral)">Chưa đúng.</b> '}${q.e} <button class="btn sm" type="button" data-act>${q.act[0]}</button>`;
+    return;
+  }
+  const a = e.target.closest('[data-act]');
+  if (a) { const q = QUIZ[+a.closest('.q').dataset.q]; q.act[1](); if (innerWidth < 1081) stage.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' }); }
+});
+
+/* =====================================================================
+   8. VÒNG LẶP VẼ
+   ===================================================================== */
+let tt = 0;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
+function resize() {
+  W = stage.clientWidth; H = stage.clientHeight;
+  renderer.setSize(W, H, false);
+  camera.aspect = W / Math.max(H, 1); camera.updateProjectionMatrix();
+  for (const m of lineMats) m.resolution.set(W, H);
+  if (!userZoomed) goal.dist = fitDist(viewBox(VIEWS[S.view]));
+  drawGraph(); wake();
+}
+let userZoomed = false;
+canvas.addEventListener('wheel', () => { userZoomed = true; }, { passive: true });
+canvas.addEventListener('pointerdown', () => { userZoomed = true; });
+new ResizeObserver(resize).observe(stage);
+new ResizeObserver(() => drawGraph()).observe(gc);
+let visible = true;
+new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) wake(); }).observe(stage);
+
+let last = performance.now(), frames = 0, slowSum = 0, checked = SHOT;
+function tick(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (hillDirty) { buildHill(); hillDirty = false; needs = true; }
+  if (tractorDirty) { buildTractor(); tractorDirty = false; applyPose(); }
+  let active = false;
+  if (S.playing) {
+    const slow = P.straddle ? 0.62 : 1;
+    S.s += playSpeed * slow * dt;
+    if (S.s >= M.sEnd) { S.s = M.sEnd; pause(); }
+    applyPose(); active = true;
+  }
+  if (S.auto) { goal.az += dt * 0.22; active = true; }
+  if (stepCamera(dt)) active = true;
+  if (stepSparks(dt)) active = true;
+  if ((needs || active) && visible) {
+    renderer.render(scene, camera); updateLabels(); needs = false;
+    // máy yếu: tự chuyển sang đồ hoạ nhẹ
+    if (!checked && !S.low) { frames++; if (frames > 12) slowSum += dt; if (frames === 102) { checked = true; if (slowSum / 90 > 0.034) { setLow(true); toast('Đã bật đồ hoạ nhẹ cho mượt hơn'); } } }
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- khởi động ---------- */
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, weak ? 1.5 : 2));
+syncParamInputs(); syncToggles(); updateVerdict(); updateMinNote();
+buildHill(); buildTractor();
+selectStep(0);
+resize();
+if (SHOT) {
+  Object.assign(S.lay, { names: true, paths: true, tri: true, dist: true, theta: true, belly: true, lengths: false });
+  S.s = M.sOfTheta(M.thMin);
+  VIEWS.shot = { az: 0.3, el: 0.12, box: [1900, 1090], t: [90, 110, 80] };
+  setView('shot', true);
+  applyPose();
+} else {
+  setView('3d', REDUCED);
+}
+placeCamera();
+applyPose();
+$('#loading').classList.add('done');
+requestAnimationFrame(t => { last = t; tick(t); });
+window.addEventListener('load', () => { renderStep(); });
+if (SHOT) setTimeout(() => { renderer.render(scene, camera); updateLabels(); window.SHOT_READY = true; }, 1200);
+window.SIM = { M: () => M, P: () => P, S, makeModel, VIEWS, setView, cam, goal };
+</script>
+</body>
+</html>

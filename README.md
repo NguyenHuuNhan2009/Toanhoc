@@ -19,6 +19,7 @@ assets/js/fourier.js       Vẽ mọi hình bằng vòng tròn (chuỗi Fourier)
 assets/js/icons.js         Biểu tượng nét mảnh (kiểu Lucide), nhúng sẵn
 assets/img/                Biểu tượng ứng dụng, ảnh xem trước dự án, ảnh chia sẻ (og)
 cyber-midnight.html        Phiên bản trước của trang (giữ lại như một dự án)
+cau10/                     Mô phỏng 3D Câu 10 (máy cày vượt đỉnh dốc) và video giải, lời dẫn cho Vbee, nhạc nền + hiệu ứng tách riêng, mã QR trang web, mã dựng video
 cau2/                      Mô phỏng 3D Câu 2 và video
 sw.js, manifest.webmanifest  Cài trang như ứng dụng (PWA)
 ```

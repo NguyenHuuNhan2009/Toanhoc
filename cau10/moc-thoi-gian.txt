@@ -1,0 +1,45 @@
+CÂU 10 · MÁY CÀY VƯỢT ĐỈNH DỐC — mốc đặt lời dẫn (ước lượng theo nhịp đọc Vbee ~4 âm tiết/giây)
+Các đoạn đọc nối liền nhau, chỉ nghỉ khoảng 0,4 giây giữa hai đoạn.
+Cách đơn giản nhất: dán cả file loi-dan-tts.txt vào Vbee thành MỘT file giọng, đặt ở 0:00,15.
+Nếu giọng nhanh/chậm hơn một chút, kéo giãn/thu ngắn đoạn đó trong CapCut cho khớp mốc bên dưới.
+
+[0:00,1 → 0:02,9] Mở đầu (KÉT! Tua lại)
+Máy cày này vượt được đỉnh dốc, hay sẽ cạ gầm?
+
+[0:03,3 → 0:05,8] Mở đầu (KÉT! Tua lại)
+Lỗi tài xế, hay lỗi Toán? Tua lại xem nào!
+
+[0:06,2 → 0:30,4] Câu 10 · Toán thực tế
+Câu mười, Toán thực tế. Tam giác A B C cân tại A, cạnh bên bằng một nghìn, góc ở đỉnh là phi, với tang phi bằng trừ ba phần tư. Bánh trước có tâm I, bán kính một trăm, tiếp xúc cạnh A B tại M. Bánh sau có tâm J, bán kính một trăm tám mươi, tiếp xúc cạnh A C tại N. Hai tâm luôn cách nhau bảy trăm, và cả hai bánh nằm phía ngoài tam giác. Hỏi: khoảng cách từ đỉnh A đến đường thẳng I J nhỏ nhất bằng bao nhiêu?
+
+[0:30,8 → 0:49,3] Thử nghiệm: đo khoảng cách d
+Trước khi giải, thử cho xe chạy qua đỉnh và đo khoảng cách d. Bánh trước vừa lên đỉnh: d khoảng tám mươi tám. Thân xe nằm ngang: d chỉ còn ba mươi mốt. Bánh sau lên tới đỉnh: d vọt lên một trăm ba mươi bảy. Vậy xe sát đỉnh nhất lúc nằm ngang? Sai rồi! Có một khoảnh khắc còn sát hơn nữa, và muốn tìm chính xác, ta phải dùng Toán.
+
+[0:49,7 → 1:18,5] Bước 1 · Đặt hệ trục
+Bước một: đặt hệ trục. Lấy A làm gốc tọa độ, trục tung là trục đối xứng của tam giác. Góc phi tù, tang phi bằng trừ ba phần tư, nên cô sin phi bằng trừ bốn phần năm. Theo công thức nửa góc, tang bình của phi phần hai bằng một trừ cô sin phi, chia cho một cộng cô sin phi, bằng chín. Suy ra tang phi phần hai bằng ba. Vậy mỗi sườn dốc nghiêng với phương ngang một góc bê ta, có tang bê ta bằng một phần ba. Phương trình hai sườn: A B là x trừ ba y bằng không, A C là x cộng ba y bằng không.
+
+[1:18,9 → 1:45,2] Bước 2 · Tâm bánh chạy trên đường thẳng
+Bước hai: để ý tâm bánh xe. Bánh trước luôn tiếp xúc A B, nên tâm I luôn cách A B đúng một trăm. Vậy I chạy trên một đường thẳng song song với A B, về phía ngoài tam giác: x trừ ba y cộng một trăm căn mười bằng không. Tương tự, J chạy trên đường thẳng song song với A C, cách một trăm tám mươi: x cộng ba y trừ một trăm tám mươi căn mười bằng không. Hai đường này cắt nhau tại điểm K, tọa độ bốn mươi căn mười, và một trăm bốn mươi căn mười phần ba.
+
+[1:45,6 → 2:16,1] Bước 3 · Cái thang trượt
+Bước ba: lúc này chiếc máy cày chỉ còn là đoạn I J dài bảy trăm, hai đầu trượt trên hai đường thẳng cố định, giống hệt một cái thang trượt. Gọi tê ta là góc nghiêng của I J so với phương ngang. Trong tam giác K I J, góc K bằng phi, góc I bằng bê ta trừ tê ta, góc J bằng bê ta cộng tê ta. Theo định lý sin, K I bằng ba nghìn năm trăm phần ba nhân xin của bê ta cộng tê ta, còn K J bằng ba nghìn năm trăm phần ba nhân xin của bê ta trừ tê ta. Chỉ cần biết góc tê ta là biết hết vị trí chiếc xe.
+
+[2:16,5 → 2:45,5] Bước 4 · Công thức khoảng cách
+Bước bốn: tính khoảng cách. Kẻ đường thẳng đen ta qua K, song song với I J. Khoảng cách từ A đến I J bằng khoảng cách từ A đến đen ta, trừ đi chiều cao h của tam giác K I J. Khoảng cách từ A đến đen ta bằng một trăm bốn mươi căn mười phần ba nhân cô sin tê ta, trừ bốn mươi căn mười nhân xin tê ta. Chiều cao h bằng K I nhân xin góc I, rút gọn còn ba trăm năm mươi phần ba, trừ ba nghìn năm trăm phần ba nhân xin bình tê ta. Ghép lại, d là hàm số của đúng một biến tê ta.
+
+[2:45,9 → 2:55,9] Miền giá trị của θ
+Điều kiện M thuộc đoạn A B và N thuộc đoạn A C cho tê ta chạy từ khoảng trừ mười phẩy hai độ, lúc bánh trước ở đỉnh, đến khoảng hai mươi hai độ, lúc bánh sau ở đỉnh.
+
+[2:56,3 → 3:21,0] Bước 5 · Tìm giá trị nhỏ nhất
+Bước năm: tìm giá trị nhỏ nhất. Đồ thị của d đi xuống rồi đi lên, điểm thấp nhất nằm giữa không và mười độ. Bấm máy ở chế độ độ, vào chế độ bảng, nhập hàm d, cho X chạy từ không đến mười, bước nhảy một: nhỏ nhất tại X bằng ba. Thu hẹp X từ hai đến bốn, bước nhảy không phẩy một, ta được d nhỏ nhất xấp xỉ hai mươi bảy phẩy hai lăm, tại tê ta bằng ba phẩy ba độ. Làm tròn đến hàng đơn vị: đáp án là hai mươi bảy.
+
+[3:21,9 → 3:34,2] Vì sao không phải lúc nằm ngang?
+Vì sao không phải lúc nằm ngang? Lúc nằm ngang, tam giác K I J cao nhất. Nhưng nghiêng thêm một chút, khoảng cách từ A đến đen ta giảm nhanh hơn chiều cao h, nên d còn giảm tiếp, đến khoảng ba phẩy ba độ mới cân bằng.
+
+[3:34,6 → 3:47,1] Ý nghĩa thực tế
+Ý nghĩa thực tế: nếu gầm xe thấp hơn đường nối tâm hai bánh không quá hai mươi bảy, máy cày sẽ vượt đỉnh an toàn. Câu hỏi cho bạn: đổi bánh to lên trước thì xe sát đỉnh hơn hay xa hơn? Bình luận dự đoán của bạn nhé!
+
+[3:47,9 → 3:58,1] Kết: trang web + mã QR
+Muốn tự tay kéo tham số và xem mô phỏng Toán 3D trực quan? Quét mã QR trên màn hình để vào trang web của Hữu Nhân nhé! Theo dõi kênh để xem thêm nhiều mẹo giải Toán hay.
+
+Tổng thời lượng video: 3:59,9

@@ -40,6 +40,16 @@ export const projects = [
         tags: ['Three.js', 'KaTeX', 'Toán THPT']
     },
     {
+        title: 'Câu 10 — Máy cày vượt đỉnh dốc',
+        kind: 'Mô phỏng Toán học 3D',
+        description: 'Lái máy cày qua đỉnh dốc, đổi bánh xe và độ dốc, xem khoảng cách từ đỉnh A đến đường nối tâm hai bánh — nhỏ nhất ≈ 27,25. Kèm đồ thị, lời giải từng bước và video 9:16.',
+        image: 'cau10/cau10-mo-phong.jpg',
+        imageAlt: 'Ảnh xem trước mô phỏng 3D Câu 10: máy cày vàng kim đang vượt đỉnh dốc, khoảng cách d = 27,25',
+        href: 'cau10/',
+        links: [{ label: 'Xem video', href: 'cau10/cau10-video-doc.mp4' }],
+        tags: ['Three.js', 'KaTeX', 'Toán THPT']
+    },
+    {
         title: 'Phòng Toán học 3D',
         kind: 'Công cụ học Toán trên web',
         description: 'Bề mặt 3D y = |x⁴ − 4x² + m| theo (x, m), đồ thị 2D, giả lập Casio và trắc nghiệm — tất cả chạy ngay trong trình duyệt.',
@@ -56,13 +66,6 @@ export const projects = [
         imageAlt: 'Ảnh chụp màn hình trang Cyber Midnight',
         href: 'cyber-midnight.html',
         tags: ['Three.js', 'Tailwind CSS', 'PWA']
-    },
-    {
-        sample: true,
-        title: 'Dự án tiếp theo',
-        kind: 'Vị trí mẫu',
-        description: 'Khung trưng bày dành cho dự án sắp tới. Chỉnh trong assets/js/data.js để thêm ảnh, mô tả và liên kết thật.',
-        tags: ['Đang ấp ủ']
     }
 ];
 
