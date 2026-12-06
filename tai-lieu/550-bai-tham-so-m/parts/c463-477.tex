@@ -1,0 +1,292 @@
+%================ Câu 463 -> 477 ================
+\begin{cau}{463}
+Có bao nhiêu giá trị thực của tham số $m$ để đồ thị hàm số $y=\dfrac{2x^2-3x+m}{x-m}$ không có tiệm cận đứng?
+\choice{$2$}{$0$}{$1$}{$3$}
+\end{cau}
+\begin{loigiai}
+Như Câu 461: $x=m$ là nghiệm của tử $\iff2m^2-2m=0\iff m\in\{0;1\}$. Với $m=0$, $y=2x-3$ ($x\ne0$):
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+Có $2$ giá trị.
+\banchat{tử và mẫu có nhân tử chung thì mất tiệm cận đứng.}
+\casio{$m=0$: CALC $X=0{,}0001$ được $\approx-3$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{464}
+Có bao nhiêu giá trị nguyên dương của tham số $m$ để đồ thị hàm số $y=\dfrac{x-1}{x^2-8x+m}$ có ba đường tiệm cận?
+\choice{$14$}{$8$}{$15$}{$16$}
+\end{cau}
+\begin{loigiai}
+Luôn có tiệm cận ngang $y=0$. Cần hai tiệm cận đứng: mẫu có hai nghiệm phân biệt khác $1$:
+\[\Delta'=16-m>0,\quad1-8+m\ne0\iff m<16,\ m\ne7.\]
+$m\in\{1;\dots;15\}\setminus\{7\}$: $14$ giá trị. Ví dụ $m=15$: $y=\dfrac{x-1}{(x-3)(x-5)}$, $y'=\dfrac{-x^2+2x+7}{(x^2-8x+15)^2}$:
+\begin{bbt}
+\TI[1.5]{$x$/0.8,$y'$/0.8,$y$/1.8}{$-\infty$,$1-2\sqrt2$,$3$,$1+2\sqrt2$,$5$,$+\infty$}
+\tkzTabLine{,-,z,+,d,+,z,-,d,-,}
+\tkzTabVar{+/$0$,-/$\approx-0{,}09$,+D-/$+\infty$/$-\infty$,+/$\approx-2{,}91$,-D+/$-\infty$/$+\infty$,-/$0$}
+\end{bbt}
+\banchat{số tiệm cận đứng bằng số nghiệm của mẫu không bị triệt tiêu bởi tử.}
+\casio{không cần bấm máy.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{465}
+Tìm tất cả các giá trị thực của tham số $m$ để đồ thị hàm số $y=\dfrac{x^2+m}{x^2-3x+2}$ có đúng hai đường tiệm cận.
+\choice{$m=-1$}{$m\in\{1;4\}$}{$m=4$}{$m\in\{-1;-4\}$}
+\end{cau}
+\begin{loigiai}
+Luôn có tiệm cận ngang $y=1$. Cần đúng một tiệm cận đứng: tử nhận $x=1$ hoặc $x=2$ làm nghiệm, tức $m=-1$ hoặc $m=-4$.
+
+$m=-1$: $y=\dfrac{x+1}{x-2}$, $y'=\dfrac{-3}{(x-2)^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$2$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$1$,-D+/$-\infty$/$+\infty$,-/$1$}
+\end{bbt}
+$m=-4$: $y=\dfrac{x+2}{x-1}$ cũng có đúng hai tiệm cận.
+\banchat{triệt tiêu một nghiệm của mẫu.}
+\casio{$m=-4$: $\frac{x^2-4}{(x-1)(x-2)}=\frac{x+2}{x-1}$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{466}
+Tổng các giá trị của tham số $m$ để đồ thị hàm số $y=\dfrac{x-1}{x^2+2(m-1)x+m^2-2}$ có đúng một tiệm cận đứng là
+\choice{$-\dfrac12$}{$2$}{$-3$}{$\dfrac32$}
+\end{cau}
+\begin{loigiai}
+Mẫu $D(x)$, $\Delta'=(m-1)^2-(m^2-2)=3-2m$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item Nghiệm kép khác $1$: $m=\frac32$, nghiệm kép $x=-\frac12$: nhận.
+\item Hai nghiệm phân biệt, một nghiệm bằng $1$: $D(1)=m^2+2m-3=0\iff m\in\{1;-3\}$ (đều có $\Delta'>0$).
+\end{itemize}
+Với $m=1$: $y=\dfrac1{x+1}$ ($x\ne1$):
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$0$,-D+/$-\infty$/$+\infty$,-/$0$}
+\end{bbt}
+Tổng: $\frac32+1-3=-\frac12$.
+\banchat{hai khả năng: mẫu có nghiệm kép, hoặc một nghiệm bị triệt tiêu.}
+\casio{$m=-3$: $D=x^2-8x+7=(x-1)(x-7)$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{467}
+Cho hàm số $y=\dfrac{x-3}{x^3-3mx^2+(2m^2+1)x-m}$. Có bao nhiêu giá trị nguyên $m\in[-6;6]$ để đồ thị hàm số có bốn đường tiệm cận?
+\choice{$12$}{$9$}{$8$}{$11$}
+\end{cau}
+\begin{loigiai}
+Mẫu $=(x-m)(x^2-2mx+1)$. Có tiệm cận ngang $y=0$; cần ba tiệm cận đứng, tức mẫu có ba nghiệm phân biệt khác $3$.
+
+$Q(x)=x^2-2mx+1$:
+\begin{bbt}
+\TI{$x$/0.8,$Q'$/0.8,$Q$/1.6}{$-\infty$,$m$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$1-m^2$,+/$+\infty$}
+\end{bbt}
+Cần $1-m^2<0$ (hai nghiệm phân biệt, và khi đó $Q(m)\ne0$), $m\ne3$, $Q(3)=10-6m\ne0$.
+
+$m\in\{-6;\dots;-2\}\cup\{2;4;5;6\}$: $9$ giá trị.
+\banchat{nhẩm nghiệm $x=m$ để phân tích mẫu.}
+\casio{$m=3$: mẫu có nghiệm $3$, bị triệt tiêu (loại).}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{468}
+Tìm tất cả các giá trị thực của tham số $m$ sao cho đồ thị hàm số $y=\dfrac{2x^2+3x+m}{x-m}$ không có tiệm cận đứng.
+\choice{$m=1$}{$m>1$}{$m=1$ và $m=0$}{$m\ne0$}
+\end{cau}
+\begin{loigiai}
+Cần $x=m$ là nghiệm của tử: $2m^2+3m+m=2m^2+4m=0\iff m\in\{0;-2\}$.
+
+Kiểm tra: $m=0$ cho $y=2x+3$ ($x\ne0$); $m=-2$ cho $y=\dfrac{2x^2+3x-2}{x+2}=2x-1$ ($x\ne-2$).
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+\luuy{tập đúng là $\{0;-2\}$, không trùng phương án nào. Nếu tử là $2x^2-3x+m$ (như Câu 461) thì được $\{0;1\}$, chọn C.}
+\banchat{như Câu 461.}
+\casio{$m=-2$: CALC $X=-2{,}0001$ được $\approx-5$, hữu hạn.}
+\dapso{$m\in\{0;-2\}$; nếu tử là $2x^2-3x+m$ thì chọn C}
+\end{loigiai}
+
+\begin{cau}{469}
+Cho hàm số $y=f(x)$ thỏa mãn $\lim\limits_{x\to-\infty}f(x)=2019m$ và $\lim\limits_{x\to+\infty}f(x)=2020m^4$. Hỏi có tất cả bao nhiêu giá trị của $m$ để đồ thị hàm số có duy nhất một tiệm cận ngang?
+\choice{$4$}{$2$}{$3$}{$1$}
+\end{cau}
+\begin{loigiai}
+Cần $2020m^4=2019m$. Xét $h(m)=2020m^4-2019m$, $h'=8080m^3-2019$, $m_0=\sqrt[3]{\frac{2019}{8080}}$:
+\begin{bbt}
+\TI{$m$/0.8,$h'$/0.8,$h$/1.6}{$-\infty$,$m_0$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$h(m_0)<0$,+/$+\infty$}
+\end{bbt}
+$h=0$ có hai nghiệm $m=0$ và $m=\sqrt[3]{\frac{2019}{2020}}$.
+\banchat{hai giới hạn trùng nhau thì chỉ có một tiệm cận ngang.}
+\casio{SOLVE $2020X^3=2019$: $X\approx0{,}9998$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{470}
+Có bao nhiêu giá trị nguyên của $m$ để đồ thị hàm số $y=\dfrac{6x-3}{(mx^2-6x+3)(9x^2+6mx+1)}$ có đúng một đường tiệm cận?
+\choice{$0$}{$2$}{$1$}{Vô số}
+\end{cau}
+\begin{loigiai}
+Luôn có tiệm cận ngang $y=0$, nên cần không có tiệm cận đứng.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $y=\dfrac{3(2x-1)}{-3(2x-1)(9x^2+1)}=-\dfrac1{9x^2+1}$: không có tiệm cận đứng.
+\item $m\ne0$: $A=mx^2-6x+3$ có $A\left(\frac12\right)=\frac m4\ne0$, nên cần $A$ vô nghiệm ($m>3$). Nhưng khi đó $B=9x^2+6mx+1$ có $\Delta'=9m^2-9>0$, nghiệm khác $\frac12$: có tiệm cận đứng. Loại.
+\end{itemize}
+Với $m=0$, $y'=\dfrac{18x}{(9x^2+1)^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$0$,-/$-1$,+/$0$}
+\end{bbt}
+Có $1$ giá trị.
+\banchat{hai nhân tử ở mẫu không thể cùng vô nghiệm khi $m\ne0$.}
+\casio{không cần bấm máy.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{471}
+Có bao nhiêu giá trị của tham số $m$ để đồ thị hàm số $y=\dfrac{x-1}{x^2-(2m+1)x+m^2-3}$ có đúng hai đường tiệm cận?
+\choice{$1$}{$2$}{$3$}{$0$}
+\end{cau}
+\begin{loigiai}
+Tiệm cận ngang $y=0$. Cần đúng một tiệm cận đứng; $\Delta=4m+13$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item Nghiệm kép: $m=-\frac{13}4$, nghiệm $-\frac{11}4\ne1$: nhận.
+\item Nghiệm $x=1$: $m^2-2m-3=0\iff m\in\{3;-1\}$ ($\Delta>0$): nhận.
+\end{itemize}
+Với $m=3$: $y=\dfrac1{x-6}$ ($x\ne1$):
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$6$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$0$,-D+/$-\infty$/$+\infty$,-/$0$}
+\end{bbt}
+Có $3$ giá trị.
+\banchat{như Câu 466.}
+\casio{$m=-1$: mẫu $x^2+x-2=(x-1)(x+2)$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{472}
+Tính tổng tất cả các giá trị của tham số $m$ để đồ thị hàm số $y=\dfrac{x+1}{x^2-2x+m}$ có đúng hai đường tiệm cận.
+\choice{$-4$}{$-2$}{$4$}{$5$}
+\end{cau}
+\begin{loigiai}
+Tiệm cận ngang $y=0$. Đúng một tiệm cận đứng:
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item Nghiệm kép: $\Delta'=1-m=0\iff m=1$ (nghiệm $1\ne-1$).
+\item Nghiệm $x=-1$: $3+m=0\iff m=-3$, mẫu $(x+1)(x-3)$.
+\end{itemize}
+Với $m=1$: $y=\dfrac{x+1}{(x-1)^2}$, $y'=\dfrac{-x-3}{(x-1)^3}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-3$,$1$,$+\infty$}
+\tkzTabLine{,-,z,+,d,-,}
+\tkzTabVar{+/$0$,-/$-\frac18$,+D+/$+\infty$/$+\infty$,-/$0$}
+\end{bbt}
+Tổng $1+(-3)=-2$.
+\banchat{như Câu 466.}
+\casio{$m=1$: CALC $X=-3$ được $-\frac18$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{473}
+Tất cả các giá trị của tham số $m$ để đồ thị hàm số $y=\dfrac{x^2+x-2}{x^2-2x+m}$ có hai tiệm cận đứng là
+\choice{$m<1$, $m\ne-8$}{$m\ne1$, $m\ne-8$}{$m<1$}{$m>1$, $m\ne8$}
+\end{cau}
+\begin{loigiai}
+Tử $=(x-1)(x+2)$. Mẫu $D=x^2-2x+m$ cần hai nghiệm phân biệt khác $1$ và $-2$:
+\begin{bbt}
+\TI{$x$/0.8,$D'$/0.8,$D$/1.6}{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$m-1$,+/$+\infty$}
+\end{bbt}
+$m-1<0$ (khi đó $D(1)\ne0$ tự động), $D(-2)=m+8\ne0$. Vậy $m<1$, $m\ne-8$.
+\banchat{nghiệm chung của tử và mẫu không cho tiệm cận đứng.}
+\casio{$m=-8$: $D=(x+2)(x-4)$, chỉ còn một tiệm cận đứng.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{474}
+Tất cả các giá trị của tham số $m$ để đồ thị hàm số $y=\dfrac{x^2+x-2}{x^2-2x+m}$ có hai tiệm cận đứng là
+\choice{$m<1$, $m\ne-8$}{$m\ne1$, $m\ne-8$}{$m<1$}{$m>1$, $m\ne8$}
+\end{cau}
+\begin{loigiai}
+Trùng với Câu 473:
+\begin{bbt}
+\TI{$x$/0.8,$D'$/0.8,$D$/1.6}{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$m-1$,+/$+\infty$}
+\end{bbt}
+$m<1$, $m\ne-8$.
+\banchat{như Câu 473.}
+\casio{như Câu 473.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{475}
+Gọi $S$ là tập hợp các giá trị thực của tham số $m$ để đồ thị hàm số $y=\dfrac{x^2-3x+2}{mx^2+4x}$ có một đường tiệm cận đứng và một đường tiệm cận ngang. Tổng các phần tử của $S$ bằng
+\choice{$4$}{$-4$}{$-6$}{$2$}
+\end{cau}
+\begin{loigiai}
+$m=0$: không có tiệm cận ngang. $m\ne0$: tiệm cận ngang $y=\frac1m$; mẫu $x(mx+4)$, nghiệm $x=0$ luôn cho tiệm cận đứng. Nên nghiệm $-\frac4m$ phải bị triệt tiêu: $-\frac4m\in\{1;2\}\iff m\in\{-4;-2\}$.
+
+$m=-4$: $y=\dfrac{x-2}{-4x}=-\frac14+\frac1{2x}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$-\frac14$,-D+/$-\infty$/$+\infty$,-/$-\frac14$}
+\end{bbt}
+Tổng $-6$.
+\banchat{tử có nghiệm $1$, $2$; dùng chúng để triệt tiêu nghiệm thừa của mẫu.}
+\casio{$m=-2$: $y=\frac{x-1}{-2x}$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{476}
+Có bao nhiêu giá trị của $m$ để đồ thị hàm số $y=\dfrac{x^2+2}{(x-2)(x^2+2mx-m)}$ có hai đường tiệm cận đứng?
+\choice{$1$}{$2$}{$4$}{$3$}
+\end{cau}
+\begin{loigiai}
+Tử luôn dương. Cần mẫu có đúng hai nghiệm phân biệt; $x=2$ là một nghiệm. $Q=x^2+2mx-m$:
+\begin{bbt}
+\TI{$x$/0.8,$Q'$/0.8,$Q$/1.6}{$-\infty$,$-m$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-m^2-m$,+/$+\infty$}
+\end{bbt}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $Q$ có nghiệm kép khác $2$: $m^2+m=0\iff m\in\{0;-1\}$ (nghiệm kép $0$ và $1$).
+\item $Q$ có hai nghiệm phân biệt, một nghiệm bằng $2$: $Q(2)=4+3m=0\iff m=-\frac43$, $Q=(x-2)\left(x-\frac23\right)$.
+\end{itemize}
+Có $3$ giá trị.
+\banchat{đếm nghiệm phân biệt của mẫu khi tử vô nghiệm.}
+\casio{$m=-\frac43$: mẫu $(x-2)^2\left(x-\frac23\right)$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{477}
+Có bao nhiêu giá trị của tham số $m$ để đồ thị hàm số $y=\dfrac{mx^2-1}{x^2-3x+2}$ có đúng hai đường tiệm cận?
+\choice{$2$}{$1$}{$4$}{$3$}
+\end{cau}
+\begin{loigiai}
+Luôn có tiệm cận ngang $y=m$. Cần đúng một tiệm cận đứng: tử nhận đúng một nghiệm $1$ hoặc $2$: $m=1$ hoặc $m=\frac14$.
+
+$m=1$: $y=\dfrac{x+1}{x-2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$2$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$1$,-D+/$-\infty$/$+\infty$,-/$1$}
+\end{bbt}
+$m=\frac14$: $y=\dfrac{x+2}{4(x-1)}$. Có $2$ giá trị.
+\banchat{như Câu 465.}
+\casio{$m=\frac14$: tử $\frac{(x-2)(x+2)}4$.}
+\dapan{A}
+\end{loigiai}

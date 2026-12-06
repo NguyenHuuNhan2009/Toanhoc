@@ -1,0 +1,262 @@
+%================ Câu 535 -> 548 ================
+\begin{cau}{535}
+Cho hàm số $y=x^4-2(2m+1)x^2+4m^2$. Đồ thị cắt trục hoành tại bốn điểm phân biệt có hoành độ $x_1,x_2,x_3,x_4$ thỏa mãn $x_1^2+x_2^2+x_3^2+x_4^2=6$ khi
+\choice{$m=\dfrac14$}{$m>-\dfrac12$}{$m>-\dfrac14$}{$m\ge-\dfrac14$}
+\end{cau}
+\begin{loigiai}
+$t=x^2$: $t^2-2(2m+1)t+4m^2=0$ cần hai nghiệm dương phân biệt: $\Delta'=4m+1>0$, $S=2(2m+1)>0$, $P=4m^2>0$, tức $m>-\frac14$, $m\ne0$.
+
+$\sum x_i^2=2(t_1+t_2)=4(2m+1)=6\iff m=\frac14$ (thỏa). Với $m=\frac14$: $y=x^4-3x^2+\frac14$:
+\begin{bbt}
+\TI[1.6]{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\sqrt{\frac32}$,$0$,$\sqrt{\frac32}$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-2$,+/$\frac14$,-/$-2$,+/$+\infty$}
+\end{bbt}
+\banchat{bốn nghiệm $\pm\sqrt{t_1}$, $\pm\sqrt{t_2}$ nên tổng bình phương bằng $2(t_1+t_2)$.}
+\casio{$m=0{,}25$: giải $X^2-3X+0{,}25=0$ được hai nghiệm dương có tổng $3$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{536}
+Tìm $m$ để đường thẳng $y=4m$ cắt đồ thị hàm số $y=x^4-8x^2+3$ tại bốn điểm phân biệt.
+\choice{$-\dfrac{13}4<m<\dfrac34$}{$m\le\dfrac34$}{$m\ge-\dfrac{13}4$}{$-\dfrac{13}4\le m\le\dfrac34$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2$,$0$,$2$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-13$,+/$3$,-/$-13$,+/$+\infty$}
+\end{bbt}
+$-13<4m<3\iff-\frac{13}4<m<\frac34$.
+\banchat{đường ngang cắt tại $4$ điểm khi nằm giữa cực tiểu và cực đại.}
+\casio{$y(2)=16-32+3=-13$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{537}
+Giá trị của $m$ để phương trình $x^2-3x+3=m|x-1|$ có bốn nghiệm phân biệt là
+\choice{$m>3$}{$m>1$}{$3\le m\le4$}{$1<m<3$}
+\end{cau}
+\begin{loigiai}
+$x=1$ không là nghiệm. $m=g(x)=\dfrac{x^2-3x+3}{|x-1|}$: với $x>1$, $g=x-2+\frac1{x-1}$; với $x<1$, $g=2-x+\frac1{1-x}$.
+\begin{bbt}
+\TI{$x$/0.8,$g'$/0.8,$g$/1.6}{$-\infty$,$0$,$1$,$2$,$+\infty$}
+\tkzTabLine{,-,z,+,d,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$3$,+D+/$+\infty$/$+\infty$,-/$1$,+/$+\infty$}
+\end{bbt}
+Bốn nghiệm $\iff m>3$.
+\banchat{cô lập $m$, chia hai miền theo dấu $x-1$.}
+\casio{$m=4$: SOLVE được $4$ nghiệm.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{538}
+Điều kiện cần và đủ để đường thẳng $y=m$ cắt đồ thị hàm số $y=|x^4-2x^2-2|$ tại sáu điểm phân biệt là
+\choice{$0<m<3$}{$2<m<3$}{$m=3$}{$2<m<4$}
+\end{cau}
+\begin{loigiai}
+$f=x^4-2x^2-2$: $f(0)=-2$ (cực đại), $f(\pm1)=-3$ (cực tiểu), nghiệm $\pm a$, $a=\sqrt{1+\sqrt3}$. Bảng của $|f|$:
+\begin{bbt}
+\TI[1.3]{$x$/0.8,$|f|$/1.6}{$-\infty$,$-a$,$-1$,$0$,$1$,$a$,$+\infty$}
+\tkzTabVar{+/$+\infty$,-/$0$,+/$3$,-/$2$,+/$3$,-/$0$,+/$+\infty$}
+\end{bbt}
+Sáu giao điểm $\iff2<m<3$.
+\banchat{lấy đối xứng phần đồ thị nằm dưới trục hoành.}
+\casio{$m=2{,}5$: sáu nghiệm.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{539}
+Tìm tất cả các giá trị của tham số $m$ để hàm số $y=x^3-3x^2+mx-1$ có hai điểm cực trị tại $x_1,x_2$ thỏa mãn $x_1^2+x_2^2=6$.
+\choice{$m=-1$}{$m=1$}{$m=-3$}{$m=3$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2-6x+m$, cần $\Delta'=9-3m>0\iff m<3$. $x_1+x_2=2$, $x_1x_2=\frac m3$: $4-\frac{2m}3=6\iff m=-3$ (thỏa).
+
+Với $m=-3$: nghiệm $1\pm\sqrt2$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1-\sqrt2$,$1+\sqrt2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$-6+4\sqrt2$,-/$-6-4\sqrt2$,+/$+\infty$}
+\end{bbt}
+\banchat{Vi-ét cho phương trình $y'=0$.}
+\casio{$(1+\sqrt2)^2+(1-\sqrt2)^2=6$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{540}
+Tìm tất cả các giá trị của tham số $m$ để đường thẳng $d: y=mx-2m-4$ cắt đồ thị $(C): y=x^3-6x^2+9x-6$ tại ba điểm phân biệt.
+\choice{$m>-3$}{$m<1$}{$m<-3$}{$m>1$}
+\end{cau}
+\begin{loigiai}
+$d$ luôn qua $(2;-4)\in(C)$. Phương trình hoành độ: $(x-2)(x^2-4x+1-m)=0$. Cần $x^2-4x+1-m$ có hai nghiệm phân biệt khác $2$: $\Delta'=3+m>0$, $-3-m\ne0$, tức $m>-3$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1$,$3$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$-2$,-/$-6$,+/$+\infty$}
+\end{bbt}
+\banchat{đường thẳng qua điểm cố định thuộc $(C)$ giúp tách nhân tử.}
+\casio{$m=0$: $X^3-6X^2+9X-2=0$ có $3$ nghiệm.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{541}
+Phương trình $x^2(x^2-2)+3=m$ có đúng hai nghiệm thực phân biệt khi
+\choice{$m<3$}{$m>3$}{$m=3$}{$m>3$ hoặc $m=2$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$-1$,$0$,$1$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$2$,+/$3$,-/$2$,+/$+\infty$}
+\end{bbt}
+Hai giao điểm $\iff m>3$ hoặc $m=2$.
+\banchat{đọc số giao điểm từ bảng biến thiên.}
+\casio{$m=2$: $(x^2-1)^2=0$, hai nghiệm $\pm1$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{542}
+Phương trình $2x^4-4x^2+m^2=0$ có bốn nghiệm thực phân biệt khi và chỉ khi
+\choice{$m<-\sqrt2$ hoặc $m>\sqrt2$}{$-\sqrt2\le m\le\sqrt2$}{$m=0$}{$-\sqrt2<m<\sqrt2$ và $m\ne0$}
+\end{cau}
+\begin{loigiai}
+$-m^2=h(x)=2x^4-4x^2$:
+\begin{bbt}
+\TI{$x$/0.8,$h'$/0.8,$h$/1.6}{$-\infty$,$-1$,$0$,$1$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-2$,+/$0$,-/$-2$,+/$+\infty$}
+\end{bbt}
+$-2<-m^2<0\iff0<m^2<2$.
+\banchat{như Câu 536.}
+\casio{$m=1$: $2X^4-4X^2+1=0$ có $4$ nghiệm.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{543}
+Đường thẳng $y=-1$ cắt đồ thị hàm số $y=x^4-(3m+2)x^2+3m$ tại bốn điểm phân biệt khi và chỉ khi
+\choice{$m>\dfrac13$, $m\ne1$}{$-1\le m\le0$}{$m>-\dfrac13$, $m<0$}{$m>-\dfrac13$, $m\ne0$}
+\end{cau}
+\begin{loigiai}
+$x^4-(3m+2)x^2+3m+1=(x^2-1)(x^2-3m-1)=0$. Cần $3m+1>0$ và $3m+1\ne1$: $m>-\frac13$, $m\ne0$.
+
+Ví dụ $m=1$: $y=x^4-5x^2+3$:
+\begin{bbt}
+\TI[1.6]{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\sqrt{\frac52}$,$0$,$\sqrt{\frac52}$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-\frac{13}4$,+/$3$,-/$-\frac{13}4$,+/$+\infty$}
+\end{bbt}
+\banchat{nhẩm nghiệm $t=1$ của phương trình theo $t=x^2$.}
+\casio{$m=1$: $X^4-5X^2+4=0$ có nghiệm $\pm1$, $\pm2$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{544}
+Cho hàm số $y=\dfrac{mx+1}{m-x}$, với $m$ là tham số thực. Trong bốn hình dạng dưới đây, hình nào phù hợp với đồ thị của hàm số?
+\begin{center}
+\begin{tikzpicture}[scale=0.45,>=stealth]
+\begin{scope}
+\draw[->] (-2.5,0)--(2.5,0); \draw[->] (0,-2)--(0,2.5);
+\draw[thick,mainblue,domain=-2.2:2.2,samples=60,smooth] plot (\x,{0.12*\x*\x*\x+1});
+\node at (0,-2.7){\small Hình 1};
+\end{scope}
+\begin{scope}[xshift=6cm]
+\draw[->] (-2.5,0)--(2.5,0); \draw[->] (0,-2)--(0,2.5);
+\draw[dashed] (-2.5,1)--(2.5,1) (1,-2)--(1,2.5);
+\draw[thick,mainblue,domain=-2.4:0.8,samples=60,smooth] plot (\x,{1-0.5/(1-\x)});
+\draw[thick,mainblue,domain=1.35:2.5,samples=60,smooth] plot (\x,{1+0.5/(\x-1)});
+\node at (0,-2.7){\small Hình 2};
+\end{scope}
+\begin{scope}[xshift=12cm]
+\draw[->] (-2.5,0)--(2.5,0); \draw[->] (0,-2)--(0,2.5);
+\draw[thick,mainblue,domain=-2.2:2.2,samples=60,smooth] plot (\x,{-0.12*\x*\x*\x+1});
+\node at (0,-2.7){\small Hình 3};
+\end{scope}
+\begin{scope}[xshift=18cm]
+\draw[->] (-2.5,0)--(2.5,0); \draw[->] (0,-2)--(0,2.5);
+\draw[dashed] (-2.5,-0.6)--(2.5,-0.6) (1,-2)--(1,2.5);
+\draw[thick,mainblue,domain=-2.4:0.75,samples=60,smooth] plot (\x,{-0.6+0.5/(1-\x)});
+\draw[thick,mainblue,domain=1.3:2.5,samples=60,smooth] plot (\x,{-0.6-0.4/(\x-1)});
+\node at (0,-2.7){\small Hình 4};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\choice{Hình 1}{Hình 2}{Hình 3}{Hình 4}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{m^2+1}{(m-x)^2}>0$: đồng biến trên từng khoảng xác định, có tiệm cận đứng $x=m$ và tiệm cận ngang $y=-m$. Hình 1, 3 không có tiệm cận; Hình 2 nghịch biến. Chỉ Hình 4 phù hợp.
+
+Ví dụ $m=1$: $y=\dfrac{x+1}{1-x}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$-1$,+D-/$+\infty$/$-\infty$,+/$-1$}
+\end{bbt}
+\banchat{dấu $ad-bc$ quyết định chiều biến thiên của hàm phân thức bậc nhất.}
+\casio{$m=1$: $\frac{d}{dx}$ tại $X=0$ được $2>0$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{545}
+Cho hàm số $y=x^4-2(m+1)x^2+m+2$ có đồ thị $(C)$. Gọi $\Delta$ là tiếp tuyến với $(C)$ tại điểm có hoành độ bằng $1$. Với giá trị nào của $m$ thì $\Delta$ vuông góc với đường thẳng $d: y=\frac14x-2016$?
+\choice{$m=-1$}{$m=0$}{$m=1$}{$m=2$}
+\end{cau}
+\begin{loigiai}
+Cần $y'(1)=-4$: $4-4(m+1)=-4m=-4\iff m=1$. Với $m=1$: $y=x^4-4x^2+3$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\sqrt2$,$0$,$\sqrt2$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-1$,+/$3$,-/$-1$,+/$+\infty$}
+\end{bbt}
+\banchat{hai đường vuông góc khi tích hệ số góc bằng $-1$.}
+\casio{$m=1$: $\frac{d}{dx}(X^4-4X^2+3)$ tại $X=1$ được $-4$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{546}
+Đường thẳng $y=6x+m$ là tiếp tuyến của đường cong $y=x^3+3x-1$ khi
+\choice{$m=-3$ hoặc $m=1$}{$m=1$ hoặc $m=3$}{$m=-1$ hoặc $m=3$}{$m=-1$ hoặc $m=-3$}
+\end{cau}
+\begin{loigiai}
+$3x^2+3=6\iff x=\pm1$. Tại $x=1$: tiếp tuyến $y=6x-3$; tại $x=-1$: $y=6x+1$. Vậy $m\in\{-3;1\}$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+\banchat{tiếp tuyến có hệ số góc $k$ tại các điểm có $y'=k$.}
+\casio{$y(1)=3$, $y(-1)=-5$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{547}
+Cho hàm số $y=\dfrac{2x+3}{x+2}$ có đồ thị $(C)$ và đường thẳng $d: y=x+m$. Đường thẳng $d$ cắt $(C)$ tại hai điểm phân biệt khi
+\choice{$m>2$}{$m<6$}{$m=2$}{$m<2$ hoặc $m>6$}
+\end{cau}
+\begin{loigiai}
+Phương trình hoành độ ($x\ne-2$): $x^2+mx+2m-3=0$; $x=-2$ không là nghiệm (giá trị $1$). Cần $\Delta=m^2-8m+12>0\iff m<2$ hoặc $m>6$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$2$,+D-/$+\infty$/$-\infty$,+/$2$}
+\end{bbt}
+\banchat{giao điểm đường thẳng với hàm phân thức đưa về phương trình bậc hai.}
+\casio{MENU bất phương trình $X^2-8X+12>0$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{548}
+Cho hàm số $y=\dfrac{x+1}{x-1}$ và đường thẳng $y=-2x+m$. Hai đồ thị cắt nhau tại hai điểm phân biệt $A,B$, đồng thời trung điểm của $AB$ có hoành độ bằng $\dfrac52$. Khi đó $m$ bằng
+\choice{$8$}{$11$}{$10$}{$9$}
+\end{cau}
+\begin{loigiai}
+Phương trình hoành độ: $2x^2-(m+1)x+m+1=0$ ($x\ne1$). Cần $\Delta=(m+1)(m-7)>0$. Trung điểm: $\frac{x_A+x_B}2=\frac{m+1}4=\frac52\iff m=9$ (thỏa $\Delta>0$).
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$1$,-D+/$-\infty$/$+\infty$,-/$1$}
+\end{bbt}
+\banchat{Vi-ét cho phương trình hoành độ giao điểm.}
+\casio{$m=9$: $2X^2-10X+10=0$, tổng nghiệm $5$.}
+\dapan{D}
+\end{loigiai}

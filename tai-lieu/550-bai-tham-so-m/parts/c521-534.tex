@@ -1,0 +1,254 @@
+%================ Câu 521 -> 534 ================
+\begin{cau}{521}
+Tìm $m$ để đồ thị hàm số $y=\dfrac{2x+1}{x^2+2mx+3m+4}$ không có tiệm cận đứng.
+\choice{$m<-1$ hoặc $m>4$}{$m=-1$ hoặc $m=4$}{$-1<m<4$}{$-1\le m\le4$}
+\end{cau}
+\begin{loigiai}
+Tử bậc nhất chỉ triệt tiêu được một nghiệm đơn, nên mẫu phải vô nghiệm (nghiệm kép $-m$ khi $m\in\{-1;4\}$ khác $-\frac12$):
+\begin{bbt}
+\TI{$x$/0.8,$D'$/0.8,$D$/1.6}{$-\infty$,$-m$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-m^2+3m+4$,+/$+\infty$}
+\end{bbt}
+$-m^2+3m+4>0\iff-1<m<4$.
+\banchat{mẫu vô nghiệm thì không có tiệm cận đứng.}
+\casio{MENU bất phương trình $-X^2+3X+4>0$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{522}
+Tìm tất cả các giá trị thực của tham số $m$ để đồ thị hàm số $y=\dfrac{x-1}{x^2-mx+m}$ có đúng một tiệm cận đứng.
+\choice{$m=0$}{$m\le0$}{$m\in\{0;4\}$}{$m\ge4$}
+\end{cau}
+\begin{loigiai}
+Mẫu tại $1$ luôn bằng $1\ne0$, nên cần mẫu có nghiệm kép: $m^2-4m=0\iff m\in\{0;4\}$. Với $m=4$: $y=\dfrac{x-1}{(x-2)^2}$, $y'=\dfrac{-x}{(x-2)^3}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$2$,$+\infty$}
+\tkzTabLine{,-,z,+,d,-,}
+\tkzTabVar{+/$0$,-/$-\frac14$,+D+/$+\infty$/$+\infty$,-/$0$}
+\end{bbt}
+\banchat{không có nghiệm chung với tử nên chỉ còn khả năng nghiệm kép.}
+\casio{$m=0$: $y=\frac{x-1}{x^2}$, tiệm cận đứng $x=0$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{523}
+Cho hàm số $y=\dfrac{x-1}{mx-1}$. Với giá trị nào của $m$ thì đồ thị hàm số có tiệm cận đứng?
+\choice{$m\in\R\setminus\{0;1\}$}{$m\in\R\setminus\{0\}$}{$m\in\R\setminus\{1\}$}{$m\in\R$}
+\end{cau}
+\begin{loigiai}
+Cần $m\ne0$ và không suy biến: $-1+m\ne0$. Ví dụ $m=2$: $y'=\dfrac1{(2x-1)^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$\frac12$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$\frac12$,+D-/$+\infty$/$-\infty$,+/$\frac12$}
+\end{bbt}
+\banchat{$m=0$ cho hàm bậc nhất; $m=1$ cho hàm hằng.}
+\casio{$m=1$: $\frac{x-1}{x-1}=1$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{524}
+Tìm tất cả các giá trị thực của tham số $m$ sao cho đồ thị hàm số $y=\dfrac{4x}{x^2-2mx+4}$ có đúng hai đường tiệm cận.
+\choice{$m=2$}{$m\in\{-2;2\}$}{$m=-2$}{$m<-2$ hoặc $m>2$}
+\end{cau}
+\begin{loigiai}
+Tiệm cận ngang $y=0$. Mẫu tại $0$ bằng $4\ne0$, nên cần mẫu có nghiệm kép: $m^2=4\iff m=\pm2$. Với $m=2$: $y=\dfrac{4x}{(x-2)^2}$, $y'=\dfrac{-4x-8}{(x-2)^3}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2$,$2$,$+\infty$}
+\tkzTabLine{,-,z,+,d,-,}
+\tkzTabVar{+/$0$,-/$-\frac12$,+D+/$+\infty$/$+\infty$,-/$0$}
+\end{bbt}
+\banchat{như Câu 522.}
+\casio{$\Delta'=m^2-4$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{525}
+Cho hàm số $y=\dfrac{5x-3}{x^2+4x-m}$, với $m$ là tham số thực. Chọn khẳng định sai.
+\choice{Nếu $m<-4$ thì đồ thị hàm số có một tiệm cận ngang}{Nếu $m=-4$ thì đồ thị hàm số có một tiệm cận ngang và một tiệm cận đứng}{Nếu $m>-4$ thì đồ thị hàm số có ít nhất một tiệm cận đứng và một tiệm cận ngang}{Với mọi $m$, hàm số luôn có hai tiệm cận đứng}
+\end{cau}
+\begin{loigiai}
+Luôn có tiệm cận ngang $y=0$; $\Delta'=4+m$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m<-4$: mẫu vô nghiệm, chỉ có tiệm cận ngang (A đúng).
+\item $m=-4$: nghiệm kép $-2$ (B đúng).
+\item $m>-4$: hai nghiệm, có thể một nghiệm bị triệt tiêu khi $m=\frac{69}{25}$, vẫn còn ít nhất một tiệm cận đứng (C đúng).
+\end{itemize}
+D sai (ví dụ $m<-4$). Với $m=-4$: $y=\dfrac{5x-3}{(x+2)^2}$, $y'=\dfrac{16-5x}{(x+2)^3}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2$,$\frac{16}5$,$+\infty$}
+\tkzTabLine{,-,d,+,z,-,}
+\tkzTabVar{+/$0$,-D-/$-\infty$/$-\infty$,+/$\frac{25}{52}$,-/$0$}
+\end{bbt}
+\banchat{xét dấu $\Delta$ của mẫu.}
+\casio{không cần bấm máy.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{526}
+Cho hàm số $y=\dfrac{x+3}{x^2-6x+m}$. Tìm tất cả các giá trị của tham số $m$ để đồ thị hàm số chỉ có một tiệm cận đứng và một tiệm cận ngang.
+\choice{$m=-27$}{$m=9$ hoặc $m=-27$}{$m=0$}{$m=9$}
+\end{cau}
+\begin{loigiai}
+Tiệm cận ngang $y=0$. Một tiệm cận đứng: nghiệm kép ($m=9$, nghiệm $3\ne-3$) hoặc nghiệm $x=-3$ ($27+m=0$, $m=-27$, mẫu $(x+3)(x-9)$).
+
+Với $m=9$: $y'=\dfrac{-x-9}{(x-3)^3}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-9$,$3$,$+\infty$}
+\tkzTabLine{,-,z,+,d,-,}
+\tkzTabVar{+/$0$,-/$-\frac1{24}$,+D+/$+\infty$/$+\infty$,-/$0$}
+\end{bbt}
+\banchat{như Câu 466.}
+\casio{$m=-27$: $y=\frac1{x-9}$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{527}
+Tìm tất cả các giá trị thực của tham số $m$ sao cho đồ thị hàm số $y=\dfrac{2x-\sqrt{(m-1)x^2+1}}{x-1}$ có đúng hai tiệm cận ngang.
+\choice{$m=1$}{$m\in(1;4)\cup(4;+\infty)$}{$m<1$}{$m>1$}
+\end{cau}
+\begin{loigiai}
+Cần tập xác định không bị chặn: $m\ge1$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=1$: $y=\frac{2x-1}{x-1}$, chỉ có một tiệm cận ngang $y=2$.
+\item $m>1$: $\lim\limits_{x\to+\infty}y=2-\sqrt{m-1}$, $\lim\limits_{x\to-\infty}y=2+\sqrt{m-1}$: hai giá trị khác nhau.
+\end{itemize}
+Ví dụ $m=2$ (kiểm tra số cho thấy $y$ nghịch biến trên từng khoảng):
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$3$,-D+/$-\infty$/$+\infty$,-/$1$}
+\end{bbt}
+Vậy $m>1$.
+\banchat{$\sqrt{x^2}=|x|$ nên giới hạn ở $\pm\infty$ khác nhau khi $m>1$.}
+\casio{$m=2$: CALC $X=10^6$ được $\approx1$; $X=-10^6$ được $\approx3$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{528}
+Tìm các giá trị thực của tham số $m$ để đồ thị hàm số $y=\dfrac{mx+2}{\sqrt{x^2+1}}$ có hai đường tiệm cận ngang.
+\choice{$m\ge0$}{Với mọi $m\in\R$}{$m\ne0$}{$m\le0$}
+\end{cau}
+\begin{loigiai}
+$\lim\limits_{x\to\pm\infty}y=\pm m$: hai tiệm cận khác nhau $\iff m\ne0$. Ví dụ $m=1$: $y'=\dfrac{1-2x}{(x^2+1)\sqrt{x^2+1}}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$\frac12$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$-1$,+/$\sqrt5$,-/$1$}
+\end{bbt}
+\banchat{như Câu 452.}
+\casio{$m=0$: $y=\frac2{\sqrt{x^2+1}}$, chỉ một tiệm cận $y=0$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{529}
+Số các giá trị thực của tham số $m$ để đồ thị hàm số $y=\sqrt{mx^2-4x}-mx+1$ có tiệm cận ngang là
+\choice{$3$}{$0$}{$1$}{$2$}
+\end{cau}
+\begin{loigiai}
+$m<0$: miền xác định bị chặn. $m=0$: $y=\sqrt{-4x}+1\to+\infty$. $m>0$: khi $x\to-\infty$, $y\to+\infty$; khi $x\to+\infty$, $y\approx(\sqrt m-m)x$ hữu hạn $\iff m=1$, và
+\[\lim_{x\to+\infty}\left(\sqrt{x^2-4x}-x\right)+1=-2+1=-1.\]
+Với $m=1$ (miền xác định $(-\infty;0]\cup[4;+\infty)$):
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$4$,$+\infty$}
+\tkzTabLine{,-,t,h,t,+,}
+\tkzTabVar{+/$+\infty$,-H/$1$,-/$-3$,+/$-1$}
+\end{bbt}
+Có $1$ giá trị.
+\banchat{khử dạng $\infty-\infty$ cần hệ số bậc nhất triệt tiêu: $\sqrt m=m$.}
+\casio{$m=1$: CALC $X=10^6$ được $\approx-1$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{530}
+Tìm tất cả các giá trị thực của tham số $m$ để đồ thị hàm số $y=\dfrac{x^2+2}{\sqrt{mx^4+3}}$ có hai đường tiệm cận ngang.
+\choice{$m=0$}{$m<0$}{$m>0$}{$m>3$}
+\end{cau}
+\begin{loigiai}
+$m\le0$: không có tiệm cận ngang ($m=0$ cho $y\to+\infty$; $m<0$ cho miền xác định bị chặn). $m>0$: $\lim\limits_{x\to\pm\infty}y=\frac1{\sqrt m}$, cả hai phía cho \emph{cùng một} tiệm cận $y=\frac1{\sqrt m}$.
+
+Ví dụ $m=1$:
+\begin{bbt}
+\TI[1.6]{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\sqrt{\frac32}$,$0$,$\sqrt{\frac32}$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,z,-,}
+\tkzTabVar{-/$1$,+/$\sqrt{\frac73}$,-/$\frac2{\sqrt3}$,+/$\sqrt{\frac73}$,-/$1$}
+\end{bbt}
+\luuy{không có $m$ nào cho hai tiệm cận ngang \emph{phân biệt}. Đề muốn hỏi điều kiện để có tiệm cận ngang, đáp án là $m>0$ (C).}
+\banchat{hàm chẵn có giới hạn bằng nhau ở $\pm\infty$.}
+\casio{$m=1$: CALC $X=\pm10^6$ đều được $\approx1$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{531}
+Đồ thị hàm số $y=2x+m-\dfrac1{x+1}$ có đường tiệm cận xiên đi qua điểm $A(0;1)$ khi
+\choice{$m=0$}{$m=1$}{$m=-2$}{$m=2$}
+\end{cau}
+\begin{loigiai}
+Tiệm cận xiên $y=2x+m$ đi qua $A(0;1)$: $m=1$. Với $m=1$: $y'=2+\frac1{(x+1)^2}>0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$-\infty$,+D-/$+\infty$/$-\infty$,+/$+\infty$}
+\end{bbt}
+\banchat{$y-(2x+m)=-\frac1{x+1}\to0$.}
+\casio{thay $x=0$: $y=m=1$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{532}
+Cho hàm số $y=f(x)$ có bảng biến thiên như sau:
+\begin{bbt}
+\TI{$x$/0.8,$f'(x)$/0.8,$f(x)$/1.6}{$-\infty$,$-2$,$0$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$5$,-/$3$,+/$+\infty$}
+\end{bbt}
+Tìm tất cả các giá trị của tham số $m$ để phương trình $f(x)=m-1$ có ba nghiệm thực phân biệt.
+\choice{$m\in(3;5)$}{$m\in(4;6)$}{$m\in(-\infty;3)\cup(5;+\infty)$}{$m\in[4;6]$}
+\end{cau}
+\begin{loigiai}
+Đường thẳng $y=m-1$ cắt đồ thị tại $3$ điểm $\iff y_{\text{CT}}<m-1<y_{\text{CĐ}}\iff3<m-1<5\iff4<m<6$.
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$-2$,$0$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$5$,-/$3$,+/$+\infty$}
+\end{bbt}
+\banchat{số nghiệm bằng số giao điểm với đường thẳng nằm ngang.}
+\casio{không cần bấm máy.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{533}
+Các giá trị của tham số $m$ để phương trình $x^2|x^2-2|=m$ có đúng sáu nghiệm thực phân biệt là
+\choice{$0<m<1$}{$m>0$}{$m\le1$}{$m=0$}
+\end{cau}
+\begin{loigiai}
+$g(x)=x^2|x^2-2|$ chẵn; với $|x|<\sqrt2$: $g=2x^2-x^4$; với $|x|>\sqrt2$: $g=x^4-2x^2$:
+\begin{bbt}
+\TI[1.3]{$x$/0.8,$g'$/0.8,$g$/1.6}{$-\infty$,$-\sqrt2$,$-1$,$0$,$1$,$\sqrt2$,$+\infty$}
+\tkzTabLine{,-,t,+,z,-,z,+,z,-,t,+,}
+\tkzTabVar{+/$+\infty$,-/$0$,+/$1$,-/$0$,+/$1$,-/$0$,+/$+\infty$}
+\end{bbt}
+Đường $y=m$ cắt tại $6$ điểm $\iff0<m<1$.
+\banchat{đồ thị hàm chứa trị tuyệt đối: lấy đối xứng phần âm qua trục hoành.}
+\casio{$m=0{,}5$: SOLVE được $6$ nghiệm $\pm0{,}54$; $\pm1{,}31$; $\pm1{,}49$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{534}
+Cho hàm số $y=x^3+3x^2+m$ có đồ thị $(C)$. Để $(C)$ cắt trục hoành tại ba điểm $A,B,C$ sao cho $B$ là trung điểm của $AC$ thì
+\choice{$m=-2$}{$m=0$}{$m=-4$}{$-4<m<0$}
+\end{cau}
+\begin{loigiai}
+Ba nghiệm lập cấp số cộng $\iff$ điểm uốn thuộc trục hoành: $x_I=-1$, $y(-1)=m+2=0\iff m=-2$.
+
+Thử lại: $x^3+3x^2-2=(x+1)(x^2+2x-2)$, nghiệm $-1-\sqrt3$, $-1$, $-1+\sqrt3$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2$,$0$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$2$,-/$-2$,+/$+\infty$}
+\end{bbt}
+\banchat{đồ thị bậc ba đối xứng qua điểm uốn.}
+\casio{$m=-2$: MENU giải $X^3+3X^2-2=0$.}
+\dapan{A}
+\end{loigiai}

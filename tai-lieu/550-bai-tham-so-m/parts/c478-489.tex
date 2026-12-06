@@ -1,0 +1,257 @@
+%================ Câu 478 -> 489 ================
+\begin{cau}{478}
+Có bao nhiêu giá trị nguyên dương của tham số $m$ để đồ thị hàm số $y=\dfrac{x+1}{x^2+10x+m}$ có ba đường tiệm cận?
+\choice{$24$}{$10$}{$25$}{$23$}
+\end{cau}
+\begin{loigiai}
+Có tiệm cận ngang $y=0$. Cần mẫu $D=x^2+10x+m$ có hai nghiệm phân biệt khác $-1$:
+\begin{bbt}
+\TI{$x$/0.8,$D'$/0.8,$D$/1.6}{$-\infty$,$-5$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$m-25$,+/$+\infty$}
+\end{bbt}
+$m-25<0$ và $D(-1)=m-9\ne0$. $m\in\{1;\dots;24\}\setminus\{9\}$: $23$ giá trị.
+\banchat{như Câu 464.}
+\casio{$24-1=23$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{479}
+Tìm tất cả các giá trị thực của $m$ để đồ thị hàm số $y=\dfrac{x-2}{x^2-mx+1}$ có đúng ba đường tiệm cận.
+\choice{$-2<m<2$}{$m>2$ hoặc $\left(m<-2,\ m\ne-\dfrac52\right)$}{$m<-2$ hoặc $m>2$}{$m<-2$ hoặc $\left(m>2,\ m\ne\dfrac52\right)$}
+\end{cau}
+\begin{loigiai}
+Tiệm cận ngang $y=0$; cần mẫu $D$ có hai nghiệm phân biệt khác $2$:
+\begin{bbt}
+\TI{$x$/0.8,$D'$/0.8,$D$/1.6}{$-\infty$,$\frac m2$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$1-\frac{m^2}4$,+/$+\infty$}
+\end{bbt}
+$m^2>4$ và $D(2)=5-2m\ne0$, tức $m<-2$ hoặc $\left(m>2,\ m\ne\frac52\right)$.
+\banchat{loại trường hợp mẫu và tử có nghiệm chung.}
+\casio{$m=\frac52$: $D=(x-2)\left(x-\frac12\right)$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{480}
+Cho hàm số $y=\dfrac{x^2-3x+2}{(x-m)(x^2-n^2)}$, với $m,n$ là hai tham số nguyên. Có tất cả bao nhiêu bộ số $(m;n)$ để đồ thị có đúng hai đường tiệm cận, chỉ xét tiệm cận đứng và ngang?
+\choice{$5$}{$7$}{$6$}{$11$}
+\end{cau}
+\begin{loigiai}
+Tử $=(x-1)(x-2)$; mẫu bậc $3$ nên luôn có tiệm cận ngang $y=0$. Cần đúng một tiệm cận đứng. Mẫu có nghiệm $m$, $n$, $-n$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $n=0$: $x=0$ (bội $\ge2$) là tiệm cận đứng; cần $m\in\{0;1;2\}$: $3$ bộ.
+\item $n\ne0$: nghiệm âm trong $\{n;-n\}$ luôn là tiệm cận đứng. Nghiệm dương $|n|$ phải bị triệt tiêu: $|n|\in\{1;2\}$. Khi đó $m$ phải bằng nghiệm âm $-|n|$, hoặc bằng số còn lại trong $\{1;2\}$ (nếu $m=|n|$ thì $|n|$ thành nghiệm bội $2$, lại có tiệm cận đứng). Có $2$ cách chọn $n$, $2$ cách chọn $m$ với mỗi giá trị $|n|$: $2\cdot2\cdot2=8$ bộ.
+\end{itemize}
+Ví dụ $(m;n)=(-1;1)$: $y=\dfrac{x-2}{(x+1)^2}$, $y'=\dfrac{5-x}{(x+1)^3}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$5$,$+\infty$}
+\tkzTabLine{,-,d,+,z,-,}
+\tkzTabVar{+/$0$,-D-/$-\infty$/$-\infty$,+/$\frac1{12}$,-/$0$}
+\end{bbt}
+Tổng $3+8=11$ bộ.
+\banchat{tiệm cận đứng tại nghiệm của mẫu có bội lớn hơn bội nghiệm của tử.}
+\casio{$(2;1)$: $y=\frac1{x+1}$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{481}
+Cho hàm số bậc ba $y=f(x)$ có đồ thị với giá trị cực đại bằng $3$ và giá trị cực tiểu bằng $-1$:
+\begin{center}
+\begin{tikzpicture}[scale=0.7,>=stealth,yscale=0.7]
+\draw[->] (-3.2,0)--(4.2,0) node[right]{$x$};
+\draw[->] (0,-1.8)--(0,3.8) node[left]{$y$};
+\draw[dashed] (0,-1)--(2.6,-1);
+\node[below left] at (-2,0){$-2$}; \node[below] at (2,0){$2$};
+\node[left] at (0,-1){$-1$}; \node[above right] at (0,3){$3$};
+\draw[thick,mainblue] plot[smooth] coordinates{(-2.4,-1.4)(-2,0)(-1,2.4)(-0.15,3)(0.8,2.4)(2,0)(2.6,-1)(3.1,-0.3)(3.5,1.6)};
+\end{tikzpicture}
+\end{center}
+Có tất cả bao nhiêu giá trị nguyên của tham số $m$ để đồ thị hàm số $g(x)=\dfrac1{|3f(x^3-3x)|-m}$ có tám tiệm cận đứng?
+\choice{$4$}{$6$}{$5$}{$3$}
+\end{cau}
+\begin{loigiai}
+Tiệm cận đứng là các nghiệm của $|f(u)|=k=\frac m3$ với $u=x^3-3x$:
+\begin{bbt}
+\TI{$x$/0.8,$u'$/0.8,$u$/1.6}{$-\infty$,$-1$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$2$,-/$-2$,+/$+\infty$}
+\end{bbt}
+Mỗi $u$ với $|u|<2$ cho $3$ nghiệm $x$; $|u|=2$ cho $2$; $|u|>2$ cho $1$. Với $f$ ($a\in(-2;2)$ là điểm cực đại, $b>2$ là điểm cực tiểu):
+\begin{bbt}
+\TI{$u$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$a$,$b$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$3$,-/$-1$,+/$+\infty$}
+\end{bbt}
+Gọi $N(c)$ là số nghiệm $x$ của $f(u)=c$:
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $0<c<3$: $u_1\in(-2;a)$, $u_2\in(a;2)$, $u_3>2$, nên $N=3+3+1=7$.
+\item $-3<c<-1$: một nghiệm $u<-2$, nên $N=1$. Với $c=-1$: $N=2$. Với $-1<c<0$: $N=3$.
+\end{itemize}
+Số tiệm cận đứng là $N(k)+N(-k)$: bằng $8$ khi $1<k<3$; bằng $9$ khi $k=1$; bằng $10$ khi $0<k<1$.
+
+$3<m<9$: $m\in\{4;5;6;7;8\}$, có $5$ giá trị.
+\banchat{đếm nghiệm hàm hợp: số nghiệm $u$, rồi số nghiệm $x$ ứng với mỗi $u$.}
+\casio{không cần bấm máy.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{482}
+Tập hợp tất cả các giá trị thực của tham số $m$ để đồ thị hàm số $y=\dfrac{1+\sqrt{x+1}}{x^2-2x-m}$ có đúng hai tiệm cận đứng là
+\choice{$[-1;3]$}{$(-1;3]$}{$(-1;3)$}{$(-1;+\infty)$}
+\end{cau}
+\begin{loigiai}
+Tập xác định $x\ge-1$; tử luôn $\ge1$. Cần $x^2-2x=m$ có hai nghiệm phân biệt trên $[-1;+\infty)$:
+\begin{bbt}
+\TI{$x$/0.8,$\varphi'$/0.8,$\varphi$/1.6}{$-1$,$1$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$3$,-/$-1$,+/$+\infty$}
+\end{bbt}
+$-1<m\le3$. (Khi $m=3$, nghiệm $x=-1$ vẫn cho tiệm cận đứng một phía.)
+\banchat{cô lập $m$ và đếm giao điểm trên miền xác định.}
+\casio{$m=3$: nghiệm $x=-1$ và $x=3$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{483}
+Có bao nhiêu giá trị nguyên $m\in[-10;10]$ để đồ thị hàm số $y=\dfrac{(x-1)\sqrt{x^2+3x}}{x^2+(m+1)x-m-2}$ có đúng ba đường tiệm cận?
+\choice{$19$}{$18$}{$17$}{$20$}
+\end{cau}
+\begin{loigiai}
+Mẫu $=(x-1)(x+m+2)$; tập xác định $x\le-3$ hoặc $x\ge0$. Ngoài $x=1$ (khử được): $y=\dfrac{\sqrt{x^2+3x}}{x+m+2}$, có hai tiệm cận ngang $y=\pm1$.
+
+Cần đúng một tiệm cận đứng: $x_0=-m-2$ thuộc miền $(-\infty;-3]\cup[0;+\infty)$ (kể cả $x_0\in\{-3;0\}$ vì khi đó $y\sim\frac{C}{\sqrt{|x-x_0|}}\to\infty$, và $x_0=1$ khi $m=-3$). Điều kiện: $m\ge1$ hoặc $m\le-2$.
+
+Ví dụ $m=1$ ($x_0=-3$):
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-3$,$0$,$+\infty$}
+\tkzTabLine{,-,d,h,d,+,}
+\tkzTabVar{+/$-1$,-DH/$-\infty$,D-/$0$,+/$1$}
+\end{bbt}
+$m\in[-10;-2]\cup[1;10]$: $9+10=19$ giá trị.
+\banchat{phân tích mẫu thành nhân tử và xét miền xác định của căn.}
+\casio{$m\in\{-1;0\}$: $x_0\in(-3;0)$ ngoài miền xác định, không có tiệm cận đứng.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{484}
+Có bao nhiêu giá trị nguyên $m\in[-10;10]$ để đồ thị hàm số $y=\dfrac{(x-1)\sqrt{x^2+3x}}{x^2+(m+1)x-m-2}$ có đúng ba đường tiệm cận?
+\choice{$19$}{$18$}{$17$}{$20$}
+\end{cau}
+\begin{loigiai}
+Trùng với Câu 483. Ví dụ $m=-3$: $y=\dfrac{\sqrt{x^2+3x}}{x-1}$, tiệm cận đứng $x=1$, tiệm cận ngang $y=\pm1$. Trên $[0;+\infty)$, $y'=\dfrac{-5x-3}{2(x-1)^2\sqrt{x^2+3x}}<0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$0$,$1$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$0$,-D+/$-\infty$/$+\infty$,-/$1$}
+\end{bbt}
+Có $19$ giá trị.
+\banchat{như Câu 483.}
+\casio{như Câu 483.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{485}
+Có bao nhiêu giá trị nguyên của tham số $m$ để đồ thị hàm số $y=\dfrac{1+\sqrt{-2x^2+9x-4}}{\sqrt{(1-m^3)x^3+3x^2+3x+1}}$ có đúng một đường tiệm cận?
+\choice{$4$}{$2$}{$3$}{$1$}
+\end{cau}
+\begin{loigiai}
+Tử xác định trên $\left[\frac12;4\right]$ (bị chặn) nên không có tiệm cận ngang. Mẫu: $(x+1)^3-(mx)^3>0\iff x+1>mx\iff\psi(x)=1+\frac1x>m$ (với $x>0$).
+\begin{bbt}
+\TI{$x$/0.8,$\psi'$/0.8,$\psi$/1.6}{$\frac12$,$4$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$3$,-/$\frac54$}
+\end{bbt}
+Có tiệm cận đứng $x_0=\frac1{m-1}$ khi miền xác định là $\left[\frac12;x_0\right)$ khác rỗng, tức $\frac54\le m<3$. Với $m=3$ thì miền xác định rỗng.
+
+Chỉ có $m=2$ (tiệm cận đứng $x=1$): $1$ giá trị.
+\banchat{$a^3-b^3>0\iff a>b$ giúp xử lý mẫu bậc ba.}
+\casio{$m=2$: $D=(x+1)^3-8x^3$, CALC $X=1$ được $0$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{486}
+Tìm số giá trị nguyên $m\in[-1000;1000]$ để đồ thị hàm số $y=\dfrac{\sqrt{x-1}}{x^2+2x-m}$ có đúng hai đường tiệm cận.
+\choice{$909$}{$908$}{$907$}{$906$}
+\end{cau}
+\begin{loigiai}
+Tập xác định $x\ge1$; tiệm cận ngang $y=0$. Cần đúng một tiệm cận đứng: $x^2+2x=m$ có nghiệm trên $[1;+\infty)$:
+\begin{bbt}
+\TI{$x$/0.8,$\varphi'$/0.8,$\varphi$/1.6}{$1$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$3$,+/$+\infty$}
+\end{bbt}
+$m\ge3$ (với $m=3$: $y=\frac1{\sqrt{x-1}(x+3)}\to\infty$ khi $x\to1^+$). $m\in\{3;\dots;1000\}$: $998$ giá trị.
+\luuy{kết quả $998$ không có trong các phương án; đề gốc có lẽ đã bị chép sai.}
+\banchat{hàm đơn điệu trên miền xác định nên phương trình có tối đa một nghiệm.}
+\casio{$1000-3+1=998$.}
+\dapso{$998$ (không trùng phương án nào)}
+\end{loigiai}
+
+\begin{cau}{487}
+Tìm tất cả các giá trị thực của tham số $m$ để đồ thị hàm số $y=\dfrac{1-5x}{\sqrt{9-3mx^2}}$ có hai đường tiệm cận ngang.
+\choice{$m\in\R$}{Không tồn tại $m$}{$m\in(0;+\infty)$}{$m\in(-\infty;0)$}
+\end{cau}
+\begin{loigiai}
+Cần tập xác định chứa lân cận $\pm\infty$: $m<0$. Khi đó $\lim\limits_{x\to\pm\infty}y=\mp\frac5{\sqrt{-3m}}$. Ví dụ $m=-3$: $y=\frac{1-5x}{3\sqrt{1+x^2}}$, $y'=\frac{-5-x}{3(1+x^2)^{3/2}}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-5$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$\frac53$,+/$\frac{26}{3\sqrt{26}}$,-/$-\frac53$}
+\end{bbt}
+\banchat{$m=0$ cho hàm bậc nhất; $m>0$ cho miền xác định bị chặn.}
+\casio{$m=-3$: CALC $X=10^6$ được $\approx-1{,}667$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{488}
+Cho hàm số $y=f(x)$ có bảng biến thiên sau, với $m\in\R$:
+\begin{bbt}
+\TI[1.6]{$x$/0.8,$f'(x)$/0.8,$f(x)$/1.6}{$-\infty$,$1$,$2$,$4$,$+\infty$}
+\tkzTabLine{,-,d,+,z,-,d,+,}
+\tkzTabVar{+/$m-1$,-D-/$-\infty$/$-5$,+/$-2$,-D-/$-5$/$-\infty$,+/$3-m$}
+\end{bbt}
+Chọn khẳng định đúng.
+\choice{Đồ thị có đúng 2 tiệm cận đứng và 1 tiệm cận ngang với mọi $m\in\R$}{Đồ thị có đúng 2 tiệm cận đứng và 2 tiệm cận ngang với mọi $m\in\R\setminus\{2\}$}{Đồ thị có đúng 2 tiệm cận đứng và 2 tiệm cận ngang với mọi $m\in\R$}{Đồ thị có đúng 1 tiệm cận đứng và 2 tiệm cận ngang với mọi $m\in\R$}
+\end{cau}
+\begin{loigiai}
+Tiệm cận đứng: $x=1$ ($\lim\limits_{x\to1^-}f=-\infty$) và $x=4$ ($\lim\limits_{x\to4^+}f=-\infty$).
+
+Tiệm cận ngang: $y=m-1$ và $y=3-m$, trùng nhau khi $m=2$.
+
+Vậy đồ thị có $2$ tiệm cận đứng và $2$ tiệm cận ngang với mọi $m\ne2$.
+\begin{bbt}
+\TI[1.6]{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$1$,$2$,$4$,$+\infty$}
+\tkzTabLine{,-,d,+,z,-,d,+,}
+\tkzTabVar{+/$1$,-D-/$-\infty$/$-5$,+/$-2$,-D-/$-5$/$-\infty$,+/$1$}
+\end{bbt}
+(Bảng ứng với $m=2$: hai giới hạn ở $\pm\infty$ cùng bằng $1$.)
+\banchat{đọc giới hạn một phía để tìm tiệm cận đứng.}
+\casio{không cần bấm máy.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{489}
+Cho hàm số bậc ba $f(x)=\dfrac12(x+2)(x-1)^2$ có đồ thị với cực đại tại $(-1;2)$, cực tiểu tại $(1;0)$ và $f(2)=2$. Gọi $S$ là tập các giá trị nguyên $m\in(-2019;2021)$ để đồ thị hàm số
+\[g(x)=\frac{(x+1)\sqrt{f(x)}}{(f(x)-2)(x^2-2mx+m+2)}\]
+có $5$ đường tiệm cận đứng hoặc ngang. Số phần tử của $S$ là
+\choice{$4036$}{$4034$}{$2017$}{$2016$}
+\end{cau}
+\begin{loigiai}
+Tập xác định: $f\ge0\iff x\ge-2$. Có tiệm cận ngang $y=0$ (bậc mẫu $5$ lớn hơn bậc tử $2{,}5$).
+
+$f-2=\frac12(x+1)^2(x-2)$ nên $g=\dfrac{2\sqrt{f}}{(x+1)(x-2)Q(x)}$, có tiệm cận đứng $x=-1$, $x=2$. Cần thêm đúng $2$ tiệm cận đứng từ $Q=x^2-2mx+m+2$: hai nghiệm phân biệt trong $[-2;+\infty)$, khác $-1$, $2$, và khác $1$ (vì $\sqrt f=|x-1|\sqrt{\tfrac{x+2}2}$ triệt tiêu bậc $1$ tại $x=1$).
+
+$Q=0\iff m=\varphi(x)=\dfrac{x^2+2}{2x-1}$, $\varphi'=\dfrac{2(x+1)(x-2)}{(2x-1)^2}$:
+\begin{bbt}
+\TI[1.6]{$x$/0.8,$\varphi'$/0.8,$\varphi$/1.6}{$-2$,$-1$,$\frac12$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,d,-,z,+,}
+\tkzTabVar{-/$-\frac65$,+/$-1$,-D+/$-\infty$/$+\infty$,-/$2$,+/$+\infty$}
+\end{bbt}
+Hai nghiệm khi $m>2$ hoặc $-\frac65\le m<-1$ (không có số nguyên). Loại $m=\varphi(1)=3$ (nghiệm $x=1$ không cho tiệm cận đứng).
+
+$m\in\{4;\dots;2020\}$: $2017$ giá trị.
+\banchat{tiệm cận đứng tại nghiệm của mẫu mà tử không triệt tiêu đủ bậc.}
+\casio{$m=3$: $Q=(x-1)(x-5)$, chỉ thêm một tiệm cận đứng.}
+\dapan{C}
+\end{loigiai}

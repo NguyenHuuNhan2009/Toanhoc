@@ -1,0 +1,42 @@
+%================ Câu 549 -> 550 ================
+\begin{cau}{549}
+Đường thẳng nối điểm cực đại và điểm cực tiểu của đồ thị hàm số $y=x^3-x-m$ đi qua điểm $M(3;-1)$ khi
+\choice{$m=1$}{$m=-1$}{$m=0$}{Một giá trị khác}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2-1$, hai cực trị tại $x=\pm\frac1{\sqrt3}$. Lấy $y$ chia $y'$:
+\[y=\frac x3\,y'-\frac23x-m,\]
+nên đường thẳng qua hai cực trị là $y=-\frac23x-m$. Qua $M(3;-1)$: $-2-m=-1\iff m=-1$.
+
+Với $m=-1$: $y=x^3-x+1$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\frac1{\sqrt3}$,$\frac1{\sqrt3}$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$1+\frac{2\sqrt3}9$,-/$1-\frac{2\sqrt3}9$,+/$+\infty$}
+\end{bbt}
+\banchat{tại điểm cực trị $y'=0$ nên $y$ bằng phần dư khi chia cho $y'$.}
+\casio{$m=-1$: tại $x=3$, $-\frac23\cdot3+1=-1$, đúng tung độ của $M$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{550}
+Tìm tất cả các giá trị của $m$ để đường thẳng $d: y=-x+m$ cắt đồ thị $(C): y=\dfrac{-2x+1}{x+1}$ tại hai điểm $A,B$ sao cho $AB=2\sqrt2$.
+\choice{$m=-1$ hoặc $m=-7$}{$m=-1$ hoặc $m=2$}{$m=-7$ hoặc $m=5$}{$m=-1$ hoặc $m=1$}
+\end{cau}
+\begin{loigiai}
+Phương trình hoành độ ($x\ne-1$): $x^2-(m+1)x+1-m=0$; $x=-1$ không là nghiệm (giá trị $3$). $\Delta=m^2+6m-3$.
+
+$AB^2=2(x_1-x_2)^2=2\Delta=8\iff m^2+6m-7=0\iff m\in\{1;-7\}$.
+
+Thử lại: $m=1$ cho $A(0;1)$, $B(2;-1)$; $m=-7$ cho $A(-2;5)$, $B(-4;3)$. Cả hai đều có $AB=2\sqrt2$. Còn $m=-1$ cho $x^2+2=0$, vô nghiệm.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$-2$,-D+/$-\infty$/$+\infty$,-/$-2$}
+\end{bbt}
+($y'=\frac{-3}{(x+1)^2}<0$.)
+\luuy{tập đúng là $\{1;-7\}$, không trùng phương án nào. A đúng $m=-7$, D đúng $m=1$, nhưng cả hai đều chứa $m=-1$ không thỏa.}
+\banchat{độ dài dây cung trên đường thẳng hệ số góc $k$: $AB^2=(1+k^2)(x_1-x_2)^2$.}
+\casio{$m=1$: giải $X^2-2X=0$ được $0$; $2$.}
+\dapso{$m=1$ hoặc $m=-7$ (không trùng phương án nào)}
+\end{loigiai}

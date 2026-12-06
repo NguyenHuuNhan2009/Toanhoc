@@ -1,0 +1,298 @@
+%================ Câu 447 -> 462 ================
+\begin{cau}{447}
+Giá trị của tham số thực $m$ để giá trị lớn nhất của hàm số $y=\dfrac{mx+1}{x-m}$ trên đoạn $[1;2]$ bằng $-2$ là
+\choice{$m=-3$}{$m=3$}{$m=1$}{Không tồn tại}
+\end{cau}
+\begin{loigiai}
+Cần $m\notin[1;2]$. $y'=\dfrac{-m^2-1}{(x-m)^2}<0$ nên $\max=y(1)=\dfrac{m+1}{1-m}=-2\iff m=3$ (thỏa $m\notin[1;2]$).
+
+Với $m=3$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$1$,$2$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$-2$,-/$-7$}
+\end{bbt}
+\banchat{hàm phân thức bậc nhất/bậc nhất đơn điệu trên đoạn không chứa tiệm cận đứng.}
+\casio{$m=3$: CALC $X=1$ được $-2$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{448}
+Tìm tất cả các giá trị của $m$ để giá trị nhỏ nhất của hàm số $f(x)=\dfrac{2x+m-1}{x+1}$ trên đoạn $[1;2]$ bằng $1$.
+\choice{$m=1$}{$m=2$}{$m=3$}{$m=0$}
+\end{cau}
+\begin{loigiai}
+$f'=\dfrac{3-m}{(x+1)^2}$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m<3$: $\min=f(1)=\frac{m+1}2=1\iff m=1$ (nhận).
+\item $m>3$: $\min=f(2)=\frac{m+3}3=1\iff m=0$ (loại).
+\item $m=3$: $f\equiv2$ (loại).
+\end{itemize}
+Với $m=1$:
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$1$,$2$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$1$,+/$\frac43$}
+\end{bbt}
+\banchat{xét dấu $ad-bc$ để biết hàm đồng biến hay nghịch biến.}
+\casio{$m=1$: $f(1)=\frac22=1$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{449}
+Giá trị của tham số $m$ để giá trị nhỏ nhất của hàm số $y=\dfrac{x-m^2+m}{x+1}$ trên đoạn $[0;1]$ bằng $-2$ là
+\choice{$m=1$ hoặc $m=2$}{$m=\dfrac{1+\sqrt{21}}2$ hoặc $m=\dfrac{1-\sqrt{21}}2$}{Không tồn tại $m$}{$m=-1$ hoặc $m=2$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{m^2-m+1}{(x+1)^2}>0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$0$,$1$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-m^2+m$,+/$\frac{1-m^2+m}2$}
+\end{bbt}
+$\min=y(0)=-m^2+m=-2\iff m^2-m-2=0\iff m\in\{-1;2\}$.
+\banchat{$m^2-m+1>0$ với mọi $m$.}
+\casio{MENU giải $X^2-X-2=0$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{450}
+Tìm $m$ để hàm số $f(x)=\dfrac{mx+5}{x-m}$ đạt giá trị nhỏ nhất bằng $-7$ trên đoạn $[0;1]$.
+\choice{$m=2$}{$m=0$}{$m=1$}{$m=5$}
+\end{cau}
+\begin{loigiai}
+Cần $m\notin[0;1]$; $f'=\dfrac{-m^2-5}{(x-m)^2}<0$. $\min=f(1)=\dfrac{m+5}{1-m}=-7\iff m=2$ (nhận).
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$0$,$1$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$-\frac52$,-/$-7$}
+\end{bbt}
+\banchat{như Câu 447.}
+\casio{$m=2$: $f(1)=\frac7{-1}=-7$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{451}
+Giá trị lớn nhất của hàm số $y=\dfrac{2mx+1}{m-x}$ trên đoạn $[2;3]$ bằng $-\dfrac13$ khi $m$ nhận giá trị
+\choice{$m=0$}{$m=1$}{$m=-5$}{$m=-2$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{2m^2+1}{(m-x)^2}>0$ (với $m\notin[2;3]$), nên $\max=y(3)=\dfrac{6m+1}{m-3}=-\frac13\iff19m=0\iff m=0$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$2$,$3$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\frac12$,+/$-\frac13$}
+\end{bbt}
+\banchat{như Câu 447.}
+\casio{$m=0$: $y=-\frac1x$, $y(3)=-\frac13$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{452}
+Tìm tất cả các giá trị thực của tham số $m$ sao cho đồ thị hàm số $y=\dfrac{x+1}{\sqrt{mx^2+1}}$ có hai tiệm cận ngang.
+\choice{Không có giá trị thực nào của $m$ thỏa mãn}{$m<0$}{$m=0$}{$m>0$}
+\end{cau}
+\begin{loigiai}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m<0$: tập xác định bị chặn, không có tiệm cận ngang.
+\item $m=0$: $y=x+1$, không có tiệm cận.
+\item $m>0$: $\lim\limits_{x\to\pm\infty}y=\pm\frac1{\sqrt m}$: hai tiệm cận ngang.
+\end{itemize}
+Ví dụ $m=1$: $y'=\dfrac{1-x}{(x^2+1)\sqrt{x^2+1}}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$-1$,+/$\sqrt2$,-/$1$}
+\end{bbt}
+\banchat{$\sqrt{x^2}=|x|$ cho giới hạn khác nhau ở $\pm\infty$.}
+\casio{$m=1$: CALC $X=10^6$ được $\approx1$, $X=-10^6$ được $\approx-1$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{453}
+Cho hàm số $y=f(x)$ xác định trên $\R$, thỏa mãn $\lim\limits_{x\to-\infty}f(x)=-1$ và $\lim\limits_{x\to+\infty}f(x)=m$. Có bao nhiêu giá trị thực của tham số $m$ để đồ thị hàm số đã cho có đúng một đường tiệm cận ngang?
+\choice{Vô số}{$2$}{$1$}{$0$}
+\end{cau}
+\begin{loigiai}
+Đồ thị có hai tiệm cận ngang $y=-1$, $y=m$; chúng trùng nhau $\iff m=-1$. Có $1$ giá trị.
+
+Minh họa với $m=-1$, $f(x)=-1+\frac1{x^2+1}$:
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$-1$,+/$0$,-/$-1$}
+\end{bbt}
+\banchat{tiệm cận ngang là giới hạn hữu hạn tại $\pm\infty$.}
+\casio{không cần bấm máy.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{454}
+Cho hàm số $y=f(x)$ xác định trên $\R$, thỏa mãn $\lim\limits_{x\to-\infty}f(x)=-1$ và $\lim\limits_{x\to+\infty}f(x)=m$. Có bao nhiêu giá trị thực của tham số $m$ để đồ thị hàm số đã cho có đúng một đường tiệm cận ngang?
+\choice{Vô số}{$2$}{$1$}{$0$}
+\end{cau}
+\begin{loigiai}
+Trùng với Câu 453: cần $m=-1$. Ví dụ $f(x)=-1+\frac1{x^2+1}$:
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$-1$,+/$0$,-/$-1$}
+\end{bbt}
+\banchat{như Câu 453.}
+\casio{không cần bấm máy.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{455}
+Tìm tất cả các giá trị thực của tham số $m$ để đồ thị hàm số $y=\dfrac{mx-8}{x+2}$ có hai đường tiệm cận.
+\choice{$m\ne4$}{$m\ne-4$}{$m=4$}{$m=-4$}
+\end{cau}
+\begin{loigiai}
+Đồ thị có hai tiệm cận $\iff$ hàm không suy biến: $ad-bc=2m+8\ne0\iff m\ne-4$ (khi $m=-4$, $y=-4$ với $x\ne-2$).
+
+Ví dụ $m=1$: $y'=\dfrac{10}{(x+2)^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$1$,+D-/$+\infty$/$-\infty$,+/$1$}
+\end{bbt}
+\banchat{phân thức bậc nhất suy biến thành hằng số khi $ad=bc$.}
+\casio{$m=-4$: $\frac{-4x-8}{x+2}=-4$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{456}
+Tìm tổng tất cả các giá trị của tham số thực $m$ để đồ thị hàm số $y=\dfrac{x^2-1}{x-m}$ có hai đường tiệm cận tạo với hai trục tọa độ một hình chữ nhật có diện tích bằng $5$.
+\choice{$2$}{$4$}{$0$}{$5$}
+\end{cau}
+\begin{loigiai}
+Với $m\ne\pm1$: tiệm cận đứng $x=m$, tiệm cận xiên $y=x+m$ (vì $y=x+m+\frac{m^2-1}{x-m}$). Với $m=\pm1$ đồ thị là đường thẳng bỏ một điểm, không có tiệm cận. Ví dụ $m=0$, $y=x-\frac1x$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$-\infty$,+D-/$+\infty$/$-\infty$,+/$+\infty$}
+\end{bbt}
+Tiệm cận xiên không song song với trục tọa độ nên không có hình chữ nhật nào: tập $S=\varnothing$, tổng các phần tử (quy ước) bằng $0$.
+\luuy{đề có lẽ bị chép sai hàm số. Với các dạng thường gặp như $y=\frac{mx+1}{x-m}$ (tiệm cận $x=m$, $y=m$, cần $m^2=5$), các giá trị $m$ đối xứng nhau nên tổng vẫn bằng $0$.}
+\banchat{hình chữ nhật tạo bởi hai trục và hai tiệm cận chỉ có khi đó là tiệm cận đứng và tiệm cận ngang.}
+\casio{không cần bấm máy.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{457}
+Có bao nhiêu giá trị của tham số $m$ để đồ thị hàm số $y=\dfrac{4x+1}{mx-1}$ không có tiệm cận đứng?
+\choice{$1$}{$0$}{$2$}{Vô số}
+\end{cau}
+\begin{loigiai}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $y=-4x-1$ (đường thẳng), không có tiệm cận đứng.
+\item $m\ne0$: không có tiệm cận đứng $\iff$ suy biến: $-4-m=0\iff m=-4$, khi đó $y=-1$ với $x\ne-\frac14$.
+\end{itemize}
+Với $m=0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$+\infty$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$+\infty$,-/$-\infty$}
+\end{bbt}
+Có $2$ giá trị $m\in\{0;-4\}$.
+\banchat{nhớ xét trường hợp $m=0$ (mẫu không còn chứa $x$).}
+\casio{$m=-4$: $\frac{4x+1}{-4x-1}=-1$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{458}
+Có bao nhiêu giá trị của tham số $m$ để hàm số $y=\dfrac{x+m}{mx+1}$ không có đường tiệm cận đứng?
+\choice{$3$}{$1$}{$2$}{$4$}
+\end{cau}
+\begin{loigiai}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $y=x$.
+\item Suy biến: $1-m^2=0\iff m=\pm1$ ($y=1$ hoặc $y=-1$ bỏ một điểm).
+\end{itemize}
+Với $m=0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+Có $3$ giá trị.
+\banchat{như Câu 457.}
+\casio{$m=-1$: $\frac{x-1}{-x+1}=-1$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{459}
+Tìm tất cả các giá trị thực của tham số $m$ để đồ thị hàm số $y=\dfrac{2x+4}{x-m}$ có tiệm cận đứng.
+\choice{$m>-2$}{$m\ne-2$}{$m<-2$}{$m=-2$}
+\end{cau}
+\begin{loigiai}
+Có tiệm cận đứng $\iff x=m$ không là nghiệm của tử: $2m+4\ne0\iff m\ne-2$.
+
+Ví dụ $m=0$: $y'=-\frac4{x^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$2$,-D+/$-\infty$/$+\infty$,-/$2$}
+\end{bbt}
+\banchat{nghiệm của mẫu không là nghiệm của tử thì cho tiệm cận đứng.}
+\casio{$m=-2$: $\frac{2x+4}{x+2}=2$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{460}
+Có bao nhiêu giá trị thực của tham số $m$ để đường tiệm cận ngang của đồ thị hàm số $y=\dfrac{m^2x-2}{4x-m}$ đi qua điểm $A\left(-\dfrac12;1\right)$?
+\choice{$2$}{$0$}{$3$}{$1$}
+\end{cau}
+\begin{loigiai}
+Không suy biến: $-m^3+8\ne0\iff m\ne2$. Tiệm cận ngang $y=\frac{m^2}4$ đi qua $A$: $\frac{m^2}4=1\iff m=\pm2$. Loại $m=2$ (khi đó $y=1$ là đường thẳng bỏ một điểm, không có tiệm cận). Còn $m=-2$: $y=\dfrac{2x-1}{2x+1}$, $y'=\dfrac4{(2x+1)^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\frac12$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$1$,+D-/$+\infty$/$-\infty$,+/$1$}
+\end{bbt}
+Có $1$ giá trị.
+\banchat{kiểm tra trường hợp suy biến làm mất tiệm cận.}
+\casio{$m=2$: $\frac{4x-2}{4x-2}=1$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{461}
+Có bao nhiêu giá trị thực của tham số $m$ để đồ thị hàm số $y=\dfrac{2x^2-3x+m}{x-m}$ không có tiệm cận đứng?
+\choice{$2$}{$0$}{$1$}{$3$}
+\end{cau}
+\begin{loigiai}
+Không có tiệm cận đứng $\iff x=m$ là nghiệm của tử: $2m^2-3m+m=0\iff m\in\{0;1\}$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $y=2x-3$ ($x\ne0$).
+\item $m=1$: $y=2x-1$ ($x\ne1$).
+\end{itemize}
+Với $m=1$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+Có $2$ giá trị.
+\banchat{tử và mẫu có nhân tử chung $x-m$ thì mất tiệm cận đứng.}
+\casio{$m=1$: CALC $X=1{,}0001$ được $\approx1$, hữu hạn.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{462}
+Có bao nhiêu giá trị của tham số $m$ để đồ thị hàm số $y=\dfrac{mx-1}{x^2-3x+2}$ có đúng hai đường tiệm cận?
+\choice{$2$}{$1$}{$4$}{$3$}
+\end{cau}
+\begin{loigiai}
+Luôn có tiệm cận ngang $y=0$. Cần đúng một tiệm cận đứng, tức tử nhận đúng một trong hai nghiệm $1$, $2$ của mẫu: $m-1=0$ hoặc $2m-1=0$, nên $m\in\left\{1;\frac12\right\}$.
+
+Với $m=1$: $y=\dfrac1{x-2}$ ($x\ne1$):
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$2$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$0$,-D+/$-\infty$/$+\infty$,-/$0$}
+\end{bbt}
+Có $2$ giá trị.
+\banchat{tử bậc thấp hơn mẫu nên luôn có tiệm cận ngang $y=0$.}
+\casio{$m=\frac12$: $y=\frac{x-2}{2(x-1)(x-2)}=\frac1{2(x-1)}$.}
+\dapan{A}
+\end{loigiai}

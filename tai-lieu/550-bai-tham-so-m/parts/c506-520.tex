@@ -1,0 +1,256 @@
+%================ Câu 506 -> 520 ================
+\begin{cau}{506}
+Tìm điều kiện của tham số $m$ để đồ thị hàm số $y=\dfrac{x^3+3x-m}{x-3}$ có đường tiệm cận đứng.
+\choice{$m\ne1$}{$m\ne6$}{$m\ne36$}{$m\ne2$}
+\end{cau}
+\begin{loigiai}
+Tử tại $3$: $27+9-m\ne0\iff m\ne36$. Trường hợp bị loại $m=36$: $y=x^2+3x+12$ ($x\ne3$):
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\frac32$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$\frac{39}4$,+/$+\infty$}
+\end{bbt}
+\banchat{tiệm cận đứng $x=3$ tồn tại khi tử khác $0$ tại $x=3$.}
+\casio{CALC tử tại $X=3$: $36-m$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{507}
+Đồ thị hàm số $y=\dfrac{x^2-6x+5}{x-m}$ có đường tiệm cận đứng khi $m\notin\{a;b\}$. Tính $S=a+b$.
+\choice{$S=6$}{$S=4$}{$S=7$}{$S=5$}
+\end{cau}
+\begin{loigiai}
+Có tiệm cận đứng $\iff m$ không là nghiệm của $x^2-6x+5$, tức $m\notin\{1;5\}$. $S=6$.
+
+Ví dụ $m=0$: $y=x-6+\frac5x$, $y'=1-\frac5{x^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\sqrt5$,$0$,$\sqrt5$,$+\infty$}
+\tkzTabLine{,+,z,-,d,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$-6-2\sqrt5$,-D+/$-\infty$/$+\infty$,-/$-6+2\sqrt5$,+/$+\infty$}
+\end{bbt}
+\banchat{$a$, $b$ là nghiệm của tử; tổng bằng $-\frac{B}{A}$ (Vi-ét).}
+\casio{Vi-ét: $a+b=6$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{508}
+Đồ thị hàm số $y=\dfrac{2x^2-5x+2}{x-m}$ có đường tiệm cận đứng khi $m\notin\{a;b\}$. Tính $S=a+b$.
+\choice{$S=2{,}5$}{$S=4$}{$S=7$}{$S=5$}
+\end{cau}
+\begin{loigiai}
+Nghiệm của tử: $2$ và $\frac12$. $S=2{,}5$. Ví dụ $m=0$: $y=2x-5+\frac2x$, $y'=2-\frac2{x^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$0$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,d,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$-9$,-D+/$-\infty$/$+\infty$,-/$-1$,+/$+\infty$}
+\end{bbt}
+\banchat{như Câu 507.}
+\casio{Vi-ét: $\frac52$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{509}
+Đồ thị hàm số $y=\dfrac{x^2-4x+3}{x-m}$ có đường tiệm cận đứng khi $m\notin\{a;b\}$, với $a<b$. Tính $S=4a+b$.
+\choice{$S=6$}{$S=4$}{$S=7$}{$S=5$}
+\end{cau}
+\begin{loigiai}
+$a=1$, $b=3$: $S=4+3=7$. Ví dụ $m=0$: $y=x-4+\frac3x$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\sqrt3$,$0$,$\sqrt3$,$+\infty$}
+\tkzTabLine{,+,z,-,d,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$-4-2\sqrt3$,-D+/$-\infty$/$+\infty$,-/$-4+2\sqrt3$,+/$+\infty$}
+\end{bbt}
+\banchat{như Câu 507.}
+\casio{MENU giải $X^2-4X+3=0$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{510}
+Đồ thị hàm số $y=\dfrac{x^2-10x+9}{x-m}$ có đường tiệm cận đứng khi $m\notin\{a;b\}$, với $a<b$. Tính $S=5a+b$.
+\choice{$S=6$}{$S=14$}{$S=7$}{$S=5$}
+\end{cau}
+\begin{loigiai}
+$a=1$, $b=9$: $S=14$. Ví dụ $m=0$: $y=x-10+\frac9x$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-3$,$0$,$3$,$+\infty$}
+\tkzTabLine{,+,z,-,d,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$-16$,-D+/$-\infty$/$+\infty$,-/$-4$,+/$+\infty$}
+\end{bbt}
+\banchat{như Câu 507.}
+\casio{$5\cdot1+9=14$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{511}
+Đồ thị hàm số $y=\dfrac{x^2-3x+2}{x-2m}$ có đường tiệm cận đứng khi $m\notin\{a;b\}$, với $a<b$. Tính $S=2a+5b$.
+\choice{$S=6$}{$S=4$}{$S=7$}{$S=5$}
+\end{cau}
+\begin{loigiai}
+Cần $2m\notin\{1;2\}$, tức $m\notin\left\{\frac12;1\right\}$: $S=2\cdot\frac12+5\cdot1=6$. Ví dụ $m=0$: $y=x-3+\frac2x$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\sqrt2$,$0$,$\sqrt2$,$+\infty$}
+\tkzTabLine{,+,z,-,d,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$-3-2\sqrt2$,-D+/$-\infty$/$+\infty$,-/$-3+2\sqrt2$,+/$+\infty$}
+\end{bbt}
+\banchat{nghiệm của mẫu là $2m$, không phải $m$.}
+\casio{$1+5=6$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{512}
+Đồ thị hàm số $y=\dfrac{3x^2-4x+1}{x-5m}$ có đường tiệm cận đứng khi $m\notin\{a;b\}$, với $a<b$. Tính $S=15a+10b$.
+\choice{$S=6$}{$S=3$}{$S=7$}{$S=5$}
+\end{cau}
+\begin{loigiai}
+Nghiệm tử: $\frac13$, $1$. Cần $5m\notin\left\{\frac13;1\right\}$, tức $m\notin\left\{\frac1{15};\frac15\right\}$: $S=1+2=3$. Ví dụ $m=0$: $y=3x-4+\frac1x$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\frac1{\sqrt3}$,$0$,$\frac1{\sqrt3}$,$+\infty$}
+\tkzTabLine{,+,z,-,d,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$-4-2\sqrt3$,-D+/$-\infty$/$+\infty$,-/$-4+2\sqrt3$,+/$+\infty$}
+\end{bbt}
+\banchat{như Câu 511.}
+\casio{$15\cdot\frac1{15}+10\cdot\frac15=3$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{513}
+Tìm tất cả các giá trị thực của tham số $m$ để đồ thị hàm số $y=\dfrac{m^2x-4}{mx-1}$ có một đường tiệm cận đi qua điểm $A(1;4)$.
+\choice{$m=1$}{$m=2$}{$m=3$}{$m=4$}
+\end{cau}
+\begin{loigiai}
+Không suy biến: $-m^2+4m\ne0\iff m\notin\{0;4\}$. Tiệm cận $x=\frac1m$, $y=m$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $\frac1m=1\iff m=1$: nhận.
+\item $m=4$: suy biến ($y\equiv4$): loại.
+\end{itemize}
+Với $m=1$: $y=\dfrac{x-4}{x-1}$, $y'=\dfrac3{(x-1)^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$1$,+D-/$+\infty$/$-\infty$,+/$1$}
+\end{bbt}
+\banchat{kiểm tra suy biến trước khi nhận tiệm cận ngang.}
+\casio{$m=4$: $\frac{16x-4}{4x-1}=4$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{514}
+Tìm $m$ để đồ thị hàm số $y=\dfrac{(m+1)x-5m}{2x-m}$ có tiệm cận ngang là đường thẳng $y=1$.
+\choice{$m=2$}{$m=\dfrac52$}{$m=0$}{$m=1$}
+\end{cau}
+\begin{loigiai}
+$\frac{m+1}2=1\iff m=1$; không suy biến vì $-m^2+9m=8\ne0$. Với $m=1$: $y=\dfrac{2x-5}{2x-1}$, $y'=\dfrac8{(2x-1)^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$\frac12$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$1$,+D-/$+\infty$/$-\infty$,+/$1$}
+\end{bbt}
+\banchat{tiệm cận ngang $y=\frac ac$.}
+\casio{$m=1$: CALC $X=10^6$ được $\approx1$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{515}
+Tìm tất cả các giá trị thực của tham số $m$ để đường tiệm cận đứng của đồ thị $y=\dfrac{x+1}{2x+m}$ đi qua điểm $A(1;2)$.
+\choice{$m=2$}{$m=-2$}{$m=4$}{$m=-4$}
+\end{cau}
+\begin{loigiai}
+Tiệm cận đứng $x=-\frac m2=1\iff m=-2$ (không suy biến: $m-2\ne0$). Với $m=-2$: $y=\dfrac{x+1}{2x-2}$, $y'=\dfrac{-4}{(2x-2)^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$\frac12$,-D+/$-\infty$/$+\infty$,-/$\frac12$}
+\end{bbt}
+\banchat{tiệm cận đứng $x=-\frac dc$.}
+\casio{$-\frac{-2}2=1$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{516}
+Cho hàm số $y=\dfrac{2mx+m}{x-1}$. Với giá trị nào của $m$ thì tiệm cận đứng, tiệm cận ngang của đồ thị cùng hai trục tọa độ tạo thành một hình chữ nhật có diện tích bằng $8$?
+\choice{$m=\pm2$}{$m=\pm\dfrac12$}{$m=\pm4$}{$m\ne\pm2$}
+\end{cau}
+\begin{loigiai}
+Không suy biến: $-3m\ne0$. Tiệm cận $x=1$, $y=2m$. Diện tích $1\cdot|2m|=8\iff m=\pm4$. Với $m=4$: $y=\dfrac{8x+4}{x-1}$, $y'=\dfrac{-12}{(x-1)^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$8$,-D+/$-\infty$/$+\infty$,-/$8$}
+\end{bbt}
+\banchat{diện tích hình chữ nhật bằng $|x_0|\cdot|y_0|$ với $(x_0;y_0)$ là giao điểm hai tiệm cận.}
+\casio{$2|m|=8$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{517}
+Cho hàm số $y=\dfrac{4mx+3m}{x-2}$. Với giá trị nào của $m$ thì tiệm cận đứng, tiệm cận ngang của đồ thị cùng hai trục tọa độ tạo thành một hình chữ nhật có diện tích bằng $2016$?
+\choice{$m=1008$}{$m=\pm504$}{$m=\pm252$}{$m=\pm1008$}
+\end{cau}
+\begin{loigiai}
+Tiệm cận $x=2$, $y=4m$ ($m\ne0$). $2\cdot4|m|=2016\iff m=\pm252$. Với $m=252$: $y'=\dfrac{-11\cdot252}{(x-2)^2}<0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$2$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$1008$,-D+/$-\infty$/$+\infty$,-/$1008$}
+\end{bbt}
+\banchat{như Câu 516.}
+\casio{$2016\div8=252$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{518}
+Tìm $m$ để đồ thị hàm số $y=\dfrac{x^3-6x+m}{4x-m}$ không có tiệm cận đứng.
+\choice{$m=2$}{$m\in\{0;8\}$}{$m=16$}{$m=1$}
+\end{cau}
+\begin{loigiai}
+Cần $x=\frac m4$ là nghiệm của tử: $\frac{m^3}{64}-\frac{3m}2+m=\frac{m(m^2-32)}{64}=0\iff m\in\{0;\pm4\sqrt2\}$.
+
+Với $m=0$: $y=\frac{x^2-6}4$ ($x\ne0$):
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-\frac32$,+/$+\infty$}
+\end{bbt}
+(điểm $\left(0;-\frac32\right)$ bị khuyết.)
+\luuy{tập đúng $\{0;\pm4\sqrt2\}$ không trùng phương án nào. Nếu tử là $x^2-6x+m$ thì $\frac{m^2}{16}-\frac{3m}2+m=\frac{m(m-8)}{16}=0\iff m\in\{0;8\}$, chọn B.}
+\banchat{triệt tiêu nghiệm của mẫu bằng tử.}
+\casio{$m=8$, tử $x^2-6x+8$ tại $X=2$: $0$.}
+\dapso{$m\in\{0;\pm4\sqrt2\}$; với tử $x^2-6x+m$ thì chọn B}
+\end{loigiai}
+
+\begin{cau}{519}
+Tìm $m$ để đồ thị hàm số $y=\dfrac{mx-1}{x-m}$ có tiệm cận đứng.
+\choice{$m\notin\{-1;1\}$}{$m\ne1$}{$m\ne-1$}{Không tồn tại $m$}
+\end{cau}
+\begin{loigiai}
+Tử tại $x=m$: $m^2-1\ne0\iff m\ne\pm1$. Ví dụ $m=0$: $y=-\frac1x$, $y'=\frac1{x^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$0$,+D-/$+\infty$/$-\infty$,+/$0$}
+\end{bbt}
+\banchat{như Câu 506.}
+\casio{$m=1$: $\frac{x-1}{x-1}=1$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{520}
+Cho hàm số $y=\dfrac{x-1}{x^2-2mx+9}$, với $m\ne0$. Có bao nhiêu giá trị thực của $m$ để đồ thị hàm số có đúng một đường tiệm cận đứng?
+\choice{$3$}{$2$}{$1$}{$0$}
+\end{cau}
+\begin{loigiai}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item Nghiệm kép: $m^2-9=0\iff m=\pm3$ (nghiệm $\pm3\ne1$).
+\item Nghiệm $x=1$: $10-2m=0\iff m=5$, mẫu $(x-1)(x-9)$.
+\end{itemize}
+Với $m=5$: $y=\dfrac1{x-9}$ ($x\ne1$):
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$9$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$0$,-D+/$-\infty$/$+\infty$,-/$0$}
+\end{bbt}
+Có $3$ giá trị.
+\banchat{như Câu 466.}
+\casio{$m=5$: $x^2-10x+9=(x-1)(x-9)$.}
+\dapan{A}
+\end{loigiai}

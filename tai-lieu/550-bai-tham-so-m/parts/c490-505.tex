@@ -1,0 +1,260 @@
+%================ Câu 490 -> 505 ================
+\begin{cau}{490}
+Cho $f(x)$ là hàm đa thức bậc ba có đồ thị với cực tiểu $(0;-2)$ và cực đại $(2;2)$, tương ứng $f(x)=-x^3+3x^2-2$. Có bao nhiêu giá trị nguyên $m\in[-100;100]$ để đồ thị hàm số $y=\dfrac{\sqrt{1+mx^2}}{f(x)-m}$ có đúng hai đường tiệm cận?
+\choice{$100$}{$99$}{$2$}{$196$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$0$,$2$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$+\infty$,-/$-2$,+/$2$,-/$-\infty$}
+\end{bbt}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m\ge0$: tập xác định $\R$, có tiệm cận ngang $y=0$. Cần đúng một tiệm cận đứng: $f(x)=m$ có đúng một nghiệm $\iff m>2$. Được $m\in\{3;\dots;100\}$: $98$ giá trị.
+\item $m<0$: tập xác định $|x|\le\frac1{\sqrt{-m}}\le1$, không có tiệm cận ngang; cần hai tiệm cận đứng. Trên $[-1;1]$: $f(-1)=2$, $f(0)=-2$, $f(1)=0$. Với $m=-1$: $f(x)=-1$ có hai nghiệm trong $(-1;1)$: nhận. Với $m=-2$: chỉ có nghiệm $x=0$: loại. Với $m\le-3$: vô nghiệm trên miền: loại.
+\end{itemize}
+Tổng $98+1=99$ giá trị.
+\banchat{chia trường hợp theo dấu của $m$ (miền xác định bị chặn hay không).}
+\casio{$m=-1$: SOLVE $-X^3+3X^2-1=0$ được $X\approx-0{,}53$; $0{,}65$; $2{,}88$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{491}
+Tìm điều kiện của tham số $m$ để đồ thị hàm số $y=\dfrac{2x-1}{x-m}$ có đường tiệm cận đứng $x=1$.
+\choice{$m=1$}{$m=3$}{$m=2$}{$m=5$}
+\end{cau}
+\begin{loigiai}
+Tiệm cận đứng $x=m$ (khi $2m-1\ne0$), nên $m=1$. Khi đó $y=\dfrac{2x-1}{x-1}$, $y'=\dfrac{-1}{(x-1)^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$2$,-D+/$-\infty$/$+\infty$,-/$2$}
+\end{bbt}
+\banchat{nghiệm của mẫu không là nghiệm của tử.}
+\casio{CALC $X=1{,}0001$ được giá trị rất lớn.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{492}
+Tìm điều kiện của tham số $m$ để đồ thị hàm số $y=\dfrac{2x^2-1}{x-3m}$ có đường tiệm cận đứng $x=6$.
+\choice{$m=1$}{$m=3$}{$m=2$}{$m=5$}
+\end{cau}
+\begin{loigiai}
+$3m=6\iff m=2$; tử tại $x=6$ bằng $71\ne0$. Với $m=2$: $y'=\dfrac{2x^2-24x+1}{(x-6)^2}$, nghiệm $x_{1,2}=6\mp\sqrt{35{,}5}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1$,$6$,$x_2$,$+\infty$}
+\tkzTabLine{,+,z,-,d,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-D+/$-\infty$/$+\infty$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{như Câu 491.}
+\casio{$3m=6$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{493}
+Tìm điều kiện của tham số $m$ để đồ thị hàm số $y=\dfrac{2x^2-1}{x-5m}$ có đường tiệm cận đứng $x=10$.
+\choice{$m=1$}{$m=4$}{$m=2$}{$m=5$}
+\end{cau}
+\begin{loigiai}
+$5m=10\iff m=2$; tử tại $x=10$ bằng $199\ne0$. Với $m=2$: $y'=\dfrac{2x^2-40x+1}{(x-10)^2}$, nghiệm $x_{1,2}=10\mp\sqrt{99{,}5}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1$,$10$,$x_2$,$+\infty$}
+\tkzTabLine{,+,z,-,d,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-D+/$-\infty$/$+\infty$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{như Câu 491.}
+\casio{$5m=10$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{494}
+Tìm tham số $m$ để đồ thị hàm số $y=\dfrac{2x^2-1}{3x-m}$ có đường tiệm cận đứng $x=\dfrac13$.
+\choice{$m=1$}{$m=6$}{$m=2$}{$m=5$}
+\end{cau}
+\begin{loigiai}
+$\frac m3=\frac13\iff m=1$; tử tại $\frac13$ bằng $-\frac79\ne0$. Với $m=1$: $y'=\dfrac{6x^2-4x+3}{(3x-1)^2}>0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$\frac13$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$-\infty$,+D-/$+\infty$/$-\infty$,+/$+\infty$}
+\end{bbt}
+\banchat{như Câu 491.}
+\casio{$3\cdot\frac13=1$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{495}
+Tìm điều kiện của tham số $m$ để đồ thị hàm số $y=\dfrac{2x^2-1}{x^2-m^2}$ có đường tiệm cận đứng $x=2$.
+\choice{$m=1$}{$m=-2$}{$m=\pm2$}{$m=5$}
+\end{cau}
+\begin{loigiai}
+$4-m^2=0\iff m=\pm2$; tử tại $2$ bằng $7\ne0$. Với $m^2=4$: $y=2+\dfrac7{x^2-4}$, $y'=\dfrac{-14x}{(x^2-4)^2}$:
+\begin{bbt}
+\TI[1.6]{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2$,$0$,$2$,$+\infty$}
+\tkzTabLine{,+,d,+,z,-,d,-,}
+\tkzTabVar{-/$2$,+D-/$+\infty$/$-\infty$,+/$\frac14$,-D+/$-\infty$/$+\infty$,-/$2$}
+\end{bbt}
+\banchat{mẫu chứa $m^2$ nên có hai giá trị đối nhau.}
+\casio{$m=-2$: CALC $X=2{,}0001$ được giá trị rất lớn.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{496}
+Tìm điều kiện của tham số $m$ để đồ thị hàm số $y=\dfrac{x^2+x+9}{x^2-2x+m}$ có duy nhất một đường tiệm cận đứng.
+\choice{$m=1$}{$m=2$}{$m=4$}{$m=3$}
+\end{cau}
+\begin{loigiai}
+Tử $x^2+x+9>0$ với mọi $x$. Cần mẫu có nghiệm kép: $\Delta'=1-m=0\iff m=1$. Khi đó $y=\dfrac{x^2+x+9}{(x-1)^2}$, $y'=\dfrac{-3x-19}{(x-1)^3}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\frac{19}3$,$1$,$+\infty$}
+\tkzTabLine{,-,z,+,d,-,}
+\tkzTabVar{+/$1$,-/$\frac{35}{44}$,+D+/$+\infty$/$+\infty$,-/$1$}
+\end{bbt}
+\banchat{tử vô nghiệm nên số tiệm cận đứng bằng số nghiệm phân biệt của mẫu.}
+\casio{$\Delta'=1-m$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{497}
+Tìm điều kiện của tham số $m$ để đồ thị hàm số $y=\dfrac{x^2+3x+9}{x^2-4x+m}$ có duy nhất một đường tiệm cận đứng.
+\choice{$m=1$}{$m=2$}{$m=4$}{$m=3$}
+\end{cau}
+\begin{loigiai}
+Tử $x^2+3x+9>0$. Mẫu có nghiệm kép $\iff4-m=0\iff m=4$. Khi đó $y'=\dfrac{-7x-24}{(x-2)^3}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\frac{24}7$,$2$,$+\infty$}
+\tkzTabLine{,-,z,+,d,-,}
+\tkzTabVar{+/$1$,-/$\frac{27}{76}$,+D+/$+\infty$/$+\infty$,-/$1$}
+\end{bbt}
+\banchat{như Câu 496.}
+\casio{$\Delta'=4-m$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{498}
+Tìm điều kiện của tham số $m$ để đồ thị hàm số $y=\dfrac{x^2+6}{x^2+x-m}$ có đường tiệm cận đứng $x=1$.
+\choice{$m=1$}{$m=2$}{$m=4$}{$m=3$}
+\end{cau}
+\begin{loigiai}
+Mẫu nhận $x=1$: $2-m=0\iff m=2$ (tử $>0$). Khi đó mẫu $(x-1)(x+2)$, $y'=\dfrac{x^2-16x-6}{(x^2+x-2)^2}$, nghiệm $x_{1,2}=8\mp\sqrt{70}$:
+\begin{bbt}
+\TI[1.45]{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2$,$x_1$,$1$,$x_2$,$+\infty$}
+\tkzTabLine{,+,d,+,z,-,d,-,z,+,}
+\tkzTabVar{-/$1$,+D-/$+\infty$/$-\infty$,+/$y_{\text{CĐ}}$,-D+/$-\infty$/$+\infty$,-/$y_{\text{CT}}$,+/$1$}
+\end{bbt}
+\banchat{thay $x=1$ vào mẫu.}
+\casio{$1^2+1-2=0$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{499}
+Tìm điều kiện của tham số $m$ để đồ thị hàm số $y=\dfrac{x^2+x+6}{x^2+4x-m}$ có đường tiệm cận đứng $x=1$.
+\choice{$m=5$}{$m=2$}{$m=4$}{$m=3$}
+\end{cau}
+\begin{loigiai}
+$1+4-m=0\iff m=5$ (tử $>0$). Mẫu $(x-1)(x+5)$, $y'=\dfrac{3x^2-22x-29}{(x^2+4x-5)^2}$, nghiệm $x_1\approx-1{,}14$, $x_2\approx8{,}47$:
+\begin{bbt}
+\TI[1.45]{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-5$,$x_1$,$1$,$x_2$,$+\infty$}
+\tkzTabLine{,+,d,+,z,-,d,-,z,+,}
+\tkzTabVar{-/$1$,+D-/$+\infty$/$-\infty$,+/$y_{\text{CĐ}}$,-D+/$-\infty$/$+\infty$,-/$y_{\text{CT}}$,+/$1$}
+\end{bbt}
+\banchat{như Câu 498.}
+\casio{$1+4-5=0$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{500}
+Tìm điều kiện của tham số $m$ để đồ thị hàm số $y=\dfrac{x+2}{x^2+4x-m}$ có đường tiệm cận đứng $x=2$.
+\choice{$m=5$}{$m=12$}{$m=4$}{$m=3$}
+\end{cau}
+\begin{loigiai}
+$4+8-m=0\iff m=12$, tử tại $2$ bằng $4\ne0$. Mẫu $(x-2)(x+6)$, $y'=\dfrac{-x^2-4x-20}{(x^2+4x-12)^2}<0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-6$,$2$,$+\infty$}
+\tkzTabLine{,-,d,-,d,-,}
+\tkzTabVar{+/$0$,-D+/$-\infty$/$+\infty$,-D+/$-\infty$/$+\infty$,-/$0$}
+\end{bbt}
+\banchat{như Câu 498.}
+\casio{$4+8-12=0$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{501}
+Tìm điều kiện của tham số $m$ để đồ thị hàm số $y=\dfrac{x^2+5x+m}{x-1}$ có đường tiệm cận đứng $x=1$.
+\choice{$m\ne1$}{$m\ne6$}{$m\ne-6$}{$m\ne2$}
+\end{cau}
+\begin{loigiai}
+Cần tử khác $0$ tại $x=1$: $6+m\ne0\iff m\ne-6$. Ví dụ $m=0$: $y=x+6+\dfrac6{x-1}$, $y'=\dfrac{x^2-2x-5}{(x-1)^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1-\sqrt6$,$1$,$1+\sqrt6$,$+\infty$}
+\tkzTabLine{,+,z,-,d,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$7-2\sqrt6$,-D+/$-\infty$/$+\infty$,-/$7+2\sqrt6$,+/$+\infty$}
+\end{bbt}
+\banchat{$m=-6$ thì $y=x+6$ ($x\ne1$), mất tiệm cận đứng.}
+\casio{$1+5+m$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{502}
+Tìm điều kiện của tham số $m$ để đồ thị hàm số $y=\dfrac{x^2-5x+m}{x-2}$ có đường tiệm cận đứng.
+\choice{$m\ne1$}{$m\ne6$}{$m\ne-6$}{$m\ne2$}
+\end{cau}
+\begin{loigiai}
+Tử tại $2$: $m-6\ne0\iff m\ne6$. Ví dụ $m=0$: $y=x-3-\dfrac6{x-2}$, $y'=1+\dfrac6{(x-2)^2}>0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$2$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$-\infty$,+D-/$+\infty$/$-\infty$,+/$+\infty$}
+\end{bbt}
+\banchat{như Câu 501.}
+\casio{$4-10+m$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{503}
+Tìm điều kiện của tham số $m$ để đồ thị hàm số $y=\dfrac{x^2-2x+m}{x-1}$ có đường tiệm cận đứng.
+\choice{$m\ne1$}{$m\ne6$}{$m\ne-6$}{$m\ne2$}
+\end{cau}
+\begin{loigiai}
+Tử tại $1$: $m-1\ne0\iff m\ne1$. Ví dụ $m=0$: $y=x-1-\dfrac1{x-1}$, $y'=1+\dfrac1{(x-1)^2}>0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$-\infty$,+D-/$+\infty$/$-\infty$,+/$+\infty$}
+\end{bbt}
+\banchat{như Câu 501.}
+\casio{$1-2+m$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{504}
+Tìm điều kiện của tham số $m$ để đồ thị hàm số $y=\dfrac{x^3-4x+3m}{x-1}$ có đường tiệm cận đứng.
+\choice{$m\ne1$}{$m\ne6$}{$m\ne3$}{$m\ne2$}
+\end{cau}
+\begin{loigiai}
+Tử tại $1$: $3m-3\ne0\iff m\ne1$. Trường hợp bị loại $m=1$: $y=x^2+x-3$ ($x\ne1$), không có tiệm cận:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\frac12$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-\frac{13}4$,+/$+\infty$}
+\end{bbt}
+\banchat{như Câu 501.}
+\casio{$1-4+3m$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{505}
+Tìm điều kiện của tham số $m$ để đồ thị hàm số $y=\dfrac{x^3-8m}{x-2}$ có đường tiệm cận đứng.
+\choice{$m\ne1$}{$m\ne6$}{$m\ne-6$}{$m\ne2$}
+\end{cau}
+\begin{loigiai}
+Tử tại $2$: $8-8m\ne0\iff m\ne1$. Trường hợp $m=1$: $y=x^2+2x+4$ ($x\ne2$):
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$3$,+/$+\infty$}
+\end{bbt}
+\banchat{như Câu 501.}
+\casio{$2^3-8m$.}
+\dapan{A}
+\end{loigiai}
