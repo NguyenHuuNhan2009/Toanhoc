@@ -1,0 +1,224 @@
+%================ Câu 385 -> 396 ================
+\begin{cau}{385}
+Cho hàm số $f(x)=\dfrac{2\sqrt{x+1}+m}{\sqrt{x+1}+1}$, với $m$ là tham số thực. Gọi $S$ là tập hợp các giá trị nguyên dương của $m$ để hàm số có giá trị lớn nhất trên đoạn $[-1;8]$ nhỏ hơn $3$. Số phần tử của tập $S$ là
+\choice{$1$}{$3$}{$0$}{$2$}
+\end{cau}
+\begin{loigiai}
+Trùng Câu 384: $t=\sqrt{x+1}\in[0;3]$, $h(t)=\frac{2t+m}{t+1}$; $m=1$ ($\max=\frac74$), $m=2$ ($h\equiv2$) thỏa; $m\ge3$ có $\max=h(0)=m\ge3$.
+\begin{bbt}
+\TI{$t$/0.8,$h'$/0.8,$h$/1.6}{$0$,$3$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$m$,-/$\frac{6+m}4$}
+\end{bbt}
+(trường hợp $m>2$). $S=\{1;2\}$.
+\banchat{dạng lặp.}
+\casio{như Câu 384.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{386}
+Cho hàm số $y=\dfrac{2x+m}{x-m^2}$, với $m$ là tham số thực, thỏa mãn $\min\limits_{[-3;-2]}y=\dfrac12$. Mệnh đề nào dưới đây đúng?
+\choice{$m>4$}{$3<m\le4$}{$m\le-2$}{$-2<m\le3$}
+\end{cau}
+\begin{loigiai}
+$x-m^2<0$ trên $[-3;-2]$; $y'=\dfrac{-m(2m+1)}{(x-m^2)^2}$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $-\frac12<m<0$: đồng biến, $\min=y(-3)=\frac{6-m}{3+m^2}=\frac12\iff m=-1\pm\sqrt{10}$: không thuộc khoảng, loại.
+\item $m<-\frac12$ hoặc $m>0$: nghịch biến, $\min=y(-2)=\frac{4-m}{2+m^2}=\frac12\iff m^2+2m-6=0\iff m=-1\pm\sqrt7$ (đều thỏa).
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-3$,$-2$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$y(-3)$,-/$\frac12$}
+\end{bbt}
+Có hai giá trị $m=-1+\sqrt7\approx1{,}65\in(-2;3]$ và $m=-1-\sqrt7\approx-3{,}65\le-2$.
+\luuy{đề có hai giá trị $m$ nên cả C và D đều chứa một nghiệm. Nếu đề gốc thêm điều kiện $m>0$ thì chọn D.}
+\banchat{xét dấu $ad-bc=-2m^2-m$ để biết chiều biến thiên.}
+\casio{$m=-1+\sqrt7$: CALC $y(-2)=0{,}5$, $y(-3)\approx0{,}76$.}
+\dapso{$m=-1\pm\sqrt7$ (C và D)}
+\end{loigiai}
+
+\begin{cau}{387}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\dfrac{x-m^2}{x+8}$ có giá trị nhỏ nhất trên $[0;3]$ bằng $-\dfrac92$?
+\choice{$0$}{$2$}{$3$}{$1$}
+\end{cau}
+\begin{loigiai}
+Trùng Câu 373: $y(0)=-\frac{m^2}8=-\frac92\iff m=\pm6$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$0$,$3$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\frac{m^2}8$,+/$\frac{3-m^2}{11}$}
+\end{bbt}
+\banchat{dạng lặp.}
+\casio{như Câu 373.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{388}
+Hàm số $y=f(x)$ có đạo hàm trên đoạn $[-4;4]$, có các điểm cực trị trên khoảng $(-4;4)$ là $-3$, $-\dfrac43$, $0$, $2$ và có đồ thị như hình vẽ:
+\begin{center}
+\begin{tikzpicture}[scale=0.62,>=stealth]
+\draw[->] (-4.8,0)--(5,0) node[right]{$x$};
+\draw[->] (0,-3.8)--(0,5) node[left]{$y$};
+\draw[dashed] (-4,0)--(-4,-1)--(0,-1) (-3,0)--(-3,4)--(0,4) (-1.333,0)--(-1.333,2)--(0,2) (2,0)--(2,-3)--(0,-3) (0,1)--(4,1)--(4,0);
+\node[below] at (-3,0){$-3$}; \node[above left] at (-4,0){$-4$}; \node[below] at (-1.333,0){$-\frac43$}; \node[above] at (2,0){$2$}; \node[below] at (4,0){$4$}; \node[above] at (1,0){$1$};
+\node[right] at (0,4){$4$}; \node[right] at (0,3.2){$3$}; \node[right] at (0,2){$2$}; \node[left] at (0,1){$1$}; \node[right] at (0,-1){$-1$}; \node[left] at (0,-3){$-3$}; \node[below left] at (0,0){$O$};
+\draw[thick,mainblue] plot[smooth,tension=0.6] coordinates{(-4,-1) (-3.65,2.6) (-3,4) (-2.2,2.9) (-1.333,2) (-0.6,2.6) (0,3) (0.5,1.9) (1,0) (1.5,-2.3) (2,-3) (3,-1.3) (4,1)};
+\fill (-4,-1) circle (2pt) (-3,4) circle (2pt) (-1.333,2) circle (2pt) (0,3) circle (2pt) (2,-3) circle (2pt) (4,1) circle (2pt);
+\end{tikzpicture}
+\end{center}
+Đặt $g(x)=f(x^3+3x)+m$, với $m$ là tham số. Gọi $m_1$ là giá trị của $m$ để $\max\limits_{x\in[0;1]}g(x)=2022$ và $m_2$ là giá trị của $m$ để $\min\limits_{x\in[-1;0]}g(x)=2004$. Giá trị của $m_1-m_2$ bằng
+\choice{$12$}{$13$}{$11$}{$14$}
+\end{cau}
+\begin{loigiai}
+$t=x^3+3x$ đồng biến: $x\in[0;1]\Rightarrow t\in[0;4]$; $x\in[-1;0]\Rightarrow t\in[-4;0]$.
+\begin{bbt}
+\TI[1.6]{$t$/0.8,$f'$/0.8,$f$/1.6}{$-4$,$-3$,$-\frac43$,$0$,$2$,$4$}
+\tkzTabLine{,+,z,-,z,+,z,-,z,+,}
+\tkzTabVar{-/$-1$,+/$4$,-/$2$,+/$3$,-/$-3$,+/$1$}
+\end{bbt}
+$\max\limits_{[0;4]}f=f(0)=3\Rightarrow3+m_1=2022\Rightarrow m_1=2019$.
+
+$\min\limits_{[-4;0]}f=f(-4)=-1\Rightarrow-1+m_2=2004\Rightarrow m_2=2005$. Vậy $m_1-m_2=14$.
+\banchat{hàm trong đồng biến nên GTLN, GTNN của $g$ là GTLN, GTNN của $f$ trên đoạn tương ứng.}
+\casio{$2019-2005=14$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{389}
+Cho hàm số $y=\dfrac{x+m}{x+1}$, với $m$ là tham số thực, thỏa mãn $\min\limits_{[1;2]}y+\max\limits_{[1;2]}y=\dfrac16$. Mệnh đề nào dưới đây đúng?
+\choice{$m\le0$}{$2<m\le4$}{$m>4$}{$0<m\le2$}
+\end{cau}
+\begin{loigiai}
+$y(1)+y(2)=\frac{5m+7}6=\frac16\iff m=-\frac65$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$1$,$2$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\frac1{10}$,+/$\frac4{15}$}
+\end{bbt}
+(với $m=-\frac65$: $y'=\frac{11/5}{(x+1)^2}>0$.) $m\le0$.
+\banchat{như Câu 362.}
+\casio{$-0{,}1+0{,}2\overline6=\frac16$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{390}
+Cho hàm số $y=\dfrac{mx-m^2-1}{x+2m}$, với $m$ là tham số. Có bao nhiêu giá trị của $m$ để giá trị lớn nhất của hàm số đã cho trên đoạn $[1;3]$ bằng $\dfrac15$?
+\choice{$1$}{$2$}{$0$}{$3$}
+\end{cau}
+\begin{loigiai}
+Xác định trên $[1;3]\iff-2m\notin[1;3]$. $y'=\dfrac{3m^2+1}{(x+2m)^2}>0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$1$,$3$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$y(1)$,+/$y(3)$}
+\end{bbt}
+$y(3)=\frac{3m-m^2-1}{3+2m}=\frac15\iff5m^2-13m+8=0\iff m\in\{1;\frac85\}$ (đều thỏa). Có $2$ giá trị.
+\banchat{$ad-bc=2m^2+m^2+1>0$.}
+\casio{$m=1$: $y(3)=\frac15$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{391}
+Tổng giá trị lớn nhất và giá trị nhỏ nhất của hàm số $y=\dfrac{x-m}{x+2}$ trên $[0;2]$ bằng $8$, với $m$ là tham số thực. Khẳng định nào sau đây đúng?
+\choice{$m>10$}{$-15<m\le-10$}{$0<m\le8$}{$-9<m\le-2$}
+\end{cau}
+\begin{loigiai}
+Trùng Câu 377: $m=-10$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$0$,$2$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$5$,-/$3$}
+\end{bbt}
+\banchat{dạng lặp.}
+\casio{như Câu 377.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{392}
+Gọi $S$ là tập hợp tất cả các giá trị thực của tham số $m$ để giá trị lớn nhất của hàm số $y=\left|\dfrac{2x-m}{x+1}\right|$ trên đoạn $[0;2]$ bằng $2$. Tổng các phần tử của $S$ bằng
+\choice{$0$}{$-1$}{$1$}{$2$}
+\end{cau}
+\begin{loigiai}
+$f=\frac{2x-m}{x+1}$ đơn điệu trên $[0;2]$, $f(0)=-m$, $f(2)=\frac{4-m}3$:
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$0$,$2$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-m$,+/$\frac{4-m}3$}
+\end{bbt}
+(với $m>-2$.) $\max|f|=\max\left\{|m|;\frac{|4-m|}3\right\}=2$:
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $|m|=2$: $m=2$ ($\frac23\le2$) và $m=-2$ ($2\le2$) đều nhận.
+\item $|4-m|=6$, $|m|\le2$: chỉ $m=-2$.
+\end{itemize}
+$S=\{-2;2\}$, tổng $0$.
+\banchat{GTLN của $|f|$ với $f$ đơn điệu đạt tại đầu mút.}
+\casio{$m=2$: $|f(0)|=2$, $|f(2)|=\frac23$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{393}
+Cho hàm số $f(x)=m\sqrt{x-1}$. Gọi $m_1$, $m_2$ là hai giá trị của $m$ thỏa mãn $\min\limits_{[2;5]}f(x)+\max\limits_{[2;5]}f(x)=m^2-1$. Giá trị của $m_1+m_2$ bằng
+\choice{$5$}{$-3$}{$1$}{$3$}
+\end{cau}
+\begin{loigiai}
+$\sqrt{x-1}\in[1;2]$ nên $\{\min f;\max f\}=\{m;2m\}$, tổng $3m=m^2-1\iff m^2-3m-1=0$. Vi-ét: $m_1+m_2=3$.
+\begin{bbt}
+\TI{$x$/0.8,$\sqrt{x-1}$/1.6}{$2$,$5$}
+\tkzTabVar{-/$1$,+/$2$}
+\end{bbt}
+\banchat{tổng max và min không phụ thuộc dấu của $m$.}
+\casio{giải $X^2-3X-1=0$, tổng nghiệm $3$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{394}
+Cho hàm số $y=\dfrac{mx-m^2-2}{x-1}$, với $m$ là tham số thực, thỏa mãn $\max\limits_{[-2;0]}y=-\dfrac13$. Có bao nhiêu giá trị dương của $m$ thỏa mãn điều kiện bài toán?
+\choice{$0$}{$1$}{$2$}{$3$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{m^2-m+2}{(x-1)^2}>0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-2$,$0$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$y(-2)$,+/$m^2+2$}
+\end{bbt}
+$\max=y(0)=m^2+2\ge2>-\frac13$: không có $m$ nào thỏa mãn.
+\banchat{$y(0)=\frac{-m^2-2}{-1}$ luôn dương.}
+\casio{$m=1$: $y(0)=3$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{395}
+Gọi $S$ là tập hợp tất cả các giá trị của tham số $m$ sao cho giá trị nhỏ nhất của hàm số $y=(x^3-3x+m)^2$ trên đoạn $[-1;1]$ bằng $4$. Tính tổng các phần tử của $S$.
+\choice{$0$}{$-5$}{$3$}{$6$}
+\end{cau}
+\begin{loigiai}
+$p=x^3-3x$ nghịch biến trên $[-1;1]$:
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$-1$,$1$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$2$,-/$-2$}
+\end{bbt}
+$p+m\in[m-2;m+2]$. Nếu $|m|\le2$ thì $\min y=0$. Nếu $|m|>2$ thì $\min y=(|m|-2)^2=4\iff|m|=4$. Tổng $0$.
+\banchat{GTNN của $t^2$ trên đoạn không chứa $0$ đạt ở đầu mút gần $0$ nhất.}
+\casio{$m=4$: $\min(p+4)^2=(2)^2=4$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{396}
+Cho biết hàm số $y=f(x)=|x^2-4x-1+m|$ có giá trị lớn nhất bằng $3$ khi $x\in[0;3]$. Số các giá trị của tham số $m$ thỏa mãn là
+\choice{$2$}{$3$}{$1$}{$4$}
+\end{cau}
+\begin{loigiai}
+$q=x^2-4x-1$ trên $[0;3]$:
+\begin{bbt}
+\TI{$x$/0.8,$q'$/0.8,$q$/1.6}{$0$,$2$,$3$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$-1$,-/$-5$,+/$-4$}
+\end{bbt}
+$q+m\in[m-5;m-1]$: $\max|q+m|=|m-3|+2=3\iff m\in\{2;4\}$. Có $2$ giá trị.
+\banchat{như Câu 363.}
+\casio{$m=2$: $\max\{|-3|;|1|\}=3$.}
+\dapan{A}
+\end{loigiai}

@@ -1,0 +1,295 @@
+%================ Câu 302 -> 316 ================
+\begin{cau}{302}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=|-x^3+3x^2+m+2|$ có $5$ điểm cực trị?
+\choice{$3$}{$6$}{$4$}{$5$}
+\end{cau}
+\begin{loigiai}
+$f=-x^3+3x^2+m+2$, $f'=-3x(x-2)$:
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$0$,$2$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$+\infty$,-/$m+2$,+/$m+6$,-/$-\infty$}
+\end{bbt}
+$5$ cực trị $\iff(m+2)(m+6)<0\iff-6<m<-2$: $m\in\{-5;-4;-3\}$.
+\banchat{$f_{\text{CT}}<0<f_{\text{CĐ}}$.}
+\casio{$m=-4$: giải $-x^3+3x^2-2=0$ được $3$ nghiệm.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{303}
+Cho hàm đa thức $y=f(x)$, đồ thị $y=f'(x)$ có các nghiệm $0$ (nghiệm bội chẵn), $1$, $2$, $3$ và dấu như hình vẽ. Có bao nhiêu giá trị $m\in[0;6]$, $2m\in\Z$, để hàm số $g(x)=f(x^2-2|x-1|-2x+m)$ có đúng $9$ điểm cực trị?
+\choice{$6$}{$5$}{$7$}{$3$}
+\end{cau}
+\begin{loigiai}
+$f'$ đổi dấu tại $1$; $2$; $3$, không đổi dấu tại $0$. Đặt $u=x^2-2|x-1|-2x+m$:
+\[u=\begin{cases}x^2-2+m,&x<1\\x^2-4x+2+m,&x\ge1\end{cases}\]
+\begin{bbt}
+\TI{$x$/0.8,$u'$/0.8,$u$/1.6}{$-\infty$,$0$,$1$,$2$,$+\infty$}
+\tkzTabLine{,-,z,+,d,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$m-2$,+/$m-1$,-/$m-2$,+/$+\infty$}
+\end{bbt}
+$g'=u'\cdot f'(u)$: $u$ có $3$ cực trị; cần thêm $6$ nghiệm đơn từ $u=1$, $u=2$, $u=3$. Phương trình $u=c$ cho: $4$ nghiệm nếu $m-2<c<m-1$; $2$ nghiệm nếu $c\ge m-1$; $0$ nghiệm nếu $c\le m-2$.
+
+Khoảng $(m-2;m-1)$ dài $1$ nên chứa nhiều nhất một số trong $\{1;2;3\}$. Xét $m\in\{0;\tfrac12;1;\dots;6\}$:
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m\le2$: cả ba số $\ge m-1$: $2+2+2=6$ \checkmark ($m=0;\tfrac12;1;\tfrac32;2$).
+\item $m=\tfrac52$: $4+2+2=8$; $m=3$: $0+2+2=4$; $m=\tfrac72$: $0+4+2=6$ \checkmark; $m\ge4$: nhiều nhất $4$.
+\end{itemize}
+Có $6$ giá trị.
+\banchat{chia $u$ thành hai nhánh parabol, điểm gấp khúc $x=1$ là cực đại của $u$.}
+\casio{$m=3{,}5$: giải $x^2+1{,}5=2$ ($x<1$) và $x^2-4x+5{,}5=2$ ($x\ge1$) được tổng $4$ nghiệm.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{304}
+Có bao nhiêu số nguyên $m$ để hàm số $f(x)=\left|\dfrac x{x^2+x+1}-\dfrac m3\right|$ có ít nhất $3$ điểm cực trị?
+\choice{$3$}{$5$}{$2$}{$4$}
+\end{cau}
+\begin{loigiai}
+$k(x)=\dfrac x{x^2+x+1}$, $k'=\dfrac{1-x^2}{(x^2+x+1)^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$k'$/0.8,$k$/1.6}{$-\infty$,$-1$,$1$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$0$,-/$-1$,+/$\frac13$,-/$0$}
+\end{bbt}
+$k-\frac m3$ có $2$ cực trị; cần ít nhất một nghiệm đổi dấu của $k(x)=\frac m3$: $-1<\frac m3<\frac13\iff-3<m<1$.
+
+$m\in\{-2;-1;0\}$: $3$ giá trị.
+\banchat{$k\to0$ khi $x\to\pm\infty$ nhưng không đạt $0$ ngoài $x=0$.}
+\casio{$m=0$: $f=\left|\frac X{X^2+X+1}\right|$ có cực trị tại $-1$; $0$; $1$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{305}
+Cho hàm số bậc ba $y=f(x)$ có cực đại tại $(-1;3)$ và cực tiểu tại $(2;-6)$. Tổng tất cả các giá trị nguyên của tham số $m$ để hàm số $g(x)=f\big(|f^2(x)-4f(x)-m|\big)$ có $17$ điểm cực trị là
+\choice{$1652$}{$1653$}{$1654$}{$1651$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$-1$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$3$,-/$-6$,+/$+\infty$}
+\end{bbt}
+Đặt $v=f^2-4f-m=(f-2)^2-(m+4)$, $u=|v|$. $v'=2f'(f-2)$: $2$ nghiệm của $f'$ và $3$ nghiệm của $f=2$, tức $v$ có $5$ cực trị.
+
+$g'=u'\cdot f'(u)$, $f'(u)=0\iff u=-1$ (loại) hoặc $u=2\iff v=\pm2$. Do đó
+\[\#\text{cực trị}(g)=5+M(m+4)+M(m+6)+M(m+2),\]
+với $M(K)$ là số nghiệm đơn của $(f-2)^2=K$, tức $f=2\pm\sqrt K$. Từ bảng: $M(K)=0$ khi $K\le0$; $6$ khi $0<K<1$; $4$ khi $1\le K<64$; $2$ khi $K\ge64$.
+
+Với $m$ nguyên cần $M(m+2)+M(m+4)+M(m+6)=12=4+4+4$:
+\[1\le m+2\ \text{và}\ m+6\le63\iff-1\le m\le57.\]
+Tổng $=\displaystyle\sum_{m=-1}^{57}m=\frac{57\cdot58}2-1=1652$.
+\banchat{tách thành ba tầng: $f\to v\to|v|\to f(|v|)$, mỗi tầng đếm nghiệm đổi dấu.}
+\casio{$m=57$: $K\in\{59;61;63\}$, $\sqrt{63}<8$; $m=58$ cho $K=64$ (loại).}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{306}
+Tập hợp tất cả các giá trị thực của tham số $m$ để hàm số $y=|x^3-3x^2+m-4|$ có đúng $5$ điểm cực trị là
+\choice{$[4;8]$}{$[-4;0]$}{$(-4;0)$}{$(4;8)$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$0$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$m-4$,-/$m-8$,+/$+\infty$}
+\end{bbt}
+$(m-4)(m-8)<0\iff4<m<8$.
+\banchat{biên $m=4$ hoặc $m=8$ cho tiếp xúc, chỉ còn $3$ cực trị.}
+\casio{$m=6$: giải $x^3-3x^2+2=0$ được $3$ nghiệm.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{307}
+Số giá trị nguyên của tham số $m\in[-2022;2022]$ để hàm số $f(x)=|x|^3-3mx^2+24(m-2)|x|+2021m$ có đúng năm điểm cực trị là
+\choice{$2025$}{$2021$}{$2019$}{$2020$}
+\end{cau}
+\begin{loigiai}
+$f=F(|x|)$, $F'(x)=3(x^2-2mx+8m-16)=3(x-4)(x-2m+4)$. Năm cực trị $\iff F$ có hai cực trị dương phân biệt:
+\[2m-4>0,\ 2m-4\ne4\iff m>2,\ m\ne4.\]
+\begin{bbt}
+\TI[1.6]{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$-x_2$,$-x_1$,$0$,$x_1$,$x_2$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,t,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/ ,+/ ,-/ ,+/ ,-/ ,+/$+\infty$}
+\end{bbt}
+($\{x_1;x_2\}=\{4;2m-4\}$.) $m\in\{3;5;6;\dots;2022\}$: $2020-1=2019$ giá trị.
+\banchat{$\Delta'=(m-4)^2$ là chính phương nên nghiệm tính trực tiếp.}
+\casio{$m=4$: $F'=3(x-4)^2$ chỉ có nghiệm kép, loại.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{308}
+Cho hàm số $y=f(x)$ có đạo hàm trên $\R$. Đồ thị $y=f'(x)$ cắt trục hoành tại các điểm có hoành độ $-3,-2,a,b,3,c,5$, với $-\dfrac43<a<-1$, $1<b<\dfrac43$, $4<c<5$. Có bao nhiêu giá trị nguyên của $m$ để hàm số $y=f(2|x|+m-2022)$ có $5$ điểm cực trị?
+\choice{$4$}{$2$}{$3$}{Vô số}
+\end{cau}
+\begin{loigiai}
+$f'$ đổi dấu tại $7$ điểm:
+\begin{bbt}
+\TI[1.4]{$x$/0.8,$f'$/0.8}{$-\infty$,$-3$,$-2$,$a$,$b$,$3$,$c$,$5$,$+\infty$}
+\tkzTabLine{,\pm,z,\mp,z,\pm,z,\mp,z,\pm,z,\mp,z,\pm,z,\mp,}
+\end{bbt}
+Đặt $k=m-2022$. Hàm $y=f(2|x|+k)$ chẵn; với $x>0$: $y'=2f'(2x+k)=0\iff2x+k=r$ ($r$ là nghiệm của $f'$), có nghiệm dương $\iff r>k$.
+
+Số cực trị $=2n+1$ với $n$ là số nghiệm $r>k$. Cần $n=2$: chỉ $c$ và $5$ lớn hơn $k$:
+\[3\le k<c\Rightarrow k\in\{3;4\}\Rightarrow m\in\{2025;2026\}.\]
+Có $2$ giá trị.
+\banchat{đồ thị $f(2|x|+k)$ chỉ giữ các nghiệm $r>k$ rồi đối xứng qua $Oy$.}
+\casio{$k=4$: nghiệm $r\in\{c;5\}$ cho $x=\frac{c-4}2$, $\frac12$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{309}
+Tìm tập hợp tất cả các giá trị thực của tham số $m$ để hàm số $y=|x|^3-(2m+1)x^2+3m|x|-5$ có $5$ điểm cực trị.
+\choice{$\left(0;\dfrac14\right)\cup(1;+\infty)$}{$\left(-\infty;\dfrac14\right)\cup(1;+\infty)$}{$\left(-\dfrac12;\dfrac14\right)\cup(1;+\infty)$}{$(1;+\infty)$}
+\end{cau}
+\begin{loigiai}
+Như Câu 284: $f'=3x^2-2(2m+1)x+3m$ có hai nghiệm dương phân biệt $\iff\Delta'=4m^2-5m+1>0$, $S>0$, $P=m>0\iff0<m<\frac14$ hoặc $m>1$.
+\begin{bbt}
+\TI[1.6]{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-x_2$,$-x_1$,$0$,$x_1$,$x_2$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,t,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/ ,+/ ,-/$-5$,+/ ,-/ ,+/$+\infty$}
+\end{bbt}
+\banchat{dạng lặp lại.}
+\casio{$m=0{,}1$: giải $3x^2-2{,}4x+0{,}3=0$ được hai nghiệm dương.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{310}
+Tìm tất cả các giá trị của $m$ để đồ thị hàm số $y=\left|x^3-(6m+3)x^2+(9+18m)x-27\right|$ có ba điểm cực trị.
+\choice{$m<-\dfrac12$ hoặc $m>1$}{$-1\le m\le-\dfrac12$}{$-1\le m<1$}{$-1\le m\le1$}
+\end{cau}
+\begin{loigiai}
+$f(x)=(x-3)(x^2-6mx+9)$; $f'$ có $\Delta'=18(2m+1)(m-1)$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $-\frac12\le m\le1$: $f$ đơn điệu, $|f|$ có $1$ cực trị.
+\item $m<-\frac12$ hoặc $m>1$: $f$ có $2$ cực trị; cần $f=0$ có đúng $1$ nghiệm đổi dấu, tức $x^2-6mx+9$ vô nghiệm hoặc có nghiệm kép: $m^2\le1$. Kết hợp: $-1\le m<-\frac12$.
+\end{itemize}
+Với $m=-1$: $f=(x-3)(x+3)^2$:
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$-3$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$0$,-/$-32$,+/$+\infty$}
+\end{bbt}
+Tập đúng là $-1\le m<-\frac12$.
+\luuy{tại $m=-\frac12$: $f=x^3-27$ đơn điệu, $|f|$ chỉ có $1$ cực trị. Phương án B gần đúng nhất nhưng thừa điểm $m=-\frac12$.}
+\banchat{nhận nghiệm $x=3$ rồi phân tích nhân tử.}
+\casio{$m=-0{,}75$: giải $x^2+4{,}5x+9=0$ vô nghiệm; $f'$ có hai nghiệm.}
+\dapso{$-1\le m<-\frac12$ (gần B)}
+\end{loigiai}
+
+\begin{cau}{311}
+Tổng các giá trị nguyên của tham số $m$ để hàm số $y=|x^2-x-30|+mx+1$ có ba điểm cực trị là
+\choice{$22$}{$2$}{$21$}{$0$}
+\end{cau}
+\begin{loigiai}
+$x^2-x-30=0\iff x\in\{-5;6\}$. Ngoài $[-5;6]$: $y'=2x-1+m$; trong $(-5;6)$: $y'=-2x+1+m$.
+
+Tại $x=-5$: đạo hàm trái $m-11$, phải $m+11$; tại $x=6$: trái $m-11$, phải $m+11$. Với $|m|<11$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-5$,$\frac{1+m}2$,$6$,$+\infty$}
+\tkzTabLine{,-,d,+,z,-,d,+,}
+\tkzTabVar{+/$+\infty$,-/$y(-5)$,+/$y_{\text{CĐ}}$,-/$y(6)$,+/$+\infty$}
+\end{bbt}
+có $3$ cực trị. Với $|m|\ge11$ chỉ có $1$ cực trị. $m\in\{-10;\dots;10\}$, tổng bằng $0$.
+\banchat{tập nghiệm đối xứng nên tổng bằng $0$.}
+\casio{$m=10$: TABLE thấy $3$ cực trị tại $-5$; $5{,}5$; $6$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{312}
+Tìm tất cả các giá trị của tham số $m$ để hàm số $f(x)=|x^3-6x^2+9x-2m|$ có đúng $3$ điểm cực trị.
+\choice{$m\ge2$ hoặc $m\le0$}{$0<m<2$}{$0\le m\le2$}{$m>2$ hoặc $m<0$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$g'$/0.8,$g$/1.6}{$-\infty$,$1$,$3$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$4-2m$,-/$-2m$,+/$+\infty$}
+\end{bbt}
+$3$ cực trị $\iff(4-2m)(-2m)\ge0\iff m\le0$ hoặc $m\ge2$.
+\banchat{khi $g_{\text{CĐ}}\cdot g_{\text{CT}}\ge0$ đồ thị chỉ cắt $Ox$ tại một điểm.}
+\casio{$m=0$: $g=x(x-3)^2$, $|g|$ có cực trị tại $0$; $1$; $3$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{313}
+Cho hàm số $y=f(x)$ liên tục trên $\R$, có các giá trị cực trị lần lượt là $2,-1,1,-2$ như đồ thị nguồn. Hỏi có bao nhiêu giá trị nguyên của tham số $m$ để đồ thị hàm số $y=|2f(x)-m|$ có đúng $7$ điểm cực trị?
+\choice{$2$}{$3$}{$4$}{$5$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$x_1$,$x_2$,$x_3$,$x_4$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$2$,-/$-1$,+/$1$,-/$-2$,+/$+\infty$}
+\end{bbt}
+$2f-m$ có $4$ cực trị; cần đúng $3$ nghiệm đổi dấu của $f(x)=\frac m2$. Từ bảng: $f=t$ có $3$ nghiệm đổi dấu $\iff t\in(-2;-1]\cup[1;2)$:
+\[\frac m2\in(-2;-1]\cup[1;2)\iff m\in(-4;-2]\cup[2;4).\]
+$m\in\{-3;-2;2;3\}$: $4$ giá trị.
+\banchat{$t=\pm1$ chạm đúng cực trị: điểm tiếp xúc không làm đổi dấu nhưng vẫn còn $3$ giao điểm cắt.}
+\casio{đếm số giao điểm cắt của đường thẳng $y=t$ với bảng biến thiên.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{314}
+Cho hàm số bậc ba $y=f(x)$ có bảng biến thiên
+\begin{bbt}
+\TI{$x$/0.8,$f'(x)$/0.8,$f(x)$/1.6}{$-\infty$,$1$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$2$,-/$1$,+/$+\infty$}
+\end{bbt}
+Có bao nhiêu giá trị $m$ thỏa mãn $2022m\in\Z$ để hàm số $g(x)=|f^2(x)-2f(x)-m|$ có $7$ điểm cực trị?
+\choice{$1$}{$0$}{$2021$}{$2022$}
+\end{cau}
+\begin{loigiai}
+$v=f^2-2f-m=(f-1)^2-1-m$, $v'=2f'(f-1)$. $f=1$ có nghiệm đơn $x_0<1$ và nghiệm kép $x=2$; nên $v$ có $3$ cực trị: $x_0$; $1$; $2$.
+
+Cần $v=0\iff f=1\pm\sqrt K$ ($K=1+m>0$) có $4$ nghiệm đổi dấu. $f=1-\sqrt K<1$ luôn có $1$ nghiệm; $f=1+\sqrt K$ cần $3$ nghiệm $\iff1<1+\sqrt K<2\iff0<K<1$:
+\[-1<m<0.\]
+$m=\frac k{2022}$, $k\in\{-2021;\dots;-1\}$: $2021$ giá trị.
+\banchat{$3+4=7$.}
+\casio{$m=-\frac12$: $K=\frac12$, $f=1+0{,}707\in(1;2)$ cho $3$ nghiệm.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{315}
+Cho hàm số $y=f(x)$ có bảng xét dấu đạo hàm
+\begin{bbt}
+\TI{$x$/0.8,$f'(x)$/0.8}{$-\infty$,$-4$,$1$,$4$,$+\infty$}
+\tkzTabLine{,+,z,-,z,-,z,+,}
+\end{bbt}
+Có bao nhiêu giá trị nguyên bé hơn $2022$ của tham số $m$ để hàm số $y=f\left(\left|\dfrac{x-2}{x+1}\right|-\dfrac m3\right)$ có đúng $5$ điểm cực trị?
+\choice{$2009$}{$2007$}{$2010$}{$2008$}
+\end{cau}
+\begin{loigiai}
+$f'$ chỉ đổi dấu tại $-4$ và $4$. Đặt $w=\frac{x-2}{x+1}$ ($w'>0$), $u=|w|-\frac m3$:
+\begin{bbt}
+\TI{$x$/0.8,$|w|$/1.6}{$-\infty$,$-1$,$2$,$+\infty$}
+\tkzTabVar{-/$1$,+D+/$+\infty$/$+\infty$,-/$0$,+/$1$}
+\end{bbt}
+$u$ có $1$ cực trị ($x=2$). Cần thêm $4$ nghiệm đổi dấu của $|w|=\frac m3-4$ và $|w|=\frac m3+4$. Từ bảng, $|w|=c$ có $2$ nghiệm nếu $c>0$, $c\ne1$; $1$ nghiệm nếu $c=1$; $0$ nghiệm nếu $c\le0$.
+
+Cần $\frac m3-4>0$, $\frac m3-4\ne1$ (và tự động $\frac m3+4>1$): $m>12$, $m\ne15$.
+
+$m\in\{13;\dots;2021\}\setminus\{15\}$: $2009-1=2008$ giá trị.
+\banchat{$|w|\to1$ khi $x\to\pm\infty$ nhưng không đạt $1$ ngoài nhánh giữa.}
+\casio{$m=15$: $|w|=1\iff x=\frac12$ duy nhất.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{316}
+Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=(x+1)^2(x^2-2x)$ với mọi $x\in\R$. Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=f(|x^3-3x|+m)$ có đúng $7$ điểm cực trị?
+\choice{$3$}{$2$}{$1$}{Vô số}
+\end{cau}
+\begin{loigiai}
+$f'(t)=(t+1)^2t(t-2)$ đổi dấu tại $t=0$; $2$. Đặt $p=x^3-3x$, $u=|p|+m$:
+\begin{bbt}
+\TI[1.6]{$x$/0.8,$|p|$/1.6}{$-\infty$,$-\sqrt3$,$-1$,$0$,$1$,$\sqrt3$,$+\infty$}
+\tkzTabVar{+/$+\infty$,-/$0$,+/$2$,-/$0$,+/$2$,-/$0$,+/$+\infty$}
+\end{bbt}
+$u$ có $5$ cực trị. Cần thêm $2$ nghiệm đổi dấu từ $|p|=-m$ và $|p|=2-m$. $|p|=d$ cho $0$ nghiệm mới nếu $d\le0$, $6$ nếu $0<d<2$, $2$ nếu $d\ge2$.
+
+Cần $(0;2)$: $-m\le0$ và $2-m\ge2\iff m=0$. Có $1$ giá trị.
+\banchat{$5+0+2=7$.}
+\casio{$m=0$: $|x^3-3x|=2\iff x=\pm2$ (cắt) và $x=\pm1$ (tiếp xúc).}
+\dapan{C}
+\end{loigiai}

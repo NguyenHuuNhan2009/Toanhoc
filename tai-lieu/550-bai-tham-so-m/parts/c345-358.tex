@@ -1,0 +1,235 @@
+%================ Câu 345 -> 358 ================
+\begin{cau}{345}
+Tìm tất cả các giá trị thực của $m$ để đồ thị hàm số $y=x^3-4x^2+(1-m^2)x+1$ có hai điểm cực trị nằm về hai phía khác nhau của trục tung.
+\choice{$m>1$ hoặc $m<-1$}{$-1<m<1$}{$-1\le m\le1$}{$-\dfrac13<m<\dfrac13$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2-8x+1-m^2$ có hai nghiệm trái dấu $\iff3(1-m^2)<0\iff|m|>1$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1<0$,$x_2>0$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{hai phía trục tung $\iff x_1x_2<0$.}
+\casio{$m=2$: giải $3x^2-8x-3=0$ được $3$; $-\frac13$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{346}
+Tìm tập hợp tất cả các giá trị thực của tham số $m$ sao cho hàm số $y=-x^3+mx^2+(m^2+2m-3)x+1$ đạt cực đại tại $x=0$.
+\choice{$\{1\}$}{$\{-3;1\}$}{$\{-1\}$}{$\{-3\}$}
+\end{cau}
+\begin{loigiai}
+$y'(0)=m^2+2m-3=0\iff m\in\{1;-3\}$; $y''(0)=2m<0\iff m<0$. Vậy $m=-3$: $y'=-3x^2-6x=-3x(x+2)$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2$,$0$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$+\infty$,-/$-3$,+/$1$,-/$-\infty$}
+\end{bbt}
+\banchat{$m=1$ cho $y''(0)>0$: cực tiểu.}
+\casio{$m=-3$: giải $-3x^2-6x=0$ được $0$; $-2$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{347}
+Cho hàm số $y=x^3-3mx^2+2$ có hai điểm cực trị $A$, $B$. Tìm $m$ để $A$, $B$ và điểm $M(1;-2)$ thẳng hàng.
+\choice{$m=\pm\sqrt2$}{$m=\sqrt2$}{$m=-\sqrt2$}{$m=0$}
+\end{cau}
+\begin{loigiai}
+$y'=3x(x-2m)$, $m\ne0$: $A(0;2)$, $B(2m;2-4m^3)$, đường thẳng $AB$: $y=2-2m^2x$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$2m$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$2$,-/$2-4m^3$,+/$+\infty$}
+\end{bbt}
+(trường hợp $m>0$.) $M\in AB\iff2-2m^2=-2\iff m=\pm\sqrt2$.
+\banchat{đường thẳng qua hai cực trị: $y=\left(\frac{2c}3-\frac{2b^2}{9a}\right)x+d-\frac{bc}{9a}=-2m^2x+2$.}
+\casio{$m=\sqrt2$: $B(2\sqrt2;2-8\sqrt2)$, kiểm tra hệ số góc $AM$ và $AB$ đều bằng $-4$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{348}
+Tìm $m$ để hàm số $y=\dfrac13x^3-mx^2+(m^2+m-1)x+1$ có hai điểm cực trị tại $x_1$, $x_2$ thỏa mãn $(x_1+x_2)^2=16$.
+\choice{$m=\pm2$}{$m=2$}{$m=-2$}{Không tồn tại $m$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-2mx+m^2+m-1$, $\Delta'=1-m>0\iff m<1$. $(x_1+x_2)^2=4m^2=16\iff m=\pm2$; chọn $m=-2$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2-\sqrt3$,$-2+\sqrt3$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{$m=2$ vi phạm $\Delta'>0$.}
+\casio{$m=-2$: giải $x^2+4x+1=0$, tổng nghiệm $-4$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{349}
+Cho hàm số $y=x^3-3mx+1$ và điểm $A(2;3)$. Tìm $m$ để đồ thị có hai điểm cực trị $B$, $C$ sao cho tam giác $ABC$ cân tại $A$.
+\choice{$m=-\dfrac12$}{$m=-\dfrac32$}{$m=\dfrac12$}{$m=\dfrac32$}
+\end{cau}
+\begin{loigiai}
+$m>0$: $B(-\sqrt m;1+2m\sqrt m)$, $C(\sqrt m;1-2m\sqrt m)$, trung điểm $I(0;1)$, $\overrightarrow{BC}\parallel(1;-2m)$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\sqrt m$,$\sqrt m$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$1+2m\sqrt m$,-/$1-2m\sqrt m$,+/$+\infty$}
+\end{bbt}
+Cân tại $A\iff\overrightarrow{AI}\perp\overrightarrow{BC}\iff(-2)\cdot1+(-2)(-2m)=0\iff m=\frac12$ ($A\notin BC$ vì $BC:y=1-x$).
+\banchat{$A$ nằm trên trung trực của $BC$.}
+\casio{$m=0{,}5$: $AB^2=AC^2$ tính bằng CALC.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{350}
+Tìm $m$ để hàm số $y=\dfrac13x^3-x^2-\dfrac13mx$ có hai điểm cực trị tại $x_1$, $x_2$ thỏa mãn $x_1+x_2+2x_1x_2=0$.
+\choice{$m=3$}{$m=2$}{$m=\dfrac43$}{$m=-3$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-2x-\frac m3$, $\Delta'=1+\frac m3>0\iff m>-3$. $2-\frac{2m}3=0\iff m=3$ (thỏa).
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1-\sqrt2$,$1+\sqrt2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{Vi-ét: $x_1+x_2=2$, $x_1x_2=-\frac m3$.}
+\casio{$m=3$: giải $x^2-2x-1=0$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{351}
+Tìm tất cả các giá trị thực của $m$ sao cho đồ thị hàm số $y=-x^3+3mx+1$ có hai điểm cực trị $A$, $B$ và tam giác $OAB$ vuông tại $O$, với $O$ là gốc tọa độ.
+\choice{$m=-1$}{$m>0$}{$m=0$}{$m=\dfrac12$}
+\end{cau}
+\begin{loigiai}
+$m>0$: $A(\sqrt m;1+2m\sqrt m)$, $B(-\sqrt m;1-2m\sqrt m)$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\sqrt m$,$\sqrt m$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$+\infty$,-/$y_B$,+/$y_A$,-/$-\infty$}
+\end{bbt}
+$\overrightarrow{OA}\cdot\overrightarrow{OB}=-m+1-4m^3=0\iff(2m-1)(2m^2+m+1)=0\iff m=\frac12$.
+\banchat{tích vô hướng bằng $0$.}
+\casio{giải $4X^3+X-1=0$ được $X=0{,}5$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{352}
+Tìm tất cả các giá trị của tham số $m$ để hàm số $y=4x^3+mx^2-3x$ có hai điểm cực trị tại $x_1$, $x_2$ thỏa mãn $x_1=-4x_2$.
+\choice{$m=-1$ hoặc $m=1$}{$m=-\dfrac92$ hoặc $m=\dfrac92$}{$m=-\dfrac29$ hoặc $m=\dfrac29$}{$m=-2$ hoặc $m=2$}
+\end{cau}
+\begin{loigiai}
+$y'=12x^2+2mx-3$ ($ac<0$): $x_1x_2=-\frac14\Rightarrow-4x_2^2=-\frac14\Rightarrow x_2=\pm\frac14$, $x_1=\mp1$.
+
+$x_1+x_2=-\frac m6=\mp\frac34\Rightarrow m=\pm\frac92$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$\frac14$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y(-1)$,-/$y\left(\frac14\right)$,+/$+\infty$}
+\end{bbt}
+(với $m=\frac92$).
+\banchat{dùng tích Vi-ét trước để tìm nghiệm cụ thể.}
+\casio{$m=4{,}5$: giải $12x^2+9x-3=0$ được $\frac14$; $-1$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{353}
+Cho hàm số $y=\dfrac13x^3-mx^2-x+m+1$. Tìm $m$ để hàm số có hai điểm cực trị tại $x_1$, $x_2$ thỏa mãn $x_1^2+x_2^2=2$.
+\choice{$m=\pm1$}{$m=2$}{$m=\pm3$}{$m=0$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-2mx-1$ luôn có hai nghiệm ($ac<0$). $4m^2+2=2\iff m=0$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$\frac53$,-/$\frac13$,+/$+\infty$}
+\end{bbt}
+\banchat{$x_1^2+x_2^2=S^2-2P$.}
+\casio{$m=0$: nghiệm $\pm1$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{354}
+Với giá trị nào của tham số $m$, đồ thị hàm số $y=-(x-1)^3+3m^2(x-1)-2$ có hai điểm cực trị cách đều gốc tọa độ?
+\choice{$m=5$}{$m=\pm\dfrac13$}{$m=\pm\dfrac12$}{$m=-5$}
+\end{cau}
+\begin{loigiai}
+$t=x-1$: $y=-t^3+3m^2t-2$, cực trị tại $t=\pm m$ ($m\ne0$): $A(1+m;2m^3-2)$, $B(1-m;-2m^3-2)$.
+\begin{bbt}
+\TI{$t$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-|m|$,$|m|$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$+\infty$,-/$-2|m|^3-2$,+/$2|m|^3-2$,-/$-\infty$}
+\end{bbt}
+$OA^2=OB^2\iff4m-16m^3=0\iff m=\pm\frac12$.
+\banchat{hiệu hai bình phương khử bớt số hạng.}
+\casio{$m=\frac12$: $A(1{,}5;-1{,}75)$, $B(0{,}5;-2{,}25)$, $OA^2=OB^2=5{,}3125$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{355}
+Biết hàm số $y=\dfrac23x^3+(m+1)x^2+(m^2+4m+3)x+\dfrac12$ đạt cực trị tại $x_1$, $x_2$. Tìm giá trị nhỏ nhất của $P=x_1x_2-2(x_1+x_2)$.
+\choice{$-9$}{$-1$}{$-\dfrac12$}{$-\dfrac92$}
+\end{cau}
+\begin{loigiai}
+$y'=2x^2+2(m+1)x+m^2+4m+3$, $\Delta'=-(m^2+6m+5)>0\iff-5<m<-1$.
+\[P=\frac{m^2+4m+3}2+2(m+1)=\frac{m^2+8m+7}2.\]
+\begin{bbt}
+\TI{$m$/0.8,$P$/1.6}{$-5$,$-4$,$-1$}
+\tkzTabVar{+/$-4$,-/$-\frac92$,+/$0$}
+\end{bbt}
+$\min P=-\frac92$ tại $m=-4$.
+\banchat{tìm giá trị nhỏ nhất trên miền điều kiện $(-5;-1)$.}
+\casio{TABLE $\frac{X^2+8X+7}2$ trên $[-5;-1]$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{356}
+Xác định các giá trị của tham số $m$ để đồ thị hàm số $y=mx^4-m^3x^2+2016$ có ba điểm cực trị.
+\choice{$m>0$}{$m\ne0$}{Với mọi $m\in\R\setminus\{0\}$}{Không tồn tại $m$}
+\end{cau}
+\begin{loigiai}
+$ab=-m^4<0\iff m\ne0$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-x_0$,$0$,$x_0$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/ ,+/$2016$,-/ ,+/$+\infty$}
+\end{bbt}
+(trường hợp $m>0$, $x_0=\frac{|m|}{\sqrt2}$).
+\luuy{B và C cùng nội dung; chọn B.}
+\banchat{$m=0$ cho hàm hằng.}
+\casio{$m=-1$: $y'=-4x^3+2x$ có ba nghiệm.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{357}
+Để đồ thị hàm số $y=-x^4+2(m+1)x^2+3-m$ có ba điểm cực trị lập thành một tam giác vuông thì
+\choice{$m=2$}{$m=1$}{$m=-1$}{$m=0$}
+\end{cau}
+\begin{loigiai}
+$a=-1$, $b=2(m+1)$; ba cực trị $\iff m>-1$; vuông cân $\iff b^3=-8a\iff(m+1)^3=1\iff m=0$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$0$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,z,-,}
+\tkzTabVar{-/$-\infty$,+/$4$,-/$3$,+/$4$,-/$-\infty$}
+\end{bbt}
+(với $m=0$: $A(0;3)$, $B(-1;4)$, $C(1;4)$, $\overrightarrow{AB}\cdot\overrightarrow{AC}=-1+1=0$).
+\banchat{công thức $b^3=-8a$.}
+\casio{kiểm tra tích vô hướng như trên.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{358}
+Tìm tất cả các giá trị của $m$ để đồ thị hàm số $y=x^4-2mx^2+1$ có ba điểm cực trị $A$, $B$, $C$, trong đó $A$ thuộc trục tung và $BC=1$.
+\choice{$m=9$}{$m=4$}{$m=1$}{$m=\dfrac14$}
+\end{cau}
+\begin{loigiai}
+$m>0$: $B,C(\pm\sqrt m;1-m^2)$, $BC=2\sqrt m=1\iff m=\frac14$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\frac12$,$0$,$\frac12$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$\frac{15}{16}$,+/$1$,-/$\frac{15}{16}$,+/$+\infty$}
+\end{bbt}
+\banchat{$BC$ nằm ngang nên độ dài bằng hiệu hoành độ.}
+\casio{$m=0{,}25$: nghiệm $\pm0{,}5$.}
+\dapan{D}
+\end{loigiai}

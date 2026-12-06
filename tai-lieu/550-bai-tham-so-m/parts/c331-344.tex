@@ -1,0 +1,283 @@
+%================ Câu 331 -> 344 ================
+\begin{cau}{331}
+Cho hàm số $y=f(x)$ có đồ thị như hình vẽ. Hỏi có tất cả bao nhiêu giá trị nguyên của tham số $m$ để hàm số $g(x)=f(|f(x)-m|)$ có đúng $11$ điểm cực trị?
+\begin{center}
+\begin{tikzpicture}[xscale=0.55,yscale=0.42,>=stealth]
+\draw[->] (-6,0)--(6.5,0) node[right]{$x$};
+\draw[->] (0,-3.5)--(0,8) node[left]{$y$};
+\draw[dashed] (-3,0)--(-3,6)--(0,6) (3,0)--(3,-2)--(0,-2);
+\node[below] at (-3,0){$-3$}; \node[above] at (3,0){$3$}; \node[below left] at (0,0){$O$};
+\node[right] at (0,6){$6$}; \node[left] at (0,-2){$-2$};
+\draw[thick,mainblue,domain=-5.7:5.6,samples=100,smooth] plot (\x,{2/27*(\x*\x*\x-27*\x)+2});
+\fill (-3,6) circle (2.5pt) (3,-2) circle (2.5pt);
+\end{tikzpicture}
+\end{center}
+\choice{$3$}{$4$}{$1$}{$0$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$-3$,$3$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$6$,-/$-2$,+/$+\infty$}
+\end{bbt}
+$u=|f-m|$, $g'=u'\cdot f'(u)$, $f'(u)=0\iff u=3$ (vì $u\ge0$) $\iff f=m\pm3$.
+
+Gọi $N(t)$ là số nghiệm đơn của $f=t$: $N(t)=3$ khi $-2<t<6$, ngược lại $N(t)=1$.
+\[\#\text{cực trị}(g)=2+N(m)+N(m-3)+N(m+3)=11\iff N=3\ \text{cả ba}.\]
+$\heva{&m-3>-2\\&m+3<6}\iff1<m<3\iff m=2$. Có $1$ giá trị.
+\banchat{ba đường thẳng $y=m-3$, $y=m$, $y=m+3$ cùng phải cắt đồ thị tại $3$ điểm.}
+\casio{$m=2$: các mức $-1$; $2$; $5$ đều thuộc $(-2;6)$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{332}
+Cho hàm số
+\[y=f(x)=\begin{cases}x^2-2(m-4)x-1,&x\le1\ \text{hoặc}\ x\ge3,\\4x^2-2(m-a)x+b,&1<x<3,\end{cases}\]
+với $a,b$ là những số thực xác định và hàm số liên tục trên toàn $\R$. Hỏi có tất cả bao nhiêu giá trị nguyên của tham số $m$ để hàm số có đúng $3$ điểm cực trị?
+\choice{$2$}{$1$}{$3$}{$4$}
+\end{cau}
+\begin{loigiai}
+Liên tục tại $1$ và $3$ (với mọi $m$): $2a+b=4$, $6a+b=-4\Rightarrow a=-2$, $b=8$. Nhánh giữa: $4x^2-2(m+2)x+8$.
+
+Đạo hàm hai phía: tại $x=1$: trái $10-2m$, phải $4-2m$; tại $x=3$: trái $20-2m$, phải $14-2m$. Đỉnh: nhánh ngoài $x=m-4$, nhánh giữa $x=\frac{m+2}4$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $2<m<5$: cực tiểu tại $m-4<1$, cực đại tại $x=1$, cực tiểu tại $\frac{m+2}4\in(1;3)$: $3$ cực trị.
+\item $7<m<10$: cực tiểu tại $\frac{m+2}4$, cực đại tại $x=3$, cực tiểu tại $m-4>3$: $3$ cực trị.
+\item Các giá trị nguyên còn lại ($m\le2$, $5\le m\le7$, $m\ge10$): chỉ $1$ cực trị.
+\end{itemize}
+Với $m=3$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$1$,$\frac54$,$+\infty$}
+\tkzTabLine{,-,z,+,d,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$y(-1)$,+/$y(1)$,-/$y\left(\frac54\right)$,+/$+\infty$}
+\end{bbt}
+$m\in\{3;4;8;9\}$: $4$ giá trị.
+\banchat{tìm $a$, $b$ từ điều kiện liên tục rồi xét đỉnh từng nhánh và dấu đạo hàm hai phía điểm nối.}
+\casio{$m=8$: đạo hàm tại $3$: trái $4$, phải $-2$ (cực đại).}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{333}
+Cho hàm số $y=|x-1|+|x-2|+|x-3|+|x-4|+|x-5|-m^2x+1$. Hỏi có tất cả bao nhiêu giá trị nguyên của tham số $m$ để hàm số có cực trị?
+\choice{$4$}{$1$}{$3$}{$5$}
+\end{cau}
+\begin{loigiai}
+Hàm tuyến tính từng khúc, hệ số góc trên các khoảng $(-\infty;1)$, $(1;2)$, \dots, $(5;+\infty)$ lần lượt là
+\[-5-m^2,\ -3-m^2,\ -1-m^2,\ 1-m^2,\ 3-m^2,\ 5-m^2.\]
+Có cực trị $\iff$ tại một điểm nối, hệ số góc đổi dấu thực sự từ âm sang dương:
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: đổi dấu tại $x=3$; $m=\pm2$: đổi dấu tại $x=5$. Có cực tiểu.
+\item $m=\pm1$: hệ số góc trên $(3;4)$ bằng $0$, hàm hằng trên $[3;4]$: không có cực trị (theo định nghĩa cực trị chặt).
+\item $|m|\ge3$: mọi hệ số góc âm, hàm nghịch biến.
+\end{itemize}
+Với $m=0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$3$,$+\infty$}
+\tkzTabLine{,-,d,+,}
+\tkzTabVar{+/$+\infty$,-/$7$,+/$+\infty$}
+\end{bbt}
+$m\in\{-2;0;2\}$: $3$ giá trị.
+\banchat{khi một đoạn nằm ngang, hàm đạt giá trị nhỏ nhất trên cả đoạn nhưng không có điểm cực trị (SGK yêu cầu bất đẳng thức chặt).}
+\casio{$m=1$: TABLE thấy $y=4$ không đổi trên $[3;4]$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{334}
+Cho hàm số $f(x)=|x-1|+3|x-2|+5|x-3|+mx$, với $m$ là tham số. Hỏi có tất cả bao nhiêu giá trị nguyên của tham số $m$ để hàm số có cực trị?
+\choice{$17$}{$15$}{$16$}{Vô số}
+\end{cau}
+\begin{loigiai}
+Hệ số góc trên $(-\infty;1)$, $(1;2)$, $(2;3)$, $(3;+\infty)$: $m-9$, $m-7$, $m-1$, $m+9$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item Có đổi dấu cần $m-9<0<m+9\iff-9<m<9$.
+\item Loại $m=7$ (hằng trên $[1;2]$) và $m=1$ (hằng trên $[2;3]$): khi đó hệ số góc đi từ âm qua $0$ sang dương, không có cực trị chặt.
+\end{itemize}
+Ví dụ $m=0$:
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$3$,$+\infty$}
+\tkzTabLine{,-,d,+,}
+\tkzTabVar{+/$+\infty$,-/$5$,+/$+\infty$}
+\end{bbt}
+Có $17-2=15$ giá trị.
+\banchat{điểm cực trị của hàm $\sum a_i|x-x_i|+mx$ chỉ có thể là các điểm nối $x_i$.}
+\casio{$m=7$: TABLE thấy $f$ không đổi trên $[1;2]$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{335}
+Gọi $S$ là tập hợp tất cả các giá trị thực của tham số $m$ để hàm số $y=f(x)=|x^2-2mx+1|+4x$ có điểm cực đại với giá trị cực đại tương ứng nằm trong khoảng $(3;4)$, đồng thời $10m$ là số nguyên. Số phần tử của tập $S$ là
+\choice{$5$}{$4$}{$2$}{$3$}
+\end{cau}
+\begin{loigiai}
+Nếu $|m|\le1$ thì $y=x^2+(4-2m)x+1$ không có cực đại. Với $|m|>1$: $x^2-2mx+1$ có nghiệm $x_{1,2}=m\mp s$, $s=\sqrt{m^2-1}$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item Trong $(x_1;x_2)$: $y=-x^2+(2m+4)x-1$, đỉnh $x=m+2$ (cực đại) thuộc $(x_1;x_2)\iff s>2$.
+\item Đạo hàm bên phải tại $x_1$ và tại $x_2$ đều bằng $2s+4>0$ nên hai điểm nối không thể là cực đại.
+\end{itemize}
+Với $s>2$ ($|m|>\sqrt5$):
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1$,$m+2$,$x_2$,$+\infty$}
+\tkzTabLine{,-,d,+,z,-,d,+,}
+\tkzTabVar{+/$+\infty$,-/ ,+/$(m+2)^2-1$,-/ ,+/$+\infty$}
+\end{bbt}
+$3<(m+2)^2-1<4\iff4<(m+2)^2<5$. Kết hợp $|m|>\sqrt5$: $-2-\sqrt5<m<-4$.
+
+$10m\in(-42{,}36;-40)$: $10m\in\{-42;-41\}$. Có $2$ phần tử.
+\banchat{cực đại chỉ có thể là đỉnh của nhánh parabol úp.}
+\casio{$m=-4{,}1$: $y_{\text{CĐ}}=(-2{,}1)^2-1=3{,}41$; $m=-4{,}2$: $3{,}84$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{336}
+Tìm $m$ để hàm số $y=mx^3+3x^2+12x+2$ đạt cực đại tại $x=2$.
+\choice{$m=-2$}{$m=-3$}{$m=0$}{$m=-1$}
+\end{cau}
+\begin{loigiai}
+$y'(2)=12m+24=0\iff m=-2$; $y''(2)=12m+6=-18<0$. Khi đó $y'=-6x^2+6x+12=-6(x+1)(x-2)$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$2$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$+\infty$,-/$y_{\text{CT}}$,+/$y(2)$,-/$-\infty$}
+\end{bbt}
+\banchat{điều kiện cần $y'(2)=0$, điều kiện đủ $y''(2)<0$.}
+\casio{$m=-2$: giải $-6x^2+6x+12=0$ được $2$; $-1$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{337}
+Hàm số $y=x^3-3x^2+mx$ đạt cực tiểu tại $x=2$ khi
+\choice{$m=0$}{$m\ne0$}{$m>0$}{$m<0$}
+\end{cau}
+\begin{loigiai}
+$y'(2)=m=0$; $y''(2)=6>0$. Với $m=0$: $y'=3x(x-2)$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$0$,-/$-4$,+/$+\infty$}
+\end{bbt}
+\banchat{$y''=6x-6$ không phụ thuộc $m$.}
+\casio{giải $3x^2-6x=0$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{338}
+Tìm $m$ để hàm số $y=x^4-2(m+1)x^2-3$ có ba điểm cực trị.
+\choice{$m\ge0$}{$m>-1$}{$m>1$}{$m>0$}
+\end{cau}
+\begin{loigiai}
+$y'=4x\big(x^2-(m+1)\big)$; ba cực trị $\iff m+1>0\iff m>-1$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\sqrt{m+1}$,$0$,$\sqrt{m+1}$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$y_{\text{CT}}$,+/$-3$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{$ab<0$.}
+\casio{$m=0$: $y'=4x^3-4x$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{339}
+Cho hàm số $y=\dfrac13x^3+mx^2+(2m-1)x-1$. Mệnh đề nào sau đây sai?
+\choice{Với mọi $m\ne1$, hàm số có cực đại và cực tiểu}{Với mọi $m<1$, hàm số có hai điểm cực trị}{Với mọi $m>1$, hàm số có cực trị}{Hàm số luôn có cực đại và cực tiểu}
+\end{cau}
+\begin{loigiai}
+$y'=x^2+2mx+2m-1=(x+1)(x+2m-1)$, hai nghiệm $-1$ và $1-2m$ phân biệt $\iff m\ne1$.
+
+Với $m=1$: $y'=(x+1)^2\ge0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$+\infty$}
+\tkzTabLine{,+,z,+,}
+\tkzTabVar{-/$-\infty$,R/,+/$+\infty$}
+\end{bbt}
+không có cực trị, nên D sai.
+\banchat{$a-b+c=1-2m+2m-1=0$ nên $y'$ luôn có nghiệm $-1$.}
+\casio{$m=1$: giải $x^2+2x+1=0$ được nghiệm kép.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{340}
+Hàm số $y=x^3-mx+1$ có hai điểm cực trị khi
+\choice{$m>0$}{$m<0$}{$m=0$}{$m\ne0$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2-m$ có hai nghiệm phân biệt $\iff m>0$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\sqrt{\frac m3}$,$\sqrt{\frac m3}$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{giống Câu 207.}
+\casio{$m=3$: nghiệm $\pm1$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{341}
+Với giá trị nào của tham số thực $m$ thì hàm số $y=(m+2)x^3+3x^2+mx-5$ có cực trị?
+\choice{$-2<m<1$}{$m<-3$ hoặc $m>1$}{$-3<m<1$}{$m\in(-3;1)\setminus\{-2\}$}
+\end{cau}
+\begin{loigiai}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=-2$: $y=3x^2-2x-5$ có cực tiểu: nhận.
+\item $m\ne-2$: $\Delta'=9-3m(m+2)>0\iff m^2+2m-3<0\iff-3<m<1$.
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$\frac13$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-\frac{16}3$,+/$+\infty$}
+\end{bbt}
+(trường hợp $m=-2$). Vậy $-3<m<1$.
+\banchat{không được bỏ $m=-2$: hàm bậc hai vẫn có cực trị.}
+\casio{$m=0$: giải $6x^2+6x=0$ được $0$; $-1$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{342}
+Với giá trị nào của $m$ thì hàm số $y=x^3-\dfrac12x^2+(1-2m)x+5m^3-3$ có hai cực trị?
+\choice{$m<\dfrac{11}{24}$}{$m\le\dfrac{11}{24}$}{$m>\dfrac{11}{24}$}{$m\ge\dfrac{11}{24}$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2-x+1-2m$, $\Delta=1-12(1-2m)=24m-11>0\iff m>\frac{11}{24}$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1$,$x_2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{hệ số tự do $5m^3-3$ không ảnh hưởng cực trị.}
+\casio{$m=1$: giải $3x^2-x-1=0$ có hai nghiệm.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{343}
+Tìm $m$ để đồ thị hàm số $y=-x^3+(2m-1)x^2-(2-m)x-2$ có một điểm cực đại và một điểm cực tiểu.
+\choice{$m\in(-1;+\infty)$}{$m\in\left(-1;\dfrac54\right)$}{$m\in(-\infty;-1)$}{$m\in(-\infty;-1)\cup\left(\dfrac54;+\infty\right)$}
+\end{cau}
+\begin{loigiai}
+$y'=-3x^2+2(2m-1)x-(2-m)$, $\Delta'=(2m-1)^2-3(2-m)=4m^2-m-5=(m+1)(4m-5)>0$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1$,$x_2$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$+\infty$,-/$y_{\text{CT}}$,+/$y_{\text{CĐ}}$,-/$-\infty$}
+\end{bbt}
+$m<-1$ hoặc $m>\frac54$.
+\banchat{tính $\Delta'$ cẩn thận với $a=-3$, $c=-(2-m)$.}
+\casio{$m=2$: giải $-3x^2+6x=0$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{344}
+Để các điểm cực đại và cực tiểu của đồ thị hàm số $y=(m+2)x^3+3x^2+mx-5$ đều có hoành độ dương thì
+\choice{$-3<m<-2$}{$2<m<3$}{$-1<m<1$}{$-2<m<2$}
+\end{cau}
+\begin{loigiai}
+Cần $m\ne-2$ và $3(m+2)x^2+6x+m=0$ có hai nghiệm dương phân biệt:
+\[\heva{&\Delta'=9-3m(m+2)>0\\&S=-\tfrac2{m+2}>0\\&P=\tfrac m{3(m+2)}>0}\iff\heva{&-3<m<1\\&m<-2\\&m<-2\ \text{hoặc}\ m>0}\iff-3<m<-2.\]
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1>0$,$x_2$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$+\infty$,-/$y_{\text{CT}}$,+/$y_{\text{CĐ}}$,-/$-\infty$}
+\end{bbt}
+(với $m+2<0$).
+\banchat{điều kiện Vi-ét cho hai nghiệm dương: $\Delta>0$, $S>0$, $P>0$.}
+\casio{$m=-2{,}5$: giải $-1{,}5x^2+6x-2{,}5=0$ được hai nghiệm dương.}
+\dapan{A}
+\end{loigiai}

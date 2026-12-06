@@ -1,0 +1,220 @@
+%================ Câu 373 -> 384 ================
+\begin{cau}{373}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\dfrac{x-m^2}{x+8}$ có giá trị nhỏ nhất trên $[0;3]$ bằng $-\dfrac92$?
+\choice{$0$}{$2$}{$3$}{$1$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{8+m^2}{(x+8)^2}>0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$0$,$3$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\frac{m^2}8$,+/$\frac{3-m^2}{11}$}
+\end{bbt}
+$-\frac{m^2}8=-\frac92\iff m^2=36\iff m=\pm6$: $2$ giá trị.
+\banchat{$ad-bc=8+m^2>0$ với mọi $m$.}
+\casio{$m=6$: $y(0)=-\frac{36}8=-4{,}5$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{374}
+Cho hàm số $y=f(x)$ liên tục, có đạo hàm trên $\R$ và có đồ thị như hình vẽ dưới đây:
+\begin{center}
+\begin{tikzpicture}[scale=0.75,>=stealth,yscale=0.65]
+\draw[->] (-0.8,0)--(3.8,0) node[right]{$x$};
+\draw[->] (0,-0.5)--(0,7) node[left]{$y$};
+\draw[dashed] (0,5)--(3,5)--(3,0) (0,3)--(1,3)--(1,0) (0,1)--(2,1)--(2,0);
+\node[left] at (0,5){$5$}; \node[left] at (0,3){$3$}; \node[left] at (0,1){$1$};
+\node[below] at (1,0){$1$}; \node[below] at (2,0){$2$}; \node[below] at (3,0){$3$}; \node[below left] at (0,0){$O$};
+\draw[thick,mainblue,domain=-0.6:3.3,samples=80,smooth] plot (\x,{\x*\x*\x-3*\x*\x+5});
+\fill (0,5) circle (2pt) (1,3) circle (2pt) (2,1) circle (2pt) (3,5) circle (2pt);
+\end{tikzpicture}
+\end{center}
+Ký hiệu $g(x)=f\big(2\sqrt{2x}+\sqrt{1-x}\big)+m$. Tìm tất cả các giá trị thực của tham số $m$ sao cho $\max\limits_{[0;1]}g(x)>4\min\limits_{[0;1]}g(x)$.
+\choice{$m>\dfrac13$}{$m<\dfrac13$}{$1<m<5$}{$m<-\dfrac53$}
+\end{cau}
+\begin{loigiai}
+$t=2\sqrt{2x}+\sqrt{1-x}$, $t'=\dfrac{\sqrt2}{\sqrt x}-\dfrac1{2\sqrt{1-x}}=0\iff8(1-x)=x\iff x=\frac89$:
+\begin{bbt}
+\TI{$x$/0.8,$t'$/0.8,$t$/1.6}{$0$,$\frac89$,$1$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$1$,+/$3$,-/$2\sqrt2$}
+\end{bbt}
+$t\in[1;3]$. Trên $[1;3]$, theo đồ thị: $\min f=f(2)=1$, $\max f=f(3)=5$. Do đó
+\[\max g=5+m,\quad\min g=1+m;\qquad5+m>4(1+m)\iff m<\frac13.\]
+\banchat{đổi biến để đưa về GTLN, GTNN của $f$ trên đoạn giá trị của $t$.}
+\casio{TABLE $2\sqrt{2X}+\sqrt{1-X}$ trên $[0;1]$ thấy $t$ từ $1$ lên $3$ rồi về $2{,}83$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{375}
+Cho hàm số $y=\dfrac{mx+2}x$, với $m$ là tham số thực, thỏa mãn $\min\limits_{[1;3]}y=19$. Mệnh đề nào dưới đây đúng?
+\choice{$m>18$}{$m<0$}{$3<m\le17$}{$1\le m\le3$}
+\end{cau}
+\begin{loigiai}
+$y=m+\frac2x$ nghịch biến trên $[1;3]$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$1$,$3$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$m+2$,-/$m+\frac23$}
+\end{bbt}
+$m+\frac23=19\iff m=\frac{55}3\approx18{,}33>18$.
+\banchat{tách phân thức thành hằng cộng $\frac2x$.}
+\casio{$\frac{55}3+\frac23=19$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{376}
+Số giá trị nguyên của tham số $m$ thỏa mãn giá trị nhỏ nhất của hàm số $y=-x^3+3x^2-1-m^2$ trên đoạn $[-2;1]$ bằng $-1$ là
+\choice{$1$}{$0$}{$3$}{$2$}
+\end{cau}
+\begin{loigiai}
+$y'=-3x(x-2)$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-2$,$0$,$1$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$19-m^2$,-/$-1-m^2$,+/$1-m^2$}
+\end{bbt}
+$\min=-1-m^2=-1\iff m=0$: $1$ giá trị.
+\banchat{$-1-m^2\le-1$, dấu bằng khi $m=0$.}
+\casio{$m=0$: CALC $y(0)=-1$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{377}
+Tổng giá trị lớn nhất và giá trị nhỏ nhất của hàm số $y=\dfrac{x-m}{x+2}$ trên $[0;2]$ bằng $8$, với $m$ là tham số thực. Khẳng định nào sau đây đúng?
+\choice{$m>10$}{$-15<m\le-10$}{$0<m\le8$}{$-9<m\le-2$}
+\end{cau}
+\begin{loigiai}
+Hàm đơn điệu trên $[0;2]$: $y(0)+y(2)=-\frac m2+\frac{2-m}4=8\iff m=-10$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$0$,$2$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$5$,-/$3$}
+\end{bbt}
+(với $m=-10$: $y'=\frac{-8}{(x+2)^2}<0$.) $m=-10\in(-15;-10]$.
+\banchat{max + min = tổng hai đầu mút.}
+\casio{$5+3=8$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{378}
+Cho hàm số $f(x)=\dfrac{2x+m}{x+1}$, với $m$ là tham số thực. Tìm tất cả các giá trị của tham số $m$ để $\min\limits_{[0;4]}f(x)+\max\limits_{[0;4]}f(x)=10$.
+\choice{$m=3$}{$m=1$}{$m=7$}{$m=5$}
+\end{cau}
+\begin{loigiai}
+$f(0)+f(4)=m+\frac{8+m}5=10\iff m=7$.
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$0$,$4$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$7$,-/$3$}
+\end{bbt}
+\banchat{$m=2$ cho hàm hằng, không thỏa.}
+\casio{$7+3=10$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{379}
+Cho hàm số $f(x)=x^3+(m^2+1)x+m^2-2$, với $m$ là tham số thực. Tìm tất cả các giá trị của $m$ để hàm số có giá trị nhỏ nhất trên đoạn $[0;2]$ bằng $7$.
+\choice{$m=\pm1$}{$m=\pm\sqrt7$}{$m=\pm\sqrt2$}{$m=\pm3$}
+\end{cau}
+\begin{loigiai}
+$f'=3x^2+m^2+1>0$:
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$0$,$2$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$m^2-2$,+/$3m^2+8$}
+\end{bbt}
+$m^2-2=7\iff m=\pm3$.
+\banchat{hàm đồng biến, GTNN tại đầu trái.}
+\casio{$m=3$: $f(0)=7$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{380}
+Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y=\dfrac{x^2+mx+1}{x+m}$ liên tục và đạt giá trị nhỏ nhất trên $[0;2]$ tại một điểm $x_0\in(0;2)$.
+\choice{$0<m<1$}{$m>1$}{$m>2$}{$-1<m<1$}
+\end{cau}
+\begin{loigiai}
+Liên tục trên $[0;2]\iff-m\notin[0;2]\iff m>0$ hoặc $m<-2$.
+
+$y'=\dfrac{(x+m)^2-1}{(x+m)^2}$, cực tiểu tại $x=1-m$ (bên phải tiệm cận). Cần $0<1-m<2\iff-1<m<1$. Kết hợp: $0<m<1$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$0$,$1-m$,$2$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$\frac1m$,-/$2-m$,+/$y(2)$}
+\end{bbt}
+\banchat{điều kiện liên tục loại các $m$ làm tiệm cận rơi vào đoạn.}
+\casio{$m=0{,}5$: TABLE trên $[0;2]$ thấy nhỏ nhất tại $x=0{,}5$, $y=1{,}5$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{381}
+Biết giá trị lớn nhất của hàm số $y=-\dfrac12x^2+2x+m$ trên đoạn $[1;4]$ bằng $10$. Giá trị của tham số $m$ là
+\choice{$m=0$}{$m=\dfrac{17}2$}{$m=10$}{$m=8$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$1$,$2$,$4$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$m+\frac32$,+/$m+2$,-/$m$}
+\end{bbt}
+$m+2=10\iff m=8$.
+\banchat{đỉnh parabol $x=2\in[1;4]$.}
+\casio{CALC $y(2)$ với $m=8$ được $10$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{382}
+Biết giá trị lớn nhất của hàm số $y=-\dfrac12x^2+2x+m$ trên đoạn $[1;4]$ bằng $10$. Giá trị của tham số $m$ là
+\choice{$m=0$}{$m=\dfrac{17}2$}{$m=10$}{$m=8$}
+\end{cau}
+\begin{loigiai}
+Trùng Câu 381: $\max=y(2)=m+2=10\iff m=8$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$1$,$2$,$4$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$m+\frac32$,+/$m+2$,-/$m$}
+\end{bbt}
+\banchat{dạng lặp.}
+\casio{như Câu 381.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{383}
+Cho hàm số $y=x^3+3x+2m-1$, với $m$ là tham số thực. Biết rằng giá trị nhỏ nhất của hàm số trên đoạn $[-1;3]$ bằng $\dfrac{11}2$. Khi đó giá trị của tham số $m$ là
+\choice{$m=\dfrac14$}{$m=\dfrac{13}2$}{$m=\dfrac{21}4$}{$m=\dfrac{17}4$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2+3>0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-1$,$3$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$2m-5$,+/$2m+35$}
+\end{bbt}
+$2m-5=\frac{11}2\iff m=\frac{21}4$.
+\banchat{hàm đồng biến.}
+\casio{$2\cdot\frac{21}4-5=5{,}5$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{384}
+Cho hàm số $f(x)=\dfrac{2\sqrt{x+1}+m}{\sqrt{x+1}+1}$, với $m$ là tham số thực. Gọi $S$ là tập hợp các giá trị nguyên dương của $m$ để hàm số có giá trị lớn nhất trên đoạn $[-1;8]$ nhỏ hơn $3$. Số phần tử của $S$ là
+\choice{$1$}{$3$}{$0$}{$2$}
+\end{cau}
+\begin{loigiai}
+$t=\sqrt{x+1}\in[0;3]$, $h(t)=\dfrac{2t+m}{t+1}$, $h'=\dfrac{2-m}{(t+1)^2}$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=1$: $h$ đồng biến, $\max=h(3)=\frac74<3$: nhận.
+\item $m=2$: $h\equiv2<3$: nhận.
+\item $m\ge3$: $h$ nghịch biến, $\max=h(0)=m\ge3$: loại.
+\end{itemize}
+\begin{bbt}
+\TI{$t$/0.8,$h'$/0.8,$h$/1.6}{$0$,$3$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$1$,+/$\frac74$}
+\end{bbt}
+(với $m=1$). $S=\{1;2\}$.
+\banchat{đổi biến $t=\sqrt{x+1}$ để đưa về hàm phân thức bậc nhất.}
+\casio{$m=3$: $f(-1)=3$, không nhỏ hơn $3$.}
+\dapan{D}
+\end{loigiai}

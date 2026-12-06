@@ -1,0 +1,247 @@
+%================ Câu 359 -> 372 ================
+\begin{cau}{359}
+Cho hàm số $f(x)=(m+1)x^4-(3-2m)x^2+1$. Hàm số có đúng một điểm cực đại khi và chỉ khi
+\choice{$m=-1$}{$-1\le m<\dfrac32$}{$m<\dfrac32$}{$m\ge\dfrac32$}
+\end{cau}
+\begin{loigiai}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=-1$: $f=-5x^2+1$ có một cực đại.
+\item $m<-1$: $a<0$, $b=2m-3<0$: một cực trị, là cực đại.
+\item $m>-1$: $a>0$, có cực đại $\iff ab<0\iff m<\frac32$ (đúng một cực đại tại $x=0$).
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$-x_0$,$0$,$x_0$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/ ,+/$1$,-/ ,+/$+\infty$}
+\end{bbt}
+(trường hợp $-1<m<\frac32$). Vậy $m<\frac32$.
+\banchat{xét riêng dấu của $a$.}
+\casio{$m=-2$: $f'=-4x^3-14x$ chỉ có nghiệm $0$ (cực đại).}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{360}
+Cho hàm số $y=\dfrac{mx^2-2x+m-1}{2x+1}$. Đường thẳng nối hai điểm cực trị của đồ thị vuông góc với đường phân giác của góc phần tư thứ nhất khi
+\choice{$m=0$}{$m=1$}{$m=-1$}{$m=\dfrac12$}
+\end{cau}
+\begin{loigiai}
+Với $y=\frac uv$, tại cực trị $y=\frac{u'}{v'}$ nên đường thẳng qua hai cực trị là $y=\frac{2mx-2}2=mx-1$. Vuông góc với $y=x\iff m=-1$.
+
+Với $m=-1$: $y'=\dfrac{-2(x^2+x-1)}{(2x+1)^2}$ có hai nghiệm $x=\frac{-1\pm\sqrt5}2$:
+\begin{bbt}
+\TI[2]{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1$,$-\frac12$,$x_2$,$+\infty$}
+\tkzTabLine{,-,z,+,d,+,z,-,}
+\tkzTabVar{+/$+\infty$,-/$y_{\text{CT}}$,+D-/$+\infty$/$-\infty$,+/$y_{\text{CĐ}}$,-/$-\infty$}
+\end{bbt}
+\banchat{với hàm phân thức $\frac uv$, tọa độ cực trị thỏa $y=\frac{u'}{v'}$.}
+\casio{$m=-1$: giải $x^2+x-1=0$ có hai nghiệm khác $-\frac12$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{361}
+Cho hàm số $y=x^3-3mx^2+3(m^2-1)x-m^3$. Khẳng định đúng về đường thẳng đi qua hai điểm cực trị của đồ thị là
+\choice{$m\in\R$, đường thẳng $y=-2x+m$}{$m\in\R$, đường thẳng $y=-2x-m$}{$m<1$, đường thẳng $y=-2x+m$}{$m>1$, đường thẳng $y=-2x+m$}
+\end{cau}
+\begin{loigiai}
+$t=x-m$: $y=t^3-3t-3m$, luôn có cực trị tại $t=\pm1$ với $y=\mp2-3m$, tức $y=-2t-3m=-2x-m$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$m-1$,$m+1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$2-3m$,-/$-2-3m$,+/$+\infty$}
+\end{bbt}
+\banchat{mọi $m$ đều có cực trị vì $\Delta'=9>0$.}
+\casio{$m=0$: cực trị $(-1;2)$, $(1;-2)$ thuộc $y=-2x$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{362}
+Cho hàm số $y=\dfrac{x+m}{x+1}$, với $m$ là tham số thực, thỏa mãn $\min\limits_{[1;2]}y+\max\limits_{[1;2]}y=\dfrac{16}3$. Mệnh đề nào dưới đây đúng?
+\choice{$m\le0$}{$m>4$}{$0<m\le2$}{$2<m\le4$}
+\end{cau}
+\begin{loigiai}
+Hàm số đơn điệu trên $[1;2]$ nên $\min+\max=y(1)+y(2)=\frac{1+m}2+\frac{2+m}3=\frac{5m+7}6=\frac{16}3\iff m=5$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$1$,$2$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$3$,-/$\frac73$}
+\end{bbt}
+(với $m=5$, $y'=\frac{-4}{(x+1)^2}<0$). $m=5>4$.
+\banchat{hàm phân thức bậc nhất đơn điệu trên mỗi đoạn không chứa tiệm cận.}
+\casio{$3+\frac73=\frac{16}3$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{363}
+Gọi $S$ là tập hợp tất cả các giá trị thực của tham số $m$ sao cho giá trị lớn nhất của hàm số $y=|x^3-3x+m|$ trên đoạn $[0;2]$ bằng $3$. Số phần tử của $S$ là
+\choice{$1$}{$2$}{$0$}{$6$}
+\end{cau}
+\begin{loigiai}
+$p=x^3-3x$ trên $[0;2]$:
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$0$,$1$,$2$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$0$,-/$-2$,+/$2$}
+\end{bbt}
+$p+m\in[m-2;m+2]$, nên $\max|p+m|=\max\{|m-2|;|m+2|\}=|m|+2=3\iff m=\pm1$. $S$ có $2$ phần tử.
+\banchat{$\max|t|$ trên $[\alpha;\beta]$ bằng $\frac{|\alpha+\beta|+(\beta-\alpha)}2$.}
+\casio{$m=1$: $\max=|2+1|=3$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{364}
+Cho hàm số $y=\dfrac{x+m}{x-1}$ thỏa mãn $\min\limits_{[2;4]}y=3$. Mệnh đề nào dưới đây đúng?
+\choice{$m<-1$}{$3<m\le4$}{$m>4$}{$1\le m<3$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{-1-m}{(x-1)^2}$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m>-1$: nghịch biến, $\min=y(4)=\frac{4+m}3=3\iff m=5$ (nhận).
+\item $m<-1$: đồng biến, $\min=y(2)=2+m=3\iff m=1$ (loại).
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$2$,$4$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$7$,-/$3$}
+\end{bbt}
+$m=5>4$.
+\banchat{so khớp chiều biến thiên với kết quả.}
+\casio{$m=5$: $y(4)=3$, $y(2)=7$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{365}
+Cho hàm số $f(x)=\dfrac{x+m}{x+1}$, với $m$ là tham số thực. Gọi $S$ là tập hợp tất cả các giá trị của $m$ sao cho $\max\limits_{[0;1]}|f(x)|+\min\limits_{[0;1]}|f(x)|=2$. Số phần tử của $S$ là
+\choice{$6$}{$2$}{$1$}{$4$}
+\end{cau}
+\begin{loigiai}
+$f$ đơn điệu trên $[0;1]$, $f(0)=m$, $f(1)=\frac{m+1}2$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $-1\le m\le0$: $\min|f|=0$, $\max|f|\le1$: loại.
+\item $m>0$: $m+\frac{m+1}2=2\iff m=1$.
+\item $m<-1$: $-m-\frac{m+1}2=2\iff m=-\frac53$.
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$0$,$1$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\frac53$,+/$-\frac13$}
+\end{bbt}
+(với $m=-\frac53$: $f$ đồng biến và luôn âm; với $m=1$: $f\equiv1$). $S=\{1;-\frac53\}$ có $2$ phần tử.
+\banchat{khi $f$ không đổi dấu, $|f|$ đơn điệu, tổng max--min là tổng trị tuyệt đối hai đầu mút.}
+\casio{$m=-\frac53$: $|f(0)|=\frac53$, $|f(1)|=\frac13$, tổng $2$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{366}
+Gọi $S$ là tập hợp tất cả các giá trị thực của tham số $m$ sao cho giá trị lớn nhất của hàm số $y=|x^3-3x+m|$ trên đoạn $[0;3]$ bằng $16$. Tính tổng các phần tử của $S$.
+\choice{$-16$}{$16$}{$-12$}{$-2$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$0$,$1$,$3$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$0$,-/$-2$,+/$18$}
+\end{bbt}
+$p+m\in[m-2;m+18]$: $\max=\max\{|m-2|;|m+18|\}=|m+8|+10=16\iff m\in\{-2;-14\}$. Tổng $-16$.
+\banchat{trung điểm của $[m-2;m+18]$ là $m+8$, nửa độ dài là $10$.}
+\casio{$m=-2$: $\max\{4;16\}=16$; $m=-14$: $\max\{16;4\}=16$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{367}
+Cho hàm số $f(x)=x^3-3x+m$, với $m$ là tham số thực. Biết $\max\limits_{(-\infty;0)}f(x)=5$. Giá trị nhỏ nhất của hàm số $y=f(x)$ trên $(0;+\infty)$ là
+\choice{$\min\limits_{(0;+\infty)}f(x)=1$}{$\min\limits_{(0;+\infty)}f(x)=2$}{$\min\limits_{(0;+\infty)}f(x)=3$}{$\min\limits_{(0;+\infty)}f(x)=-1$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$-1$,$0$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,t,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$m+2$,R/,-/$m-2$,+/$+\infty$}
+\end{bbt}
+$\max\limits_{(-\infty;0)}f=m+2=5\iff m=3$; $\min\limits_{(0;+\infty)}f=m-2=1$.
+\banchat{trên mỗi nửa trục chỉ có một cực trị nên đó là GTLN/GTNN.}
+\casio{$m=3$: CALC $f(1)=1$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{368}
+Tìm tất cả các giá trị thực của tham số $m$ để giá trị nhỏ nhất của hàm số $y=-x^3-3x^2+m$ trên đoạn $[-1;1]$ bằng $0$.
+\choice{$m=0$}{$m=6$}{$m=4$}{$m=2$}
+\end{cau}
+\begin{loigiai}
+$y'=-3x(x+2)$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-1$,$0$,$1$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$m-2$,+/$m$,-/$m-4$}
+\end{bbt}
+$\min=m-4=0\iff m=4$.
+\banchat{so sánh hai đầu mút.}
+\casio{$m=4$: CALC $y(1)=0$, $y(-1)=2$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{369}
+Cho hàm số $f(x)=\dfrac{2x-m^2}{x+1}$, với $m$ là tham số. Gọi $m_1$, $m_2$ $(m_1<m_2)$ là các giá trị của tham số $m$ thỏa mãn $2\max\limits_{[0;2]}f(x)-\min\limits_{[0;2]}f(x)=8$. Tổng $2m_1+3m_2$ bằng
+\choice{$1$}{$-2$}{$4$}{$-1$}
+\end{cau}
+\begin{loigiai}
+$f'=\dfrac{2+m^2}{(x+1)^2}>0$:
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$0$,$2$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-m^2$,+/$\frac{4-m^2}3$}
+\end{bbt}
+$\frac{2(4-m^2)}3+m^2=8\iff m^2=16\iff m=\pm4$. $2m_1+3m_2=-8+12=4$.
+\banchat{luôn đồng biến nên max, min ở hai đầu mút.}
+\casio{$m=4$: $f(2)=-4$, $f(0)=-16$, $2(-4)+16=8$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{370}
+Cho hàm số $y=\dfrac{x+m}{x-1}$, với $m$ là tham số thực. Gọi $m_0$ là giá trị của $m$ thỏa mãn $\min\limits_{[2;4]}y=3$. Mệnh đề nào dưới đây đúng?
+\choice{$m_0<-1$}{$m_0>4$}{$1\le m_0<3$}{$3<m_0\le4$}
+\end{cau}
+\begin{loigiai}
+Như Câu 364: $m_0=5$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$2$,$4$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$7$,-/$3$}
+\end{bbt}
+\banchat{dạng lặp.}
+\casio{như Câu 364.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{371}
+Cho hàm số $f(x)=10^x+x$ và hàm số $g(x)=x^3-mx^2+(m^2+1)x-2$. Gọi $M$ là giá trị lớn nhất của hàm số $g(x+f(x))$ trên đoạn $[0;1]$. Khi $M$ đạt giá trị nhỏ nhất thì giá trị của tham số $m$ bằng
+\choice{$\dfrac{21}2$}{$6$}{$21$}{$5$}
+\end{cau}
+\begin{loigiai}
+$t=x+f(x)=10^x+2x$ đồng biến, $t\in[1;12]$. $g'(t)=3t^2-2mt+m^2+1$ có $\Delta'=-2m^2-3<0$ nên $g$ đồng biến:
+\begin{bbt}
+\TI{$t$/0.8,$g'$/0.8,$g$/1.6}{$1$,$12$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$g(1)$,+/$g(12)$}
+\end{bbt}
+$M=g(12)=12m^2-144m+1738$, nhỏ nhất khi $m=6$.
+\banchat{hợp của hai hàm đồng biến là hàm đồng biến.}
+\casio{đỉnh parabol $m=\frac{144}{24}=6$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{372}
+Tìm tất cả các giá trị thực của $m$ để giá trị nhỏ nhất của hàm số $y=-x^3-3x^2+m$ trên đoạn $[-1;2]$ bằng $1$.
+\choice{$m=20$}{$m=19$}{$m=18$}{$m=21$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-1$,$0$,$2$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$m-2$,+/$m$,-/$m-20$}
+\end{bbt}
+$\min=m-20=1\iff m=21$.
+\banchat{như Câu 368.}
+\casio{CALC $y(2)=-20+m$.}
+\dapan{D}
+\end{loigiai}
