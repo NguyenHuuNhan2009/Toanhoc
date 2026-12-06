@@ -1,0 +1,289 @@
+%================ Câu 182 -> 197 ================
+\begin{cau}{182}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=x^8+(m-3)x^5-(m^2-9)x^4+1$ đạt cực tiểu tại $x=0$?
+\choice{$4$}{$7$}{$6$}{Vô số}
+\end{cau}
+\begin{loigiai}
+$y'=x^3\big[8x^4+5(m-3)x-4(m^2-9)\big]$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m^2\ne9$: cực tiểu $\iff-4(m^2-9)>0\iff-3<m<3$: $5$ số nguyên.
+\item $m=3$: $y'=8x^7$, cực tiểu: nhận. \quad $m=-3$: $y'=x^4(8x^3-30)\le0$ gần $0$: loại.
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$1$,+/$+\infty$}
+\end{bbt}
+Có $5+1=6$ giá trị.
+\banchat{cùng khuôn với Câu 181: $(m^2-a^2)$ quyết định dấu, $m=a$ nhận, $m=-a$ loại.}
+\casio{$m=-3$: CALC $y'(\pm0{,}1)$ đều âm.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{183}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=x^8+(m-4)x^5-(m^2-16)x^4+1$ đạt cực tiểu tại $x=0$?
+\choice{$8$}{Vô số}{$7$}{$9$}
+\end{cau}
+\begin{loigiai}
+$y'=x^3\big[8x^4+5(m-4)x-4(m^2-16)\big]$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m^2\ne16$: cần $m^2<16\iff-4<m<4$: $7$ số nguyên.
+\item $m=4$: $y'=8x^7$: nhận. \quad $m=-4$: $y'=x^4(8x^3-40)\le0$ gần $0$: loại.
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$1$,+/$+\infty$}
+\end{bbt}
+Có $8$ giá trị.
+\banchat{tổng quát: với $(m-a)x^5-(m^2-a^2)x^4$ có $2a$ giá trị nguyên.}
+\casio{$m=4$: $y=x^8+1$ có cực tiểu tại $0$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{184}
+Gọi $S$ là tập hợp tất cả các giá trị thực của tham số $m$ để đồ thị hàm số $y=\dfrac13x^3-mx^2+(m^2-1)x$ có hai điểm cực trị $A$, $B$ nằm khác phía và cách đều đường thẳng $d:y=5x-9$. Tính tổng các phần tử của $S$.
+\choice{$0$}{$6$}{$-6$}{$3$}
+\end{cau}
+\begin{loigiai}
+$y'=(x-m)^2-1$, hai cực trị tại $x=m\pm1$ (luôn tồn tại).
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$m-1$,$m+1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_A$,-/$y_B$,+/$+\infty$}
+\end{bbt}
+$A$, $B$ khác phía và cách đều $d$ $\iff$ trung điểm $I$ của $AB$ thuộc $d$ (đường $AB$ có hệ số góc $-\frac23\ne5$ nên $A,B\notin d$). Trung điểm của hai cực trị hàm bậc ba là điểm uốn: $I\left(m;\frac{m^3}3-m\right)$.
+\[\frac{m^3}3-m=5m-9\iff m^3-18m+27=0\iff(m-3)(m^2+3m-9)=0.\]
+Ba nghiệm thực phân biệt $m=3$, $m=\frac{-3\pm3\sqrt5}2$, tổng bằng $0$.
+\banchat{``cách đều và khác phía'' $\iff$ trung điểm nằm trên đường thẳng.}
+\casio{\key{MODE}\key{9} giải $m^3-18m+27=0$: ba nghiệm có tổng $0$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{185}
+Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y=mx^3-(m^2+1)x^2+2x-3$ đạt cực tiểu tại điểm $x=1$.
+\choice{$m=\dfrac32$}{$m=-2$}{$m=0$}{$m\in\varnothing$}
+\end{cau}
+\begin{loigiai}
+$y'=3mx^2-2(m^2+1)x+2$, $y'(1)=3m-2m^2=0\iff m=0$ hoặc $m=\frac32$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $y=-x^2+2x-3$ đạt cực \emph{đại} tại $x=1$: loại.
+\item $m=\frac32$: $y'=\frac92x^2-\frac{13}2x+2$ có nghiệm $\frac49$ và $1$:
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$\frac49$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y(1)$,+/$+\infty$}
+\end{bbt}
+Hàm số đạt cực tiểu tại $x=1$: nhận $m=\frac32$.
+\banchat{$y'(1)=0$ chỉ là điều kiện cần; phải thử lại bằng $y''$ hoặc bảng biến thiên.}
+\casio{$m=1{,}5$: CALC $y''(1)=6m-2(m^2+1)=2{,}5>0$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{186}
+Tất cả các giá trị của tham số $m$ để hàm số $y=-\dfrac{x^3}3+mx^2-2mx+1$ có hai điểm cực trị là
+\choice{$m>2$ hoặc $m<0$}{$0<m<2$}{$m>2$}{$m>0$}
+\end{cau}
+\begin{loigiai}
+$y'=-x^2+2mx-2m$. Hai cực trị $\iff y'=0$ có hai nghiệm phân biệt $\iff\Delta'=m^2-2m>0\iff m<0$ hoặc $m>2$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1$,$x_2$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$+\infty$,-/$y_{\text{CT}}$,+/$y_{\text{CĐ}}$,-/$-\infty$}
+\end{bbt}
+\banchat{hàm bậc ba có hai cực trị $\iff\Delta'_{y'}>0$ (chặt).}
+\casio{$m=3$: giải $-x^2+6x-6=0$ có hai nghiệm phân biệt.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{187}
+Cho hàm số $y=x^3-\dfrac32(m-2)x^2-3(m-1)x+1$, với $m$ là tham số. Số giá trị $m>0$ để hàm số có giá trị cực đại, giá trị cực tiểu lần lượt là $y_{\text{CĐ}}$, $y_{\text{CT}}$ thỏa mãn $2y_{\text{CĐ}}+y_{\text{CT}}=4$ là
+\choice{$4$}{$1$}{$2$}{$3$}
+\end{cau}
+\begin{loigiai}
+$y'=3(x+1)(x-m+1)$. Với $m>0$ thì $m-1>-1$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$m-1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$\frac32m$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+$y_{\text{CĐ}}=y(-1)=\frac32m$. Đặt $t=m-1$: $y_{\text{CT}}=y(t)=-\frac12t^3-\frac32t^2+1$.
+
+$2y_{\text{CĐ}}+y_{\text{CT}}=4\iff3(t+1)-\frac12t^3-\frac32t^2+1=4\iff t(t^2+3t-6)=0\iff t=0$ hoặc $t=\dfrac{-3\pm\sqrt{33}}2$.
+
+$m=t+1>0$ cho $m=1$ và $m=\dfrac{-1+\sqrt{33}}2$: có $2$ giá trị.
+\banchat{nhẩm nghiệm $x=-1$ của $y'$ để có ngay hoành độ cực trị.}
+\casio{CALC $\frac{-1+\sqrt{33}}{2}\approx2{,}37>0$; $\frac{-1-\sqrt{33}}2<0$ loại.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{188}
+Tập hợp tất cả các giá trị của tham số $m$ để hàm số $y=x^3-2mx^2+m^2x+1$ đạt cực tiểu tại $x=1$ là
+\choice{$\{1\}$}{$\{-1;-3\}$}{$\{3\}$}{$\{1;3\}$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2-4mx+m^2$, $y'(1)=m^2-4m+3=0\iff m\in\{1;3\}$. $y''(1)=6-4m$: $m=1$ cho $y''(1)=2>0$ (cực tiểu), $m=3$ cho $-6<0$ (cực đại).
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$\frac13$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y(1)$,+/$+\infty$}
+\end{bbt}
+(bảng ứng với $m=1$). Tập cần tìm: $\{1\}$.
+\banchat{điều kiện đủ: $y'(x_0)=0$, $y''(x_0)>0\Rightarrow$ cực tiểu.}
+\casio{$m=1$: giải $3x^2-4x+1=0$ được $1$; $\frac13$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{189}
+Tìm giá trị thực của tham số $m$ để hàm số $y=\dfrac13x^3-mx^2+(m^2-4)x+3$ đạt cực tiểu tại $x=3$.
+\choice{$m=-7$}{$m=-1$}{$m=5$}{$m=1$}
+\end{cau}
+\begin{loigiai}
+$y'=(x-m)^2-4$, nghiệm $m-2<m+2$; cực tiểu tại nghiệm lớn $x=m+2=3\iff m=1$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$m-2$,$m+2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{với $a>0$, cực tiểu ở nghiệm lớn của $y'$.}
+\casio{$m=1$: giải $x^2-2x-3=0$ được $3$; $-1$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{190}
+Giá trị thực của tham số $m$ để hàm số $y=-x^3+mx^2+(m^2-12)x+2$ đạt cực tiểu tại $x=-1$ thuộc khoảng nào dưới đây?
+\choice{$(5;9)$}{$(-4;0)$}{$(0;3)$}{$(3;6)$}
+\end{cau}
+\begin{loigiai}
+$y'=-3x^2+2mx+m^2-12$, $y'(-1)=m^2-2m-15=0\iff m=5$ hoặc $m=-3$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=-3$: $y'=-3(x+1)^2\le0$, không có cực trị: loại.
+\item $m=5$: $y'=-3x^2+10x+13=-(x+1)(3x-13)$:
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$\frac{13}3$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$+\infty$,-/$y(-1)$,+/$y_{\text{CĐ}}$,-/$-\infty$}
+\end{bbt}
+Cực tiểu tại $x=-1$ với $m=5\in(3;6)$.
+\banchat{khoảng $(5;9)$ là khoảng mở, không chứa $5$.}
+\casio{$m=5$: CALC $y''(-1)=6+2m=16>0$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{191}
+Có bao nhiêu giá trị của tham số $m$ để hàm số $y=x^3+\dfrac12(m^2-1)x^2+1-m$ có điểm cực đại là $x=-1$?
+\choice{$0$}{$1$}{$2$}{$3$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2+(m^2-1)x$, $y'(-1)=4-m^2=0\iff m=\pm2$. Khi đó $y'=3x^2+3x=3x(x+1)$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$0$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+Cả hai giá trị $m=2$, $m=-2$ đều cho cực đại tại $x=-1$: có $2$ giá trị.
+\banchat{$m$ chỉ xuất hiện qua $m^2$ nên hai giá trị đối nhau cùng thỏa.}
+\casio{CALC $y''(-1)=-6+m^2-1=-3<0$ với $m^2=4$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{192}
+Để hàm số $y=x^3-3x^2+mx$ đạt cực tiểu tại $x=2$ thì tham số thực $m$ thuộc khoảng nào sau đây?
+\choice{$m\in(3;5)$}{$m\in(-3;-1)$}{$m\in(1;3)$}{$m\in(-1;1)$}
+\end{cau}
+\begin{loigiai}
+$y'(2)=12-12+m=0\iff m=0$. Khi đó $y'=3x^2-6x=3x(x-2)$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$0$,-/$-4$,+/$+\infty$}
+\end{bbt}
+Cực tiểu tại $x=2$ với $m=0\in(-1;1)$.
+\banchat{điều kiện cần cho ngay $m$; bảng biến thiên xác nhận.}
+\casio{CALC $y''(2)=6>0$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{193}
+Giá trị thực của tham số $m$ để hàm số $y=\dfrac13x^3-mx^2+(m^2-4)x+3$ đạt cực tiểu tại $x=3$ là
+\choice{$m=1$}{$m=5$}{$m=1$ hoặc $m=5$}{$m=-1$ hoặc $m=-5$}
+\end{cau}
+\begin{loigiai}
+Như Câu 189: $y'(3)=0\iff m^2-6m+5=0\iff m\in\{1;5\}$; cực tiểu tại nghiệm lớn $m+2=3\iff m=1$ ($m=5$ cho cực đại tại $x=3$).
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$3$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y(3)$,+/$+\infty$}
+\end{bbt}
+\banchat{bẫy: chọn cả $m=1$; $m=5$ nếu quên thử lại.}
+\casio{$y''(3)=6-2m$: $m=1$ cho $4>0$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{194}
+Có bao nhiêu số nguyên $m$ để hàm số $y=x^3+3x^2-mx+1$ đạt cực tiểu tại $x=1$?
+\choice{$0$}{$1$}{$2$}{Vô số}
+\end{cau}
+\begin{loigiai}
+$y'(1)=9-m=0\iff m=9$; $y''(1)=12>0$ nên là cực tiểu. Khi đó $y'=3(x-1)(x+3)$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-3$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y(1)$,+/$+\infty$}
+\end{bbt}
+Có $1$ giá trị.
+\banchat{$y''=6x+6$ không chứa $m$.}
+\casio{giải $3x^2+6x-9=0$ được $1$; $-3$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{195}
+Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y=x^3-3x^2+mx+1$ đạt cực tiểu tại $x=2$.
+\choice{$0<m\le4$}{$m>4$}{$m=0$}{$0\le m<4$}
+\end{cau}
+\begin{loigiai}
+$y'(2)=m=0$, $y''(2)=6>0$: cực tiểu tại $x=2$ khi $m=0$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$1$,-/$-3$,+/$+\infty$}
+\end{bbt}
+\banchat{dạng lặp Câu 192.}
+\casio{$m=0$: giải $3x^2-6x=0$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{196}
+Gọi $S$ là tập hợp tất cả các giá trị của tham số $m$ để hàm số $y=mx^3-(m^2+1)x^2+2x-3$ đạt cực tiểu tại $x=1$. Khi đó
+\choice{$S=\left\{-\dfrac32\right\}$}{$S=\{0\}$}{$S=\left\{\dfrac32;0\right\}$}{$S=\left\{\dfrac32\right\}$}
+\end{cau}
+\begin{loigiai}
+Như Câu 185: $y'(1)=m(3-2m)=0\iff m\in\left\{0;\frac32\right\}$; $m=0$ cho cực đại, $m=\frac32$ cho cực tiểu.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$\frac49$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y(1)$,+/$+\infty$}
+\end{bbt}
+$S=\left\{\frac32\right\}$.
+\banchat{dạng lặp Câu 185.}
+\casio{CALC $y''(1)$ với $m=0$: $-2<0$ (cực đại).}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{197}
+Tìm giá trị thực của tham số $m$ để hàm số $y=\dfrac13x^3-mx^2+(m^2-m-1)x$ đạt cực đại tại $x=1$.
+\choice{$m=2$}{$m=1$}{$m=3$}{$m=0$}
+\end{cau}
+\begin{loigiai}
+$y'(1)=1-2m+m^2-m-1=m^2-3m=0\iff m\in\{0;3\}$; $y''(1)=2-2m<0\iff m>1$. Vậy $m=3$; khi đó $y'=x^2-6x+5=(x-1)(x-5)$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1$,$5$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y(1)$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{với $a>0$, cực đại ở nghiệm nhỏ của $y'$.}
+\casio{$m=3$: giải $x^2-6x+5=0$ được $1$; $5$.}
+\dapan{C}
+\end{loigiai}

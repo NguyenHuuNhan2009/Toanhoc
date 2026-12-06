@@ -1,0 +1,195 @@
+%================ Câu 132 -> 138 ================
+\begin{cau}{132}
+Cho hàm số bậc bốn $y=f(x)$. Biết hàm số $y=f'(1+x)$ có đồ thị như hình dưới đây.
+\begin{center}
+\begin{tikzpicture}[scale=0.9,>=stealth]
+\draw[->] (-0.8,0)--(3,0) node[right]{$x$};
+\draw[->] (0,-0.9)--(0,1.5) node[left]{$y$};
+\node[below left] at (0,0){$O$}; \node[below] at (1,0){$1$}; \node[above] at (2,0){$2$};
+\draw[thick,mainblue,domain=-0.35:2.45,samples=80,smooth] plot (\x,{-1.3*\x*(\x-1)*(\x-2)});
+\end{tikzpicture}
+\end{center}
+Có bao nhiêu số nguyên dương $m$ sao cho hàm số $g(x)=f(-x^2+2x-2022+m)$ đồng biến trên $(0;1)$?
+\choice{$2023$}{$2021$}{$2022$}{$2024$}
+\end{cau}
+\begin{loigiai}
+Từ đồ thị: $f'(1+x)=-k\,x(x-1)(x-2)$ ($k>0$). Đặt $t=1+x$: $f'(t)=-k(t-1)(t-2)(t-3)$, suy ra
+\[f'(t)\ge0\iff t\le1\ \text{hoặc}\ 2\le t\le3.\]
+$g'(x)=(-2x+2)f'(u)$ với $u=-x^2+2x-2022+m$. Trên $(0;1)$: $-2x+2>0$ và $u$ đồng biến:
+\begin{bbt}
+\TI[3]{$x$/0.8,$u$/1.4}{$0$,$1$}
+\tkzTabVar{-/$m-2022$,+/$m-2021$}
+\end{bbt}
+Cần $(m-2022;m-2021)$ nằm trong $(-\infty;1]$ hoặc trong $[2;3]$:
+\[\hoac{&m-2021\le1\\&m-2022\ge2,\ m-2021\le3}\iff\hoac{&m\le2022\\&m=2024.}\]
+$m$ nguyên dương: $\{1;\dots;2022\}\cup\{2024\}$, có $2023$ giá trị.
+\banchat{đọc đồ thị của $f'(1+x)$ rồi \emph{tịnh tiến} để có dấu của $f'(t)$; khoảng giá trị của $u$ có độ dài $1$ nên có thể lọt vào đoạn $[2;3]$.}
+\casio{không cần; kiểm tra lại $m=2024$: $u\in(2;3)$ đúng miền $f'\ge0$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{133}
+Cho hàm số $f(x)$ có đạo hàm trên $\R$ và $f'(x)$ có bảng biến thiên như sau:
+\begin{bbt}[0.85]
+\TI[2.4]{$x$/0.7,$f''(x)$/0.7,$f'(x)$/1.4}{$-\infty$,$-1$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/ ,+/$+\infty$}
+\end{bbt}
+Đồ thị $y=f'(x)$ cắt trục hoành tại hai điểm có hoành độ lần lượt là $-3$ và $2$. Có bao nhiêu giá trị nguyên $m\in[-10;10]$ để hàm số $y=f(x^2+2x-m)$ đồng biến trên $(-1;1)$?
+\choice{$12$}{$14$}{$11$}{$13$}
+\end{cau}
+\begin{loigiai}
+Từ bảng: $f'(x)>0\iff x<-3$ hoặc $x>2$; $f'(x)<0\iff-3<x<2$.
+
+$y'=(2x+2)f'(u)$, $u=x^2+2x-m$. Trên $(-1;1)$: $2x+2>0$, $u$ đồng biến:
+\begin{bbt}
+\TI[3]{$x$/0.8,$u$/1.4}{$-1$,$1$}
+\tkzTabVar{-/$-1-m$,+/$3-m$}
+\end{bbt}
+Cần $f'(u)\ge0$ trên cả khoảng: $\hoac{&3-m\le-3\\&-1-m\ge2}\iff\hoac{&m\ge6\\&m\le-3.}$
+
+$m\in\{-10;\dots;-3\}$ ($8$ số) và $\{6;\dots;10\}$ ($5$ số): tổng $13$.
+\banchat{từ bảng biến thiên của $f'$ suy ra dấu của $f'$ qua hai giao điểm với trục hoành.}
+\casio{đếm nhanh: $(-3)-(-10)+1=8$; $10-6+1=5$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{134}
+Cho hàm số $y=f(x)$ liên tục trên $\R$ và có đồ thị hàm số $y=f'(x)$ như hình vẽ.
+\begin{center}
+\begin{tikzpicture}[scale=0.62,>=stealth]
+\draw[->] (-4.5,0)--(6.2,0) node[right]{$x$};
+\draw[->] (0,-3)--(0,2.3) node[left]{$y$};
+\draw[dashed] (-2,0)--(-2,1)--(0,1) (4,0)--(4,-2)--(0,-2);
+\node[below] at (-2,0){$-2$}; \node[below left] at (0,0){$O$}; \node[above] at (4,0){$4$};
+\node[right] at (0,1){$1$}; \node[left] at (0,-2){$-2$};
+\draw[thick,mainblue,domain=-4.2:5.4,samples=100,smooth] plot (\x,{\x*\x*\x/24-\x*\x/12-5*\x/6});
+\draw[gold,thick,dashed,domain=-4.2:5.6] plot (\x,{-\x/2}) node[below,font=\scriptsize]{$y=-\frac x2$};
+\fill (-2,1) circle (1.5pt) (0,0) circle (1.5pt) (4,-2) circle (1.5pt);
+\node[mainblue] at (5.1,1.6){$f'(x)$};
+\end{tikzpicture}
+\end{center}
+Có tất cả bao nhiêu giá trị nguyên dương của tham số $m$ để hàm số $g(x)=4f(x-m)+x^2-2mx+2021$ đồng biến trên khoảng $(1;2)$?
+\choice{$0$}{$3$}{$2$}{$1$}
+\end{cau}
+\begin{loigiai}
+$g'(x)=4f'(x-m)+2(x-m)$. Đặt $t=x-m\in(1-m;2-m)$:
+\[g'\ge0\iff f'(t)\ge-\frac t2.\]
+Đường thẳng $y=-\frac t2$ (nét đứt vàng) đi qua ba điểm $(-2;1)$, $O$, $(4;-2)$ của đồ thị. Quan sát: $f'(t)\ge-\frac t2\iff t\in[-2;0]\cup[4;+\infty)$.
+\begin{bbt}
+\TIw[3]{$x$/0.8,$t=x-m$/1.4}{$1$,$2$}
+\tkzTabVar{-/$1-m$,+/$2-m$}
+\end{bbt}
+Cần $(1-m;2-m)\subset[-2;0]$ hoặc $(1-m;2-m)\subset[4;+\infty)$:
+\[\hoac{&1-m\ge-2,\ 2-m\le0\\&1-m\ge4}\iff\hoac{&2\le m\le3\\&m\le-3.}\]
+$m$ nguyên dương: $m\in\{2;3\}$, có $2$ giá trị.
+\banchat{đưa điều kiện $g'\ge0$ về so sánh đồ thị $f'$ với một đường thẳng; nhận ra đường thẳng qua các điểm được đánh dấu.}
+\casio{không cần bấm máy; đây là bài đọc đồ thị.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{135}
+Cho hàm số $f(x)$ là hàm đa thức bậc bốn, có đồ thị như hình dưới đây.
+\begin{center}
+\begin{tikzpicture}[scale=0.55,>=stealth]
+\draw[->] (-3.4,0)--(3.6,0) node[right]{$x$};
+\draw[->] (0,-4.8)--(0,5) node[left]{$y$};
+\draw[dashed] (-2,0)--(-2,1)--(0,1) (2,0)--(2,3)--(0,3);
+\node[below] at (-2,0){$-2$}; \node[below left] at (0,0){$O$}; \node[below right] at (2,0){$2$};
+\node[right] at (0,1){$1$}; \node[left] at (0,3){$3$};
+\draw[thick,mainblue,domain=-2.45:2.38,samples=100,smooth] plot (\x,{0.75*\x*\x+0.5*\x-1-1.1*\x*(\x*\x-4)});
+\end{tikzpicture}
+\end{center}
+Đặt $g(x)=f(x)-\dfrac{x^3}4-\dfrac{x^2}4+x$. Tập hợp tất cả các giá trị của tham số $m$ để hàm số $g(x+m)$ nghịch biến trên $(3;+\infty)$ là
+\choice{$(-\infty;-5]$}{$[-1;+\infty)$}{$(-5;-1)$}{$(-1;+\infty)$}
+\end{cau}
+\begin{loigiai}
+\luuy{đường cong trong hình có dáng bậc ba (hai nhánh ngược chiều) nên đó là đồ thị của $y=f'(x)$ với $f$ bậc bốn -- ta giải theo cách hiểu này.}
+
+$g'(x)=f'(x)-P(x)$ với $P(x)=\dfrac34x^2+\dfrac12x-1$. Ta có $P(-2)=1$, $P(2)=3$: parabol $y=P(x)$ cắt đồ thị $f'$ tại $x=-2$, $x=2$ (và một điểm $x_0\in(-2;2)$). Hiệu $f'(x)-P(x)$ là đa thức bậc ba có hệ số cao nhất âm nên:
+\begin{bbt}
+\TI[2.2]{$x$/0.8,$g'$/0.8}{$-\infty$,$-2$,$x_0$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,z,-,}
+\end{bbt}
+$h(x)=g(x+m)$ có $h'(x)=g'(x+m)$. $h$ nghịch biến trên $(3;+\infty)\iff g'(t)\le0\ \forall t>3+m$. Vì khoảng $(3+m;+\infty)$ không bị chặn trên nên phải nằm trong $[2;+\infty)$:
+\[3+m\ge2\iff m\ge-1.\]
+\banchat{điều kiện trên khoảng vô hạn chỉ có thể nằm trong nhánh vô hạn cuối cùng của bảng xét dấu.}
+\casio{kiểm tra $P(-2)=1$, $P(2)=3$ bằng CALC.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{136}
+Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=-x^2-2x+3$ với mọi $x\in\R$. Số giá trị nguyên của tham số $m\in[-10;10]$ để hàm số $g(x)=f(\sin^2x+3\sin x-m)+m^2+2$ đồng biến trên $\left(\dfrac{2\pi}3;\dfrac{5\pi}6\right)$ là
+\choice{$5$}{$6$}{$14$}{$15$}
+\end{cau}
+\begin{loigiai}
+$f'(u)=-(u-1)(u+3)$: $f'(u)\le0\iff u\le-3$ hoặc $u\ge1$.
+
+$g'(x)=\cos x\,(2\sin x+3)\,f'(u)$, $u=\sin^2x+3\sin x-m$. Trên $\left(\frac{2\pi}3;\frac{5\pi}6\right)$: $\cos x<0$, $2\sin x+3>0$, nên $g'\ge0\iff f'(u)\le0$.
+
+$s=\sin x$ giảm từ $\frac{\sqrt3}2$ xuống $\frac12$, và $u=s^2+3s-m$ tăng theo $s>0$:
+\begin{bbt}
+\TIw[3]{$x$/0.8,$s=\sin x$/1.3,$u$/1.4}{$\frac{2\pi}3$,$\frac{5\pi}6$}
+\tkzTabVar{+/$\frac{\sqrt3}2$,-/$\frac12$}
+\tkzTabVar{+/$\frac{3+6\sqrt3}4-m$,-/$\frac74-m$}
+\end{bbt}
+Cần $\hoac{&\frac74-m\ge1\\&\frac{3+6\sqrt3}4-m\le-3}\iff\hoac{&m\le\frac34\\&m\ge\frac{15+6\sqrt3}4\approx6{,}35.}$
+
+$m\in\{-10;\dots;0\}$ ($11$ số) và $\{7;8;9;10\}$ ($4$ số): $15$ giá trị.
+\banchat{dấu của $\cos x$ trên góc phần tư thứ hai quyết định phải chọn $f'(u)\le0$.}
+\casio{CALC $\frac{3+6\sqrt3}{4}\approx3{,}348$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{137}
+Cho hàm số $y=f(x)$ có đồ thị $f'(x)$ như hình vẽ.
+\begin{center}
+\begin{tikzpicture}[scale=0.6,>=stealth]
+\draw[->] (-3,0)--(2.6,0) node[right]{$x$};
+\draw[->] (0,-0.6)--(0,5.2) node[left]{$y$};
+\draw[dashed] (-2,0)--(-2,4)--(1,4)--(1,0);
+\node[below] at (-2,0){$-2$}; \node[below] at (-1,0){$-1$}; \node[below right] at (0,0){$O$}; \node[below] at (1,0){$1$};
+\node[left] at (0,4.25){$4$}; \node[left] at (0,2){$2$};
+\draw[thick,mainblue,domain=-2.2:1.9,samples=100,smooth] plot (\x,{(\x+1)*(\x+1)*(2-\x)});
+\fill (-2,4) circle (2pt) (1,4) circle (2pt) (-1,0) circle (2pt) (0,2) circle (2pt);
+\end{tikzpicture}
+\end{center}
+Có bao nhiêu giá trị nguyên dương của tham số $m$ để hàm số $g(x)=f(x^2+x-1)+\dfrac{480}{m(x^2+x+2)}+2021$ nghịch biến trên $(0;1)$?
+\choice{$4$}{$6$}{$7$}{$8$}
+\end{cau}
+\begin{loigiai}
+$g'(x)=(2x+1)\left[f'(x^2+x-1)-\dfrac{480}{m(x^2+x+2)^2}\right]$. Với $m>0$ và $2x+1>0$ trên $(0;1)$, đặt $t=x^2+x-1\in(-1;1)$ (đồng biến), khi đó $x^2+x+2=t+3$:
+\[g'\le0\iff m\,f'(t)\,(t+3)^2\le480\ \ \forall t\in(-1;1).\]
+Từ đồ thị, trên $(-1;1)$ hàm $f'$ đồng biến từ $0$ đến $4$ và $f'\ge0$; $(t+3)^2$ cũng đồng biến. Đặt $h(t)=f'(t)(t+3)^2$:
+\begin{bbt}
+\TI[3]{$t$/0.8,$h$/1.4}{$-1$,$1$}
+\tkzTabVar{-/$0$,+/$4\cdot16=64$}
+\end{bbt}
+Cần $64m\le480\iff m\le7{,}5$. $m$ nguyên dương: $\{1;\dots;7\}$, có $7$ giá trị.
+\banchat{tích hai hàm dương cùng đồng biến là hàm đồng biến -- không cần tính đạo hàm của $h$.}
+\casio{CALC $480\div64=7{,}5$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{138}
+Cho hàm số $y=f(x)$ liên tục và có đạo hàm trên $\R$ là $f'(x)=x^{2021}(x-2)^2(x^2+mx+8)$. Gọi $S$ là tập hợp tất cả các giá trị nguyên $m\in(-2020;+\infty)$ sao cho hàm số $h(x)=f(x)+\dfrac{x^{2025}}{2025}-\dfrac{3x^{2024}}{2024}+\dfrac{2x^{2022}}{1011}+2021$ nghịch biến trên khoảng $(-\infty;-1)$. Số phần tử của $S$ là
+\choice{$2025$}{$2024$}{$2026$}{$2027$}
+\end{cau}
+\begin{loigiai}
+$h'(x)=f'(x)+x^{2024}-3x^{2023}+4x^{2021}=x^{2021}\big[(x-2)^2(x^2+mx+8)+x^3-3x^2+4\big]$.
+
+Vì $x^3-3x^2+4=(x+1)(x-2)^2$ nên $h'(x)=x^{2021}(x-2)^2\big(x^2+(m+1)x+9\big)$.
+
+Trên $(-\infty;-1)$: $x^{2021}<0$, $(x-2)^2>0$. Do đó
+\[h'\le0\iff x^2+(m+1)x+9\ge0\iff m+1\le-x-\frac9x=k(x)\quad(\text{chia cho }x<0).\]
+$k'(x)=-1+\dfrac9{x^2}=0\iff x=-3$:
+\begin{bbt}
+\TI{$x$/0.8,$k'$/0.8,$k$/1.6}{$-\infty$,$-3$,$-1$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$6$,+/$10$}
+\end{bbt}
+Cần $m+1\le6\iff m\le5$. Với $m\in(-2020;+\infty)$: $m\in\{-2019;\dots;5\}$, có $2025$ giá trị.
+\banchat{gom các đạo hàm thêm vào để xuất hiện lại nhân tử chung $x^{2021}(x-2)^2$.}
+\casio{kiểm tra $x^3-3x^2+4=0$ có nghiệm $-1$ và nghiệm kép $2$.}
+\dapan{A}
+\end{loigiai}

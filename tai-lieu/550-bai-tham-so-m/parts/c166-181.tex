@@ -1,0 +1,312 @@
+%================ Câu 166 -> 181 ================
+\begin{cau}{166}
+Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y=2x^3+3(m-1)x^2+6(m-2)x+2017$ nghịch biến trên một khoảng $(a;b)$ thỏa mãn $b-a>3$.
+\choice{$m>6$}{$m=9$}{$m<0$}{$m<0$ hoặc $m>6$}
+\end{cau}
+\begin{loigiai}
+$y'=6\big[x^2+(m-1)x+m-2\big]=6(x+1)(x+m-2)$, hai nghiệm $x_1=-1$, $x_2=2-m$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1$,$x_2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+Hàm số nghịch biến trên đoạn giữa hai nghiệm, độ dài $|3-m|$. Yêu cầu $\iff|3-m|>3\iff m<0$ hoặc $m>6$.
+\banchat{dạng lặp của Câu 112: độ dài khoảng nghịch biến $=|x_1-x_2|$.}
+\casio{$m=-1$: giải $x^2-2x-3=0$ được $3$; $-1$: độ dài $4>3$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{167}
+Tìm điều kiện của $m$ để hàm số $y=\dfrac{m^2-1}{3}x^3+(m+1)x^2+3x+5$ đồng biến trên $\R$.
+\choice{$m\in(-\infty;-1]\cup[2;+\infty)$}{$m\in(-\infty;-1)\cup[2;+\infty)$}{$m\in(-1;2]$}{$m\in[-1;2]$}
+\end{cau}
+\begin{loigiai}
+$y'=(m^2-1)x^2+2(m+1)x+3$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=-1$: $y'=3>0$: nhận. \quad $m=1$: $y'=4x+3$ đổi dấu: loại.
+\item $m\ne\pm1$: $\heva{&m^2-1>0\\&\Delta'=(m+1)^2-3(m^2-1)=-2(m+1)(m-2)\le0}\iff\heva{&|m|>1\\&m\le-1\ \text{hoặc}\ m\ge2}\iff m<-1$ hoặc $m\ge2$.
+\end{itemize}
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+Vậy $m\in(-\infty;-1]\cup[2;+\infty)$.
+\banchat{$m=-1$ được nhận nhờ xét riêng trường hợp suy biến.}
+\casio{$m=2$: $y'=3x^2+6x+3=3(x+1)^2\ge0$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{168}
+Tìm $m$ để hàm số $y=\dfrac{m^2-m}{3}x^3-2mx^2+3x-1$ luôn đồng biến trên $\R$.
+\choice{$-3\le m\le0$}{$-3\le m<0$}{$-3<m\le0$}{$-3<m<0$}
+\end{cau}
+\begin{loigiai}
+$y'=(m^2-m)x^2-4mx+3$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $y'=3>0$: nhận. \quad $m=1$: $y'=-4x+3$: loại.
+\item $m^2-m\ne0$: $\heva{&m^2-m>0\\&\Delta'=4m^2-3(m^2-m)=m^2+3m\le0}\iff\heva{&m<0\ \text{hoặc}\ m>1\\&-3\le m\le0}\iff-3\le m<0$.
+\end{itemize}
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+Vậy $-3\le m\le0$.
+\banchat{hợp hai trường hợp ``suy biến'' và ``bậc ba''.}
+\casio{$m=-3$: giải $12x^2+12x+3=0$ được nghiệm kép $x=-\frac12$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{169}
+Hàm số $y=\dfrac{1-m}3x^3-2(2-m)x^2+2(2-m)x+5$ luôn nghịch biến khi
+\choice{$2\le m\le3$}{$m=1$}{$2<m<5$}{$m>-2$}
+\end{cau}
+\begin{loigiai}
+$y'=(1-m)x^2-4(2-m)x+2(2-m)$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=1$: $y'=-4x+2$ đổi dấu: loại.
+\item $m\ne1$: $\heva{&1-m<0\\&\Delta'=4(2-m)^2-2(2-m)(1-m)=2(2-m)(3-m)\le0}\iff\heva{&m>1\\&2\le m\le3}\iff2\le m\le3$.
+\end{itemize}
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$+\infty$,-/$-\infty$}
+\end{bbt}
+\banchat{nhân tử chung $(2-m)$ giúp xét dấu $\Delta'$ nhanh.}
+\casio{$m=2$: $y'=-x^2\le0$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{170}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\dfrac m3x^3-mx^2+(3-2m)x+m$ đồng biến trên $\R$?
+\choice{Một}{Vô số}{Không có}{Hai}
+\end{cau}
+\begin{loigiai}
+$y'=mx^2-2mx+3-2m$. $m=0$: $y'=3>0$ nhận. $m\ne0$: $\heva{&m>0\\&\Delta'=m^2-m(3-2m)=3m^2-3m\le0}\iff0<m\le1$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+Vậy $0\le m\le1$: có hai giá trị nguyên $m=0$, $m=1$.
+\banchat{luôn nhớ trường hợp $m=0$.}
+\casio{$m=1$: $y'=x^2-2x+1=(x-1)^2$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{171}
+Cho lời giải sau của bài toán: Tìm $m$ để hàm số $y=mx^3+mx^2+(m-2)x+2$ nghịch biến trên $\R$.\\
+\textit{Bước 1.} $y'=3mx^2+2mx+m-2$.\\
+\textit{Bước 2.} Yêu cầu bài toán tương đương với $y'\le0$ với mọi $x\in\R$.\\
+\textit{Bước 3.} Từ $m\le0$ và $\Delta'=6m-2m^2\le0$, suy ra $m<0$.\\
+Lời giải trên sai từ bước nào?
+\choice{Bước 1}{Bước 2}{Bước 3}{Lời giải đúng}
+\end{cau}
+\begin{loigiai}
+Bước 1, Bước 2 đúng. Ở Bước 3 phải xét hai trường hợp:
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $y'=-2<0$: thỏa mãn.
+\item $m\ne0$: $\heva{&3m<0\\&\Delta'=-2m^2+6m\le0}\iff m<0$.
+\end{itemize}
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$+\infty$,-/$-\infty$}
+\end{bbt}
+Đáp số đúng là $m\le0$; Bước 3 bỏ sót $m=0$ nên sai.
+\banchat{điều kiện ``$a<0,\ \Delta'\le0$'' chỉ áp dụng khi $a\ne0$.}
+\casio{$m=0$: $y=-2x+2$ nghịch biến.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{172}
+Tìm $m$ để hàm số $y=-x^3+3mx^2-3(2m-1)x+1$ nghịch biến trên $\R$.
+\choice{$m=1$}{Không tồn tại $m$}{$m\le0$ hoặc $m\ge1$}{Đúng với mọi $m\in\R$}
+\end{cau}
+\begin{loigiai}
+$y'=-3x^2+6mx-3(2m-1)$, $\Delta'=9m^2-9(2m-1)=9(m-1)^2\le0\iff m=1$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,-,z,-,}
+\tkzTabVar{+/$+\infty$,R/,-/$-\infty$}
+\end{bbt}
+(với $m=1$: $y'=-3(x-1)^2\le0$).
+\banchat{$\Delta'$ là bình phương nên chỉ có thể bằng $0$.}
+\casio{$m=1$: giải $-3x^2+6x-3=0$ nghiệm kép $x=1$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{173}
+Cho hàm số $f(x)=x^3-3mx^2+3(2m+1)x+1$. Tìm tất cả các giá trị của $m$ để $f'(x)+6>0$ với mọi $x\in\R$.
+\choice{$-1<m<3$}{$m<-1$ hoặc $m>3$}{$-1\le m\le3$}{$m\in\R$}
+\end{cau}
+\begin{loigiai}
+$f'(x)+6=3x^2-6mx+6m+9>0\ \forall x\iff\Delta'=9m^2-3(6m+9)<0\iff m^2-2m-3<0\iff-1<m<3$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$f'+6$/0.8}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\end{bbt}
+\banchat{bất phương trình \emph{chặt} ``$>0$'' nên $\Delta'<0$ (không lấy dấu bằng).}
+\casio{$m=3$: giải $3x^2-18x+27=0$ có nghiệm kép $x=3$ nên không thỏa ``$>0$''.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{174}
+Trong tất cả các giá trị của tham số $m$ để hàm số $y=\dfrac13x^3+mx^2-mx-m$ đồng biến trên $\R$, giá trị nhỏ nhất của $m$ là
+\choice{$-4$}{$-1$}{$0$}{$1$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2+2mx-m$, đồng biến trên $\R\iff\Delta'=m^2+m\le0\iff-1\le m\le0$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+Giá trị nhỏ nhất là $m=-1$.
+\banchat{đọc đúng yêu cầu ``nhỏ nhất''.}
+\casio{$m=-1$: $y'=x^2-2x+1=(x-1)^2$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{175}
+Cho hàm số $f(x)=\dfrac{x^2-m}{x-1}$, với $m\ne1$. Chọn khẳng định đúng.
+\begin{enumerate}[label=\textbf{\color{mainblue}\Alph*.},leftmargin=1.6em,itemsep=0pt]
+\item Hàm số luôn giảm trên $(-\infty;1)$ và $(1;+\infty)$ với $m<1$.
+\item Hàm số luôn giảm trên tập xác định.
+\item Hàm số luôn tăng trên $(-\infty;1)$ và $(1;+\infty)$ với $m>1$.
+\item Hàm số luôn tăng trên $(-\infty;1)$ và $(1;+\infty)$.
+\end{enumerate}
+\end{cau}
+\begin{loigiai}
+$f'(x)=\dfrac{2x(x-1)-(x^2-m)}{(x-1)^2}=\dfrac{x^2-2x+m}{(x-1)^2}$. Tử có $\Delta'=1-m$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m>1$: $x^2-2x+m>0\ \forall x$ nên $f$ tăng trên từng khoảng.
+\item $m<1$: tử có hai nghiệm $1\pm\sqrt{1-m}$, $f'$ đổi dấu.
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$-\infty$,+D-/$+\infty$/$-\infty$,+/$+\infty$}
+\end{bbt}
+(bảng ứng với $m>1$).
+\banchat{với phân thức bậc hai/bậc nhất, dấu của $f'$ là dấu của tam thức ở tử.}
+\casio{$m=2$: TABLE $\dfrac{X^2-2}{X-1}$ tăng trên từng nhánh.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{176}
+Tìm tất cả các giá trị của $m$ để hàm số $y=\dfrac{(m+1)x-2}{x-m}$ đồng biến trên từng khoảng xác định của nó.
+\choice{$-2\le m\le1$}{$m\ge1$ hoặc $m<-2$}{$-2<m<1$}{$m\ge1$ hoặc $m\le-2$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{-m(m+1)+2}{(x-m)^2}=\dfrac{-m^2-m+2}{(x-m)^2}>0\iff m^2+m-2<0\iff-2<m<1$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$m$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$m+1$,+D-/$+\infty$/$-\infty$,+/$m+1$}
+\end{bbt}
+\banchat{$m=1$ và $m=-2$ cho hàm hằng.}
+\casio{$m=0$: $y=\dfrac{x-2}x=1-\frac2x$ tăng trên từng khoảng.}
+\dapan{C}
+\end{loigiai}
+
+%================ Cực trị ================
+\begin{cau}{177}
+Tìm tất cả các giá trị thực của tham số $m$ để đồ thị hàm số $y=x^4-2mx^2$ có ba điểm cực trị tạo thành một tam giác có diện tích nhỏ hơn $1$.
+\choice{$m>0$}{$m<1$}{$0<m<\sqrt[3]4$}{$0<m<1$}
+\end{cau}
+\begin{loigiai}
+$y'=4x(x^2-m)$; ba cực trị $\iff m>0$, khi đó $A(0;0)$, $B(-\sqrt m;-m^2)$, $C(\sqrt m;-m^2)$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\sqrt m$,$0$,$\sqrt m$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-m^2$,+/$0$,-/$-m^2$,+/$+\infty$}
+\end{bbt}
+$S_{ABC}=\frac12\cdot BC\cdot d(A,BC)=\frac12\cdot2\sqrt m\cdot m^2=m^2\sqrt m<1\iff m<1$. Vậy $0<m<1$.
+\banchat{tam giác cân tại $A$, chiều cao bằng hiệu tung độ $m^2$.}
+\casio{CALC $m^{5/2}$ tại $m=1$ bằng $1$ (biên).}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{178}
+Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y=(m-1)x^4-2(m-3)x^2+1$ không có cực đại.
+\choice{$1\le m\le3$}{$m\le1$}{$m\ge1$}{$1<m\le3$}
+\end{cau}
+\begin{loigiai}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=1$: $y=4x^2+1$ chỉ có cực tiểu: nhận.
+\item $m<1$: hệ số $x^4$ âm, đồ thị luôn có điểm cực đại: loại.
+\item $m>1$: $y'=4x\big[(m-1)x^2-(m-3)\big]$. Không có cực đại $\iff$ chỉ có một cực trị $\iff\dfrac{m-3}{m-1}\le0\iff1<m\le3$.
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$1$,+/$+\infty$}
+\end{bbt}
+Vậy $1\le m\le3$.
+\banchat{hàm trùng phương $a>0$ chỉ có cực tiểu khi $ab\ge0$.}
+\casio{$m=3$: $y=2x^4+1$ chỉ có cực tiểu tại $x=0$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{179}
+Tìm giá trị thực của tham số $m$ để hàm số $y=\dfrac13x^3-mx^2+(m^2-4)x+3$ đạt cực đại tại $x=3$.
+\choice{$m=1$}{$m=-1$}{$m=5$}{$m=-7$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-2mx+m^2-4=(x-m)^2-4$, nghiệm $x=m-2$ và $x=m+2$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$m-2$,$m+2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+Cực đại tại $x=m-2=3\iff m=5$.
+\banchat{có thể dùng $y'(3)=0$ và $y''(3)<0$: $m=1$ hoặc $m=5$, chỉ $m=5$ cho $y''(3)=6-2m<0$.}
+\casio{$m=5$: TABLE $y'$ quanh $X=3$ đổi dấu từ $+$ sang $-$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{180}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=x^8+(m-1)x^5-(m^2-1)x^4+1$ đạt cực tiểu tại $x=0$?
+\choice{$3$}{$2$}{Vô số}{$1$}
+\end{cau}
+\begin{loigiai}
+$y'=x^3\big[8x^4+5(m-1)x-4(m^2-1)\big]=x^3g(x)$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m^2\ne1$: gần $0$, $y'$ cùng dấu $x^3\cdot g(0)$. Cực tiểu $\iff g(0)=-4(m^2-1)>0\iff-1<m<1\Rightarrow m=0$.
+\item $m=1$: $y'=8x^7$ đổi dấu từ $-$ sang $+$: cực tiểu, nhận.
+\item $m=-1$: $y'=x^4(8x^3-10)\le0$ gần $0$: không là cực trị.
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$1$,+/$+\infty$}
+\end{bbt}
+Có $2$ giá trị: $m=0$; $m=1$.
+\banchat{không dùng được $y''(0)$ (bằng $0$); phải xét dấu $y'$ qua $x=0$.}
+\casio{$m=-1$: CALC $y'(\pm0{,}1)$ đều âm nên không đổi dấu.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{181}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=x^8+(m-2)x^5-(m^2-4)x^4+1$ đạt cực tiểu tại $x=0$?
+\choice{$3$}{$5$}{$4$}{Vô số}
+\end{cau}
+\begin{loigiai}
+$y'=x^3\big[8x^4+5(m-2)x-4(m^2-4)\big]$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m^2\ne4$: cần $-4(m^2-4)>0\iff-2<m<2\Rightarrow m\in\{-1;0;1\}$.
+\item $m=2$: $y'=8x^7$: cực tiểu, nhận.
+\item $m=-2$: $y'=x^4(8x^3-20)\le0$ gần $0$: loại.
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$1$,+/$+\infty$}
+\end{bbt}
+Có $4$ giá trị: $m\in\{-1;0;1;2\}$.
+\banchat{bài thi THPT QG 2018 -- cực tiểu tại $x=0$ khi $y'$ đổi dấu từ âm sang dương.}
+\casio{$m=-2$: CALC $y'(0{,}1)$ và $y'(-0{,}1)$ cùng âm.}
+\dapan{C}
+\end{loigiai}

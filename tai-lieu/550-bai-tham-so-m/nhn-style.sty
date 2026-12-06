@@ -1,0 +1,140 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{nhn-style}[2026/12/05 Phong cach tai lieu Nguyen Huu Nhan]
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{newtxmath}
+\RequirePackage[no-math]{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{Montserrat}[Scale=0.92,Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\newfontfamily\titlefont{Montserrat}[Extension=.otf,UprightFont=*-Bold,BoldFont=*-ExtraBold]
+\newfontfamily\brandfont{Montserrat}[Extension=.otf,UprightFont=*-SemiBold,BoldFont=*-Black]
+\newfontfamily\serifdisplay{TeX Gyre Termes}
+\RequirePackage[a4paper,top=2.1cm,bottom=2.0cm,left=1.7cm,right=1.7cm,headsep=0.55cm,footskip=0.9cm]{geometry}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{calc,positioning,shadows,decorations.text,fadings,arrows.meta,patterns,shapes.geometric}
+\RequirePackage{tkz-tab}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{fancyhdr,lastpage,enumitem,multicol,array,tabularx,graphicx}
+\RequirePackage{fontawesome5}
+\RequirePackage{titlesec,titletoc}
+\RequirePackage{xparse}
+\setlength{\headheight}{16pt}
+\RequirePackage[hidelinks,bookmarksnumbered]{hyperref}
+\RequirePackage{bookmark}
+\RequirePackage{pgfplots}\pgfplotsset{compat=1.18}
+
+%=================== Bang mau ===================
+\definecolor{mainblue}{HTML}{1F5F99}
+\definecolor{deepnavy}{HTML}{0E2A47}
+\definecolor{lightblue}{HTML}{EBF3FA}
+\definecolor{borderblue}{HTML}{8CB4D8}
+\definecolor{gold}{HTML}{D4A537}
+\definecolor{softgold}{HTML}{FFF7E3}
+\definecolor{tealacc}{HTML}{1FA2A6}
+\definecolor{inkgray}{HTML}{55606B}
+\definecolor{okgreen}{HTML}{1E8E5A}
+
+%=================== Logo NHN ===================
+% Y tuong: do thi y = x^3 - 3x ve thanh chu "N" (len - xuong - len),
+% hai diem cuc tri ma vang, nen o vuong bo tron xanh dam -> "khao sat ham so".
+\newcommand{\NHNmark}[1][1]{%
+\begin{tikzpicture}[scale=#1,line cap=round,line join=round,baseline=(c.base)]
+  \coordinate (c) at (0,0.08);
+  \shade[top color=mainblue,bottom color=deepnavy,rounded corners=0.32cm] (-1,-1) rectangle (1,1);
+  \draw[gold,line width=0.9pt*#1,rounded corners=0.28cm] (-0.93,-0.93) rectangle (0.93,0.93);
+  \draw[white,opacity=0.18,line width=0.4pt*#1] (-0.78,0)--(0.78,0) (0,-0.78)--(0,0.78);
+  \draw[white,line width=2.6pt*#1,domain=-1.82:1.82,samples=60,smooth]
+     plot ({0.37*\x},{0.30*(\x*\x*\x-3*\x)});
+  \draw[gold,line width=0.8pt*#1] (-0.53,0.6)--(-0.21,0.6) (0.21,-0.6)--(0.53,-0.6);
+  \fill[gold] (-0.37,0.6) circle (0.105);
+  \fill[gold] (0.37,-0.6) circle (0.105);
+  \fill[white] (-0.37,0.6) circle (0.045);
+  \fill[white] (0.37,-0.6) circle (0.045);
+\end{tikzpicture}}
+\newcommand{\NHNlogo}[1][1]{% logo day du: dau + chu
+\begin{tikzpicture}[scale=#1,baseline=(b.base)]
+  \node[inner sep=0] (m) at (0,0) {\NHNmark[#1]};
+  \node[anchor=west,inner sep=0] (b) at (1.25*#1,0.22*#1)
+     {\scalebox{#1}{\brandfont\fontsize{15}{16}\selectfont\color{deepnavy}NGUYỄN HỮU NHÂN}};
+  \node[anchor=north west,inner sep=0] at ($(b.south west)+(0,-0.12*#1)$)
+     {\scalebox{#1}{\sffamily\fontsize{7.4}{8}\selectfont\color{gold}\addfontfeature{LetterSpace=18}TOÁN HỌC \textbullet{} TƯ DUY \textbullet{} SÁNG TẠO}};
+\end{tikzpicture}}
+
+%=================== Header / Footer ===================
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\smash{\raisebox{-0.02cm}{\NHNmark[0.22]}}\hspace{6pt}{\sffamily\small\bfseries\color{mainblue}550 BÀI TOÁN THAM SỐ \texorpdfstring{$m$}{m}}\;{\sffamily\small\color{inkgray}| Lời giải chi tiết}}
+\fancyhead[R]{{\sffamily\small\color{inkgray}Biên soạn:}~{\sffamily\small\bfseries\color{deepnavy}Nguyễn Hữu Nhân}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{borderblue}\leaders\hrule height \headrulewidth\hfill}}
+\fancyfoot[C]{\sffamily\small\color{mainblue}Trang \thepage\ / \pageref*{LastPage}}
+\fancyfoot[R]{\sffamily\scriptsize\color{borderblue}Think logically. Create beautifully.}
+\renewcommand{\footrulewidth}{0.6pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{borderblue}\leaders\hrule height \footrulewidth\hfill}}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}}
+
+%=================== Tieu de chuong ===================
+\titleformat{\section}[block]{\titlefont\Large\color{deepnavy}}
+ {\tikz[baseline=(n.base)]\node[fill=mainblue,text=white,rounded corners=3pt,minimum width=1.05cm,minimum height=0.85cm,font=\titlefont\Large](n){\thesection};}
+ {0.4em}{\MakeUppercase}[{\color{gold}\titlerule[1.2pt]}]
+\titlespacing*{\section}{0pt}{10pt}{10pt}
+\renewcommand{\thesection}{\arabic{section}}
+\titlecontents{section}[2.4em]{\vspace{3pt}\sffamily\small}
+ {\contentslabel[\color{white}\colorbox{mainblue}{\makebox[1.2em]{\bfseries\thecontentslabel}}]{2.4em}}{}
+ {\color{borderblue}\titlerule*[0.6pc]{.}\color{mainblue}\bfseries\contentspage}
+
+%=================== Cau hoi ===================
+\newlength\chMax \newlength\chTmp
+\newcommand{\chUpd}[1]{\settowidth{\chTmp}{#1}\ifdim\chTmp>\chMax\setlength{\chMax}{\chTmp}\fi}
+\newcommand{\chlbl}[1]{\textbf{\color{mainblue}#1.}~}
+\newcommand{\choice}[4]{\par\vspace{2pt}%
+  \setlength{\chMax}{0pt}\chUpd{\chlbl{A}#1}\chUpd{\chlbl{B}#2}\chUpd{\chlbl{C}#3}\chUpd{\chlbl{D}#4}%
+  \noindent\ifdim\chMax<0.235\linewidth
+    \makebox[0.25\linewidth][l]{\chlbl{A}#1}\makebox[0.25\linewidth][l]{\chlbl{B}#2}\makebox[0.25\linewidth][l]{\chlbl{C}#3}\makebox[0.25\linewidth][l]{\chlbl{D}#4}%
+  \else\ifdim\chMax<0.48\linewidth
+    \makebox[0.5\linewidth][l]{\chlbl{A}#1}\makebox[0.5\linewidth][l]{\chlbl{B}#2}\par\vspace{3pt}\noindent
+    \makebox[0.5\linewidth][l]{\chlbl{C}#3}\makebox[0.5\linewidth][l]{\chlbl{D}#4}%
+  \else
+    \parbox{\linewidth}{\chlbl{A}#1\\[2pt]\chlbl{B}#2\\[2pt]\chlbl{C}#3\\[2pt]\chlbl{D}#4}%
+  \fi\fi\par}
+
+\NewDocumentEnvironment{cau}{m}{%
+ \begin{tcolorbox}[enhanced,colback=white,colframe=borderblue,boxrule=0.6pt,arc=3pt,
+   leftrule=3pt,left=8pt,right=8pt,top=9pt,bottom=6pt,before skip=14pt,after skip=4pt,
+   attach boxed title to top left={xshift=8pt,yshift=-7pt},
+   boxed title style={colback=mainblue,colframe=mainblue,arc=3pt,boxrule=0pt,top=1pt,bottom=1pt,left=5pt,right=5pt},
+   coltitle=white,fonttitle=\sffamily\bfseries\small,
+   title={Câu #1\hspace{5pt}{\mdseries\scriptsize\color{white!80!mainblue}[MĐGĐ]}},
+   colframe={borderblue},borderline west={3pt}{0pt}{mainblue}]
+ \phantomsection\label{cau:#1}}
+ {\end{tcolorbox}}
+
+\newtcolorbox{loigiai}{breakable,enhanced,colback=white,colframe=borderblue,
+  colbacktitle=lightblue,coltitle=mainblue,
+  title={\sffamily\bfseries\small\faPenNib\ \ Lời giải},
+  boxrule=0.5pt,arc=3pt,left=8pt,right=8pt,top=5pt,bottom=5pt,toptitle=2pt,bottomtitle=2pt,
+  before skip=4pt,after skip=10pt}
+
+\newcommand{\dapan}[1]{\par\vspace{2pt}\hfill\tikz[baseline=(d.base)]\node[fill=okgreen,text=white,rounded corners=3pt,inner xsep=6pt,inner ysep=3pt,font=\sffamily\bfseries\small](d){\faCheckCircle\ Chọn #1};\par}
+\newcommand{\dapso}[1]{\par\vspace{2pt}\hfill\tikz[baseline=(d.base)]\node[fill=okgreen,text=white,rounded corners=3pt,inner xsep=6pt,inner ysep=3pt,font=\sffamily\bfseries\small](d){\faCheckCircle\ #1};\par}
+\newcommand{\banchat}[1]{\par\vspace{3pt}\noindent{\color{gold}\faLightbulb[regular]}\ {\sffamily\bfseries\small\color{deepnavy}Bản chất:}\ #1}
+\newcommand{\casio}[1]{\par\vspace{2pt}\noindent{\color{tealacc}\faCalculator}\ {\sffamily\bfseries\small\color{deepnavy}Casio:}\ #1}
+\newcommand{\luuy}[1]{\par\vspace{2pt}\noindent{\color{red!70!black}\faExclamationTriangle}\ {\sffamily\bfseries\small\color{red!60!black}Lưu ý:}\ #1}
+\newcommand{\key}[1]{\fbox{\sffamily\scriptsize #1}}
+
+%=================== Bang bien thien ===================
+\tikzset{t style/.style={style=dashed}}
+\NewDocumentEnvironment{bbt}{O{0.95}}{\par\vspace{2pt}\begin{center}\begin{tikzpicture}[scale=#1,transform shape,>=stealth]}{\end{tikzpicture}\end{center}\vspace{-4pt}}
+% \TI[espcl]{hang}{gia tri x}
+\NewDocumentCommand{\TI}{O{2.2}mm}{\tkzTabInit[lgt=1.4,espcl=#1,deltacl=0.5,color,colorT=lightblue,colorC=lightblue,colorL=white,colorV=white]{#2}{#3}}
+\NewDocumentCommand{\TIw}{O{2.6}mm}{\tkzTabInit[lgt=2.3,espcl=#1,deltacl=0.5,color,colorT=lightblue,colorC=lightblue,colorL=white,colorV=white]{#2}{#3}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\renewcommand{\le}{\leqslant}\renewcommand{\ge}{\geqslant}
+\renewcommand{\leq}{\leqslant}\renewcommand{\geq}{\geqslant}
+\newcommand{\hoac}[1]{\left[\begin{aligned}#1\end{aligned}\right.}
+\newcommand{\heva}[1]{\left\{\begin{aligned}#1\end{aligned}\right.}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\linespread{1.08}
+\endinput

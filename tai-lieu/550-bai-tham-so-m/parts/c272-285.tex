@@ -1,0 +1,271 @@
+%================ Câu 272 -> 285 ================
+\begin{cau}{272}
+Cho hàm số $f(x)$ có đạo hàm $f'(x)=x^2-4x$. Có tất cả bao nhiêu giá trị nguyên dương của tham số $m$ để hàm số $g(x)=f(2x^2-12x+m)$ có đúng $5$ điểm cực trị?
+\choice{$17$}{$19$}{$16$}{$18$}
+\end{cau}
+\begin{loigiai}
+$g'(x)=(4x-12)\,u(u-4)$ với $u=2x^2-12x+m$. Ngoài $x=3$, cần $p(x)=-m$ và $p(x)=4-m$ (với $p=2x^2-12x$) đều có hai nghiệm phân biệt:
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$-\infty$,$3$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-18$,+/$+\infty$}
+\end{bbt}
+$-m>-18\iff m<18$; $m\in\{1;\dots;17\}$: $17$ giá trị.
+\banchat{điều kiện chặt hơn quyết định ($-m<4-m$).}
+\casio{$m=17$: giải $2x^2-12x+17=0$ có hai nghiệm phân biệt.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{273}
+Cho hàm số $f(x)$ có đạo hàm $f'(x)=x(x-1)^2(x-2)$ với mọi $x\in\R$. Có bao nhiêu giá trị nguyên dương của tham số $m$ để hàm số $g(x)=f(x^3-3x^2+m)$ có đúng $8$ cực trị?
+\choice{$4$}{$3$}{$2$}{$1$}
+\end{cau}
+\begin{loigiai}
+$g'(x)=3x(x-2)\cdot u(u-1)^2(u-2)$, $u=x^3-3x^2+m$. Hai nghiệm $x=0$, $x=2$ luôn là cực trị; cần thêm $6$ nghiệm đơn từ
+\[p(x)=-m,\qquad p(x)=2-m,\qquad p(x)=x^3-3x^2.\]
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$-\infty$,$0$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$0$,-/$-4$,+/$+\infty$}
+\end{bbt}
+Mỗi phương trình phải có $3$ nghiệm: $\heva{&-4<-m<0\\&-4<2-m<0}\iff2<m<4\iff m=3$. Có $1$ giá trị.
+\banchat{$(u-1)^2$ không đổi dấu nên bỏ qua.}
+\casio{$m=3$: giải $x^3-3x^2+3=0$ và $x^3-3x^2+1=0$, mỗi phương trình có $3$ nghiệm.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{274}
+Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=x^2+16x$ với mọi $x\in\R$. Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=f(x^4-8x^2+m)$ có đúng $9$ điểm cực trị?
+\choice{$16$}{$9$}{$15$}{$10$}
+\end{cau}
+\begin{loigiai}
+$y'=4x(x^2-4)\cdot u(u+16)$, $u=x^4-8x^2+m$. Ba nghiệm $0$, $\pm2$ luôn là cực trị; cần thêm $6$ nghiệm đơn từ $p(x)=-m$ và $p(x)=-16-m$, $p=x^4-8x^2$:
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$-\infty$,$-2$,$0$,$2$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-16$,+/$0$,-/$-16$,+/$+\infty$}
+\end{bbt}
+$p=k$ cho $2$ nghiệm mới khi $k\ge0$, $4$ nghiệm khi $-16<k<0$. Vì $-16-m<-m$ nên cần
+\[\heva{&-m\ge0\\&-16<-16-m<0}\iff-16<m<0.\]
+$m\in\{-15;\dots;-1\}$: $15$ giá trị.
+\banchat{$m=0$: phương trình thứ hai cho nghiệm kép $x=\pm2$, không tạo cực trị mới.}
+\casio{$m=-1$: giải $x^4-8x^2-1=0$ (2 nghiệm), $x^4-8x^2+15=0$ (4 nghiệm).}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{275}
+Cho hàm số bậc bốn $y=f(x)$ có bảng biến thiên
+\begin{bbt}
+\TI{$x$/0.8,$f(x)$/1.6}{$-\infty$,$-2$,$0$,$2$,$+\infty$}
+\tkzTabVar{+/$+\infty$,-/$-3$,+/$5$,-/$-5$,+/$+\infty$}
+\end{bbt}
+Có bao nhiêu giá trị nguyên dương của tham số $m$ để hàm số $g(x)=e^{f(x)}-m\,3^{f(x)}$ có đúng $7$ điểm cực trị?
+\choice{$4$}{$1$}{$3$}{$2$}
+\end{cau}
+\begin{loigiai}
+$g'(x)=f'(x)\big(e^{f(x)}-m\ln3\cdot3^{f(x)}\big)=f'(x)\cdot3^{f(x)}\left[\left(\tfrac e3\right)^{f(x)}-m\ln3\right]$.
+
+Ba nghiệm $x=-2;0;2$ luôn là cực trị. Cần thêm $4$ nghiệm đơn của $\left(\frac e3\right)^{f(x)}=m\ln3$, tức $f(x)=k=\log_{\frac e3}(m\ln3)$ (cần $m>0$). Từ bảng biến thiên, $f(x)=k$ có $4$ nghiệm đơn $\iff-3<k<5$:
+\[-3<\frac{\ln(m\ln3)}{1-\ln3}<5\iff5(1-\ln3)<\ln(m\ln3)<-3(1-\ln3)\]
+\[\iff0{,}556\ldots<m<1{,}223\ldots\Rightarrow m=1.\]
+Có $1$ giá trị.
+\banchat{$\frac e3<1$ nên khi chia cho $1-\ln3<0$ phải đổi chiều bất đẳng thức.}
+\casio{$m=1$: $k=\ln(\ln3)\div(1-\ln3)\approx-0{,}954\in(-3;5)$; $m=2$: $k\approx-7{,}98$ (loại).}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{276}
+Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=(x-1)^2(x^2-2x)$ với mọi $x\in\R$. Số giá trị nguyên của tham số $m$ để hàm số $g(x)=f(x^3-3x^2+m)$ có $8$ điểm cực trị là
+\choice{$2$}{$3$}{$1$}{$4$}
+\end{cau}
+\begin{loigiai}
+$f'(t)=t(t-1)^2(t-2)$ giống Câu 273: $g'(x)=3x(x-2)\cdot u(u-1)^2(u-2)$. Cần $p(x)=x^3-3x^2$ bằng $-m$ và $2-m$ mỗi phương trình có $3$ nghiệm:
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$-\infty$,$0$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$0$,-/$-4$,+/$+\infty$}
+\end{bbt}
+$2<m<4\iff m=3$: $1$ giá trị.
+\banchat{khai triển $x^2-2x=x(x-2)$ để thấy cùng dạng Câu 273.}
+\casio{như Câu 273.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{277}
+Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=x^2+2x$ trên $\R$. Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $g(x)=f(x^2-8x+m)$ có $5$ điểm cực trị dương?
+\choice{$0$}{$14$}{$13$}{$12$}
+\end{cau}
+\begin{loigiai}
+$g'(x)=(2x-8)\,u(u+2)$, $u=x^2-8x+m$. Điểm $x=4>0$ luôn là cực trị. Cần hai phương trình
+\[x^2-8x+m=0,\qquad x^2-8x+m+2=0\]
+đều có hai nghiệm dương phân biệt:
+\[\heva{&16-m>0,\ m>0\\&14-m>0,\ m+2>0}\iff0<m<14.\]
+\begin{bbt}
+\TI{$x$/0.8,$u'$/0.8,$u$/1.6}{$-\infty$,$4$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$m-16$,+/$+\infty$}
+\end{bbt}
+$m\in\{1;\dots;13\}$: $13$ giá trị.
+\banchat{tổng hai nghiệm bằng $8>0$ nên chỉ cần tích dương và $\Delta'>0$.}
+\casio{$m=13$: giải $x^2-8x+13=0$ và $x^2-8x+15=0$, cả bốn nghiệm dương.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{278}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\left|3x^4-4x^3-12x^2+m^2\right|$ có đúng $5$ điểm cực trị?
+\choice{$5$}{$7$}{$6$}{$4$}
+\end{cau}
+\begin{loigiai}
+$f(x)=3x^4-4x^3-12x^2+m^2$ có $f'=12x(x+1)(x-2)$, ba cực trị. Số cực trị của $|f|$ bằng $3$ cộng số nghiệm bội lẻ (không trùng cực trị) của $p(x)=-m^2$, với $p=3x^4-4x^3-12x^2$:
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$-\infty$,$-1$,$0$,$2$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-5$,+/$0$,-/$-32$,+/$+\infty$}
+\end{bbt}
+Cần đúng $2$ nghiệm mới: $-m^2=0$ hoặc $-32<-m^2<-5$ (trường hợp $-m^2=-5$ không có $m$ nguyên):
+\[m=0\quad\text{hoặc}\quad5<m^2<32\iff m\in\{\pm3;\pm4;\pm5\}.\]
+Có $7$ giá trị.
+\banchat{$|f|$ có thêm cực trị tại các điểm đồ thị $f$ cắt (xuyên qua) trục hoành.}
+\casio{$m=3$: giải $3x^4-4x^3-12x^2+9=0$ được đúng $2$ nghiệm thực.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{279}
+Có tất cả bao nhiêu giá trị nguyên của tham số $m$ để đồ thị hàm số $y=\left|x^3-3x^2+m\right|$ có $5$ điểm cực trị?
+\choice{$1$}{$2$}{$4$}{$3$}
+\end{cau}
+\begin{loigiai}
+$f(x)=x^3-3x^2+m$ có hai cực trị; $|f|$ có $5$ cực trị $\iff f=0$ có $3$ nghiệm phân biệt:
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$0$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$m$,-/$m-4$,+/$+\infty$}
+\end{bbt}
+$m(m-4)<0\iff0<m<4$: $m\in\{1;2;3\}$.
+\banchat{$y_{\text{CĐ}}\cdot y_{\text{CT}}<0$.}
+\casio{$m=2$: giải $x^3-3x^2+2=0$ được $3$ nghiệm.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{280}
+Cho hàm số $f(x)=\left|2x^4-8x^3-16x^2+1-m\right|$, với $m$ là tham số. Biết rằng khi $m$ thay đổi thì số điểm cực trị của hàm số có thể là $a$, $b$ hoặc $c$. Giá trị $a+b+c$ bằng
+\choice{$12$}{$16$}{$15$}{$13$}
+\end{cau}
+\begin{loigiai}
+$h(x)=2x^4-8x^3-16x^2+1-m$ có $h'=8x(x+1)(x-4)$: ba cực trị. $h=0\iff p(x)=m-1$, $p=2x^4-8x^3-16x^2$:
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$-\infty$,$-1$,$0$,$4$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-6$,+/$0$,-/$-256$,+/$+\infty$}
+\end{bbt}
+Số nghiệm bội lẻ mới của $p=m-1$: $4$ (khi $-6<m-1<0$), $2$ (khi $m-1\ge0$ hoặc $-256<m-1\le-6$), $0$ (khi $m-1\le-256$).
+
+Số cực trị của $|h|$: $7$; $5$; $3$. Vậy $a+b+c=15$.
+\banchat{$3+\{0;2;4\}$.}
+\casio{CALC $p(-1)=-6$, $p(4)=-256$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{281}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\left|3x^4-4x^3-12x^2+m\right|$ có $7$ điểm cực trị?
+\choice{$3$}{$5$}{$6$}{$4$}
+\end{cau}
+\begin{loigiai}
+Như Câu 278 với $p=3x^4-4x^3-12x^2$: cần $p(x)=-m$ có $4$ nghiệm $\iff-5<-m<0\iff0<m<5$.
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$-\infty$,$-1$,$0$,$2$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-5$,+/$0$,-/$-32$,+/$+\infty$}
+\end{bbt}
+$m\in\{1;2;3;4\}$: $4$ giá trị.
+\banchat{$3$ cực trị của $f$ cộng $4$ giao điểm với $Ox$.}
+\casio{$m=4$: giải $3x^4-4x^3-12x^2+4=0$ có $4$ nghiệm.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{282}
+Cho hàm số bậc ba có đồ thị $y=f(x)$ như hình vẽ.
+\begin{center}
+\begin{tikzpicture}[scale=0.8,>=stealth,yscale=0.6]
+\draw[->] (-2,0)--(3,0) node[right]{$x$};
+\draw[->] (0,-4)--(0,2.2) node[left]{$y$};
+\draw[dashed] (-0.653,0)--(-0.653,1)--(0,1) (1.347,0)--(1.347,-3)--(0,-3);
+\node[right] at (0,1.15){$1$}; \node[left] at (0,-3){$-3$}; \node[below left] at (0,0){$O$};
+\draw[thick,mainblue,domain=-1.7:2.45,samples=90,smooth] plot (\x,{(\x-0.3473)^3-3*(\x-0.3473)-1});
+\end{tikzpicture}
+\end{center}
+Tất cả các số thực của tham số $m$ để hàm số $y=|f(x)+m|$ có $5$ điểm cực trị là
+\choice{$m\le-1$ hoặc $m\ge3$}{$-1<m<3$}{$m=-1$ hoặc $m=3$}{$1<m<3$}
+\end{cau}
+\begin{loigiai}
+$f(x)+m$ có hai cực trị với giá trị $1+m$ và $-3+m$:
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f+m$/1.6}{$-\infty$,$x_1$,$x_2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$1+m$,-/$m-3$,+/$+\infty$}
+\end{bbt}
+$|f+m|$ có $5$ cực trị $\iff f+m=0$ có $3$ nghiệm đơn $\iff(1+m)(m-3)<0\iff-1<m<3$.
+\banchat{tịnh tiến đồ thị theo phương đứng để cắt trục hoành tại $3$ điểm.}
+\casio{$m=0$: $f=0$ có $3$ nghiệm (đồ thị cắt $Ox$ tại $3$ điểm).}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{283}
+Cho hàm số đa thức bậc bốn $y=f(x)$ có ba điểm cực trị $x=-1$, $x=0$, $x=2$. Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y=f(|x+m|)$ có $7$ điểm cực trị.
+\choice{$m<-1$}{$m<0$}{$-1<m<2$}{$m<2$}
+\end{cau}
+\begin{loigiai}
+\luuy{$f(|x+m|)$ chỉ là tịnh tiến của $f(|x|)$ nên luôn có $2\cdot1+1=3$ cực trị (chỉ có một cực trị dương $x=2$). Đề đúng phải là $y=f(|x|+m)$; lời giải dưới đây theo đề này.}
+
+$g(x)=f(|x|+m)$ là hàm chẵn; với $x>0$: $g'(x)=f'(x+m)=0\iff x\in\{-1-m;\,-m;\,2-m\}$.
+
+Số cực trị của $g$ bằng $2n+1$, với $n$ là số nghiệm dương ở trên. Cần $2n+1=7\iff n=3\iff-1-m>0\iff m<-1$.
+\begin{bbt}
+\TI[1.5]{$x$/0.8,$g'$/0.8,$g$/1.6}{$-\infty$,$m-2$,$m$,$m+1$,$0$,$-1-m$,$-m$,$2-m$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,t,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/ ,+/ ,-/ ,+/ ,-/ ,+/ ,-/ ,+/$+\infty$}
+\end{bbt}
+(với $f$ có hệ số bậc bốn dương, $m<-1$).
+\banchat{số cực trị của $f(|x|)$ $=2\times$(số cực trị dương của $f$) $+1$.}
+\casio{chọn $f'(x)=x(x+1)(x-2)$, $m=-2$: TABLE $g'$ thấy $7$ lần đổi dấu.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{284}
+Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y=|x|^3-(2m+1)x^2+3m|x|-5$ có $5$ điểm cực trị.
+\choice{$\left(-\infty;\dfrac14\right)\cup(1;+\infty)$}{$\left(-\dfrac12;\dfrac14\right)\cup(1;+\infty)$}{$(1;+\infty)$}{$\left(0;\dfrac14\right)\cup(1;+\infty)$}
+\end{cau}
+\begin{loigiai}
+$y=f(|x|)$ với $f(x)=x^3-(2m+1)x^2+3mx-5$. Có $5$ cực trị $\iff f$ có $2$ cực trị dương $\iff f'=3x^2-2(2m+1)x+3m$ có hai nghiệm dương phân biệt:
+\[\heva{&\Delta'=4m^2-5m+1>0\\&S=\tfrac{2(2m+1)}3>0\\&P=m>0}\iff0<m<\frac14\ \text{hoặc}\ m>1.\]
+\begin{bbt}
+\TI[1.6]{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-x_2$,$-x_1$,$0$,$x_1$,$x_2$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,t,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/ ,+/ ,-/$-5$,+/ ,-/ ,+/$+\infty$}
+\end{bbt}
+\banchat{đồ thị $f(|x|)$: giữ phần $x\ge0$ rồi lấy đối xứng qua $Oy$.}
+\casio{$m=2$: giải $3x^2-10x+6=0$ được hai nghiệm dương.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{285}
+Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y=|x|^3-(2m+1)x^2+3m|x|-5$ có $3$ điểm cực trị.
+\choice{$(-\infty;0)$}{$(1;+\infty)$}{$(-\infty;0]$}{$\left[0;\dfrac14\right)$}
+\end{cau}
+\begin{loigiai}
+Cần $f'(x)=3x^2-2(2m+1)x+3m$ có đúng một nghiệm dương mà qua đó $f'$ đổi dấu:
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m<0$: $P<0$, một nghiệm âm và một nghiệm dương: nhận.
+\item $m=0$: $f'=x(3x-2)$, nghiệm dương duy nhất $\frac23$: nhận.
+\item $m>0$: hai nghiệm cùng dấu dương (vì $S>0$) hoặc vô nghiệm/nghiệm kép: có $5$ hoặc $1$ cực trị: loại.
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-x_0$,$0$,$x_0$,$+\infty$}
+\tkzTabLine{,-,z,+,t,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$y_{\text{CT}}$,+/$-5$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+Vậy $m\in(-\infty;0]$.
+\banchat{$3$ cực trị $\iff f$ có đúng $1$ cực trị dương.}
+\casio{$m=0$: $y=|x|^3-x^2-5$; TABLE thấy cực đại tại $0$, cực tiểu tại $\pm\frac23$.}
+\dapan{C}
+\end{loigiai}

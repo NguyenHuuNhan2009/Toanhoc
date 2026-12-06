@@ -1,0 +1,273 @@
+%================ Câu 229 -> 243 ================
+\begin{cau}{229}
+Có bao nhiêu giá trị nguyên của tham số $m$ để đồ thị hàm số $y=x^3-3mx^2+3(m^2-1)x-m^3+m$ có hai điểm cực trị $A$, $B$ và $OA+OB$ đạt giá trị nhỏ nhất?
+\choice{Vô số}{$2$}{$3$}{$1$}
+\end{cau}
+\begin{loigiai}
+Đặt $t=x-m$: $y=t^3-3t-2m$, $y'=3(t^2-1)$, luôn có hai cực trị tại $t=\pm1$:
+\[A(m-1;\,2-2m),\qquad B(m+1;\,-2-2m).\]
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$m-1$,$m+1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$2-2m$,-/$-2-2m$,+/$+\infty$}
+\end{bbt}
+$OA=\sqrt{(m-1)^2+4(m-1)^2}=\sqrt5|m-1|$, $OB=\sqrt5|m+1|$:
+\[OA+OB=\sqrt5\big(|1-m|+|m+1|\big)\ge\sqrt5\,|(1-m)+(m+1)|=2\sqrt5,\]
+dấu bằng khi $-1\le m\le1$. Có $3$ giá trị nguyên $m\in\{-1;0;1\}$.
+\banchat{$A$, $B$ luôn nằm trên đường thẳng $y=-2x$ và đối xứng nhau qua điểm uốn; bất đẳng thức $|a|+|b|\ge|a+b|$.}
+\casio{TABLE $f(X)=\sqrt5(|1-X|+|X+1|)$ từ $-3$ đến $3$: hằng $2\sqrt5$ trên $[-1;1]$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{230}
+Gọi $S$ là tập hợp các giá trị của tham số $m$ để đồ thị hàm số $y=-x^3+3x^2+3(m^2-1)x-3m^2-1$ có điểm cực đại và cực tiểu cùng với gốc tọa độ tạo thành tam giác vuông tại $O$. Tích tất cả các giá trị của $S$ bằng
+\choice{$-1$}{$-\dfrac32$}{$\dfrac32$}{$1$}
+\end{cau}
+\begin{loigiai}
+Đặt $t=x-1$: $y=-t^3+3m^2t-2$, $y'=-3(t^2-m^2)$; hai cực trị $\iff m\ne0$:
+\[A(1+m;\,2m^3-2),\qquad B(1-m;\,-2m^3-2).\]
+$\overrightarrow{OA}\cdot\overrightarrow{OB}=0\iff1-m^2-4(m^6-1)=0\iff4m^6+m^2-5=0\iff(m^2-1)(4m^4+4m^2+5)=0\iff m=\pm1.$
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$2$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$+\infty$,-/$-4$,+/$0$,-/$-\infty$}
+\end{bbt}
+(bảng ứng với $m=\pm1$: $A(2;0)$, $B(0;-4)$, $O$, $A$, $B$ không thẳng hàng). Tích các giá trị bằng $-1$.
+\banchat{đưa về tâm đối xứng $(1;-2)$ thì tọa độ hai cực trị rất gọn.}
+\casio{giải $4X^3+X-5=0$ (ẩn $X=m^2$) được nghiệm thực duy nhất $X=1$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{231}
+Tìm tất cả các giá trị của tham số $m$ để hàm số $y=\dfrac13x^3-\dfrac12mx^2+x-2$ đạt cực trị tại $x_1$, $x_2$ thỏa mãn $x_1+x_2+x_1x_2=3$.
+\choice{$m=-4$}{$m=2$}{$m=3$}{Không có giá trị $m$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-mx+1$; hai cực trị $\iff\Delta=m^2-4>0\iff|m|>2$.
+
+$x_1+x_2+x_1x_2=m+1=3\iff m=2$: không thỏa $|m|>2$ (khi đó $y'=(x-1)^2\ge0$).
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,+,z,+,}
+\tkzTabVar{-/$-\infty$,R/,+/$+\infty$}
+\end{bbt}
+(với $m=2$ hàm số đồng biến trên $\R$). Không có giá trị $m$.
+\banchat{bẫy: quên điều kiện $\Delta>0$ sẽ chọn nhầm $m=2$.}
+\casio{$m=2$: giải $x^2-2x+1=0$ chỉ có nghiệm kép $x=1$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{232}
+Biết $m_0$ là giá trị của tham số $m$ để hàm số $y=x^3-3x^2+mx-1$ có hai điểm cực trị $x_1$, $x_2$ sao cho $x_1^2+x_2^2-x_1x_2=13$. Mệnh đề nào sau đây đúng?
+\choice{$m_0\in(-7;-1)$}{$m_0\in(7;10)$}{$m_0\in(-1;7)$}{$m_0\in(-15;-7)$}
+\end{cau}
+\begin{loigiai}
+Như Câu 210: điều kiện $m<3$ và $(x_1+x_2)^2-3x_1x_2=4-m=13\iff m=-9$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$3$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+($m=-9$: $y'=3(x^2-2x-3)$, nghiệm $-1$; $3$.) $m_0=-9\in(-15;-7)$.
+\banchat{biểu thức đối xứng đưa về $S^2-3P$.}
+\casio{$x_1=-1$, $x_2=3$: $1+9+3=13$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{233}
+Cho hàm số $y=(m-3)x^3+2(m^2-m-1)x^2+(m+4)x-1$. Gọi $S$ là tập hợp tất cả các giá trị nguyên của $m$ để đồ thị hàm số đã cho có hai điểm cực trị nằm về hai phía của trục $Oy$. Tổng các phần tử của $S$ là
+\choice{$-3$}{$-4$}{$0$}{$-2$}
+\end{cau}
+\begin{loigiai}
+$y'=3(m-3)x^2+4(m^2-m-1)x+m+4$. Hai cực trị về hai phía $Oy\iff y'=0$ có hai nghiệm trái dấu:
+\[3(m-3)(m+4)<0\iff-4<m<3.\]
+$S=\{-3;-2;-1;0;1;2\}$, tổng bằng $-3$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1<0$,$x_2>0$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$+\infty$,-/$y_{\text{CT}}$,+/$y_{\text{CĐ}}$,-/$-\infty$}
+\end{bbt}
+(với $m<3$ hệ số $x^3$ âm).
+\banchat{$ac<0$ đảm bảo đồng thời $a\ne0$ và hai nghiệm phân biệt trái dấu.}
+\casio{$m=0$: giải $-9x^2-4x+4=0$ được hai nghiệm trái dấu.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{234}
+Biết rằng $m_0=\dfrac ab$, với $a\in\Z$, $b\in\N^*$ và $\dfrac ab$ tối giản, là giá trị của tham số $m$ để hàm số $y=\dfrac13x^3-\dfrac12(m-1)x^2+(3m-2)x+1$ có hai điểm cực trị trái dấu $x_1$, $x_2$ thỏa mãn $\dfrac1{x_1}-2=\left|\dfrac1{x_2}\right|$. Tính $S=a+2b$.
+\choice{$13$}{$8$}{$11$}{$-11$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-(m-1)x+3m-2$; hai nghiệm trái dấu $\iff3m-2<0\iff m<\frac23$.
+
+Vế phải không âm nên $\frac1{x_1}>2>0$: $x_1>0>x_2$. Khi đó $\frac1{x_1}-2=-\frac1{x_2}$:
+\[\frac1{x_1}+\frac1{x_2}=2\iff\frac{m-1}{3m-2}=2\iff m=\frac35\ (\text{thỏa}).\]
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_2<0$,$x_1>0$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+$a=3$, $b=5$: $S=3+10=13$.
+\banchat{dấu của vế phải quyết định nghiệm nào dương, từ đó bỏ được trị tuyệt đối.}
+\casio{$m=0{,}6$: giải $x^2+0{,}4x-0{,}2=0$ được $0{,}2899$; $-0{,}6899$; $\frac1{0{,}2899}-2\approx1{,}449=\frac1{0{,}6899}$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{235}
+Tìm các giá trị của tham số $m$ để hàm số $y=\dfrac13mx^3-(m-1)x^2+3(m-2)x+\dfrac16$ đạt cực trị tại $x_1$, $x_2$ thỏa mãn $x_1+2x_2=1$.
+\choice{$m=\dfrac23$ hoặc $m=2$}{$1-\dfrac{\sqrt6}2<m<1+\dfrac{\sqrt6}2$}{$m\in\left(1-\dfrac{\sqrt6}2;1+\dfrac{\sqrt6}2\right)\setminus\{0\}$}{$m=2$}
+\end{cau}
+\begin{loigiai}
+$y'=mx^2-2(m-1)x+3(m-2)$. Hai cực trị $\iff m\ne0$ và $\Delta'=-2m^2+4m+1>0\iff m\in\left(1-\frac{\sqrt6}2;1+\frac{\sqrt6}2\right)\setminus\{0\}$.
+
+Từ $x_1+x_2=\frac{2(m-1)}m$ và $x_1+2x_2=1$: $x_2=\frac{2-m}m$, $x_1=\frac{3m-4}m$. Thay vào $x_1x_2=\frac{3(m-2)}m$:
+\[(3m-4)(2-m)=3m(m-2)\iff(m-2)(4-6m)=0\iff m\in\left\{2;\tfrac23\right\}\ (\text{đều thỏa}).\]
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+(bảng ứng với $m=2$: $y'=2x^2-2x$, $x_1=1$, $x_2=0$).
+\banchat{giải hệ Vi-ét cùng điều kiện tuyến tính để biểu diễn từng nghiệm theo $m$.}
+\casio{$m=\frac23$: giải $\frac23x^2+\frac23x-4=0$ được $2$; $-3$; ở đây $x_1=-3$, $x_2=2$: $-3+4=1$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{236}
+Có bao nhiêu giá trị thực của tham số $m$ để đồ thị hàm số $y=\dfrac{x^3}3-(5m^2-3m-1)x^2+(2m+1)x+1$ có hai điểm cực trị $A$ và $B$ sao cho $A$, $B$ cách đều đường thẳng $x-1=0$?
+\choice{$2$}{$1$}{$3$}{$0$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-2(5m^2-3m-1)x+2m+1$. Vì $x_A\ne x_B$, cách đều đường thẳng $x=1\iff x_A+x_B=2$:
+\[2(5m^2-3m-1)=2\iff5m^2-3m-2=0\iff m\in\left\{1;-\tfrac25\right\}.\]
+Khi đó $\Delta'=1-(2m+1)=-2m$: $m=1$ cho $\Delta'<0$ (loại); $m=-\frac25$ cho $\Delta'=\frac45>0$ (nhận).
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1-\frac2{\sqrt5}$,$1+\frac2{\sqrt5}$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+Có $1$ giá trị.
+\banchat{khoảng cách đến đường thẳng đứng $x=1$ là $|x-1|$; hai điểm cách đều khi đối xứng hoành độ qua $1$.}
+\casio{$m=-0{,}4$: giải $x^2-2x+0{,}2=0$ được $1\pm0{,}894$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{237}
+Cho hàm số $y=x^3-3x^2-(m^2-2)x+m^2$ có đồ thị $(C_m)$. Biết rằng đồ thị hàm số cắt trục hoành tại ba điểm phân biệt $A$, $B$, $C$ $(x_A<x_B<x_C)$ và có hai điểm cực trị $M$, $N$. Số các giá trị của tham số $m$ để $MN=AC$ là
+\choice{$1$}{$2$}{$0$}{$3$}
+\end{cau}
+\begin{loigiai}
+Đặt $t=x-1$, $k=m^2+1\ge1$: $y=t^3-kt$. Đồ thị cắt $Ox$ tại $t=0$, $t=\pm\sqrt k$ nên $AC=2\sqrt k$.
+
+$y'=3t^2-k=0\iff t=\pm\sqrt{\frac k3}$, $y=\mp\frac{2k}3\sqrt{\frac k3}$:
+\begin{bbt}
+\TI{$t$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\sqrt{\frac k3}$,$\sqrt{\frac k3}$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$\frac{2k}3\sqrt{\frac k3}$,-/$-\frac{2k}3\sqrt{\frac k3}$,+/$+\infty$}
+\end{bbt}
+\[MN^2=\frac{4k}3+\frac{16k^3}{27}=AC^2=4k\iff k^2=\frac92\iff m^2=\frac3{\sqrt2}-1>0.\]
+Có $2$ giá trị $m=\pm\sqrt{\frac3{\sqrt2}-1}$.
+\banchat{điểm uốn $(1;0)$ là tâm đối xứng, đưa về hàm lẻ $t^3-kt$.}
+\casio{$m\approx1{,}0588$: giải $x^3-3x^2-(m^2-2)x+m^2=0$ và $y'=0$, tính được $AC=MN\approx2{,}913$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{238}
+Có bao nhiêu giá trị nguyên dương của tham số $m$ không vượt quá $2020$ để hàm số $y=-x^4+(m-5)x^2+3m-1$ có ba điểm cực trị?
+\choice{$2017$}{$2019$}{$2016$}{$2015$}
+\end{cau}
+\begin{loigiai}
+Ba cực trị $\iff ab<0\iff-(m-5)<0\iff m>5$; $m\in\{6;\dots;2020\}$: $2015$ giá trị.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-\sqrt{\frac{m-5}2}$,$0$,$\sqrt{\frac{m-5}2}$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,z,-,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$3m-1$,+/$y_{\text{CĐ}}$,-/$-\infty$}
+\end{bbt}
+\banchat{$y'=-2x\big(2x^2-(m-5)\big)$.}
+\casio{$m=7$: giải $-4x^3+4x=0$ được ba nghiệm.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{239}
+Tìm số các giá trị nguyên của tham số $m$ để hàm số $y=x^4+2(m^2-m-6)x^2+m-1$ có ba điểm cực trị.
+\choice{$3$}{$4$}{$6$}{$5$}
+\end{cau}
+\begin{loigiai}
+Ba cực trị $\iff m^2-m-6<0\iff-2<m<3$; $m\in\{-1;0;1;2\}$: $4$ giá trị.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-x_0$,$0$,$x_0$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$y_{\text{CT}}$,+/$m-1$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{$y'=4x\big(x^2+m^2-m-6\big)$, $x_0=\sqrt{6+m-m^2}$.}
+\casio{$m=0$: giải $4x^3-24x=0$ được ba nghiệm.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{240}
+Gọi $S$ là tập tất cả các giá trị nguyên của tham số $m$ để hàm số $y=x^4-(m^2-9)x^2+2021$ có một cực trị. Số phần tử của tập $S$ là
+\choice{Vô số}{$7$}{$5$}{$3$}
+\end{cau}
+\begin{loigiai}
+Một cực trị $\iff ab\ge0\iff-(m^2-9)\ge0\iff-3\le m\le3$: $7$ giá trị.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$2021$,+/$+\infty$}
+\end{bbt}
+\banchat{$y'=2x\big(2x^2-(m^2-9)\big)$; $m^2=9$ vẫn chỉ có một cực trị.}
+\casio{$m=3$: $y'=4x^3$ đổi dấu một lần tại $0$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{241}
+Cho hàm số $y=-x^4+(m^2-m)x^2$. Tìm $m$ để hàm số có đúng một cực trị.
+\choice{$m\in(-\infty;0]\cup[1;+\infty)$}{$m\in(-\infty;0)\cup(1;+\infty)$}{$m\in[0;1]$}{$m\in(0;1)$}
+\end{cau}
+\begin{loigiai}
+Đúng một cực trị $\iff ab\ge0\iff-(m^2-m)\ge0\iff0\le m\le1$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$-\infty$,+/$0$,-/$-\infty$}
+\end{bbt}
+\banchat{hàm trùng phương luôn có cực trị tại $x=0$; chỉ thêm hai cực trị khi $ab<0$.}
+\casio{$m=0{,}5$: $y'=-4x^3-0{,}5x$ chỉ có nghiệm $0$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{242}
+Tìm các giá trị của tham số $m$ để đồ thị hàm số $y=mx^4+(2m-1)x^2+m-2$ chỉ có một điểm cực đại mà không có điểm cực tiểu.
+\choice{$m\le0$ hoặc $m>\dfrac12$}{$m\le0$}{$m<0$ hoặc $m\ge\dfrac12$}{$m\le\dfrac12$}
+\end{cau}
+\begin{loigiai}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $y=-x^2-2$ có đúng một cực đại: nhận.
+\item $m\ne0$: chỉ có cực đại $\iff a<0$ và $ab\ge0\iff m<0$ và $m(2m-1)\ge0\iff m<0$.
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$-\infty$,+/$m-2$,-/$-\infty$}
+\end{bbt}
+Vậy $m\le0$.
+\banchat{với $a>0$ đồ thị luôn có cực tiểu.}
+\casio{$m=-1$: $y'=-4x^3-6x$ chỉ đổi dấu từ $+$ sang $-$ tại $0$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{243}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=x^4+(m^2-3m)x^2+1$ có điểm cực đại?
+\choice{$2$}{$0$}{$4$}{Vô số}
+\end{cau}
+\begin{loigiai}
+$a=1>0$ nên có cực đại $\iff$ có ba cực trị $\iff m^2-3m<0\iff0<m<3$: $m\in\{1;2\}$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-x_0$,$0$,$x_0$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$y_{\text{CT}}$,+/$1$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{cực đại của hàm trùng phương $a>0$ chỉ xuất hiện tại $x=0$ khi $ab<0$.}
+\casio{$m=1$: $y'=4x^3-4x$ đổi dấu tại $-1$; $0$; $1$.}
+\dapan{A}
+\end{loigiai}

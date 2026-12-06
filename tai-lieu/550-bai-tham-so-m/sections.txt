@@ -1,0 +1,33 @@
+1|1|20|Hàm phân thức bậc nhất trên bậc nhất
+2|21|27|Phân thức chứa lượng giác hoặc logarit
+3|28|30|Hàm lượng giác kết hợp hàm bậc nhất
+4|31|42|Hàm đa thức đơn điệu trên toàn bộ $\mathbb{R}$
+5|43|47|Hàm đa thức đơn điệu trên một khoảng
+6|48|50|Hàm phân thức bậc cao, lũy thừa âm và hàm mũ
+7|51|165|Đơn điệu chứa tham số $m$
+8|166|174|Điều kiện đơn điệu nâng cao của hàm đa thức
+9|175|176|Đơn điệu của hàm phân thức và mệnh đề đúng sai
+10|177|184|Cực trị của hàm số chứa tham số $m$
+11|185|335|Cực trị chứa tham số $m$
+12|336|337|Cực trị tại hoành độ cho trước của hàm số chứa tham số $m$
+13|338|340|Điều kiện để hàm số chứa tham số $m$ có cực trị
+14|341|346|Điều kiện để hàm đa thức có hai cực trị
+15|347|355|Quan hệ tọa độ và hình học của hai điểm cực trị
+16|356|361|Cực trị nâng cao của hàm đa thức
+17|362|366|Giá trị lớn nhất, nhỏ nhất chứa tham số $m$
+18|367|444|GTLN -- GTNN chứa tham số $m$
+19|445|446|GTLN -- GTNN của hàm đa thức chứa tham số trên đoạn
+20|447|451|GTLN -- GTNN của hàm phân thức chứa tham số trên đoạn
+21|452|452|Đường tiệm cận chứa tham số $m$
+22|453|490|Tiệm cận chứa tham số $m$
+23|491|502|Tiệm cận đứng của hàm phân thức chứa tham số $m$
+24|503|512|Điều kiện để tiệm cận đứng không bị khử
+25|513|517|Tiệm cận thỏa mãn điều kiện hình học
+26|518|526|Khử tiệm cận đứng và biện luận số tiệm cận
+27|527|530|Tiệm cận ngang của hàm số chứa căn và tham số
+28|531|531|Tiệm cận xiên chứa tham số
+29|532|532|Biện luận số nghiệm bằng bảng biến thiên
+30|533|543|Biện luận số nghiệm bằng đồ thị hàm số
+31|544|544|Nhận dạng đồ thị phân thức chứa tham số
+32|545|546|Tiếp tuyến chứa tham số
+33|547|550|Tương giao có điều kiện hình học

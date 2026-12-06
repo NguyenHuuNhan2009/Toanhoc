@@ -1,0 +1,287 @@
+%================ Câu 59 -> 74 ================
+\begin{cau}{59}
+Tập tất cả các giá trị thực của tham số $m$ để hàm số $y=-\dfrac13x^3-mx^2+(2m-3)x-m+2$ luôn nghịch biến trên $\R$ là $m\in[a;b]$. Giá trị $b-a$ bằng
+\choice{$4$}{$10$}{$12$}{$-3$}
+\end{cau}
+\begin{loigiai}
+$y'=-x^2-2mx+2m-3$, $a=-1<0$. Nghịch biến trên $\R\iff\Delta'=m^2+(2m-3)\le0\iff-3\le m\le1$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$+\infty$,-/$-\infty$}
+\end{bbt}
+$[a;b]=[-3;1]\Rightarrow b-a=4$.
+\banchat{$\Delta'=b'^2-ac$ với $b'=-m$, $a=-1$, $c=2m-3$.}
+\casio{\key{MODE}\key{9}: giải $m^2+2m-3=0$ được $m=1$; $m=-3$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{60}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=(m^2-m-6)x^3+(m-3)x^2-2x+1$ nghịch biến trên $\R$?
+\choice{$6$}{$3$}{$5$}{$4$}
+\end{cau}
+\begin{loigiai}
+$y'=3(m-3)(m+2)x^2+2(m-3)x-2$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=3$: $y'=-2<0$: nhận. \quad $m=-2$: $y'=-10x-2$ đổi dấu: loại.
+\item $m\ne3,\ m\ne-2$: $\heva{&3(m-3)(m+2)<0\\&\Delta'=(m-3)^2+6(m-3)(m+2)=(m-3)(7m+9)\le0}\iff\heva{&-2<m<3\\&-\frac97\le m\le3}\iff-\frac97\le m<3$.
+\end{itemize}
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$+\infty$,-/$-\infty$}
+\end{bbt}
+Vậy $-\frac97\le m\le3$: $m\in\{-1;0;1;2;3\}$, có $5$ giá trị.
+\banchat{phân tích $m^2-m-6=(m-3)(m+2)$ để thấy nhân tử chung $(m-3)$ trong $\Delta'$.}
+\casio{$m=-1$: giải $-12x^2-8x-2=0$ vô nghiệm, $y'<0$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{61}
+Cho hàm số $y=\dfrac{(m^2-m)x^3}{3}+(m^2-m)x^2+mx+2$. Có bao nhiêu giá trị nguyên của $m$ để hàm số đồng biến trên $\R$?
+\choice{$3$}{$5$}{$1$}{$2$}
+\end{cau}
+\begin{loigiai}
+$y'=(m^2-m)x^2+2(m^2-m)x+m$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $y=2$ là hàm hằng: loại. \quad $m=1$: $y'=1>0$: nhận.
+\item $m^2-m\ne0$: $\heva{&m^2-m>0\\&\Delta'=(m^2-m)^2-m(m^2-m)=(m^2-m)(m^2-2m)\le0}\iff\heva{&m<0\ \text{hoặc}\ m>1\\&0\le m\le2}\iff1<m\le2$.
+\end{itemize}
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+Vậy $m\in\{1;2\}$: có $2$ giá trị.
+\banchat{khi $m^2-m>0$ có thể chia hai vế của $\Delta'\le0$ cho $m^2-m$.}
+\casio{$m=2$: giải $2x^2+4x+2=0$ được nghiệm kép $x=-1$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{62}
+Có bao nhiêu giá trị thực của $m$ để hàm số $y=mx^9+(m^2-3m+2)x^5+(2m^3-m^2-m)x^4+m$ đồng biến trên $\R$?
+\choice{Vô số}{$1$}{$2$}{$3$}
+\end{cau}
+\begin{loigiai}
+$y'=x^3\big[9mx^5+5(m^2-3m+2)x+4(2m^3-m^2-m)\big]=x^3h(x)$.
+
+Vì $x^3$ đổi dấu khi qua $x=0$, để $y'$ không đổi dấu thì $h(x)$ cũng phải đổi dấu tại $x=0$, nên bắt buộc $h(0)=0$:
+\[4(2m^3-m^2-m)=0\iff m(m-1)(2m+1)=0\iff m\in\left\{0;1;-\tfrac12\right\}.\]
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $y'=10x^4\ge0$: nhận.
+\item $m=1$: $y'=9x^8\ge0$: nhận.
+\item $m=-\frac12$: $y'=x^4\left(-\frac92x^4+\frac{75}4\right)<0$ khi $|x|$ lớn: loại.
+\end{itemize}
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,+,z,+,}
+\tkzTabVar{-/$-\infty$,R/,+/$+\infty$}
+\end{bbt}
+Có $2$ giá trị của $m$.
+\banchat{nhân tử lũy thừa lẻ $x^3$ ép điều kiện cần $h(0)=0$; sau đó thử lại từng giá trị.}
+\casio{$m=-\frac12$: CALC $y'$ tại $X=3$ cho giá trị âm nên loại.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{63}
+Tổng các giá trị nguyên của tham số $m\in[-10;10]$ để hàm số $y=\dfrac13x^3+2x^2-mx-1$ đồng biến trên $\R$ bằng bao nhiêu?
+\choice{$49$}{$-49$}{$-45$}{$45$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2+4x-m$. Đồng biến trên $\R\iff\Delta'=4+m\le0\iff m\le-4$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+$m\in\{-10;\dots;-4\}$, tổng $=-(4+5+\dots+10)=-49$.
+\banchat{có thể cô lập: $m\le x^2+4x\ \forall x\iff m\le\min(x^2+4x)=-4$.}
+\casio{phím $\Sigma$: $\sum_{X=-10}^{-4}X=-49$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{64}
+Có bao nhiêu giá trị nguyên của tham số $m\in[-20;2]$ để hàm số $y=x^3-x^2+3mx-1$ đồng biến trên $\R$?
+\choice{$2$}{$23$}{$20$}{$3$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2-2x+3m$. Đồng biến trên $\R\iff\Delta'=1-9m\le0\iff m\ge\dfrac19$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+$m\in\{1;2\}$: có $2$ giá trị.
+\banchat{chặn trên của khoảng $[-20;2]$ làm số giá trị rất ít.}
+\casio{$m=1$: giải $3x^2-2x+3=0$ vô nghiệm, $y'>0$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{65}
+Tìm tất cả các giá trị thực của tham số $m$ để hàm số $f(x)=-x^3+mx^2-2022$ nghịch biến trên $\R$.
+\choice{$m=0$}{$m>0$}{$m\le0$}{$m\ge0$}
+\end{cau}
+\begin{loigiai}
+$f'(x)=-3x^2+2mx$. Nghịch biến trên $\R\iff\Delta'=m^2\le0\iff m=0$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$f'$/0.8,$f$/1.5}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,-,z,-,}
+\tkzTabVar{+/$+\infty$,R/,-/$-\infty$}
+\end{bbt}
+(bảng với $m=0$: $f'=-3x^2\le0$, chỉ bằng $0$ tại $x=0$).
+\banchat{$f'$ luôn có nghiệm $x=0$, cần nghiệm còn lại $\frac{2m}3$ trùng $0$ để $f'$ không đổi dấu.}
+\casio{$m=1$: CALC $f'(0{,}3)=0{,}33>0$ nên loại.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{66}
+Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y=x^3+x^2+mx+1$ đồng biến trên $\R$.
+\choice{$m\le\dfrac43$}{$m\le\dfrac13$}{$m\ge\dfrac43$}{$m\ge\dfrac13$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2+2x+m$. Đồng biến trên $\R\iff\Delta'=1-3m\le0\iff m\ge\dfrac13$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+\banchat{dùng $\Delta'$ (hệ số chẵn $b'=1$) để tính gọn.}
+\casio{$m=\frac13$: giải $3x^2+2x+\frac13=0$ có nghiệm kép $x=-\frac13$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{67}
+Có bao nhiêu giá trị nguyên âm của tham số $m$ để hàm số $y=x+3-\dfrac{m}{x-2}$ đồng biến trên $[5;+\infty)$?
+\choice{$3$}{$2$}{$8$}{$9$}
+\end{cau}
+\begin{loigiai}
+$y'=1+\dfrac{m}{(x-2)^2}\ge0\ \forall x\ge5\iff m\ge-(x-2)^2=g(x)\ \forall x\ge5$.
+\begin{bbt}
+\TI[3]{$x$/0.8,$g'$/0.8,$g$/1.6}{$5$,$+\infty$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$-9$,-/$-\infty$}
+\end{bbt}
+Cần $m\ge\max g=-9$. Số nguyên âm: $m\in\{-9;\dots;-1\}$, có $9$ giá trị.
+\banchat{trên $[5;+\infty)$, $g$ giảm nên lớn nhất tại đầu mút trái $x=5$.}
+\casio{$m=-9$: TABLE $X+3+\dfrac9{X-2}$ trên $[5;15]$ tăng.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{68}
+Có bao nhiêu giá trị nguyên của tham số $m\in[-2020;2020]$ sao cho hàm số $f(x)=(m-1)x^3+(m-1)x^2+(2m+1)x+3m-1$ đồng biến trên $\R$?
+\choice{$2020$}{$2018$}{$2019$}{$2021$}
+\end{cau}
+\begin{loigiai}
+Như Câu 36: $f'(x)=3(m-1)x^2+2(m-1)x+2m+1$. $m=1$: $f'=3>0$ nhận; $m\ne1$: $\heva{&m>1\\&-(m-1)(5m+4)\le0}\iff m>1$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$f'$/0.8,$f$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+$m\in\{1;2;\dots;2020\}$: có $2020$ giá trị.
+\banchat{hai điều kiện $a>0$, $\Delta'\le0$ trùng nhau ở đây.}
+\casio{$m=1$: CALC $f'(X)=3$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{69}
+Tổng tất cả các giá trị nguyên của tham số $m$ để hàm số $y=\dfrac{mx+4m-3}{x+m}$ nghịch biến trên từng khoảng xác định là
+\choice{$3$}{$6$}{$1$}{$2$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{m^2-4m+3}{(x+m)^2}<0\iff1<m<3\iff m=2$ (nguyên).
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-m$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$m$,-D+/$-\infty$/$+\infty$,-/$m$}
+\end{bbt}
+Tổng bằng $2$.
+\banchat{$m=1$, $m=3$ cho hàm hằng nên loại.}
+\casio{$m=2$: TABLE $\dfrac{2X+5}{X+2}$ giảm trên từng nhánh.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{70}
+Tìm giá trị lớn nhất của tham số $m$ để hàm số $y=\dfrac13x^3-mx^2+(8-2m)x+m+3$ đồng biến trên $\R$.
+\choice{$m=-4$}{$m=-2$}{$m=4$}{$m=2$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-2mx+8-2m$. Đồng biến trên $\R\iff\Delta'=m^2+2m-8\le0\iff-4\le m\le2$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+Giá trị lớn nhất là $m=2$.
+\banchat{đọc kĩ câu hỏi: ``lớn nhất'' là đầu mút phải của đoạn nghiệm.}
+\casio{$m=2$: giải $x^2-4x+4=0$ nghiệm kép $x=2$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{71}
+Tập tất cả các giá trị thực của tham số $m$ để hàm số $y=-\dfrac13x^3-mx^2+(2m-3)x-m+2$ luôn nghịch biến trên $\R$ là $m\in[a;b]$. Giá trị $b-a$ bằng
+\choice{$4$}{$10$}{$12$}{$-3$}
+\end{cau}
+\begin{loigiai}
+Như Câu 59: $\Delta'=m^2+2m-3\le0\iff-3\le m\le1$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$+\infty$,-/$-\infty$}
+\end{bbt}
+$b-a=1-(-3)=4$.
+\banchat{đề lặp: nhận dạng nhanh, chỉ cần $\Delta'\le0$.}
+\casio{giải $m^2+2m-3=0$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{72}
+Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y=\dfrac{2\cot x+1}{\cot x+m}$ đồng biến trên khoảng $\left(\dfrac\pi4;\dfrac\pi2\right)$.
+\choice{$(-\infty;-1)\cup\left[0;\dfrac12\right]$}{$(-\infty;-1]\cup\left[0;\dfrac12\right)$}{$(-\infty;-1]\cup\left(0;\dfrac12\right)$}{$\left(\dfrac12;+\infty\right)$}
+\end{cau}
+\begin{loigiai}
+$t=\cot x$ \textbf{nghịch biến}, $t\in(0;1)$. Cần $g(t)=\dfrac{2t+1}{t+m}$ \textbf{nghịch biến} trên $(0;1)$:
+\[g'(t)=\frac{2m-1}{(t+m)^2}<0\ \text{và}\ -m\notin(0;1)\iff\heva{&m<\tfrac12\\&m\ge0\ \text{hoặc}\ m\le-1}.\]
+\begin{bbt}
+\TIw[3]{$x$/0.8,$t=\cot x$/1.3,$y$/1.4}{$\frac\pi4$,$\frac\pi2$}
+\tkzTabVar{+/$1$,-/$0$}
+\tkzTabVar{-/$\frac{3}{1+m}$,+/$\frac1m$}
+\end{bbt}
+Vậy $m\in(-\infty;-1]\cup\left[0;\frac12\right)$.
+\banchat{$\cot x$ giảm nên đảo chiều đơn điệu khi chuyển sang biến $t$.}
+\casio{$m=0$: $y=2+\tan X$, TABLE trên $[0{,}8;1{,}5]$ tăng.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{73}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\dfrac13x^3-mx^2+16x+10$ đồng biến trên $(-\infty;+\infty)$?
+\choice{$7$}{$9$}{$8$}{$10$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-2mx+16$. Đồng biến trên $\R\iff\Delta'=m^2-16\le0\iff-4\le m\le4$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+Có $9$ giá trị nguyên.
+\banchat{đoạn $[-4;4]$ chứa $2\cdot4+1=9$ số nguyên.}
+\casio{$m=4$: $y'=(x-4)^2\ge0$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{74}
+Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y=x^3-(m+1)x^2+3x-m^2+2$ đồng biến trên $\R$.
+\choice{$(-\infty;-4]\cup[2;+\infty)$}{$[-4;2]$}{$(-4;2)$}{$(-\infty;-4)\cup(2;+\infty)$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2-2(m+1)x+3$. Đồng biến trên $\R\iff\Delta'=(m+1)^2-9\le0\iff-3\le m+1\le3\iff-4\le m\le2$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+\banchat{$\Delta'\le0$ cho đoạn \emph{đóng}; đừng nhầm với điều kiện có hai nghiệm phân biệt.}
+\casio{$m=2$: $y'=3x^2-6x+3=3(x-1)^2\ge0$.}
+\dapan{B}
+\end{loigiai}

@@ -1,0 +1,299 @@
+%================ Câu 43 -> 58 ================
+\begin{cau}{43}
+Tìm tất cả các giá trị của tham số $m$ để hàm số $y=x^3-6x^2+mx+3$ đồng biến trên khoảng $(0;+\infty)$.
+\choice{$m\le12$}{$m\ge0$}{$m\le0$}{$m\ge12$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2-12x+m\ge0\ \forall x>0\iff m\ge-3x^2+12x=g(x)\ \forall x\in(0;+\infty)\iff m\ge\max\limits_{(0;+\infty)}g$.
+
+$g'(x)=-6x+12=0\iff x=2$.
+\begin{bbt}
+\TI{$x$/0.8,$g'$/0.8,$g$/1.6}{$0$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$0$,+/$12$,-/$-\infty$}
+\end{bbt}
+$\max g=12$ nên $m\ge12$.
+\banchat{cô lập $m$ đưa bài toán ``với mọi $x$'' về so sánh $m$ với giá trị lớn nhất của một hàm không chứa tham số.}
+\casio{TABLE $g(X)=-3X^2+12X$, Start $0$ End $5$ Step $0{,}5$: giá trị lớn nhất $12$ tại $X=2$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{44}
+Tìm tất cả các giá trị thực của tham số $m$ sao cho hàm số $y=x^4-2(m-1)x^2+m-2$ đồng biến trên khoảng $(1;3)$.
+\choice{$m\in(-\infty;-5)$}{$m\in(2;+\infty)$}{$m\in[-5;2)$}{$m\in(-\infty;2]$}
+\end{cau}
+\begin{loigiai}
+$y'=4x^3-4(m-1)x=4x\big(x^2-m+1\big)$. Với $x\in(1;3)$ thì $4x>0$, nên
+\[y'\ge0\ \forall x\in(1;3)\iff m\le x^2+1=g(x)\ \forall x\in(1;3).\]
+\begin{bbt}
+\TI[3]{$x$/0.8,$g'$/0.8,$g$/1.6}{$1$,$3$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$2$,+/$10$}
+\end{bbt}
+$g(x)>2$ trên $(1;3)$ và $\inf g=2$ nên $m\le2$.
+\banchat{khi cận dưới $2$ không đạt được, điều kiện $m\le g(x)$ vẫn cho phép dấu bằng $m=2$.}
+\casio{$m=2$: TABLE $X^4-2X^2$ trên $[1;3]$ tăng.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{45}
+Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y=x^3+2mx^2-x+2$ nghịch biến trên khoảng $\left(\dfrac12;5\right)$.
+\choice{$m<\dfrac18$}{$m\le\dfrac18$}{$m<-\dfrac{37}{10}$}{$m\le-\dfrac{37}{10}$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2+4mx-1\le0\ \forall x\in\left(\frac12;5\right)\iff m\le\dfrac{1-3x^2}{4x}=g(x)\ \forall x\in\left(\frac12;5\right)$.
+
+$g'(x)=-\dfrac{3x^2+1}{4x^2}<0$ nên $g$ nghịch biến.
+\begin{bbt}
+\TI[3]{$x$/0.8,$g'$/0.8,$g$/1.6}{$\frac12$,$5$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$\frac18$,-/$-\frac{37}{10}$}
+\end{bbt}
+Cần $m\le\inf g=-\dfrac{37}{10}$.
+\banchat{cách khác: parabol $y'$ có $a>0$ nên $y'\le0$ trên khoảng $\iff y'\!\left(\frac12\right)\le0$ và $y'(5)\le0$.}
+\casio{$m=-3{,}7$: TABLE $3X^2-14{,}8X-1$ trên $[0{,}5;5]$ đều $\le0$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{46}
+Có bao nhiêu số nguyên $m\in[-10;10]$ để hàm số $y=\dfrac13x^3-(m+1)x^2+(m^2+2m)x-3$ nghịch biến trên đoạn có độ dài bằng $2$?
+\choice{$10$}{$0$}{$21$}{$20$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-2(m+1)x+m^2+2m=(x-m)(x-m-2)$, có hai nghiệm $x=m$, $x=m+2$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$m$,$m+2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y(m)$,-/$y(m+2)$,+/$+\infty$}
+\end{bbt}
+Hàm số nghịch biến trên đoạn $[m;m+2]$ có độ dài $(m+2)-m=2$ với \textbf{mọi} $m$. Vậy cả $21$ số nguyên của $[-10;10]$ đều thỏa mãn.
+\banchat{$\Delta'=(m+1)^2-(m^2+2m)=1$ không phụ thuộc $m$ nên khoảng cách hai nghiệm luôn bằng $2$.}
+\casio{giải $x^2-2x=0$ (ứng với $m=0$): $x=0$; $x=2$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{47}
+Cho hàm số $f(x)=mx^4+2x^2-1$ với $m$ là tham số thực. Có tất cả bao nhiêu giá trị nguyên của $m\in(-2020;2020)$ sao cho hàm số đã cho đồng biến trên khoảng $\left(0;\dfrac12\right)$?
+\choice{$2024$}{$2017$}{$2016$}{$4036$}
+\end{cau}
+\begin{loigiai}
+$f'(x)=4mx^3+4x=4x(mx^2+1)$. Trên $\left(0;\frac12\right)$: $f'\ge0\iff mx^2+1\ge0\iff m\ge-\dfrac1{x^2}=g(x)$.
+
+$g'(x)=\dfrac2{x^3}>0$:
+\begin{bbt}
+\TI[3]{$x$/0.8,$g'$/0.8,$g$/1.6}{$0$,$\frac12$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$-4$}
+\end{bbt}
+Cần $m\ge\sup g=-4$. Số nguyên $m\in[-4;2019]$: $2024$ giá trị.
+\banchat{$m=-4$ vẫn nhận vì $g(x)<-4$ trên khoảng mở, khi đó $f'=4x(1-4x^2)>0$.}
+\casio{$m=-4$: TABLE $-4X^4+2X^2-1$ trên $[0;0{,}5]$ tăng.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{48}
+Tìm $m$ để hàm số $y=-x^3-mx+\dfrac{3}{28x^7}$ nghịch biến trên $(0;+\infty)$.
+\choice{$m\le-\dfrac{15}4$}{$-\dfrac{15}4\le m\le0$}{$m\ge-\dfrac{15}4$}{$-\dfrac{15}4<m\le0$}
+\end{cau}
+\begin{loigiai}
+$y'=-3x^2-m-\dfrac{3}{4x^8}\le0\ \forall x>0\iff m\ge-3x^2-\dfrac3{4x^8}=g(x)\ \forall x>0$.
+
+$g'(x)=-6x+\dfrac{6}{x^9}=\dfrac{6(1-x^{10})}{x^9}=0\iff x=1$.
+\begin{bbt}
+\TI{$x$/0.8,$g'$/0.8,$g$/1.6}{$0$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$-\infty$,+/$-\frac{15}4$,-/$-\infty$}
+\end{bbt}
+Vậy $m\ge\max g=-\dfrac{15}4$.
+\banchat{lũy thừa âm $x^{-7}$: đạo hàm $-7x^{-8}$; cô lập $m$ rồi lập bảng biến thiên của $g$.}
+\casio{TABLE $-3X^2-\dfrac{3}{4X^8}$ trên $[0{,}5;2]$: lớn nhất $-3{,}75$ tại $X=1$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{49}
+Có tất cả bao nhiêu số nguyên $m\in(-10;10)$ để hàm số $y=\dfrac13e^{3x}+me^{2x}+(m-3)e^x+2020$ đồng biến trên khoảng $[0;\ln2]$?
+\choice{$10$}{$20$}{$9$}{$11$}
+\end{cau}
+\begin{loigiai}
+Đặt $t=e^x$ (đồng biến), $x\in[0;\ln2]\Rightarrow t\in[1;2]$. Xét $h(t)=\frac13t^3+mt^2+(m-3)t$, cần
+\[h'(t)=t^2+2mt+m-3\ge0\ \forall t\in[1;2]\iff m\ge\frac{3-t^2}{2t+1}=k(t).\]
+$k'(t)=\dfrac{-2(t^2+t+3)}{(2t+1)^2}<0$:
+\begin{bbt}
+\TI[3]{$t$/0.8,$k'$/0.8,$k$/1.6}{$1$,$2$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$\frac23$,-/$-\frac15$}
+\end{bbt}
+Cần $m\ge\max k=\dfrac23$. Số nguyên $m\in\{1;\dots;9\}$: $9$ giá trị.
+\banchat{đổi biến $t=e^x$ đồng biến nên giữ nguyên chiều; biến bài hàm mũ về hàm đa thức.}
+\casio{TABLE $\dfrac{3-X^2}{2X+1}$ trên $[1;2]$: lớn nhất $0{,}666\ldots$ tại $X=1$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{50}
+Tập hợp các giá trị thực của $m$ để hàm số $y=\dfrac{-3x^2+mx-2}{2x-1}$ luôn nghịch biến trên từng khoảng xác định là
+\choice{$m>\dfrac{11}2$}{$m\ge\dfrac{11}2$}{$m<\dfrac{11}2$}{$m\le\dfrac{11}2$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{(-6x+m)(2x-1)-2(-3x^2+mx-2)}{(2x-1)^2}=\dfrac{-6x^2+6x+4-m}{(2x-1)^2}$, \ $x\ne\frac12$.
+
+Cần $-6x^2+6x+4\le m$ với mọi $x\ne\frac12$. Xét $g(x)=-6x^2+6x+4$:
+\begin{bbt}
+\TI{$x$/0.8,$g'$/0.8,$g$/1.6}{$-\infty$,$\frac12$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$-\infty$,+/$\frac{11}2$,-/$-\infty$}
+\end{bbt}
+Giá trị $\frac{11}{2}$ chỉ đạt tại $x=\frac12$ (bị loại), nên điều kiện là $m\ge\dfrac{11}2$.
+
+Kiểm tra $m=\frac{11}2$: $y=\dfrac{-(2x-1)(3x-4)}{2(2x-1)}=-\dfrac{3x-4}2$ ($x\ne\frac12$), nghịch biến trên từng khoảng.
+\banchat{đỉnh parabol trùng điểm bị loại nên được phép lấy dấu bằng.}
+\casio{$m=6$: TABLE $\dfrac{-3X^2+6X-2}{2X-1}$ trên $[1;5]$ giảm.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{51}
+Gọi $S$ là tập hợp tất cả các giá trị nguyên của tham số $m$ để hàm số $y=\dfrac{x+m^2-6}{x-m}$ đồng biến trên khoảng $(-\infty;-2)$. Tổng các phần tử của $S$ là
+\choice{$-2$}{$4$}{$3$}{$0$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{-m-m^2+6}{(x-m)^2}$. Yêu cầu $\iff\heva{&-m^2-m+6>0\\&m\ge-2}\iff\heva{&-3<m<2\\&m\ge-2}\iff-2\le m<2$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2$,$m$,$+\infty$}
+\tkzTabLine{,+,t,+,d,+,}
+\tkzTabVar{-/$1$,R/,+D-/$+\infty$/$-\infty$,+/$1$}
+\end{bbt}
+$S=\{-2;-1;0;1\}$, tổng bằng $-2$.
+\banchat{khoảng $(-\infty;-2)$ nên tiệm cận $x=m$ phải nằm bên phải: $m\ge-2$.}
+\casio{$m=1$: TABLE $\dfrac{X-5}{X-1}$ trên $[-10;-2]$ tăng.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{52}
+Tìm tất cả các giá trị của tham số $m$ sao cho hàm số $y=x^3-x^2+mx+1$ đồng biến trên $\R$.
+\choice{$m<3$}{$m\le\dfrac13$}{$m\ge\dfrac13$}{$m<-3$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2-2x+m$. Đồng biến trên $\R\iff\Delta'=1-3m\le0\iff m\ge\dfrac13$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+\banchat{$a=3>0$ sẵn, chỉ cần $\Delta'\le0$.}
+\casio{$m=\frac13$: giải $3x^2-2x+\frac13=0$ có nghiệm kép $x=\frac13$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{53}
+Có tất cả bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\dfrac m3x^3-2mx^2+(3m+5)x+2021$ đồng biến trên $\R$?
+\choice{$2$}{$6$}{$5$}{$4$}
+\end{cau}
+\begin{loigiai}
+$y'=mx^2-4mx+3m+5$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $y'=5>0$: thỏa mãn.
+\item $m\ne0$: $\heva{&m>0\\&\Delta'=4m^2-m(3m+5)=m^2-5m\le0}\iff0<m\le5$.
+\end{itemize}
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+$m\in\{0;1;2;3;4;5\}$: có $6$ giá trị.
+\banchat{nhớ cộng thêm trường hợp suy biến $m=0$.}
+\casio{$m=5$: giải $5x^2-20x+20=0$ được nghiệm kép $x=2$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{54}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=(4-m^2)x^3+(m-2)x^2+x+m-1$ đồng biến trên $\R$?
+\choice{$5$}{$3$}{$4$}{$2$}
+\end{cau}
+\begin{loigiai}
+Giống Câu 34: $y'=3(4-m^2)x^2+2(m-2)x+1$.
+$m=2$ thỏa mãn ($y'=1$), $m=-2$ loại ($y'=-8x+1$). Với $m\ne\pm2$: $\heva{&4-m^2>0\\&4(m^2-m-2)\le0}\iff-1\le m<2$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+$m\in\{-1;0;1;2\}$: có $4$ giá trị.
+\banchat{bài lặp lại để luyện phản xạ xét hệ số bậc cao nhất.}
+\casio{$m=1$: giải $9x^2-2x+1=0$ vô nghiệm thực nên $y'>0$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{55}
+Có bao nhiêu giá trị nguyên của tham số $m\in[-10;10]$ sao cho hàm số $y=-\dfrac13x^3+2x^2+(m-1)x-1$ nghịch biến trên $(0;+\infty)$?
+\choice{$8$}{$7$}{$10$}{$12$}
+\end{cau}
+\begin{loigiai}
+$y'=-x^2+4x+m-1\le0\ \forall x>0\iff m\le x^2-4x+1=g(x)\ \forall x>0$.
+\begin{bbt}
+\TI{$x$/0.8,$g'$/0.8,$g$/1.6}{$0$,$2$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$1$,-/$-3$,+/$+\infty$}
+\end{bbt}
+Cần $m\le\min g=-3$. Số nguyên $m\in[-10;-3]$: $8$ giá trị.
+\banchat{``$\le$ với mọi $x$'' $\Rightarrow$ so sánh với giá trị nhỏ nhất.}
+\casio{TABLE $X^2-4X+1$ trên $[0;5]$: nhỏ nhất $-3$ tại $X=2$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{56}
+Cho hàm số $y=-x^3-mx^2+(4m+9)x+5$, với $m$ là tham số. Có bao nhiêu giá trị nguyên của $m$ để hàm số nghịch biến trên khoảng $(-\infty;+\infty)$?
+\choice{$4$}{$7$}{$6$}{$5$}
+\end{cau}
+\begin{loigiai}
+Như Câu 39: $y'=-3x^2-2mx+4m+9$, nghịch biến trên $\R\iff\Delta'=m^2+12m+27\le0\iff-9\le m\le-3$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$+\infty$,-/$-\infty$}
+\end{bbt}
+Có $7$ giá trị nguyên.
+\banchat{$a<0$ nên chỉ cần $\Delta'\le0$.}
+\casio{\key{MODE}\key{9}: giải $m^2+12m+27=0$ được $-9$; $-3$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{57}
+Số các giá trị nguyên của tham số $m\in[-100;100]$ để hàm số $y=mx^3+mx^2+(m+1)x-3$ nghịch biến trên $\R$ là
+\choice{$99$}{$100$}{$200$}{$199$}
+\end{cau}
+\begin{loigiai}
+$y'=3mx^2+2mx+m+1$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $y'=1>0$: loại.
+\item $m\ne0$: $\heva{&m<0\\&\Delta'=m^2-3m(m+1)=-m(2m+3)\le0}\iff\heva{&m<0\\&m\le-\frac32\ \text{hoặc}\ m\ge0}\iff m\le-\dfrac32$.
+\end{itemize}
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$+\infty$,-/$-\infty$}
+\end{bbt}
+$m\in\{-100;\dots;-2\}$: có $99$ giá trị.
+\banchat{điều kiện $a<0$ và $\Delta'\le0$ phải xét đồng thời.}
+\casio{$m=-2$: giải $-6x^2-4x-1=0$ vô nghiệm, $y'<0$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{58}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=(m^2-3m)x^2+2(m^2-9)x+m^2$ nghịch biến trên $\R$?
+\choice{$1$}{$0$}{$2$}{$3$}
+\end{cau}
+\begin{loigiai}
+Nếu $m^2-3m\ne0$ thì $y$ là hàm bậc hai, luôn có một khoảng đồng biến và một khoảng nghịch biến: không thỏa mãn. Do đó $m^2-3m=0\iff m=0$ hoặc $m=3$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $y=-18x$ nghịch biến trên $\R$: nhận.
+\item $m=3$: $y=9$ là hàm hằng: loại.
+\end{itemize}
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$+\infty$,-/$-\infty$}
+\end{bbt}
+(bảng ứng với $m=0$). Có $1$ giá trị.
+\banchat{hàm bậc hai không bao giờ đơn điệu trên cả $\R$.}
+\casio{kiểm tra $m=3$: CALC $(m^2-3m)$ và $2(m^2-9)$ đều bằng $0$.}
+\dapan{A}
+\end{loigiai}

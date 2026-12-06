@@ -1,0 +1,268 @@
+%================ Câu 75 -> 89 ================
+\begin{cau}{75}
+Có bao nhiêu giá trị thực của tham số $m$ để hàm số $y=(m^3-3m)x^4+m^2x^3-mx^2+x+1$ đồng biến trên $(-\infty;+\infty)$?
+\choice{$2$}{$3$}{$1$}{Vô số}
+\end{cau}
+\begin{loigiai}
+Nếu $m^3-3m\ne0$ thì $y$ là hàm bậc bốn: $\lim\limits_{x\to-\infty}y=\lim\limits_{x\to+\infty}y$ (cùng $\pm\infty$) nên không thể đồng biến trên $\R$. Do đó $m^3-3m=0\iff m\in\{0;\sqrt3;-\sqrt3\}$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $y=x+1$ đồng biến: nhận.
+\item $m=\pm\sqrt3$: $y'=9x^2\mp2\sqrt3x+1$ có $\Delta'=3-9<0$ nên $y'>0$: nhận.
+\end{itemize}
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+Có $3$ giá trị của $m$.
+\banchat{đa thức bậc chẵn có hai đầu cùng chiều nên không đơn điệu trên $\R$.}
+\casio{$m=\sqrt3$: giải $9x^2-2\sqrt3x+1=0$ vô nghiệm thực.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{76}
+Có bao nhiêu số nguyên $m$ để hàm số $f(x)=3x+m\sqrt{x^2+1}$ đồng biến trên $\R$?
+\choice{$5$}{$1$}{$7$}{$2$}
+\end{cau}
+\begin{loigiai}
+$f'(x)=3+\dfrac{mx}{\sqrt{x^2+1}}$. Đặt $u=\dfrac{x}{\sqrt{x^2+1}}$, ta có $u'=\dfrac{1}{(x^2+1)\sqrt{x^2+1}}>0$:
+\begin{bbt}
+\TI[3]{$x$/0.8,$u'$/0.8,$u$/1.6}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-1$,+/$1$}
+\end{bbt}
+Vậy $u$ nhận mọi giá trị trong $(-1;1)$. Yêu cầu $\iff3+mu\ge0\ \forall u\in(-1;1)\iff\heva{&3+m\ge0\\&3-m\ge0}\iff-3\le m\le3$.
+
+Có $7$ số nguyên.
+\banchat{hàm bậc nhất theo $u$ không âm trên khoảng $\iff$ không âm tại hai đầu mút.}
+\casio{$m=3$: TABLE $3X+3\sqrt{X^2+1}$ trên $[-10;10]$ tăng.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{77}
+Cho hàm số $f(x)=\dfrac25m^2x^5-\dfrac83mx^3-(m^2-m-20)x+1$, với $m$ là tham số. Có bao nhiêu giá trị nguyên của $m$ để hàm số đồng biến trên $\R$?
+\choice{$7$}{$9$}{$8$}{$10$}
+\end{cau}
+\begin{loigiai}
+$f'(x)=2m^2x^4-8mx^2-(m^2-m-20)$. Đặt $t=x^2\ge0$, cần $h(t)=2m^2t^2-8mt-(m^2-m-20)\ge0\ \forall t\ge0$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $f'=20>0$: nhận.
+\item $m<0$: đỉnh $t_0=\frac2m<0$, $h$ tăng trên $[0;+\infty)$ nên cần $h(0)=-(m^2-m-20)\ge0\iff-4\le m\le5$, được $-4\le m<0$.
+\item $m>0$: đỉnh $t_0=\frac2m>0$:
+\end{itemize}
+\begin{bbt}
+\TI{$t$/0.8,$h'$/0.8,$h$/1.6}{$0$,$\frac2m$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$h(0)$,-/$-m^2+m+12$,+/$+\infty$}
+\end{bbt}
+Cần $h\!\left(\frac2m\right)=-m^2+m+12\ge0\iff-3\le m\le4$, được $0<m\le4$.
+
+Hợp lại $-4\le m\le4$: có $9$ giá trị nguyên.
+\banchat{đặt $t=x^2$ đưa về tam thức bậc hai trên $[0;+\infty)$; vị trí đỉnh quyết định chỗ đạt giá trị nhỏ nhất.}
+\casio{$m=4$: giải $32x^4-32x^2+8=0$ ($t=\frac12$ kép) nên $f'=8(2x^2-1)^2\ge0$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{78}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\dfrac{mx-2}{x-m+1}$ đồng biến trên mỗi khoảng xác định?
+\choice{$4$}{$6$}{Vô số}{$2$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{m(1-m)+2}{(x-m+1)^2}=\dfrac{-m^2+m+2}{(x-m+1)^2}>0\iff-1<m<2$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$m-1$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$m$,+D-/$+\infty$/$-\infty$,+/$m$}
+\end{bbt}
+$m\in\{0;1\}$: có $2$ giá trị.
+\banchat{tính đúng $ad-bc$ với $d=1-m$.}
+\casio{$m=0$: TABLE $\dfrac{-2}{X+1}$ tăng trên từng nhánh.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{79}
+Tìm tất cả các giá trị của $m$ sao cho hàm số $y=\dfrac{x+m}{x+2}$ đồng biến trên các khoảng xác định.
+\choice{$m\ge2$}{$m<2$}{$m\le2$}{$m>2$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{2-m}{(x+2)^2}>0\iff m<2$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$1$,+D-/$+\infty$/$-\infty$,+/$1$}
+\end{bbt}
+\banchat{$m=2$ cho $y=1$ là hàm hằng.}
+\casio{$m=0$: TABLE $\dfrac X{X+2}$ tăng trên từng nhánh.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{80}
+Tập hợp tất cả các giá trị thực của tham số $m$ để hàm số $y=\dfrac{x+3}{x+m}$ đồng biến trên khoảng $(-\infty;-6)$ là
+\choice{$(3;6]$}{$(3;6)$}{$(3;+\infty)$}{$[3;6)$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{m-3}{(x+m)^2}$. Yêu cầu $\iff\heva{&m-3>0\\&-m\ge-6}\iff3<m\le6$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-6$,$-m$,$+\infty$}
+\tkzTabLine{,+,t,+,d,+,}
+\tkzTabVar{-/$1$,R/,+D-/$+\infty$/$-\infty$,+/$1$}
+\end{bbt}
+\banchat{nhận $m=6$ vì tiệm cận $x=-6$ trùng đầu mút.}
+\casio{$m=6$: TABLE $\dfrac{X+3}{X+6}$ trên $[-20;-7]$ tăng.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{81}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\dfrac{x+m^2}{x+4}$ đồng biến trên từng khoảng xác định của nó?
+\choice{$5$}{$1$}{$2$}{$3$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{4-m^2}{(x+4)^2}>0\iff-2<m<2$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-4$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$1$,+D-/$+\infty$/$-\infty$,+/$1$}
+\end{bbt}
+$m\in\{-1;0;1\}$: có $3$ giá trị.
+\banchat{$m=\pm2$ cho hàm hằng.}
+\casio{$m=1$: TABLE $\dfrac{X+1}{X+4}$ tăng trên từng nhánh.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{82}
+Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y=\dfrac{2\cot x+1}{\cot x+m}$ đồng biến trên khoảng $\left(\dfrac\pi4;\dfrac\pi2\right)$.
+\choice{$m\in(-\infty;-1)\cup\left[0;\dfrac12\right]$}{$m\in(-\infty;-1]\cup\left[0;\dfrac12\right)$}{$m\in(-\infty;-1]\cup\left(0;\dfrac12\right)$}{$m\in\left(\dfrac12;+\infty\right)$}
+\end{cau}
+\begin{loigiai}
+Giống Câu 72: $t=\cot x\in(0;1)$ nghịch biến theo $x$; cần $g(t)=\dfrac{2t+1}{t+m}$ nghịch biến trên $(0;1)$:
+$\heva{&2m-1<0\\&-m\notin(0;1)}\iff m\in(-\infty;-1]\cup\left[0;\tfrac12\right)$.
+\begin{bbt}
+\TIw[3]{$x$/0.8,$t=\cot x$/1.3,$y$/1.4}{$\frac\pi4$,$\frac\pi2$}
+\tkzTabVar{+/$1$,-/$0$}
+\tkzTabVar{-/$\frac{3}{1+m}$,+/$\frac1m$}
+\end{bbt}
+\banchat{hai lớp ``đảo chiều'': $t$ giảm theo $x$ và $g$ giảm theo $t$ $\Rightarrow$ $y$ tăng theo $x$.}
+\casio{$m=-1$: $y=\dfrac{2\cot X+1}{\cot X-1}$, TABLE trên $[0{,}8;1{,}5]$ tăng.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{83}
+Hàm số $y=\dfrac{x+m}{x+1}$ đồng biến trên từng khoảng xác định khi và chỉ khi tham số $m$ thỏa mãn
+\choice{$m<1$}{$m\le1$}{$m\ge1$}{$m>1$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{1-m}{(x+1)^2}>0\iff m<1$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$1$,+D-/$+\infty$/$-\infty$,+/$1$}
+\end{bbt}
+\banchat{với hàm bậc nhất/bậc nhất, $y'$ không đổi dấu nên chỉ cần $ad-bc>0$.}
+\casio{$m=0$: TABLE $\dfrac X{X+1}$ tăng trên từng nhánh.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{84}
+Tìm tất cả các giá trị thực của tham số $m$ sao cho hàm số $y=\dfrac{2x+m}{x+1}$ nghịch biến trên từng khoảng xác định.
+\choice{$m\le2$}{$m\ge2$}{$m>2$}{$m<2$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{2-m}{(x+1)^2}<0\iff m>2$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$2$,-D+/$-\infty$/$+\infty$,-/$2$}
+\end{bbt}
+\banchat{$m=2$ cho hàm hằng $y=2$.}
+\casio{$m=3$: TABLE $\dfrac{2X+3}{X+1}$ giảm trên từng nhánh.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{85}
+Cho hàm số $f(x)=\dfrac{(m+1)x+4}{x+2m}$, với $m$ là tham số thực. Có bao nhiêu giá trị nguyên của $m$ để hàm số đã cho nghịch biến trên khoảng $(0;+\infty)$?
+\choice{$4$}{$3$}{$2$}{$1$}
+\end{cau}
+\begin{loigiai}
+$f'(x)=\dfrac{2m(m+1)-4}{(x+2m)^2}=\dfrac{2(m^2+m-2)}{(x+2m)^2}$.
+
+Yêu cầu $\iff\heva{&m^2+m-2<0\\&-2m\le0}\iff\heva{&-2<m<1\\&m\ge0}\iff0\le m<1$.
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$-2m$,$0$,$+\infty$}
+\tkzTabLine{,-,d,-,t,-,}
+\tkzTabVar{+/$m+1$,-D+/$-\infty$/$+\infty$,R/,-/$m+1$}
+\end{bbt}
+Chỉ có $m=0$: $1$ giá trị.
+\banchat{$m=0$: $f(x)=1+\frac4x$ nghịch biến trên $(0;+\infty)$ -- tiệm cận trùng đầu mút $0$.}
+\casio{$m=0$: TABLE $\dfrac{X+4}{X}$ trên $[0{,}5;10]$ giảm.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{86}
+Tập hợp tất cả các giá trị của tham số $m$ để hàm số $y=\dfrac{mx+1}{x+m}$ nghịch biến trên từng khoảng xác định là
+\choice{$(-\infty;-1)$}{$(-1;1)$}{$(1;+\infty)$}{$(-\infty;1)$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{m^2-1}{(x+m)^2}<0\iff-1<m<1$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-m$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$m$,-D+/$-\infty$/$+\infty$,-/$m$}
+\end{bbt}
+\banchat{$m=\pm1$ cho hàm hằng $y=\pm1$.}
+\casio{$m=0$: $y=\frac1X$ giảm trên từng nhánh.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{87}
+Tìm tất cả các giá trị thực của tham số $m$ sao cho hàm số $y=\dfrac{mx+9}{x+m}$ nghịch biến trên từng khoảng xác định.
+\choice{$-3\le m\le3$}{$-3<m<3$}{$-3\le m<3$}{$-3<m\le3$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{m^2-9}{(x+m)^2}<0\iff-3<m<3$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-m$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$m$,-D+/$-\infty$/$+\infty$,-/$m$}
+\end{bbt}
+\banchat{bất đẳng thức chặt vì $m=\pm3$ cho hàm hằng.}
+\casio{$m=3$: CALC $\dfrac{3X+9}{X+3}$ tại vài giá trị đều bằng $3$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{88}
+Gọi $S$ là tập tất cả các giá trị nguyên của tham số $m$ để hàm số $y=\dfrac{x+m^2-6}{x-m}$ đồng biến trên khoảng $(-\infty;-2)$. Tổng các phần tử của $S$ là
+\choice{$-2$}{$4$}{$3$}{$0$}
+\end{cau}
+\begin{loigiai}
+Như Câu 51: $\heva{&-m^2-m+6>0\\&m\ge-2}\iff-2\le m<2$, $S=\{-2;-1;0;1\}$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2$,$m$,$+\infty$}
+\tkzTabLine{,+,t,+,d,+,}
+\tkzTabVar{-/$1$,R/,+D-/$+\infty$/$-\infty$,+/$1$}
+\end{bbt}
+Tổng bằng $-2$.
+\banchat{tiệm cận đứng $x=m$ phải nằm ngoài khoảng $(-\infty;-2)$.}
+\casio{phím $\Sigma$: $\sum_{X=-2}^{1}X=-2$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{89}
+Có tất cả bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=3x-1+\dfrac{m^2+3m}{x+1}$ đồng biến trên từng khoảng xác định của nó?
+\choice{$3$}{$2$}{$1$}{$4$}
+\end{cau}
+\begin{loigiai}
+$y'=3-\dfrac{m^2+3m}{(x+1)^2}$, $x\ne-1$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item Nếu $m^2+3m>0$: khi $x\to-1$ thì $\dfrac{m^2+3m}{(x+1)^2}\to+\infty$ nên $y'<0$ gần $x=-1$: loại.
+\item Nếu $m^2+3m\le0$: $y'\ge3>0$: nhận.
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$-\infty$,+D-/$+\infty$/$-\infty$,+/$+\infty$}
+\end{bbt}
+(bảng ứng với $m^2+3m<0$). Vậy $-3\le m\le0$: có $4$ giá trị nguyên.
+\banchat{$(x+1)^2$ nhỏ tùy ý gần tiệm cận nên hệ số $m^2+3m$ phải không dương.}
+\casio{$m=1$: CALC $y'$ tại $X=-0{,}9$ cho giá trị âm nên loại.}
+\dapan{D}
+\end{loigiai}

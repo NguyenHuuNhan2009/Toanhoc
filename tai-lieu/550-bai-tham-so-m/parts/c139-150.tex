@@ -1,0 +1,271 @@
+%================ Câu 139 -> 150 ================
+\begin{cau}{139}
+Cho hàm số $y=f(x)$ có đạo hàm liên tục trên $\R$. Hàm số $y=f'(x)$ có đồ thị như hình vẽ.
+\begin{center}
+\begin{tikzpicture}[scale=0.7,>=stealth]
+\draw[gray!25] (-2.5,-0.8) grid (3.5,3.6);
+\draw[->] (-2.6,0)--(3.8,0) node[right]{$x$};
+\draw[->] (0,-0.9)--(0,3.9) node[left]{$y$};
+\draw[dashed] (0,2)--(1,2)--(1,0);
+\node[below] at (-1,0){$-1$}; \node[below left] at (0,0){$O$}; \node[below] at (1,0){$1$}; \node[above] at (2,0){$2$}; \node[left] at (0,2){$2$};
+\draw[thick,mainblue,smooth,tension=0.6] plot coordinates {(-2.2,3.5) (-1.75,0.2) (-1.5,-0.35) (-1.1,-0.3) (-0.7,0) (0,2) (0.5,2.5) (1,2)};
+\draw[thick,mainblue] (1,2)--(2,0);
+\draw[thick,mainblue,smooth,tension=0.6] plot coordinates {(2,0) (2.15,-0.3) (2.3,-0.5) (2.5,0) (2.75,1.6) (3,3.5)};
+\draw[gold,thick,dashed,domain=-0.35:2.4,samples=50] plot (\x,{-2*\x*\x+4*\x});
+\node[mainblue] at (2.6,3.3){$f'$}; \node[gold!80!black,font=\scriptsize] at (1.3,2.75){$y=-2x^2+4x$};
+\end{tikzpicture}
+\end{center}
+Số tham số nguyên $m\in[-20;20]$ để hàm số $g(x)$ nghịch biến trên $(-1;2)$, biết $g(x)=3f(-x^3-3x+m)+(x^3+3x-m)^2(-2x^3-6x+2m-6)$, là
+\choice{$23$}{$21$}{$5$}{$17$}
+\end{cau}
+\begin{loigiai}
+Đặt $u=-x^3-3x+m$. Khi đó $x^3+3x-m=-u$ và $-2x^3-6x+2m-6=2u-6$, nên
+\[g=3f(u)+u^2(2u-6)=3f(u)+2u^3-6u^2\ \Rightarrow\ g'=3u'\big[f'(u)-(-2u^2+4u)\big].\]
+Vì $u'=-3x^2-3<0$ nên $g'\le0\iff f'(u)\ge q(u)=-2u^2+4u$.
+
+Parabol $q$ (nét đứt vàng) đi qua $(0;0)$, $(1;2)$, $(2;0)$. Trên $[1;2]$ đồ thị $f'$ là đoạn thẳng $f'(u)=4-2u$ và $f'(u)-q(u)=2(u-1)(u-2)\le0$; ngoài đoạn đó đồ thị $f'$ nằm trên parabol. Vậy $f'(u)\ge q(u)\iff u\le1$ hoặc $u\ge2$.
+\begin{bbt}
+\TI[3]{$x$/0.8,$u$/1.4}{$-1$,$2$}
+\tkzTabVar{+/$m+4$,-/$m-14$}
+\end{bbt}
+Cần $\hoac{&m+4\le1\\&m-14\ge2}\iff\hoac{&m\le-3\\&m\ge16.}$ Với $m\in[-20;20]$: $18+5=23$ giá trị.
+\banchat{nhận ra cấu trúc $g$ là hàm của một biến $u$ duy nhất, rồi so sánh đồ thị $f'$ với một parabol.}
+\casio{kiểm tra $q(1)=2$, $q(2)=0$ trùng các điểm đánh dấu của đồ thị.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{140}
+Cho hàm số $f(x)=-x^4-(4-m^2)x+2020$ và $g(x)=-x^3+5x^2-2020x+2021$. Có bao nhiêu giá trị nguyên dương của $m$ để $h(x)=g[f(x)]$ đồng biến trên $(2;+\infty)$?
+\choice{$13$}{$12$}{$7$}{$6$}
+\end{cau}
+\begin{loigiai}
+$h'(x)=g'\big(f(x)\big)\cdot f'(x)$, với $g'(t)=-3t^2+10t-2020<0\ \forall t$ (vì $\Delta'=25-6060<0$).
+
+Do đó $h$ đồng biến trên $(2;+\infty)\iff f'(x)=-4x^3+m^2-4\le0\ \forall x>2\iff m^2-4\le4x^3\ \forall x>2$.
+\begin{bbt}
+\TI[3]{$x$/0.8,$4x^3$/1.4}{$2$,$+\infty$}
+\tkzTabVar{-/$32$,+/$+\infty$}
+\end{bbt}
+Cần $m^2-4\le32\iff|m|\le6$. $m$ nguyên dương: $\{1;\dots;6\}$, có $6$ giá trị.
+\banchat{hàm ngoài luôn nghịch biến nên hàm hợp đồng biến $\iff$ hàm trong nghịch biến.}
+\casio{giải $-3t^2+10t-2020=0$: vô nghiệm thực.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{141}
+Cho hàm số $y=f(x)$ có đạo hàm liên tục trên $\R$ và có đồ thị hàm số $y=f'(x)$ như hình dưới đây.
+\begin{center}
+\begin{tikzpicture}[scale=0.6,>=stealth]
+\draw[->] (-4.5,0)--(4.8,0) node[right]{$x$};
+\draw[->] (0,-1.6)--(0,3.2) node[left]{$y$};
+\node[below] at (-3,0){$-3$}; \node[below left] at (0,0){$O$}; \node[below] at (1,0){$1$}; \node[below right] at (3,0){$3$};
+\draw[thick,mainblue,smooth,tension=0.7] plot coordinates {(-4,-1.6) (-3,0) (-1.7,2) (-0.9,2.6) (0,1.4) (1,0) (2,-1.2) (3,0) (3.6,2.4)};
+\node[mainblue] at (3.2,2.3){$f'(x)$};
+\end{tikzpicture}
+\end{center}
+Hỏi có bao nhiêu giá trị nguyên $m\in[-20;20]$ để hàm số $g(x)=f(x^2-2x-m)$ đồng biến trên khoảng $(1;3)$?
+\choice{$19$}{$23$}{$18$}{$17$}
+\end{cau}
+\begin{loigiai}
+Từ đồ thị: $f'(u)\ge0\iff u\in[-3;1]\cup[3;+\infty)$.
+
+$g'(x)=(2x-2)f'(u)$, $u=x^2-2x-m$; trên $(1;3)$: $2x-2>0$ và $u$ đồng biến:
+\begin{bbt}
+\TI[3]{$x$/0.8,$u$/1.4}{$1$,$3$}
+\tkzTabVar{-/$-1-m$,+/$3-m$}
+\end{bbt}
+Cần $\hoac{&-1-m\ge-3,\ 3-m\le1\\&-1-m\ge3}\iff\hoac{&m=2\\&m\le-4.}$
+
+$m\in\{-20;\dots;-4\}$ ($17$ số) và $m=2$: tổng $18$ giá trị.
+\banchat{khoảng của $u$ có độ dài $4$, vừa khít đoạn $[-3;1]$ đúng khi $m=2$.}
+\casio{không cần; kiểm tra $m=2$: $u\in(-3;1)$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{142}
+Cho hàm số $f(x)$ có bảng xét dấu của đạo hàm như sau:
+\begin{bbt}[0.85]
+\TI[1.8]{$x$/0.7,$f'(x)$/0.7}{$-\infty$,$-2$,$0$,$3$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,z,-,}
+\end{bbt}
+Có bao nhiêu giá trị nguyên của tham số $m$ thỏa mãn $-10<m<10$ và hàm số $y=f(x^2+2x+m)$ đồng biến trên khoảng $(0;1)$?
+\choice{$5$}{$4$}{$6$}{$1$}
+\end{cau}
+\begin{loigiai}
+$y'=(2x+2)f'(u)$, $u=x^2+2x+m$; trên $(0;1)$: $2x+2>0$, $u$ đồng biến:
+\begin{bbt}
+\TI[3]{$x$/0.8,$u$/1.4}{$0$,$1$}
+\tkzTabVar{-/$m$,+/$m+3$}
+\end{bbt}
+Cần $f'(u)\ge0$, tức $u\le-2$ hoặc $0\le u\le3$, trên cả khoảng $(m;m+3)$:
+\[\hoac{&m+3\le-2\\&m\ge0,\ m+3\le3}\iff\hoac{&m\le-5\\&m=0.}\]
+$m\in\{-9;\dots;-5\}\cup\{0\}$: có $6$ giá trị.
+\banchat{khoảng giá trị của $u$ dài đúng $3$ bằng đoạn $[0;3]$.}
+\casio{đếm: $(-5)-(-9)+1=5$, cộng thêm $m=0$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{143}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\left|x^5-5x^2+5(m-1)x-8\right|$ nghịch biến trên khoảng $(-\infty;1)$?
+\choice{$2$}{$0$}{$4$}{$1$}
+\end{cau}
+\begin{loigiai}
+Đặt $f(x)=x^5-5x^2+5(m-1)x-8$, $\lim\limits_{x\to-\infty}f=-\infty$. Hàm $|f|$ nghịch biến trên $(-\infty;1)$ $\iff f$ đồng biến trên $(-\infty;1)$ và $f(1)\le0$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $f(1)=5m-17\le0\iff m\le\frac{17}5$.
+\item $f'(x)=5x^4-10x+5(m-1)\ge0\ \forall x<1\iff m\ge1+2x-x^4=k(x)$.
+\end{itemize}
+$k'(x)=2-4x^3=0\iff x_0=\sqrt[3]{\tfrac12}\approx0{,}794$; $k(x_0)=1+\tfrac32x_0\approx2{,}19$:
+\begin{bbt}
+\TI{$x$/0.8,$k'$/0.8,$k$/1.6}{$-\infty$,$x_0$,$1$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$-\infty$,+/$\approx2{,}19$,-/$2$}
+\end{bbt}
+Vậy $2{,}19\le m\le3{,}4$: chỉ có $m=3$.
+\banchat{$|f|$ giảm khi $f$ âm và tăng (gương qua trục hoành).}
+\casio{TABLE $1+2X-X^4$ trên $[0;1]$ Step $0{,}05$: lớn nhất $\approx2{,}19$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{144}
+Có bao nhiêu giá trị nguyên dương của tham số $m$ để hàm số $y=\left|2x^3-mx+1\right|$ đồng biến trên khoảng $(1;+\infty)$?
+\choice{$2$}{$6$}{$3$}{$4$}
+\end{cau}
+\begin{loigiai}
+$f(x)=2x^3-mx+1\to+\infty$. $|f|$ đồng biến trên $(1;+\infty)\iff\heva{&f'(x)=6x^2-m\ge0\ \forall x>1\\&f(1)=3-m\ge0}\iff\heva{&m\le6\\&m\le3}$.
+\begin{bbt}
+\TI[3]{$x$/0.8,$f'$/0.8,$f$/1.6}{$1$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$3-m$,+/$+\infty$}
+\end{bbt}
+$m\in\{1;2;3\}$: có $3$ giá trị.
+\banchat{điều kiện $f(1)\ge0$ đảm bảo $|f|=f$ trên cả khoảng.}
+\casio{$m=3$: TABLE $|2X^3-3X+1|$ trên $[1;5]$ tăng.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{145}
+Tìm tất cả các giá trị của $m$ để hàm số $y=\left|x^4+2x^3+mx+2\right|$ đồng biến trên khoảng $(-1;+\infty)$.
+\choice{$m\ge1$}{$m\in\varnothing$}{$0\le m\le1$}{$m\le0$}
+\end{cau}
+\begin{loigiai}
+$f(x)=x^4+2x^3+mx+2$. Yêu cầu $\iff\heva{&f(-1)=1-m\ge0\\&f'(x)=4x^3+6x^2+m\ge0\ \forall x>-1.}$
+
+$f'\ge0\iff m\ge-4x^3-6x^2=k(x)$, $k'(x)=-12x(x+1)$:
+\begin{bbt}
+\TI{$x$/0.8,$k'$/0.8,$k$/1.6}{$-1$,$0$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$-2$,+/$0$,-/$-\infty$}
+\end{bbt}
+Cần $m\ge0$. Kết hợp: $0\le m\le1$.
+\banchat{xét đồng thời chiều biến thiên của $f$ và dấu của $f$ tại đầu mút.}
+\casio{$m=1$: TABLE $|X^4+2X^3+X+2|$ trên $[-1;3]$ tăng.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{146}
+Có bao nhiêu số nguyên $m\in(-4;4)$ để hàm số $y=\left|\dfrac13x^3-x^2+mx+1\right|$ đồng biến trên $(1;+\infty)$?
+\choice{$5$}{$4$}{$3$}{$6$}
+\end{cau}
+\begin{loigiai}
+$f(x)=\frac13x^3-x^2+mx+1$. Yêu cầu $\iff\heva{&f(1)=m+\frac13\ge0\\&f'(x)=x^2-2x+m\ge0\ \forall x>1.}$
+
+$f'\ge0\iff m\ge-x^2+2x=k(x)$:
+\begin{bbt}
+\TI[3]{$x$/0.8,$k'$/0.8,$k$/1.6}{$1$,$+\infty$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$1$,-/$-\infty$}
+\end{bbt}
+Cần $m\ge1$ (và $m\ge-\frac13$). Với $m\in(-4;4)$: $m\in\{1;2;3\}$, có $3$ giá trị.
+\banchat{$\sup k=1$ tại đầu mút $x=1$ không thuộc khoảng nhưng vẫn lấy dấu bằng.}
+\casio{$m=1$: $f'=(x-1)^2>0$ trên $(1;+\infty)$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{147}
+Cho hàm số $y=f(x)$ liên tục và có đạo hàm trên $\R$, $f(0)=3$ và đồ thị hàm số $y=f'(x)$ như hình vẽ.
+\begin{center}
+\begin{tikzpicture}[scale=0.75,>=stealth]
+\draw[->] (-2.6,0)--(2.6,0) node[right]{$x$};
+\draw[->] (0,-1.7)--(0,1.9) node[left]{$y$};
+\draw[dashed] (-1,0)--(-1,1)--(0,1) (1,0)--(1,-1)--(0,-1);
+\node[below] at (-1,0){$-1$}; \node[below left] at (0,0){$O$}; \node[above] at (1,0){$1$}; \node[left] at (0,-1){$-1$};
+\draw[thick,mainblue,smooth] plot coordinates {(-2,-1.4) (-1.4,0.6) (-1.2,1) (-1,1)};
+\draw[thick,mainblue] (-1,1)--(1,-1);
+\draw[thick,mainblue,smooth] plot coordinates {(1,-1) (1.2,-1) (1.4,-0.6) (2,1.6)};
+\node[mainblue] at (2.1,1.9){$y=f'(x)$};
+\end{tikzpicture}
+\end{center}
+Có bao nhiêu giá trị nguyên $m$ để hàm số $g(x)=\left|2f(x)+x^2-2mx+2m\right|$ đồng biến trên $(0;1)$?
+\choice{$2$}{$1$}{$4$}{$3$}
+\end{cau}
+\begin{loigiai}
+Đặt $h(x)=2f(x)+x^2-2mx+2m$. Trên $[0;1]$ đồ thị $f'$ là đoạn thẳng $f'(x)=-x$, nên
+\[h'(x)=2f'(x)+2x-2m=-2m,\qquad h(0)=2f(0)+2m=6+2m.\]
+Vậy trên $[0;1]$: $h(x)=6+2m-2mx$ là hàm bậc nhất.
+\begin{bbt}
+\TI[3]{$x$/0.8,$h'$/0.8,$h$/1.6}{$0$,$1$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$6+2m$,+/$6$}
+\end{bbt}
+(bảng ứng với $m<0$). $|h|$ đồng biến trên $(0;1)\iff\heva{&h'=-2m>0\\&h(0)=6+2m\ge0}$ (trường hợp $h$ giảm thì cần $h(0)\le0$ và $m>0$: vô lí). Do đó $-3\le m<0$: $m\in\{-3;-2;-1\}$, có $3$ giá trị.
+\banchat{khi $f'$ tuyến tính trên đoạn đang xét, $h$ trở thành hàm bậc nhất; $m=0$ cho hàm hằng.}
+\casio{không cần bấm máy.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{148}
+Có bao nhiêu số nguyên dương $m$ để hàm số $y=\left|x^5-mx+4\right|$ đồng biến trên khoảng $(1;+\infty)$?
+\choice{$4$}{$5$}{$6$}{$7$}
+\end{cau}
+\begin{loigiai}
+$f(x)=x^5-mx+4$. Yêu cầu $\iff\heva{&f(1)=5-m\ge0\\&f'(x)=5x^4-m\ge0\ \forall x>1}\iff m\le5$.
+\begin{bbt}
+\TI[3]{$x$/0.8,$f'$/0.8,$f$/1.6}{$1$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$5-m$,+/$+\infty$}
+\end{bbt}
+$m\in\{1;\dots;5\}$: có $5$ giá trị.
+\banchat{hai điều kiện cùng cho $m\le5$.}
+\casio{$m=5$: TABLE $|X^5-5X+4|$ trên $[1;3]$ tăng.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{149}
+Có bao nhiêu số nguyên $m\in(-10;10)$ để hàm số $y=\left|2x^3-2mx+3\right|$ đồng biến trên khoảng $(1;+\infty)$?
+\choice{$12$}{$10$}{$11$}{$7$}
+\end{cau}
+\begin{loigiai}
+$f(x)=2x^3-2mx+3$. Yêu cầu $\iff\heva{&f(1)=5-2m\ge0\\&f'(x)=6x^2-2m\ge0\ \forall x>1}\iff\heva{&m\le\frac52\\&m\le3}\iff m\le\frac52$.
+\begin{bbt}
+\TI[3]{$x$/0.8,$f'$/0.8,$f$/1.6}{$1$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$5-2m$,+/$+\infty$}
+\end{bbt}
+$m\in\{-9;\dots;2\}$: có $12$ giá trị.
+\banchat{điều kiện về dấu tại đầu mút chặt hơn điều kiện đơn điệu.}
+\casio{$m=2$: TABLE $|2X^3-4X+3|$ trên $[1;4]$ tăng.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{150}
+Cho hàm số $f(x)=\left|-\dfrac13x^3+\dfrac12(2m+3)x^2-(m^2+3m)x+\dfrac23\right|$. Có bao nhiêu giá trị nguyên của tham số $m\in[-9;9]$ để hàm số nghịch biến trên khoảng $(1;2)$?
+\choice{$3$}{$2$}{$16$}{$9$}
+\end{cau}
+\begin{loigiai}
+Đặt $u(x)=-\frac13x^3+\frac12(2m+3)x^2-(m^2+3m)x+\frac23$, $u'(x)=-(x-m)(x-m-3)$:
+\begin{bbt}
+\TI{$x$/0.8,$u'$/0.8,$u$/1.6}{$-\infty$,$m$,$m+3$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$+\infty$,-/$u(m)$,+/$u(m+3)$,-/$-\infty$}
+\end{bbt}
+Và $u(2)=-2m^2-2m+4$. $|u|$ nghịch biến trên $(1;2)$ khi xảy ra một trong hai trường hợp:
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $u$ giảm và $u\ge0$ trên $(1;2)$: $\heva{&m\le-2\ \text{hoặc}\ m\ge2\\&u(2)\ge0\iff-2\le m\le1}\Rightarrow m=-2$.
+\item $u$ tăng và $u\le0$ trên $(1;2)$: $\heva{&[1;2]\subset[m;m+3]\iff-1\le m\le1\\&u(2)\le0\iff m\le-2\ \text{hoặc}\ m\ge1}\Rightarrow m=1$.
+\end{itemize}
+Có $2$ giá trị: $m=-2$, $m=1$.
+\banchat{hàm trị tuyệt đối giảm khi ``hàm trong'' giảm ở phần dương hoặc tăng ở phần âm.}
+\casio{$m=1$: TABLE $|u(X)|$ trên $[1;2]$ giảm.}
+\dapan{B}
+\end{loigiai}

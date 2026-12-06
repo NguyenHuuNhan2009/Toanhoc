@@ -1,0 +1,255 @@
+%================ Câu 90 -> 102 ================
+\begin{cau}{90}
+Có bao nhiêu giá trị nguyên của tham số $m\in(-10;10)$ để hàm số $y=\dfrac{\sqrt{3-x}+2}{\sqrt{3-x}+m}$ đồng biến trên khoảng $(-6;2)$?
+\choice{$11$}{$10$}{$8$}{$7$}
+\end{cau}
+\begin{loigiai}
+Đặt $t=\sqrt{3-x}$: $t$ \textbf{nghịch biến} theo $x$; $x\in(-6;2)\Rightarrow t\in(1;3)$. Cần $g(t)=\dfrac{t+2}{t+m}$ \textbf{nghịch biến} trên $(1;3)$:
+\[g'(t)=\frac{m-2}{(t+m)^2}<0\ \text{và}\ -m\notin(1;3)\iff\heva{&m<2\\&m\ge-1\ \text{hoặc}\ m\le-3}.\]
+\begin{bbt}
+\TIw[3]{$x$/0.8,$t=\sqrt{3-x}$/1.3,$y$/1.4}{$-6$,$2$}
+\tkzTabVar{+/$3$,-/$1$}
+\tkzTabVar{-/$\frac5{3+m}$,+/$\frac3{1+m}$}
+\end{bbt}
+Số nguyên $m\in(-10;10)$: $\{-9;\dots;-3\}$ ($7$ số) và $\{-1;0;1\}$ ($3$ số). Tổng cộng $10$.
+\banchat{$t=\sqrt{3-x}$ giảm nên đổi chiều: $y$ tăng theo $x\iff g$ giảm theo $t$.}
+\casio{$m=0$: TABLE $\dfrac{\sqrt{3-X}+2}{\sqrt{3-X}}$ trên $[-6;1{,}9]$ tăng.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{91}
+Tất cả các giá trị của tham số $m$ để hàm số $y=\dfrac{x+1}{x+m}$ đồng biến trên khoảng $(-\infty;-2)$ là
+\choice{$m\in(-\infty;1)$}{$m\in(1;+\infty)$}{$m\in(1;2]$}{$m\in(1;2)$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{m-1}{(x+m)^2}$. Yêu cầu $\iff\heva{&m-1>0\\&-m\ge-2}\iff1<m\le2$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2$,$-m$,$+\infty$}
+\tkzTabLine{,+,t,+,d,+,}
+\tkzTabVar{-/$1$,R/,+D-/$+\infty$/$-\infty$,+/$1$}
+\end{bbt}
+\banchat{tiệm cận đứng $x=-m$ nằm bên phải $-2$ (được phép trùng).}
+\casio{$m=2$: TABLE $\dfrac{X+1}{X+2}$ trên $[-10;-2{,}1]$ tăng.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{92}
+Gọi $S$ là tập các giá trị nguyên dương của tham số $m$ để hàm số $y=\dfrac{2\sqrt{1-x}-14}{m-\sqrt{1-x}}$ đồng biến trên khoảng $(-15;-3)$. Số phần tử của tập $S$ là
+\choice{$3$}{$4$}{$5$}{$6$}
+\end{cau}
+\begin{loigiai}
+Đặt $t=\sqrt{1-x}$: $t$ nghịch biến, $x\in(-15;-3)\Rightarrow t\in(2;4)$. Cần $g(t)=\dfrac{2t-14}{m-t}$ nghịch biến trên $(2;4)$:
+\[g'(t)=\frac{2(m-t)+(2t-14)}{(m-t)^2}=\frac{2m-14}{(m-t)^2}<0\ \text{và}\ m\notin(2;4)\iff\heva{&m<7\\&m\le2\ \text{hoặc}\ m\ge4}.\]
+\begin{bbt}
+\TIw[3]{$x$/0.8,$t=\sqrt{1-x}$/1.3,$y$/1.4}{$-15$,$-3$}
+\tkzTabVar{+/$4$,-/$2$}
+\tkzTabVar{-/$\frac{-6}{m-4}$,+/$\frac{-10}{m-2}$}
+\end{bbt}
+$S=\{1;2;4;5;6\}$ có $5$ phần tử.
+\banchat{$m=2$, $m=4$ được nhận vì tiệm cận $t=m$ nằm ở đầu mút.}
+\casio{$m=4$: TABLE $\dfrac{2\sqrt{1-X}-14}{4-\sqrt{1-X}}$ trên $[-14{,}9;-3{,}1]$ tăng.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{93}
+Hỏi có bao nhiêu giá trị nguyên dương của tham số $m$ sao cho hàm số $y=\dfrac{2x^2+(1-m)x+1+m}{x-m}$ đồng biến trên khoảng $(1;+\infty)$?
+\choice{$3$}{$1$}{$2$}{$0$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{(4x+1-m)(x-m)-\big(2x^2+(1-m)x+1+m\big)}{(x-m)^2}=\dfrac{2x^2-4mx+m^2-2m-1}{(x-m)^2}$.
+
+Yêu cầu $\iff m\le1$ và $h(x)=2x^2-4mx+m^2-2m-1\ge0\ \forall x>1$. Vì đỉnh của $h$ là $x=m\le1$ nên $h$ đồng biến trên $(1;+\infty)$:
+\begin{bbt}
+\TI[3]{$x$/0.8,$h'$/0.8,$h$/1.6}{$1$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$m^2-6m+1$,+/$+\infty$}
+\end{bbt}
+Cần $h(1)=m^2-6m+1\ge0\iff m\le3-2\sqrt2$ hoặc $m\ge3+2\sqrt2$. Kết hợp $m\le1$: $m\le3-2\sqrt2\approx0{,}17$.
+
+Không có số nguyên dương nào: đáp số $0$.
+\banchat{điều kiện tiệm cận $m\le1$ quyết định vị trí đỉnh, giúp chỉ cần xét $h(1)$.}
+\casio{$m=1$: CALC $h(1)=1-6+1=-4<0$ nên loại.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{94}
+Tìm tập hợp tất cả các giá trị của tham số $m$ sao cho hàm số $y=\dfrac{x+1}{x^2+x+m}$ nghịch biến trên khoảng $(-1;1)$.
+\choice{$(-\infty;-2]$}{$(-3;-2]$}{$(-\infty;0]$}{$(-\infty;-2)$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{(x^2+x+m)-(x+1)(2x+1)}{(x^2+x+m)^2}=\dfrac{-x^2-2x+m-1}{(x^2+x+m)^2}$.
+
+\textbf{Điều kiện 1} (xác định trên $(-1;1)$): $m\ne-(x^2+x)$ với mọi $x\in(-1;1)$. Vì $x^2+x\in\left[-\frac14;2\right)$ nên cần $m\le-2$ hoặc $m>\frac14$.
+
+\textbf{Điều kiện 2} ($y'\le0$): $m\le x^2+2x+1=(x+1)^2=k(x)\ \forall x\in(-1;1)$.
+\begin{bbt}
+\TI[3]{$x$/0.8,$k'$/0.8,$k$/1.6}{$-1$,$1$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$0$,+/$4$}
+\end{bbt}
+Cần $m\le0$. Kết hợp: $m\le-2$, tức $m\in(-\infty;-2]$.
+\banchat{với phân thức có mẫu chứa tham số, luôn kiểm tra mẫu không triệt tiêu trên khoảng đang xét.}
+\casio{$m=-2$: TABLE $\dfrac{X+1}{X^2+X-2}$ trên $[-0{,}9;0{,}9]$ giảm.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{95}
+Tìm tất cả các giá trị thực của tham số $m$ sao cho hàm số $y=\dfrac{\tan x-2}{\tan x-m}$ đồng biến trên khoảng $\left(0;\dfrac\pi4\right)$.
+\choice{$m\le0$ hoặc $1\le m<2$}{$m\le0$}{$1\le m<2$}{$m\ge2$}
+\end{cau}
+\begin{loigiai}
+$t=\tan x$ đồng biến, $t\in(0;1)$. $g(t)=\dfrac{t-2}{t-m}$, $g'(t)=\dfrac{2-m}{(t-m)^2}$.
+
+Yêu cầu $\iff\heva{&2-m>0\\&m\notin(0;1)}\iff m\le0$ hoặc $1\le m<2$.
+\begin{bbt}
+\TIw[3]{$x$/0.8,$t=\tan x$/1.3,$y$/1.4}{$0$,$\frac\pi4$}
+\tkzTabVar{-/$0$,+/$1$}
+\tkzTabVar{-/$\frac2m$,+/$\frac{-1}{1-m}$}
+\end{bbt}
+\banchat{bài toán gốc trong đề thi THPT QG 2017; nhớ cả hai nhánh của điều kiện tiệm cận.}
+\casio{$m=1$: TABLE $\dfrac{\tan X-2}{\tan X-1}$ trên $[0;0{,}78]$ tăng.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{96}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\dfrac{\sqrt{1-x}+1}{\sqrt{1-x}+m}$ đồng biến trên khoảng $(-3;0)$?
+\choice{$0$}{$3$}{$0$}{Vô số}
+\end{cau}
+\begin{loigiai}
+$t=\sqrt{1-x}$ nghịch biến, $x\in(-3;0)\Rightarrow t\in(1;2)$. Cần $g(t)=\dfrac{t+1}{t+m}$ nghịch biến trên $(1;2)$:
+\[\frac{m-1}{(t+m)^2}<0\ \text{và}\ -m\notin(1;2)\iff\heva{&m<1\\&m\ge-1\ \text{hoặc}\ m\le-2}.\]
+\begin{bbt}
+\TIw[3]{$x$/0.8,$t=\sqrt{1-x}$/1.3,$y$/1.4}{$-3$,$0$}
+\tkzTabVar{+/$2$,-/$1$}
+\tkzTabVar{-/$\frac3{2+m}$,+/$\frac2{1+m}$}
+\end{bbt}
+Tập $m\in(-\infty;-2]\cup[-1;1)$ chứa vô số số nguyên.
+\banchat{không có chặn dưới cho $m$ nên đáp án là vô số.}
+\casio{$m=-5$: TABLE $\dfrac{\sqrt{1-X}+1}{\sqrt{1-X}-5}$ trên $[-3;0]$ tăng.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{97}
+Có bao nhiêu giá trị nguyên dương của $m$ để hàm số $y=\dfrac{x^2-4x+m+2+3\sqrt{x^2-4x}}{\sqrt{x^2-4x}+2}$ nghịch biến trên khoảng $(-4;0)$?
+\choice{$4$}{$3$}{$5$}{$17$}
+\end{cau}
+\begin{loigiai}
+Đặt $t=\sqrt{x^2-4x}$. Trên $(-4;0)$: $(x^2-4x)'=2x-4<0$ nên $t$ nghịch biến, $t\in(0;4\sqrt2)$. Khi đó $y=g(t)=\dfrac{t^2+3t+m+2}{t+2}$.
+
+$y$ nghịch biến theo $x$ $\iff g$ đồng biến theo $t$ trên $(0;4\sqrt2)$:
+\[g'(t)=\frac{(2t+3)(t+2)-(t^2+3t+m+2)}{(t+2)^2}=\frac{(t+2)^2-m}{(t+2)^2}\ge0\iff m\le(t+2)^2\ \forall t\in(0;4\sqrt2)\iff m\le4.\]
+\begin{bbt}
+\TI[3]{$x$/0.8,$t$/1.3,$y$/1.4}{$-4$,$0$}
+\tkzTabVar{+/$4\sqrt2$,-/$0$}
+\tkzTabVar{+/$g(4\sqrt2)$,-/$\frac{m+2}2$}
+\end{bbt}
+$m\in\{1;2;3;4\}$: có $4$ giá trị.
+\banchat{nhận ra $x^2-4x=t^2$ để biến hàm phức tạp thành hàm hữu tỉ theo $t$.}
+\casio{$m=4$: TABLE hàm đã cho trên $[-3{,}9;-0{,}1]$ giảm.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{98}
+Cho hàm số bậc ba $y=f(x)$ có đồ thị là đường cong dưới đây. Có tất cả bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\dfrac{mf(x)+2024}{f(x)+m}$ nghịch biến trên khoảng $(-1;1)$?
+\begin{center}
+\begin{tikzpicture}[scale=0.75,>=stealth]
+\draw[->] (-2.3,0)--(2.4,0) node[below]{$x$};
+\draw[->] (0,-2.6)--(0,2.8) node[left]{$y$};
+\draw[dashed] (1,0)--(1,2)--(0,2) (-1,0)--(-1,-2)--(0,-2);
+\node[below left] at (0,0){$O$};
+\node[below] at (1,0){$1$}; \node[above] at (-1,0){$-1$};
+\node[left] at (0,2){$2$}; \node[right] at (0,-2){$-2$};
+\draw[thick,mainblue,domain=-1.95:1.95,samples=80,smooth] plot (\x,{-\x*\x*\x+3*\x});
+\end{tikzpicture}
+\end{center}
+\choice{$88$}{$84$}{$86$}{$89$}
+\end{cau}
+\begin{loigiai}
+Từ đồ thị: trên $(-1;1)$ hàm $f$ đồng biến và $f(x)\in(-2;2)$. Đặt $t=f(x)$, cần $g(t)=\dfrac{mt+2024}{t+m}$ nghịch biến trên $(-2;2)$:
+\[g'(t)=\frac{m^2-2024}{(t+m)^2}<0\ \text{và}\ -m\notin(-2;2)\iff\heva{&m^2<2024\\&|m|\ge2}.\]
+\begin{bbt}
+\TIw[3]{$x$/0.8,$t=f(x)$/1.3,$y$/1.4}{$-1$,$1$}
+\tkzTabVar{-/$-2$,+/$2$}
+\tkzTabVar{+/$\frac{2024-2m}{m-2}$,-/$\frac{2m+2024}{m+2}$}
+\end{bbt}
+Vì $44^2=1936<2024<45^2$ nên $2\le|m|\le44$: có $2\cdot43=86$ giá trị nguyên.
+\banchat{dùng đồ thị để biết $f$ tăng trên $(-1;1)$ và miền giá trị $(-2;2)$; phần còn lại như hàm bậc nhất/bậc nhất.}
+\casio{kiểm tra nhanh $\sqrt{2024}\approx44{,}99$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{99}
+Cho hàm số $y=f(x)$ có đồ thị nằm trên trục hoành và có đạo hàm trên $\R$. Bảng xét dấu của $f'(x)$ như sau:
+\begin{bbt}[0.85]
+\TI[1.8]{$x$/0.7,$f'(x)$/0.7}{$-\infty$,$-2$,$-1$,$3$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\end{bbt}
+Hàm số $g(x)=\dfrac{f(x^2-2x)}{f(x^2-2x)+1}$ nghịch biến trên khoảng nào dưới đây?
+\choice{$(-\infty;1)$}{$\left(-2;\dfrac52\right)$}{$(1;3)$}{$(2;+\infty)$}
+\end{cau}
+\begin{loigiai}
+Đặt $u=f(x^2-2x)>0$. Khi đó $g=\dfrac{u}{u+1}=1-\dfrac1{u+1}$ \textbf{đồng biến} theo $u$, nên $g$ nghịch biến $\iff u$ nghịch biến.
+
+$u'=(2x-2)f'(x^2-2x)$. Đặt $s=x^2-2x=(x-1)^2-1\ge-1$:
+$f'(s)<0\iff s\in(-1;3)\iff x\in(-1;3)\setminus\{1\}$; $\ f'(s)>0\iff s>3\iff x<-1$ hoặc $x>3$.
+\begin{bbt}
+\TI[2.2]{$x$/0.8,$g'$/0.8,$g$/1.6}{$-\infty$,$-1$,$1$,$3$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/ ,-/$g(-1)$,+/$g(1)$,-/$g(3)$,+/ }
+\end{bbt}
+$g$ nghịch biến trên $(-\infty;-1)$ và $(1;3)$.
+\banchat{hàm $\frac{u}{u+1}$ cùng chiều với $u>0$; xét dấu $u'$ bằng hợp của hai thừa số $2x-2$ và $f'(s)$.}
+\casio{không cần bấm máy; có thể thử $f(x)$ mẫu có $f'=(x+2)(x+1)(x-3)$ để kiểm tra.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{100}
+Cho hàm số $y=-x^3-mx^2+(4m+9)x+5$, với $m$ là tham số. Số giá trị nguyên của $m$ để hàm số đã cho nghịch biến trên $\R$ là
+\choice{$5$}{$6$}{$7$}{$4$}
+\end{cau}
+\begin{loigiai}
+$y'=-3x^2-2mx+4m+9$. Nghịch biến trên $\R\iff\Delta'=m^2+12m+27\le0\iff-9\le m\le-3$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$+\infty$,-/$-\infty$}
+\end{bbt}
+Có $7$ giá trị nguyên.
+\banchat{dạng lặp của Câu 39, 56.}
+\casio{giải $m^2+12m+27=0$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{101}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\dfrac13x^3-mx^2+(m+2)x-3$ đồng biến trên $\R$?
+\choice{Vô số}{$3$}{$2$}{$4$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-2mx+m+2$. Đồng biến trên $\R\iff\Delta'=m^2-m-2\le0\iff-1\le m\le2$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+$m\in\{-1;0;1;2\}$: có $4$ giá trị.
+\banchat{chỉ cần $\Delta'\le0$ vì $a=1>0$.}
+\casio{$m=2$: $y'=(x-2)^2\ge0$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{102}
+Có tất cả bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\dfrac m3x^3-2mx^2+(3m+5)x$ đồng biến trên $\R$?
+\choice{$6$}{$2$}{$5$}{$4$}
+\end{cau}
+\begin{loigiai}
+$y'=mx^2-4mx+3m+5$. $m=0$: $y'=5>0$ nhận. $m\ne0$: $\heva{&m>0\\&m^2-5m\le0}\iff0<m\le5$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+$m\in\{0;1;\dots;5\}$: có $6$ giá trị.
+\banchat{dạng lặp của Câu 53.}
+\casio{$m=5$: $y'=5(x-2)^2\ge0$.}
+\dapan{A}
+\end{loigiai}

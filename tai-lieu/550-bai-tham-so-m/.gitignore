@@ -1,0 +1,8 @@
+*.aux
+*.log
+*.toc
+*.out
+*.synctex.gz
+body.tex
+main.tex
+main.pdf

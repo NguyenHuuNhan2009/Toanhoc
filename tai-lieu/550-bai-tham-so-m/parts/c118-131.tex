@@ -1,0 +1,260 @@
+%================ Câu 118 -> 131 ================
+\begin{cau}{118}
+Cho hàm số $y=-x^3-mx^2+(4m+9)x+5$, với $m$ là tham số. Hỏi có bao nhiêu giá trị nguyên của $m$ để hàm số nghịch biến trên $(-\infty;+\infty)$?
+\choice{$4$}{$7$}{$6$}{$5$}
+\end{cau}
+\begin{loigiai}
+$y'=-3x^2-2mx+4m+9$; nghịch biến trên $\R\iff\Delta'=m^2+12m+27\le0\iff-9\le m\le-3$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$+\infty$,-/$-\infty$}
+\end{bbt}
+Có $7$ giá trị nguyên.
+\banchat{dạng lặp Câu 39.}
+\casio{giải $m^2+12m+27=0$: $-9$; $-3$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{119}
+Số các giá trị nguyên của tham số $m\in[-100;100]$ để hàm số $y=mx^3+mx^2+(m+1)x-3$ nghịch biến trên $\R$ là
+\choice{$99$}{$100$}{$200$}{$199$}
+\end{cau}
+\begin{loigiai}
+Như Câu 57: $m=0$ loại; $m\ne0$: $\heva{&m<0\\&-m(2m+3)\le0}\iff m\le-\frac32$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$+\infty$,-/$-\infty$}
+\end{bbt}
+$m\in\{-100;\dots;-2\}$: $99$ giá trị.
+\banchat{dạng lặp Câu 57.}
+\casio{$m=-2$: $-6x^2-4x-1=0$ vô nghiệm.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{120}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=(4-m^2)x^3+(m-2)x^2+x+m-1$ đồng biến trên $\R$?
+\choice{$5$}{$3$}{$4$}{$2$}
+\end{cau}
+\begin{loigiai}
+Như Câu 34: $m\in[-1;2]$.
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-\infty$,+/$+\infty$}
+\end{bbt}
+Có $4$ giá trị nguyên.
+\banchat{dạng lặp Câu 34.}
+\casio{$m=-1$: $y'=(3x-1)^2$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{121}
+Có bao nhiêu giá trị thực của tham số $m$ để hàm số $y=-m^2x^5-mx^3-(m^2-m-20)x^2+2021$ nghịch biến trên $\R$?
+\choice{$7$}{$2$}{$5$}{$1$}
+\end{cau}
+\begin{loigiai}
+$y'=x\big[-5m^2x^3-3mx-2(m^2-m-20)\big]$. Thừa số $x$ đổi dấu tại $0$ nên cần $m^2-m-20=0\iff m=5$ hoặc $m=-4$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=5$: $y'=-x^2(125x^2+15)\le0$: nhận.
+\item $m=-4$: $y'=x^2(12-80x^2)>0$ khi $x$ gần $0$: loại.
+\end{itemize}
+\begin{bbt}
+\TI[2.4]{$x$/0.8,$y'$/0.8,$y$/1.5}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,-,z,-,}
+\tkzTabVar{+/$+\infty$,R/,-/$-\infty$}
+\end{bbt}
+Có $1$ giá trị ($m=5$).
+\banchat{nhân tử lũy thừa lẻ của $x$ buộc hệ số tự do trong ngoặc bằng $0$.}
+\casio{$m=-4$: CALC $y'(0{,}1)>0$ nên loại.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{122}
+Có bao nhiêu giá trị nguyên âm của tham số $m$ để hàm số $y=\dfrac23x^3+mx-\dfrac{1}{3x^3}$ đồng biến trên khoảng $(0;+\infty)$?
+\choice{$0$}{$3$}{$4$}{$5$}
+\end{cau}
+\begin{loigiai}
+$y'=2x^2+m+\dfrac1{x^4}\ge0\ \forall x>0\iff m\ge-2x^2-\dfrac1{x^4}=g(x)$.
+
+$g'(x)=-4x+\dfrac4{x^5}=\dfrac{4(1-x^6)}{x^5}=0\iff x=1$.
+\begin{bbt}
+\TI{$x$/0.8,$g'$/0.8,$g$/1.6}{$0$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$-\infty$,+/$-3$,-/$-\infty$}
+\end{bbt}
+Cần $m\ge-3$; $m$ nguyên âm: $\{-3;-2;-1\}$, có $3$ giá trị.
+\banchat{Cô-si: $2x^2+\frac1{x^4}=x^2+x^2+\frac1{x^4}\ge3$, dấu bằng tại $x=1$.}
+\casio{TABLE $-2X^2-\dfrac1{X^4}$ trên $[0{,}5;2]$: lớn nhất $-3$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{123}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\dfrac{x^3}3-(m+1)x^2+(m^2+2m)x+1$ nghịch biến trên đoạn $[2;3]$?
+\choice{$2$}{$3$}{$1$}{$4$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-2(m+1)x+m^2+2m=(x-m)(x-m-2)$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$m$,$m+2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y(m)$,-/$y(m+2)$,+/$+\infty$}
+\end{bbt}
+Hàm số nghịch biến trên $[m;m+2]$. Yêu cầu $\iff[2;3]\subset[m;m+2]\iff\heva{&m\le2\\&m+2\ge3}\iff1\le m\le2$.
+
+Có $2$ giá trị nguyên.
+\banchat{khoảng nghịch biến có độ dài cố định $2$, chỉ cần ``ôm'' được đoạn $[2;3]$.}
+\casio{$m=1$: giải $x^2-4x+3=0$ được $1$; $3$, đoạn $[1;3]\supset[2;3]$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{124}
+Các giá trị thực của tham số $m$ sao cho hàm số $y=2x^3-3(2m+1)x^2+6m(m+1)x+1$ đồng biến trên khoảng $(2;+\infty)$ là
+\choice{$m<1$}{$m\le1$}{$m<2$}{$m>1$}
+\end{cau}
+\begin{loigiai}
+$y'=6\big[x^2-(2m+1)x+m(m+1)\big]=6(x-m)(x-m-1)$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$m$,$m+1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y(m)$,-/$y(m+1)$,+/$+\infty$}
+\end{bbt}
+Đồng biến trên $(2;+\infty)\iff m+1\le2\iff m\le1$.
+\banchat{khoảng đồng biến bên phải là $[m+1;+\infty)$; cần nó chứa $(2;+\infty)$.}
+\casio{$m=1$: $y'=6(x-1)(x-2)>0$ trên $(2;+\infty)$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{125}
+Có bao nhiêu giá trị nguyên dương của tham số $m$ để hàm số $y=\dfrac13x^3-mx^2+(m+2)x-2022$ đồng biến trên khoảng $(1;6)$?
+\choice{Vô số}{$3$}{$2$}{$4$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-2mx+m+2\ge0\ \forall x\in(1;6)\iff m\le\dfrac{x^2+2}{2x-1}=g(x)$ (vì $2x-1>0$).
+
+$g'(x)=\dfrac{2x^2-2x-4}{(2x-1)^2}=\dfrac{2(x-2)(x+1)}{(2x-1)^2}$:
+\begin{bbt}
+\TI{$x$/0.8,$g'$/0.8,$g$/1.6}{$1$,$2$,$6$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$3$,-/$2$,+/$\frac{38}{11}$}
+\end{bbt}
+Cần $m\le\min g=2$. $m$ nguyên dương: $\{1;2\}$, có $2$ giá trị.
+\banchat{chia cho $2x-1$ phải chắc chắn dương trên khoảng xét.}
+\casio{TABLE $\dfrac{X^2+2}{2X-1}$ trên $[1;6]$: nhỏ nhất $2$ tại $X=2$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{126}
+Có bao nhiêu giá trị nguyên của tham số $m\in(-10;10)$ để hàm số $y=\dfrac13x^3+(m-2)x^2+(2m-5)x-1$ đồng biến trên khoảng $(2;+\infty)$?
+\choice{$8$}{$9$}{$10$}{$11$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2+2(m-2)x+2m-5=(x+1)(x+2m-5)$ (nhẩm nghiệm $x=-1$).
+
+Trên $(2;+\infty)$ có $x+1>0$, nên $y'\ge0\iff x+2m-5\ge0\ \forall x>2\iff2+2m-5\ge0\iff m\ge\dfrac32$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1$,$x_2$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,t,+,}
+\tkzTabVar{-/$-\infty$,+/ ,-/ ,R/,+/$+\infty$}
+\end{bbt}
+(với $x_1<x_2=\max\{-1;5-2m\}\le2$). Số nguyên $m\in\{2;\dots;9\}$: $8$ giá trị.
+\banchat{$a-b+c=1-2(m-2)+2m-5=0$ nên $x=-1$ là nghiệm.}
+\casio{$m=2$: giải $x^2-1=0$ được $\pm1$; $y'>0$ trên $(2;+\infty)$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{127}
+Gọi $S$ là tập hợp các giá trị nguyên dương của $m$ để hàm số $y=x^3-3(2m+1)x^2+(12m+5)x+2$ đồng biến trên khoảng $(2;+\infty)$. Số phần tử của $S$ bằng
+\choice{$1$}{$2$}{$3$}{$0$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2-6(2m+1)x+12m+5\ge0\iff3x^2-6x+5\ge12m(x-1)$. Với $x>2$ thì $x-1>0$:
+\[m\le\frac{3x^2-6x+5}{12(x-1)}=\frac{3(x-1)^2+2}{12(x-1)}=\frac{x-1}{4}+\frac{1}{6(x-1)}=g(x).\]
+$g'(x)=\dfrac14-\dfrac1{6(x-1)^2}>0$ với $x>2$:
+\begin{bbt}
+\TI[3]{$x$/0.8,$g'$/0.8,$g$/1.6}{$2$,$+\infty$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$\frac5{12}$,+/$+\infty$}
+\end{bbt}
+Cần $m\le\frac5{12}$: không có số nguyên dương nào. $S=\varnothing$.
+\banchat{tách $3x^2-6x+5=3(x-1)^2+2$ để rút gọn hàm $g$.}
+\casio{$m=1$: giải $3x^2-18x+17=0$ có nghiệm $\approx4{,}6>2$ nên $y'$ âm trên một đoạn của $(2;+\infty)$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{128}
+Có bao nhiêu giá trị nguyên âm của tham số $m$ để hàm số $y=x^3-\dfrac1{5x^5}+mx-2022$ đồng biến trên khoảng $(0;+\infty)$?
+\choice{$1$}{$2$}{$4$}{$5$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2+\dfrac1{x^6}+m\ge0\ \forall x>0\iff m\ge-3x^2-\dfrac1{x^6}=g(x)$.
+
+$g'(x)=-6x+\dfrac6{x^7}=\dfrac{6(1-x^8)}{x^7}=0\iff x=1$:
+\begin{bbt}
+\TI{$x$/0.8,$g'$/0.8,$g$/1.6}{$0$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$-\infty$,+/$-4$,-/$-\infty$}
+\end{bbt}
+$m\ge-4$; nguyên âm: $\{-4;-3;-2;-1\}$, có $4$ giá trị.
+\banchat{Cô-si: $x^2+x^2+x^2+\frac1{x^6}\ge4$.}
+\casio{TABLE $-3X^2-\dfrac1{X^6}$: lớn nhất $-4$ tại $X=1$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{129}
+Có bao nhiêu giá trị nguyên của tham số $m\in(-20;20)$ để hàm số $y=\dfrac13x^3-\dfrac12(m+1)x^2+(1-m)x+2022$ đồng biến trên khoảng $(0;+\infty)$?
+\choice{$23$}{$21$}{$20$}{$22$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-(m+1)x+1-m\ge0\iff x^2-x+1\ge m(x+1)\iff m\le\dfrac{x^2-x+1}{x+1}=g(x)\ \forall x>0$.
+
+$g'(x)=\dfrac{x^2+2x-2}{(x+1)^2}=0\iff x=\sqrt3-1$:
+\begin{bbt}
+\TI{$x$/0.8,$g'$/0.8,$g$/1.6}{$0$,$\sqrt3-1$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$1$,-/$2\sqrt3-3$,+/$+\infty$}
+\end{bbt}
+Cần $m\le2\sqrt3-3\approx0{,}46$. Số nguyên $m\in\{-19;\dots;0\}$: $20$ giá trị.
+\banchat{$g(\sqrt3-1)=\dfrac{6-3\sqrt3}{\sqrt3}=2\sqrt3-3$.}
+\casio{TABLE $\dfrac{X^2-X+1}{X+1}$ trên $[0;3]$: nhỏ nhất $\approx0{,}464$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{130}
+Cho hàm số $f(x)$ có đạo hàm trên $\R$ và $f'(x)=(x-1)(x+3)$. Có bao nhiêu giá trị nguyên của tham số $m\in[-10;20]$ để hàm số $g(x)=f(x^2+3x-m)$ đồng biến trên khoảng $(0;2)$?
+\choice{$16$}{$20$}{$17$}{$18$}
+\end{cau}
+\begin{loigiai}
+$g'(x)=(2x+3)f'(u)$ với $u=x^2+3x-m$. Trên $(0;2)$: $2x+3>0$ và $u$ đồng biến:
+\begin{bbt}
+\TI[3]{$x$/0.8,$u$/1.4}{$0$,$2$}
+\tkzTabVar{-/$-m$,+/$10-m$}
+\end{bbt}
+Cần $f'(u)\ge0$, tức $u\ge1$ hoặc $u\le-3$, với mọi $u\in(-m;10-m)$:
+\[\hoac{&-m\ge1\\&10-m\le-3}\iff\hoac{&m\le-1\\&m\ge13.}\]
+Kết hợp $m\in[-10;20]$: $\{-10;\dots;-1\}$ ($10$ số) và $\{13;\dots;20\}$ ($8$ số). Tổng $18$.
+\banchat{khoảng giá trị của $u$ phải nằm gọn trong một miền $f'\ge0$.}
+\casio{không cần; đếm số nguyên bằng $(-1)-(-10)+1$ và $20-13+1$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{131}
+Cho hàm số $f(x)$ có đạo hàm $f'(x)=-x^3+4x^2+x-4$. Biết tập hợp tất cả các giá trị của tham số $m$ là $\R\setminus(a;b)$ thì hàm số $h(x)=f\!\left(\dfrac3{x+1}-m^2-1\right)$ nghịch biến trên $(2;+\infty)$. Tính $S=a+b$.
+\choice{$S=1$}{$S=\dfrac32$}{$S=-1$}{$S=0$}
+\end{cau}
+\begin{loigiai}
+$f'(x)=-(x-4)(x-1)(x+1)$, nên $f'(u)\ge0\iff u\le-1$ hoặc $1\le u\le4$.
+
+$h'(x)=-\dfrac{3}{(x+1)^2}f'(u)$ với $u=\dfrac3{x+1}-m^2-1$. $h$ nghịch biến $\iff f'(u)\ge0\ \forall x>2$.
+\begin{bbt}
+\TI[3]{$x$/0.8,$u$/1.4}{$2$,$+\infty$}
+\tkzTabVar{+/$-m^2$,-/$-m^2-1$}
+\end{bbt}
+$u\in(-m^2-1;-m^2)\subset(-\infty;0]$, nên cần $u\le-1$: $-m^2\le-1\iff m^2\ge1\iff m\in\R\setminus(-1;1)$.
+
+$a=-1$, $b=1$, $S=0$.
+\banchat{$u<0$ nên chỉ nhánh $u\le-1$ của tập $\{f'\ge0\}$ có thể chứa nó.}
+\casio{\key{MODE}\key{9}: giải $-x^3+4x^2+x-4=0$ được $4$; $1$; $-1$.}
+\dapan{D}
+\end{loigiai}

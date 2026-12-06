@@ -1,0 +1,279 @@
+%================ Câu 214 -> 228 ================
+\begin{cau}{214}
+Cho biết hàm số $y=x^3-3x^2+mx-1$ đạt cực trị tại $x_1$, $x_2$ thỏa mãn $x_1^2+x_2^2=3$. Khi đó
+\choice{$m\le-1$}{$m\in(2;3)$}{$m\in(1;2)$}{$m\in(0;1)$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2-6x+m$, hai cực trị $\iff\Delta'=9-3m>0\iff m<3$. Vi-ét: $x_1+x_2=2$, $x_1x_2=\frac m3$.
+\[x_1^2+x_2^2=4-\frac{2m}3=3\iff m=\frac32\ (\text{thỏa}).\]
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1$,$x_2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+$m=\frac32\in(1;2)$.
+\banchat{trùng Câu 211.}
+\casio{$m=1{,}5$: giải $3x^2-6x+1{,}5=0$ rồi tính $x_1^2+x_2^2=3$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{215}
+Biết $m_0$ là giá trị của tham số $m$ để hàm số $y=x^3-3x^2+mx-1$ có hai điểm cực trị $x_1$, $x_2$ sao cho $x_1+x_2-3x_1x_2=1$. Khẳng định nào sau đây đúng?
+\choice{$m_0\in(-4;-2)$}{$m_0\in(2;4)$}{$m_0\in(0;2)$}{$m_0\in(-2;0)$}
+\end{cau}
+\begin{loigiai}
+Điều kiện $m<3$. $x_1+x_2-3x_1x_2=2-m=1\iff m=1$ (thỏa).
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1-\frac{\sqrt6}3$,$1+\frac{\sqrt6}3$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+$m_0=1\in(0;2)$.
+\banchat{điều kiện có hai cực trị phải đặt trước khi dùng Vi-ét.}
+\casio{$m=1$: giải $3x^2-6x+1=0$, kiểm tra $x_1+x_2-3x_1x_2=1$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{216}
+Tất cả các giá trị thực của tham số $m$ để hàm số $y=\dfrac13x^3-mx^2+(2m-1)x-m+2$ có hai điểm cực trị dương là
+\choice{$m\in\left(\dfrac12;1\right)\cup(1;+\infty)$}{$m\in\left(\dfrac12;+\infty\right)$}{$m\in(1;+\infty)$}{$m\in(-\infty;1)\cup(1;2)$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-2mx+2m-1=(x-1)(x-2m+1)$, hai nghiệm $1$ và $2m-1$.
+
+Hai cực trị dương $\iff2m-1>0$ và $2m-1\ne1\iff m>\frac12,\ m\ne1$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1$,$x_2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+($\{x_1;x_2\}=\{1;2m-1\}$.)
+\banchat{nhẩm nghiệm $x=1$ (vì $a+b+c=0$) nên bài toán chỉ còn một nghiệm theo $m$.}
+\casio{$m=2$: giải $x^2-4x+3=0$ được $1$; $3$ đều dương.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{217}
+Với điều kiện nào của tham số $m$ thì hàm số $y=\dfrac{x^3}3-x^2+mx+2020$ có hai điểm cực trị nằm về bên phải trục $Oy$?
+\choice{$0<m<1$}{$0<m\le1$}{$0\le m\le1$}{$-1<m<1$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-2x+m$ có hai nghiệm dương phân biệt:
+\[\heva{&\Delta'=1-m>0\\&S=2>0\\&P=m>0}\iff0<m<1.\]
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1>0$,$x_2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{"bên phải $Oy$" nghĩa là hoành độ dương; $m=0$ cho một cực trị tại $x=0$, nằm trên $Oy$.}
+\casio{$m=0{,}5$: giải $x^2-2x+0{,}5=0$ được hai nghiệm dương.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{218}
+Có bao nhiêu số nguyên $m$ để hàm số $y=x^3-3x^2-mx+4$ có hai điểm cực trị thuộc khoảng $(-3;3)$?
+\choice{$12$}{$11$}{$13$}{$10$}
+\end{cau}
+\begin{loigiai}
+$y'=0\iff m=3x^2-6x=g(x)$. Cần đường thẳng $y=m$ cắt $g$ tại hai điểm phân biệt thuộc $(-3;3)$. $g'(x)=6x-6$:
+\begin{bbt}
+\TI{$x$/0.8,$g'$/0.8,$g$/1.8}{$-3$,$1$,$3$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$45$,-/$-3$,+/$9$}
+\end{bbt}
+Hai giao điểm $\iff-3<m<9$; $m\in\{-2;\dots;8\}$: có $11$ số nguyên.
+\banchat{nghiệm của $y'$ là giao của $y=m$ với $g$; cực trị chỉ có khi giao điểm là nghiệm đơn ($m\ne-3$).}
+\casio{TABLE $3X^2-6X$ trên $[-3;3]$ bước $0{,}5$ để thấy $\min=-3$, $g(3)=9$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{219}
+Có bao nhiêu giá trị nguyên của tham số $m$ để đồ thị hàm số $y=x^3-8x^2+(m^2+11)x-2m^2+2$ có hai điểm cực trị nằm về hai phía của trục $Ox$?
+\choice{$4$}{$5$}{$6$}{$7$}
+\end{cau}
+\begin{loigiai}
+Hai cực trị về hai phía $Ox\iff$ phương trình $y=0$ có ba nghiệm phân biệt. Nhận thấy $y(2)=0$:
+\[y=(x-2)\big(x^2-6x+m^2-1\big).\]
+Cần $h(x)=x^2-6x+m^2-1$ có hai nghiệm phân biệt khác $2$:
+\[\heva{&\Delta'=10-m^2>0\\&h(2)=m^2-9\ne0}\iff\heva{&-\sqrt{10}<m<\sqrt{10}\\&m\ne\pm3.}\]
+$m\in\{-2;-1;0;1;2\}$: có $5$ giá trị.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1$,$x_2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}>0$,-/$y_{\text{CT}}<0$,+/$+\infty$}
+\end{bbt}
+\banchat{$y_{\text{CĐ}}\cdot y_{\text{CT}}<0\iff$ đồ thị cắt $Ox$ tại ba điểm.}
+\casio{CALC $y$ tại $X=2$ với $M=5$ ra $0$: nhận nghiệm $x=2$ để chia Horner.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{220}
+Tìm giá trị tham số $m$ để đồ thị hàm số $y=x^3-3(m+1)x^2+mx-2$ có hai điểm cực trị nằm về hai phía trục tung.
+\choice{$m\ge0$}{$m\le0$}{$m>0$}{$m<0$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2-6(m+1)x+m$; hai nghiệm trái dấu $\iff ac=3m<0\iff m<0$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1<0$,$x_2>0$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{$ac<0$ tự đảm bảo $\Delta>0$.}
+\casio{$m=-1$: giải $3x^2-1=0$ được $\pm\frac1{\sqrt3}$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{221}
+Tìm số giá trị nguyên của tham số $m$ để đồ thị hàm số $y=2x^3-6x^2-m+1$ có hai điểm cực trị nằm về hai phía của trục hoành.
+\choice{Vô số giá trị $m$}{$9$}{$7$}{$3$}
+\end{cau}
+\begin{loigiai}
+$y'=6x^2-12x=6x(x-2)$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$0$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$1-m$,-/$-7-m$,+/$+\infty$}
+\end{bbt}
+$(1-m)(-7-m)<0\iff-7<m<1$; $m\in\{-6;\dots;0\}$: có $7$ giá trị.
+\banchat{tịnh tiến đồ thị $y=2x^3-6x^2$ theo phương đứng: cần $y=m-1$ cắt đồ thị gốc tại $3$ điểm.}
+\casio{$m=-3$: giải $2x^3-6x^2+4=0$ được ba nghiệm.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{222}
+Có bao nhiêu giá trị nguyên của tham số $m\in[-2019;2022]$ để hàm số $y=\dfrac13x^3-mx^2+(m+2)x$ có hai điểm cực trị trong khoảng $(0;+\infty)$?
+\choice{$2019$}{$2020$}{$2021$}{$2022$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-2mx+m+2$ có hai nghiệm dương phân biệt:
+\[\heva{&\Delta'=m^2-m-2>0\\&S=2m>0\\&P=m+2>0}\iff m>2.\]
+$m\in\{3;4;\dots;2022\}$: có $2020$ giá trị.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1>0$,$x_2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{$\Delta'>0\iff m<-1$ hoặc $m>2$, giao với $m>0$.}
+\casio{$m=3$: giải $x^2-6x+5=0$ được $1$; $5$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{223}
+Cho hàm số $y=2x^3+3(m-1)x^2+6(m-2)x-1$, với $m$ là tham số thực. Tập hợp các giá trị của $m$ để hàm số có hai cực trị nằm trong khoảng $(-2;3)$ là
+\choice{$(1;3)$}{$(3;4)$}{$(-1;3)\cup(3;4)$}{$(-1;4)$}
+\end{cau}
+\begin{loigiai}
+$y'=6\big[x^2+(m-1)x+m-2\big]=6(x+1)(x+m-2)$, nghiệm $-1$ và $2-m$.
+
+Cần $2-m\in(-2;3)$ và $2-m\ne-1\iff-1<m<4,\ m\ne3$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1$,$x_2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+\banchat{$a-b+c=0$ nên có nghiệm $x=-1$ cố định trong $(-2;3)$.}
+\casio{$m=0$: giải $x^2-x-2=0$ được $-1$; $2$ thuộc $(-2;3)$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{224}
+Có bao nhiêu số nguyên $m$ để hàm số $y=x^3-6x^2+(3m+6)x-m-6$ có cực đại và cực tiểu, đồng thời hai giá trị cực trị cùng dấu?
+\choice{$7$}{$4$}{$12$}{$5$}
+\end{cau}
+\begin{loigiai}
+$y'=3(x^2-4x+m+2)$; có hai cực trị $\iff\Delta'=2-m>0\iff m<2$. Chia $y$ cho $\frac{y'}3$:
+\[y=(x^2-4x+m+2)(x-2)+(m-2)(2x+1)\Rightarrow y_i=(m-2)(2x_i+1).\]
+\[y_1y_2=(m-2)^2\big[4x_1x_2+2(x_1+x_2)+1\big]=(m-2)^2(4m+17).\]
+Cùng dấu $\iff y_1y_2>0\iff m>-\frac{17}4$. Kết hợp $m<2$: $m\in\{-4;-3;-2;-1;0;1\}$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_1$,$x_2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_1<0$,-/$y_2<0$,+/$+\infty$}
+\end{bbt}
+Có $6$ số nguyên.
+\luuy{kiểm tra trực tiếp từng $m$ từ $-4$ đến $1$ đều cho hai giá trị cực trị cùng âm; $m=-5$ cho trái dấu. Đáp số đúng là $6$, không trùng phương án nào; đề gốc có thể đã in nhầm phương án.}
+\banchat{giá trị cực trị tính bằng phần dư của phép chia $y$ cho $y'$.}
+\casio{$m=-4$: giải $3x^2-12x-6=0$, CALC $y$ tại hai nghiệm được $-59{,}4$ và $-0{,}61$ (cùng dấu).}
+\dapso{$6$ số nguyên}
+\end{loigiai}
+
+\begin{cau}{225}
+Cho hàm số $y=x^3+3mx^2+4m^2-2$ có đồ thị $(C)$ và điểm $C(2;4)$. Tính tổng bình phương các giá trị của $m$ để $(C)$ có hai điểm cực trị $A$, $B$ sao cho tam giác $ABC$ có diện tích bằng $6$.
+\choice{$5$}{$4$}{$1$}{$2$}
+\end{cau}
+\begin{loigiai}
+$y'=3x(x+2m)$; hai cực trị $\iff m\ne0$: $A(0;4m^2-2)$, $B(-2m;4m^3+4m^2-2)$.
+
+$\overrightarrow{CA}=(-2;4m^2-6)$, $\overrightarrow{CB}=(-2m-2;4m^3+4m^2-6)$:
+\[S=\tfrac12\big|(-2)(4m^3+4m^2-6)-(4m^2-6)(-2m-2)\big|=\tfrac12|-12m|=6|m|.\]
+$6|m|=6\iff m=\pm1$; tổng bình phương bằng $2$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2$,$0$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$6$,-/$2$,+/$+\infty$}
+\end{bbt}
+(bảng ứng với $m=1$).
+\banchat{diện tích tam giác bằng $\frac12|x_1y_2-x_2y_1|$ với $(x_1;y_1)$, $(x_2;y_2)$ là tọa độ hai vectơ.}
+\casio{$m=1$: $A(0;2)$, $B(-2;6)$; MODE Vector, $\frac12|\overrightarrow{CA}\times\overrightarrow{CB}|=6$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{226}
+Gọi $S$ là tập hợp tất cả các giá trị thực của tham số $m$ để đồ thị hàm số $y=\dfrac13x^3-mx^2+(m^2-1)x$ có hai điểm cực trị $A$ và $B$ sao cho $A$, $B$ nằm khác phía và cách đều đường thẳng $d:y=5x-9$. Tính tổng tất cả các phần tử của $S$.
+\choice{$0$}{$6$}{$-6$}{$3$}
+\end{cau}
+\begin{loigiai}
+$y'=(x-m-1)(x-m+1)$: luôn có hai cực trị tại $m\pm1$. Đường thẳng $AB$ có hệ số góc $\frac23c-\frac{2b^2}{9a}=-\frac23\ne5$ nên $A$, $B$ khác phía và cách đều $d\iff$ trung điểm $I$ của $AB$ thuộc $d$.
+
+$I$ là điểm uốn: $x_I=m$, $y_I=\frac{m^3}3-m$. $I\in d$:
+\[\frac{m^3}3-m=5m-9\iff m^3-18m+27=0\iff(m-3)(m^2+3m-9)=0.\]
+Ba nghiệm phân biệt $3$; $\frac{-3\pm3\sqrt5}2$. Tổng bằng $0$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$m-1$,$m+1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_A$,-/$y_B$,+/$+\infty$}
+\end{bbt}
+\banchat{trung điểm hai cực trị của hàm bậc ba là điểm uốn (tâm đối xứng).}
+\casio{giải phương trình bậc ba $X^3-18X+27=0$ được ba nghiệm, tổng $0$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{227}
+Có bao nhiêu giá trị thực của tham số $m$ để hàm số $y=\dfrac13x^3-\dfrac12(3m+2)x^2+(2m^2+3m+1)x-2$ có điểm cực đại $x_{\text{CĐ}}$ và điểm cực tiểu $x_{\text{CT}}$ thỏa mãn $3x_{\text{CĐ}}^2=4x_{\text{CT}}$?
+\choice{$2$}{$1$}{$3$}{$4$}
+\end{cau}
+\begin{loigiai}
+$y'=x^2-(3m+2)x+(2m+1)(m+1)=(x-2m-1)(x-m-1)$, cần $m\ne0$. Vì $a>0$: $x_{\text{CĐ}}<x_{\text{CT}}$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m>0$: $x_{\text{CĐ}}=m+1$, $x_{\text{CT}}=2m+1$: $3(m+1)^2=4(2m+1)\iff3m^2-2m-1=0\iff m=1$ (nhận) hoặc $m=-\frac13$ (loại).
+\item $m<0$: $x_{\text{CĐ}}=2m+1$, $x_{\text{CT}}=m+1$: $3(2m+1)^2=4(m+1)\iff12m^2+8m-1=0\iff m=\frac{-2\pm\sqrt7}6$; chỉ nhận $m=\frac{-2-\sqrt7}6$.
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$x_{\text{CĐ}}$,$x_{\text{CT}}$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+Có $2$ giá trị.
+\banchat{phải xác định nghiệm nào là cực đại (nghiệm nhỏ) mới lập được phương trình.}
+\casio{$m=1$: $x_{\text{CĐ}}=2$, $x_{\text{CT}}=3$, $3\cdot4=12=4\cdot3$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{228}
+Cho hàm số $y=x^3-3(m+1)x^2+9x-2m^2+1$. Hãy tìm tất cả các giá trị thực của tham số $m$ để hàm số đã cho có các điểm cực trị $x_1$, $x_2$ sao cho $|x_1-x_2|=2$.
+\choice{$m=1$}{$m=-3$}{$m=1$ hoặc $m=-3$}{$m\in\varnothing$}
+\end{cau}
+\begin{loigiai}
+$y'=3\big[x^2-2(m+1)x+3\big]$, $\Delta'=(m+1)^2-3$.
+\[(x_1-x_2)^2=4(m+1)^2-12=4\iff(m+1)^2=4\iff m\in\{1;-3\}\]
+và khi đó $\Delta'=1>0$ (thỏa).
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1$,$3$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$y_{\text{CĐ}}$,-/$y_{\text{CT}}$,+/$+\infty$}
+\end{bbt}
+(bảng ứng với $m=1$).
+\banchat{$|x_1-x_2|=\frac{2\sqrt{\Delta'}}{|a|}$ (với $y'$ chia $3$).}
+\casio{$m=-3$: giải $x^2+4x+3=0$ được $-1$; $-3$, cách nhau $2$.}
+\dapan{C}
+\end{loigiai}

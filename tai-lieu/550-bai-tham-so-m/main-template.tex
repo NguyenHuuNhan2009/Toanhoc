@@ -1,0 +1,104 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{nhn-style}
+\hypersetup{pdftitle={Lời giải chi tiết 550 bài toán khảo sát hàm số chứa tham số m},pdfauthor={Nguyễn Hữu Nhân}}
+\begin{document}
+%==================================== BIA ====================================
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[deepnavy] (current page.north west) rectangle (current page.south east);
+  \shade[top color=mainblue,bottom color=deepnavy,opacity=0.85]
+     (current page.north west) rectangle ($(current page.north east)+(0,-11cm)$);
+  % luoi toa do mo
+  \begin{scope}[shift={(current page.center)}]
+    \clip[rounded corners=10pt] (-9.4,-13.75) rectangle (9.4,13.75);
+    \foreach \i in {-12,...,12}{\draw[white,opacity=0.045] (\i,-15)--(\i,15);}
+    \foreach \j in {-15,...,15}{\draw[white,opacity=0.045] (-11,\j)--(11,\j);}
+    % nhung duong cong ham so trang tri
+    \draw[gold,opacity=0.35,line width=1.2pt,domain=-2.15:2.15,samples=80,smooth] plot ({2.6*\x},{1.15*(\x*\x*\x-3*\x)-7.6});
+    \draw[white,opacity=0.14,line width=0.8pt,domain=-2.3:2.3,samples=80,smooth] plot ({2.6*\x},{0.8*(\x*\x*\x-3*\x)-8.1});
+    \draw[tealacc,opacity=0.22,line width=0.8pt,domain=-2.2:2.2,samples=80,smooth] plot ({2.6*\x},{0.95*(-\x*\x*\x*\x+2*\x*\x)-9.8});
+    \foreach \p in {(-2.6,-5.3),(2.6,-9.9)} \fill[gold,opacity=0.7] \p circle (0.11);
+  \end{scope}
+  % khung vien vang
+  \draw[gold,line width=0.8pt,rounded corners=10pt]
+     ($(current page.north west)+(1.1cm,-1.1cm)$) rectangle ($(current page.south east)+(-1.1cm,1.1cm)$);
+  \draw[gold,opacity=0.5,line width=0.3pt,rounded corners=8pt]
+     ($(current page.north west)+(1.3cm,-1.3cm)$) rectangle ($(current page.south east)+(-1.3cm,1.3cm)$);
+  % logo lon
+  \node at ($(current page.north)+(0,-5.0cm)$) {\NHNmark[1.55]};
+  \node[text=white] at ($(current page.north)+(0,-7.35cm)$)
+     {\brandfont\fontsize{17}{20}\selectfont\addfontfeature{LetterSpace=12}NGUYỄN HỮU NHÂN};
+  \node[text=gold] at ($(current page.north)+(0,-8.05cm)$)
+     {\sffamily\fontsize{8.5}{10}\selectfont\addfontfeature{LetterSpace=25}TOÁN HỌC • TƯ DUY • SÁNG TẠO};
+  % tieu de
+  \node[text=white,align=center] at ($(current page.center)+(0,3.1cm)$)
+     {\sffamily\fontsize{13}{16}\selectfont\addfontfeature{LetterSpace=20}LỜI GIẢI CHI TIẾT};
+  \node[text=white,align=center] at ($(current page.center)+(0,1.4cm)$)
+     {\titlefont\fontsize{34}{40}\selectfont 550 BÀI TOÁN};
+  \node[text=white,align=center] at ($(current page.center)+(0,-0.15cm)$)
+     {\titlefont\fontsize{19}{24}\selectfont KHẢO SÁT HÀM SỐ};
+  \node[text=gold,align=center] at ($(current page.center)+(0,-1.25cm)$)
+     {\titlefont\fontsize{19}{24}\selectfont CHỨA THAM SỐ $\boldsymbol{m}$};
+  \draw[gold,line width=1pt] ($(current page.center)+(-2.2,-2.1)$)--($(current page.center)+(2.2,-2.1)$);
+  \node[text=white!85!lightblue,align=center,font=\sffamily\small] at ($(current page.center)+(0,-2.85cm)$)
+     {Đơn điệu \textbullet{} Cực trị \textbullet{} GTLN -- GTNN \textbullet{} Tiệm cận \textbullet{} Tương giao};
+  \node[text=white!85!lightblue,align=center,font=\sffamily\small] at ($(current page.center)+(0,-3.45cm)$)
+     {Mỗi câu: lời giải tự luận \textbullet{} bảng biến thiên \textbullet{} bản chất \textbullet{} Casio};
+  % bien soan
+  \node[anchor=south,align=center] at ($(current page.south)+(0,2.4cm)$) {%
+     {\sffamily\small\color{gold}\addfontfeature{LetterSpace=20}BIÊN SOẠN}\\[4pt]
+     {\brandfont\fontsize{20}{24}\selectfont\color{white}Nguyễn Hữu Nhân}\\[6pt]
+     {\sffamily\footnotesize\color{white!70!lightblue}Năm học 2026 -- 2027 \;\textbullet\; Toán 12}};
+\end{tikzpicture}
+\newpage
+%================================ LOI NOI DAU ================================
+\thispagestyle{fancy}
+\begin{center}
+  \NHNlogo[1.0]\\[10pt]
+  {\titlefont\Large\color{deepnavy}LỜI NÓI ĐẦU}\\[-2pt]
+  {\color{gold}\rule{3cm}{1.2pt}}
+\end{center}
+Tài liệu này trình bày \textbf{lời giải chi tiết} cho tuyển tập 550 bài toán khảo sát hàm số chứa tham số $m$ (đề bài theo tuyển tập \textit{Nâng cao tư duy Toán học -- MĐGĐ}), xếp theo 33 dạng: tính đơn điệu, cực trị, giá trị lớn nhất -- nhỏ nhất, đường tiệm cận, biện luận số nghiệm, tiếp tuyến và tương giao.
+
+Mỗi câu gồm: \textbf{đề bài} chép lại đầy đủ, \textbf{lời giải tự luận} từng bước có \textbf{bảng biến thiên} minh họa, dòng \textcolor{gold}{\faLightbulb[regular]}~\textbf{Bản chất} chỉ ra ý tưởng gốc và bẫy hay gặp, dòng \textcolor{tealacc}{\faCalculator}~\textbf{Casio} để kiểm tra nhanh trên fx-580VN X / fx-880BTG, và kết luận \tikz[baseline=(d.base)]\node[fill=okgreen,text=white,rounded corners=2pt,inner sep=2pt,font=\sffamily\bfseries\scriptsize](d){\faCheckCircle\ Chọn};.
+
+\begin{tcolorbox}[enhanced,colback=lightblue,colframe=borderblue,arc=3pt,boxrule=0.5pt,title={\sffamily\bfseries\faCompass\ \ Các công cụ dùng xuyên suốt},colbacktitle=mainblue,coltitle=white]
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+\item \textbf{Hàm $y=\dfrac{ax+b}{cx+d}$} có $y'=\dfrac{ad-bc}{(cx+d)^2}$. Đồng biến (nghịch biến) trên $(\alpha;\beta)$ $\iff ad-bc>0$ (hay $<0$) và $-\dfrac dc\notin(\alpha;\beta)$.
+\item \textbf{Hàm bậc ba} $y=ax^3+bx^2+cx+d$: đơn điệu trên $\R$ $\iff y'$ không đổi dấu $\iff a\ne0,\ \Delta'_{y'}=b^2-3ac\le0$ (xét riêng $a=0$).
+\item \textbf{Cô lập tham số:} $m\ge g(x)\ \forall x\in K \iff m\ge\max_K g$; $m\le g(x)\ \forall x\in K\iff m\le\min_K g$ (đọc $\max,\min$ hay $\sup,\inf$ từ bảng biến thiên của $g$).
+\item \textbf{Cực trị:} $x_0$ là điểm cực trị $\iff f'$ đổi dấu khi qua $x_0$. Bậc ba có hai cực trị $\iff y'=0$ có hai nghiệm phân biệt; dùng định lí Vi-ét cho hai hoành độ cực trị.
+\item \textbf{Tiệm cận:} $x=x_0$ là tiệm cận đứng khi $\lim_{x\to x_0^\pm}y=\pm\infty$ (nghiệm của mẫu không bị tử ``khử''); $y=y_0$ là tiệm cận ngang khi $\lim_{x\to\pm\infty}y=y_0$.
+\item \textbf{Biện luận nghiệm:} số nghiệm của $f(x)=m$ bằng số giao điểm của đồ thị $y=f(x)$ với đường thẳng nằm ngang $y=m$, đọc trên bảng biến thiên.
+\end{enumerate}
+\end{tcolorbox}
+
+\begin{tcolorbox}[enhanced,colback=softgold,colframe=gold,arc=3pt,boxrule=0.5pt,title={\sffamily\bfseries\faTable\ \ Đọc bảng biến thiên trong tài liệu},colbacktitle=gold,coltitle=white]
+Mũi tên đi lên: hàm số đồng biến; mũi tên đi xuống: hàm số nghịch biến; hai vạch song song $\|$: hàm số không xác định tại điểm đó (tiệm cận đứng). Với bài có tham số, bảng biến thiên được lập cho hàm $g(x)$ sau khi cô lập $m$ hoặc cho $f(x)$ ứng với trường hợp đang xét.
+\end{tcolorbox}
+
+\vfill
+\begin{flushright}
+\small\itshape Chúc các em học tốt!\\[2pt]
+\upshape\sffamily\bfseries\color{deepnavy} Nguyễn Hữu Nhân
+\end{flushright}
+\newpage
+%================================== MUC LUC ==================================
+\begin{center}{\titlefont\Large\color{deepnavy}MỤC LỤC}\\[-2pt]{\color{gold}\rule{3cm}{1.2pt}}\end{center}
+\vspace{-14pt}
+\renewcommand{\contentsname}{}
+\tableofcontents
+\newpage
+%================================== NOI DUNG =================================
+%%BODY%%
+%================================== TRANG CUOI ===============================
+\newpage\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[deepnavy] (current page.north west) rectangle (current page.south east);
+  \draw[gold,line width=0.8pt,rounded corners=10pt]
+     ($(current page.north west)+(1.1cm,-1.1cm)$) rectangle ($(current page.south east)+(-1.1cm,1.1cm)$);
+  \node at ($(current page.center)+(0,2.2cm)$) {\NHNmark[1.25]};
+  \node[text=white] at ($(current page.center)+(0,0.1cm)$) {\brandfont\fontsize{16}{20}\selectfont\addfontfeature{LetterSpace=12}NGUYỄN HỮU NHÂN};
+  \node[text=gold] at ($(current page.center)+(0,-0.7cm)$) {\sffamily\itshape\large Think logically. Create beautifully.};
+\end{tikzpicture}
+\end{document}

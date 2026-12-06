@@ -1,0 +1,253 @@
+%================ Câu 1 -> 14 ================
+\begin{cau}{1}
+Tìm tập hợp tất cả các giá trị của $m$ để hàm số $y=\dfrac{2x+1}{x+m}$ nghịch biến trên khoảng $(3;+\infty)$.
+\choice{$\left[-3;\dfrac12\right)$}{$\left(-3;\dfrac12\right)$}{$\left(-\infty;\dfrac12\right]$}{$\left(-\infty;\dfrac12\right)$}
+\end{cau}
+\begin{loigiai}
+Tập xác định $D=\R\setminus\{-m\}$, \quad $y'=\dfrac{2m-1}{(x+m)^2}$.
+
+Hàm số nghịch biến trên $(3;+\infty)$ $\iff \heva{&y'<0\\&-m\notin(3;+\infty)}\iff\heva{&2m-1<0\\&-m\le 3}\iff -3\le m<\dfrac12.$
+
+Bảng biến thiên khi $-3\le m<\frac12$ (tiệm cận đứng $x=-m$ nằm bên trái điểm $3$):
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-m$,$3$,$+\infty$}
+\tkzTabLine{,-,d,-,t,-,}
+\tkzTabVar{+/$2$,-D+/$-\infty$/$+\infty$,R/,-/$2$}
+\end{bbt}
+Vậy $m\in\left[-3;\frac12\right)$.
+\banchat{điều kiện ``$-m\notin(3;+\infty)$'' cho phép dấu bằng $-m=3$ vì khi đó điểm gián đoạn nằm ở biên, không thuộc khoảng xét.}
+\casio{chọn $m=-3$: nhập $\dfrac{2X+1}{X-3}$, \key{MODE}\key{8} (TABLE) Start $3{,}1$, End $10$, Step $1$ thấy $y$ giảm dần.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{2}
+Gọi $S$ là tập hợp các số nguyên $m$ để hàm số $y=f(x)=\dfrac{x+2m-3}{x-3m+2}$ đồng biến trên khoảng $(-\infty;-14)$. Tính tổng $T$ của các phần tử trong $S$.
+\choice{$T=-10$}{$T=-9$}{$T=-6$}{$T=-5$}
+\end{cau}
+\begin{loigiai}
+$D=\R\setminus\{3m-2\}$, \quad $y'=\dfrac{(-3m+2)-(2m-3)}{(x-3m+2)^2}=\dfrac{5-5m}{(x-3m+2)^2}$.
+
+Hàm số đồng biến trên $(-\infty;-14)\iff\heva{&5-5m>0\\&3m-2\notin(-\infty;-14)}\iff\heva{&m<1\\&3m-2\ge-14}\iff -4\le m<1.$
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-14$,$3m-2$,$+\infty$}
+\tkzTabLine{,+,t,+,d,+,}
+\tkzTabVar{-/$1$,R/,+D-/$+\infty$/$-\infty$,+/$1$}
+\end{bbt}
+$S=\{-4;-3;-2;-1;0\}\Rightarrow T=-10$.
+\banchat{với hàm bậc nhất/bậc nhất chỉ cần dấu của $ad-bc$ và vị trí tiệm cận đứng; tiệm cận phải nằm ngoài khoảng $(-\infty;-14)$.}
+\casio{\key{MODE}\key{8} với $m=-4$: $f(X)=\dfrac{X-11}{X+14}$, Start $-30$, End $-15$: giá trị tăng dần.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{3}
+Tìm các giá trị của tham số $m$ sao cho hàm số $y=\dfrac{x+1}{x+m}$ nghịch biến trên khoảng $(2;+\infty)$.
+\choice{$-2\le m<1$}{$m=-2$}{$m\ge2$}{$m\le-2$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{m-1}{(x+m)^2}$, \ $x\ne-m$. Hàm số nghịch biến trên $(2;+\infty)\iff\heva{&m-1<0\\&-m\le2}\iff-2\le m<1$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-m$,$2$,$+\infty$}
+\tkzTabLine{,-,d,-,t,-,}
+\tkzTabVar{+/$1$,-D+/$-\infty$/$+\infty$,R/,-/$1$}
+\end{bbt}
+\banchat{nếu quên điều kiện tiệm cận $-m\le2$ sẽ chọn nhầm $m<1$.}
+\casio{thử $m=0$ (thuộc đáp án A): TABLE $\dfrac{X+1}{X}$ trên $[2{,}5;9]$ thấy giảm.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{4}
+Với giá trị nào của tham số $m$ thì hàm số $y=\dfrac{(m+1)x+2m+2}{x+m}$ nghịch biến trên $(-1;+\infty)$?
+\choice{$m\ge5$}{$m<1$}{$m>2$}{$1\le m<2$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{(m+1)m-(2m+2)}{(x+m)^2}=\dfrac{m^2-m-2}{(x+m)^2}=\dfrac{(m+1)(m-2)}{(x+m)^2}$.
+
+Yêu cầu $\iff\heva{&(m+1)(m-2)<0\\&-m\le-1}\iff\heva{&-1<m<2\\&m\ge1}\iff1\le m<2$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-m$,$-1$,$+\infty$}
+\tkzTabLine{,-,d,-,t,-,}
+\tkzTabVar{+/$m+1$,-D+/$-\infty$/$+\infty$,R/,-/$m+1$}
+\end{bbt}
+\banchat{tiệm cận ngang $y=m+1$, tiệm cận đứng $x=-m$ phải nằm bên trái $-1$.}
+\casio{$m=1{,}5$: TABLE $\dfrac{2{,}5X+5}{X+1{,}5}$, Start $-0{,}9$ End $5$: giá trị giảm dần.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{5}
+Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\dfrac{x+2}{x+5m}$ đồng biến trên khoảng $(-\infty;-10)$?
+\choice{$\left(\dfrac25;+\infty\right)$}{$\left(\dfrac25;+\infty\right)\setminus\{2\}$}{$\left(\dfrac25;2\right]$}{$(2;+\infty)$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{5m-2}{(x+5m)^2}$, \ $x\ne-5m$. Hàm số đồng biến trên $(-\infty;-10)\iff\heva{&5m-2>0\\&-5m\ge-10}\iff\dfrac25<m\le2$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-10$,$-5m$,$+\infty$}
+\tkzTabLine{,+,t,+,d,+,}
+\tkzTabVar{-/$1$,R/,+D-/$+\infty$/$-\infty$,+/$1$}
+\end{bbt}
+Tập giá trị cần tìm là $\left(\frac25;2\right]$ (chứa đúng hai số nguyên $m=1$, $m=2$).
+\luuy{các phương án của đề cho dưới dạng tập hợp nên ta chọn tập $\left(\frac25;2\right]$.}
+\banchat{biên $m=2$ được nhận vì khi đó tiệm cận đứng $x=-10$ trùng đầu mút khoảng.}
+\casio{$m=2$: TABLE $\dfrac{X+2}{X+10}$, Start $-30$ End $-11$: giá trị tăng.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{6}
+Có bao nhiêu số tự nhiên $m$ không vượt quá $2020$ và là số chẵn để hàm số $y=\dfrac{2mx+4}{x+2m}$ đồng biến trên $(1;+\infty)$?
+\choice{$1004$}{$1001$}{$1000$}{$1010$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{4m^2-4}{(x+2m)^2}$, \ $x\ne-2m$. Yêu cầu $\iff\heva{&4m^2-4>0\\&-2m\le1}\iff\heva{&m<-1\ \text{hoặc}\ m>1\\&m\ge-\frac12}\iff m>1$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2m$,$1$,$+\infty$}
+\tkzTabLine{,+,d,+,t,+,}
+\tkzTabVar{-/$2m$,+D-/$+\infty$/$-\infty$,R/,+/$2m$}
+\end{bbt}
+$m$ chẵn, $1<m\le2020\Rightarrow m\in\{2;4;\dots;2020\}$: có $\dfrac{2020-2}{2}+1=1010$ số.
+\banchat{bài toán đếm: chặn hai đầu rồi dùng công thức số số hạng của cấp số cộng.}
+\casio{$m=2$: TABLE $\dfrac{4X+4}{X+4}$ trên $[1;10]$ tăng; $m=0$ cho $y=\frac4x$ giảm (loại).}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{7}
+Gọi $S$ là tập hợp các giá trị của tham số $m$ để hàm số $y=\dfrac{(m+1)x+2m+2}{x+m}$ nghịch biến trên khoảng $(-1;+\infty)$. Khi đó $S$ là tập con của tập nào sau đây?
+\choice{$[1;3]$}{$(2;6)$}{$(1;5)$}{$[-2;1]$}
+\end{cau}
+\begin{loigiai}
+Như Câu 4: $y'=\dfrac{(m+1)(m-2)}{(x+m)^2}$; yêu cầu $\iff\heva{&-1<m<2\\&-m\le-1}\iff1\le m<2$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-m$,$-1$,$+\infty$}
+\tkzTabLine{,-,d,-,t,-,}
+\tkzTabVar{+/$m+1$,-D+/$-\infty$/$+\infty$,R/,-/$m+1$}
+\end{bbt}
+$S=[1;2)\subset[1;3]$ (các tập $(1;5)$, $(2;6)$, $[-2;1]$ đều không chứa trọn $S$).
+\banchat{$(1;5)$ không chứa điểm $m=1\in S$ -- chú ý đầu mút.}
+\casio{kiểm tra $m=1$: $y=\dfrac{2x+4}{x+1}$, TABLE trên $(-1;+\infty)$ giảm.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{8}
+Cho hàm số $f(x)=\dfrac{(m-1)x-m}{x+2m}$. Có bao nhiêu giá trị nguyên $m\in[-2019;2020]$ để hàm số đồng biến trên khoảng $(-\infty;0)$?
+\choice{$2019$}{$2021$}{$2020$}{$2021$}
+\end{cau}
+\begin{loigiai}
+$f'(x)=\dfrac{2m(m-1)+m}{(x+2m)^2}=\dfrac{2m^2-m}{(x+2m)^2}$, \ $x\ne-2m$.
+
+Yêu cầu $\iff\heva{&m(2m-1)>0\\&-2m\ge0}\iff\heva{&m<0\ \text{hoặc}\ m>\frac12\\&m\le0}\iff m<0$.
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$0$,$-2m$,$+\infty$}
+\tkzTabLine{,+,t,+,d,+,}
+\tkzTabVar{-/$m-1$,R/,+D-/$+\infty$/$-\infty$,+/$m-1$}
+\end{bbt}
+$m\in\{-2019;\dots;-1\}$: có $2019$ giá trị.
+\banchat{$m=0$ bị loại vì $f(x)=-1$ là hàm hằng.}
+\casio{$m=-1$: TABLE $\dfrac{-2X+1}{X-2}$ trên $[-10;-1]$ tăng.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{9}
+Cho hàm số $f(x)=\dfrac{(m-1)x-1}{mx+2m+1}$. Có bao nhiêu giá trị nguyên $m$ để hàm số nghịch biến trên khoảng $(0;+\infty)$?
+\choice{$0$}{$1$}{$2$}{$3$}
+\end{cau}
+\begin{loigiai}
+\textbf{TH1: $m=0$.} $f(x)=-x-1$ nghịch biến trên $\R$ nên thỏa mãn.
+
+\textbf{TH2: $m\ne0$.} $f'(x)=\dfrac{(m-1)(2m+1)+m}{(mx+2m+1)^2}=\dfrac{2m^2-1}{(mx+2m+1)^2}$, nghiệm mẫu $x_0=-\dfrac{2m+1}{m}$.
+
+Yêu cầu $\iff\heva{&2m^2-1<0\\&-\frac{2m+1}{m}\le0}\iff\heva{&-\frac{1}{\sqrt2}<m<\frac1{\sqrt2}\\&m>0\ \text{hoặc}\ m\le-\frac12}\iff m\in\left(-\tfrac1{\sqrt2};-\tfrac12\right]\cup\left(0;\tfrac1{\sqrt2}\right)$ -- không có số nguyên nào.
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$x_0$,$0$,$+\infty$}
+\tkzTabLine{,-,d,-,t,-,}
+\tkzTabVar{+/$\frac{m-1}{m}$,-D+/$-\infty$/$+\infty$,R/,-/$\frac{m-1}{m}$}
+\end{bbt}
+Vậy chỉ có $m=0$: \textbf{1} giá trị.
+\banchat{hệ số của $x$ ở mẫu chứa $m$ nên phải tách trường hợp $m=0$ (hàm bậc nhất).}
+\casio{$m=0$: TABLE $-X-1$ giảm; $m=1$: $\dfrac{-1}{X+3}$ tăng trên $(0;+\infty)$ nên loại.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{10}
+Cho hàm số $y=\dfrac{mx+2m+3}{x+m}$ với $m$ là tham số thực. Gọi $S$ là tập hợp tất cả các giá trị nguyên của $m$ để hàm số nghịch biến trên khoảng $(2;+\infty)$. Tìm số phần tử của $S$.
+\choice{$5$}{$4$}{$3$}{$2$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{m^2-2m-3}{(x+m)^2}$. Yêu cầu $\iff\heva{&m^2-2m-3<0\\&-m\le2}\iff\heva{&-1<m<3\\&m\ge-2}\iff-1<m<3$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-m$,$2$,$+\infty$}
+\tkzTabLine{,-,d,-,t,-,}
+\tkzTabVar{+/$m$,-D+/$-\infty$/$+\infty$,R/,-/$m$}
+\end{bbt}
+$S=\{0;1;2\}$ có $3$ phần tử.
+\banchat{điều kiện tiệm cận $m\ge-2$ bị ``nuốt'' bởi điều kiện dấu $-1<m<3$.}
+\casio{$m=2$: TABLE $\dfrac{2X+7}{X+2}$ trên $[2;10]$ giảm; $m=3$ cho hàm hằng.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{11}
+Cho hàm số $y=\dfrac{x+m^2}{x+1}$ với $m$ là tham số thực. Có tất cả bao nhiêu giá trị nguyên của $m\in(0;2020)$ để hàm số nghịch biến trên mỗi khoảng xác định?
+\choice{$1$}{$0$}{$2018$}{$2019$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{1-m^2}{(x+1)^2}$, $x\ne-1$. Nghịch biến trên từng khoảng xác định $\iff1-m^2<0\iff|m|>1$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$+\infty$}
+\tkzTabLine{,-,d,-,}
+\tkzTabVar{+/$1$,-D+/$-\infty$/$+\infty$,-/$1$}
+\end{bbt}
+Với $m\in(0;2020)$ nguyên: $m\in\{2;3;\dots;2019\}$, có $2018$ giá trị.
+\banchat{``nghịch biến trên mỗi khoảng xác định'' chỉ cần $y'<0$, không cần xét vị trí tiệm cận.}
+\casio{$m=2$: TABLE $\dfrac{X+4}{X+1}$ giảm trên mỗi nhánh.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{12}
+Số các giá trị nguyên của $m$ để hàm số $y=\dfrac{(2m+1)x+3}{x+m}$ nghịch biến trên khoảng $(0;1)$ là
+\choice{$0$}{$1$}{$2$}{$3$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{2m^2+m-3}{(x+m)^2}=\dfrac{(m-1)(2m+3)}{(x+m)^2}$.
+
+Yêu cầu $\iff\heva{&(m-1)(2m+3)<0\\&-m\notin(0;1)}\iff\heva{&-\frac32<m<1\\&m\ge0\ \text{hoặc}\ m\le-1}\iff m\in\left(-\tfrac32;-1\right]\cup[0;1)$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-m$,$0$,$1$,$+\infty$}
+\tkzTabLine{,-,d,-,t,-,t,-,}
+\tkzTabVar{+/$2m+1$,-D+/$-\infty$/$+\infty$,R/,R/,-/$2m+1$}
+\end{bbt}
+(bảng ứng với $0\le m<1$; khi $m=-1$ tiệm cận $x=1$ nằm bên phải khoảng). Các số nguyên: $m=-1$, $m=0$ $\Rightarrow$ \textbf{2} giá trị.
+\banchat{khoảng xét bị chặn hai đầu nên tiệm cận có thể nằm bên trái \emph{hoặc} bên phải.}
+\casio{$m=-1$: TABLE $\dfrac{-x+3}{x-1}$ trên $[0;0{,}9]$ giảm.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{13}
+Cho hàm số $y=\dfrac{mx+8}{x+2m}$ ($m$ là tham số thực). Có bao nhiêu giá trị nguyên của tham số $m\in[-2020;2020]$ để hàm số đồng biến trên khoảng $(2;+\infty)$?
+\choice{$2018$}{$2017$}{$4036$}{$4034$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{2m^2-8}{(x+2m)^2}$. Yêu cầu $\iff\heva{&2m^2-8>0\\&-2m\le2}\iff\heva{&m<-2\ \text{hoặc}\ m>2\\&m\ge-1}\iff m>2$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-2m$,$2$,$+\infty$}
+\tkzTabLine{,+,d,+,t,+,}
+\tkzTabVar{-/$m$,+D-/$+\infty$/$-\infty$,R/,+/$m$}
+\end{bbt}
+$m\in\{3;4;\dots;2020\}$: có $2018$ giá trị.
+\banchat{nhánh $m<-2$ bị loại vì khi đó tiệm cận $x=-2m>4$ nằm trong khoảng $(2;+\infty)$.}
+\casio{$m=3$: TABLE $\dfrac{3X+8}{X+6}$ trên $[2;20]$ tăng.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{14}
+Cho hàm số $y=\dfrac{mx+9}{x+m}$ ($m$ là tham số thực). Có bao nhiêu giá trị nguyên của $m$ để hàm số đã cho nghịch biến trên khoảng $(-\infty;1)$?
+\choice{$2$}{$3$}{$5$}{$7$}
+\end{cau}
+\begin{loigiai}
+$y'=\dfrac{m^2-9}{(x+m)^2}$. Yêu cầu $\iff\heva{&m^2-9<0\\&-m\ge1}\iff\heva{&-3<m<3\\&m\le-1}\iff-3<m\le-1$.
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$1$,$-m$,$+\infty$}
+\tkzTabLine{,-,t,-,d,-,}
+\tkzTabVar{+/$m$,R/,-D+/$-\infty$/$+\infty$,-/$m$}
+\end{bbt}
+$m\in\{-2;-1\}$: có $2$ giá trị.
+\banchat{khoảng $(-\infty;1)$ nên tiệm cận đứng phải nằm \emph{bên phải} điểm $1$.}
+\casio{$m=-2$: TABLE $\dfrac{-2X+9}{X-2}$ trên $[-10;0{,}9]$ giảm.}
+\dapan{A}
+\end{loigiai}
