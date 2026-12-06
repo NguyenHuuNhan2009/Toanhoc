@@ -1,0 +1,244 @@
+%================ Câu 424 -> 433 ================
+\begin{cau}{424}
+Cho hàm số $y=f(x)$ liên tục và có đạo hàm trên $\R$. Hàm số $y=f(x)$ có bảng biến thiên:
+\begin{bbt}
+\TI{$x$/0.8,$f'(x)$/0.8,$f(x)$/1.6}{$-\infty$,$-3$,$1$,$+\infty$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$+\infty$,-/$-3$,+/$0$,-/$-\infty$}
+\end{bbt}
+Bất phương trình $f(x)<e^x+m$ nghiệm đúng với mọi $x\in(-3;1)$ khi và chỉ khi
+\choice{$m>f(1)-e$}{$m\ge f(1)-e$}{$m\ge f(-3)-\dfrac1{e^3}$}{$m>-3-\dfrac1{e^3}$}
+\end{cau}
+\begin{loigiai}
+\textbf{Đọc đúng đề.} Các phương án chứa $f(1)$, $f(-3)$ như ẩn số, nên bảng trên là bảng biến thiên của \emph{hàm $y=f'(x)$} (dòng trên là dấu của $f''$). Đề gốc ghi: “Hàm số $y=f'(x)$ có bảng biến thiên”. Khi đó trên $(-3;1)$: $-3<f'(x)<0$.
+
+Bất phương trình $\iff m>g(x)=f(x)-e^x\ \forall x\in(-3;1)$, với $g'(x)=f'(x)-e^x<0$:
+\begin{bbt}
+\TI{$x$/0.8,$g'$/0.8,$g$/1.6}{$-3$,$1$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$f(-3)-\frac1{e^3}$,-/$f(1)-e$}
+\end{bbt}
+$g(x)<g(-3)$ với mọi $x\in(-3;1)$ (khoảng mở, không đạt $g(-3)$), nên điều kiện là $m\ge f(-3)-\frac1{e^3}$.
+\banchat{cô lập $m$; hàm $g$ đơn điệu trên khoảng mở nên cận trên không đạt, cho phép dấu “$\ge$”.}
+\casio{không cần bấm máy; chú ý dấu “$\ge$” do khoảng mở.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{425}
+Cho hàm số $y=f(x)$. Đồ thị hàm số $y=f'(x)$ như hình vẽ:
+\begin{center}
+\begin{tikzpicture}[scale=0.9,>=stealth,yscale=0.55]
+\draw[->] (-2.4,0)--(2.4,0) node[right]{$x$};
+\draw[->] (0,-2.6)--(0,3.6) node[left]{$y$};
+\draw[dashed] (-1.732,0)--(-1.732,2)--(1.732,2)--(1.732,0);
+\node[below] at (-1.85,0){$-\sqrt3$}; \node[below] at (1.9,0){$\sqrt3$};
+\node[above right] at (0,2){$2$}; \node[below left] at (0,0){$O$};
+\node[right] at (0,-1){$-1$};
+\draw[thick,mainblue,domain=-1.81:1.81,samples=120,smooth] plot (\x,{\x*\x*\x*\x-2*\x*\x-1});
+\end{tikzpicture}
+\end{center}
+Tất cả các giá trị của tham số $m$ để bất phương trình $3f(x)\ge x^3-3x+m$ đúng với mọi $x\in[-\sqrt3;\sqrt3]$ là
+\choice{$m\ge3f(1)$}{$m\ge3f(-\sqrt3)$}{$m\le3f(0)$}{$m\le3f(\sqrt3)$}
+\end{cau}
+\begin{loigiai}
+Bất phương trình $\iff m\le h(x)=3f(x)-x^3+3x$ với mọi $x\in[-\sqrt3;\sqrt3]$.
+
+$h'(x)=3\left[f'(x)-(x^2-1)\right]$. Parabol $y=x^2-1$ đi qua $(0;-1)$, $(\pm\sqrt3;2)$, cũng là các điểm chung với đồ thị $f'$. Trên $[-\sqrt3;\sqrt3]$ đồ thị $f'$ nằm dưới parabol (ví dụ tại $x=\pm1$: $f'<0=x^2-1$), nên $h'\le0$:
+\begin{bbt}
+\TI{$x$/0.8,$h'$/0.8,$h$/1.6}{$-\sqrt3$,$0$,$\sqrt3$}
+\tkzTabLine{z,-,z,-,z}
+\tkzTabVar{+/$3f(-\sqrt3)$,R/,-/$3f(\sqrt3)$}
+\end{bbt}
+$\min h=h(\sqrt3)=3f(\sqrt3)-3\sqrt3+3\sqrt3=3f(\sqrt3)$. Vậy $m\le3f(\sqrt3)$.
+\banchat{so sánh đồ thị $f'$ với đồ thị đạo hàm của phần còn lại ($x^2-1$) để xét dấu $h'$.}
+\casio{không cần bấm máy.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{426}
+Cho hàm số $y=f(x)$ liên tục trên $\R$ và có đồ thị như hình vẽ:
+\begin{center}
+\begin{tikzpicture}[scale=0.75,>=stealth,yscale=0.6]
+\draw[->] (-3.4,0)--(5,0) node[right]{$x$};
+\draw[->] (0,-0.4)--(0,5) node[left]{$y$};
+\draw[dashed] (-2,0)--(-2,1)--(0,1) (1,0)--(1,4)--(0,4) (3,0)--(3,2)--(0,2);
+\node[below] at (-2,0){$-2$}; \node[below] at (1,0){$1$}; \node[below] at (3,0){$3$};
+\node[left] at (0,1){$1$}; \node[left] at (0,2){$2$}; \node[left] at (0,4){$4$};
+\draw[thick,mainblue] plot[smooth] coordinates{(-2.8,4.4)(-2.4,2)(-2,1)(-1.3,1.6)(0,3.1)(1,4)(2,3.2)(3,2)(3.5,1.6)(4,2.4)(4.4,4.4)};
+\end{tikzpicture}
+\end{center}
+Có bao nhiêu giá trị nguyên của tham số $m$ không vượt quá $2022$ để bất phương trình $\dfrac m{f(x)}-\sqrt{mf(x)-1}\ge\dfrac34f^2(x)$ đúng với mọi $x\in[-2;3]$?
+\choice{$1875$}{$1872$}{$1874$}{$1873$}
+\end{cau}
+\begin{loigiai}
+Từ đồ thị, trên $[-2;3]$:
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-2$,$1$,$3$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$1$,+/$4$,-/$2$}
+\end{bbt}
+Đặt $t=f(x)\in[1;4]$. Theo đề gốc, bất phương trình là $\dfrac mt-\sqrt{mt}-1\ge\dfrac34t^2$, cần $m\ge0$. Đặt $s=\sqrt m\ge0$, nhân hai vế với $t>0$:
+\[s^2-t\sqrt t\,s-\left(t+\tfrac34t^3\right)\ge0\iff s\ge\varphi(t)=\frac{t\sqrt t+2\sqrt{t^3+t}}2\]
+(nghiệm nhỏ của tam thức âm). $\varphi$ đồng biến trên $[1;4]$:
+\begin{bbt}
+\TI{$t$/0.8,$\varphi'$/0.8,$\varphi$/1.6}{$1$,$4$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$\frac{1+2\sqrt2}2$,+/$4+2\sqrt{17}$}
+\end{bbt}
+Cần $\sqrt m\ge4+2\sqrt{17}\iff m\ge84+16\sqrt{17}\approx149{,}97$. $m\in\{150;\dots;2022\}$: $1873$ giá trị.
+\luuy{nếu đọc đúng như bản in, với căn bao cả $-1$ là $\sqrt{mt-1}$, điều kiện là $m\ge80+4\sqrt{255}\approx143{,}9$ và có $1879$ giá trị. Số này không có trong phương án. Lời giải trên theo đề gốc $\sqrt{mf(x)}-1$ (\href{https://hoctop1.com/question/cho-ham-so-y-fx-lien-tuc-tren-r-va-co-do-thi-nhu-hinh-ve-duoi-day-co-b-240481}{nguồn}).}
+\banchat{đặt $t=f(x)$ để đưa về bất phương trình theo $\sqrt m$ đúng với mọi $t$ trong đoạn.}
+\casio{$(4+2\sqrt{17})^2=149{,}97$; $2022-150+1=1873$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{427}
+Gọi $S$ là tập hợp tất cả các giá trị thực của tham số $m$ sao cho giá trị lớn nhất của hàm số $f(x)=|x^3-3x+m|$ trên đoạn $[0;3]$ bằng $16$. Tổng tất cả các phần tử của $S$ là
+\choice{$-16$}{$16$}{$-12$}{$-2$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$0$,$1$,$3$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$0$,-/$-2$,+/$18$}
+\end{bbt}
+$p+m\in[m-2;m+18]$: $\max=|m+8|+10=16\iff m\in\{-2;-14\}$. Tổng $-16$.
+\banchat{$\max|t|$ trên $[\alpha;\beta]$ bằng $\left|\frac{\alpha+\beta}2\right|+\frac{\beta-\alpha}2$.}
+\casio{$m=-2$: $\max\{4;16\}=16$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{428}
+Cho hàm số $f(x)=(x-1)^2(x+m^2)-\dfrac32m$, với $m$ là số thực. Gọi tổng các giá trị của $m$ sao cho $\max\limits_{[1;2]}|f(x)|+\min\limits_{[1;2]}|f(x)|=\dfrac94$ là $S=\dfrac12(\sqrt a-\sqrt b)$, với $a,b\in\N$. Giá trị $\dfrac ba$ bằng
+\choice{$\dfrac5{18}$}{$\dfrac95$}{$\dfrac{36}5$}{$\dfrac{18}5$}
+\end{cau}
+\begin{loigiai}
+$f'=(x-1)(3x+2m^2-1)\ge0$ trên $[1;2]$:
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$1$,$2$}
+\tkzTabLine{z,+,}
+\tkzTabVar{-/$-\frac32m$,+/$m^2-\frac32m+2$}
+\end{bbt}
+$f(2)>0$ luôn đúng.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m\ge0$ ($f(1)\le0$): $\min|f|=0$, $\max|f|=\max\left\{\frac32m;\,m^2-\frac32m+2\right\}=\frac94$. Được $m=\frac32$ (khi đó $f(2)=2\le\frac94$: nhận). Nhánh $m^2-\frac32m+2=\frac94$ cho $m=\frac{3+\sqrt{13}}4$, nhưng khi đó $\frac32m>\frac94$: loại.
+\item $m<0$ ($f>0$ trên đoạn): $f(1)+f(2)=m^2-3m+2=\frac94\iff m=\frac{3-\sqrt{10}}2$ (nhận vì $<0$).
+\end{itemize}
+$S=\frac32+\frac{3-\sqrt{10}}2=\frac12(\sqrt{36}-\sqrt{10})$, nên $\frac ba=\frac{10}{36}=\frac5{18}$.
+\banchat{hàm đơn điệu trên đoạn; xét đoạn giá trị có chứa $0$ hay không.}
+\casio{$m=1{,}5$ và $m=-0{,}0811$: TABLE kiểm tra tổng $\max|f|+\min|f|=2{,}25$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{429}
+Cho hàm số $f(x)$ liên tục trên đoạn $[-4;4]$ và có bảng biến thiên:
+\begin{bbt}
+\TI[1.3]{$x$/0.8,$f(x)$/1.6}{$-4$,$-3$,$-2$,$1$,$2$,$3$,$4$}
+\tkzTabVar{+/$0$,-/$-2$,+/$5$,-/$-6$,+/$4$,-/$-5$,+/$3$}
+\end{bbt}
+Có tất cả bao nhiêu giá trị thực của tham số $m\in[-4;4]$ để hàm số $g(x)=|f(x^3+2x)+3f(m)|$ có giá trị lớn nhất trên đoạn $[-1;1]$ bằng $8$?
+\choice{$12$}{$11$}{$9$}{$10$}
+\end{cau}
+\begin{loigiai}
+$t=x^3+2x$ đồng biến, $x\in[-1;1]\Rightarrow t\in[-3;3]$. Trên $[-3;3]$, $f(t)\in[-6;5]$.
+
+Đặt $k=3f(m)$: $\max|f(t)+k|=\left|k-\frac12\right|+\frac{11}2=8\iff k\in\{3;-2\}$, tức $f(m)=1$ hoặc $f(m)=-\frac23$.
+
+Đếm trên $[-4;4]$ theo bảng:
+\begin{bbt}
+\TI[1.3]{$m$/0.8,$f(m)$/1.6}{$-4$,$-3$,$-2$,$1$,$2$,$3$,$4$}
+\tkzTabVar{+/$0$,-/$-2$,+/$5$,-/$-6$,+/$4$,-/$-5$,+/$3$}
+\end{bbt}
+$f(m)=1$ có $5$ nghiệm (mọi đoạn trừ $[-4;-3]$). $f(m)=-\frac23$ có $6$ nghiệm (mỗi đoạn một nghiệm). Tổng $11$.
+\banchat{tách $\max|u+k|$ theo đoạn giá trị của $u$, rồi đếm nghiệm bằng bảng biến thiên.}
+\casio{$\left|3-\frac12\right|+5{,}5=8$; $\left|-2-\frac12\right|+5{,}5=8$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{430}
+Cho hàm số $f(x)=\dfrac{2x^2-mx-4}{x+2}$, với $m$ là tham số. Tìm tham số $m$ để $\min\limits_{[-1;1]}|f(x)|>\dfrac34$.
+\choice{$m>\dfrac14$}{$m<\dfrac15$}{$m\in\R$}{$\dfrac14<m<\dfrac54$}
+\end{cau}
+\begin{loigiai}
+Tử $N(x)=2x^2-mx-4$ có $N(0)=-4<0$. Mẫu $x+2>0$ trên $[-1;1]$, nên $f$ không thể dương trên cả đoạn. Do đó cần $f<0$ và $-f>\frac34$:
+\[h(x)=-2x^2+\left(m-\tfrac34\right)x+\tfrac52>0\quad\forall x\in[-1;1].\]
+$h$ lõm nên đạt GTNN tại đầu mút:
+\begin{bbt}
+\TI{$x$/0.8,$h'$/0.8,$h$/1.6}{$-1$,$x_v$,$1$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$\frac54-m$,+/$h(x_v)$,-/$m-\frac14$}
+\end{bbt}
+($x_v=\frac{4m-3}{16}$; trường hợp $x_v\notin[-1;1]$ cũng cho GTNN tại đầu mút.) Cần $\frac54-m>0$ và $m-\frac14>0$, tức $\frac14<m<\frac54$.
+\banchat{$|f|>c$ với $f$ liên tục và luôn có giá trị âm tương đương $f<-c$ trên cả đoạn.}
+\casio{$m=1$: TABLE $|f|$ trên $[-1;1]$ thấy nhỏ nhất $\approx0{,}75^{+}$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{431}
+Cho $f(x)=x^3-3x$ và $g(x)=|f(2-\cos x)+m|$. Gọi $S$ là tập hợp tất cả các giá trị của $m$ sao cho $3\max g(x)+\min g(x)=100$. Tổng các phần tử của $S$ bằng
+\choice{$-16$}{$12$}{$-32$}{$-28$}
+\end{cau}
+\begin{loigiai}
+$t=2-\cos x\in[1;3]$, $f'=3t^2-3\ge0$:
+\begin{bbt}
+\TI{$t$/0.8,$f'$/0.8,$f$/1.6}{$1$,$3$}
+\tkzTabLine{z,+,}
+\tkzTabVar{-/$-2$,+/$18$}
+\end{bbt}
+$f+m\in[m-2;m+18]$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $-18\le m\le2$: $\min g=0$, $3(|m+8|+10)=100\Rightarrow|m+8|=\frac{70}3$, không thuộc khoảng xét: loại.
+\item $m>2$: $3(m+18)+(m-2)=100\iff m=12$.
+\item $m<-18$: $3(2-m)-(m+18)=100\iff m=-28$.
+\end{itemize}
+Tổng $-16$.
+\banchat{chia trường hợp theo vị trí của $0$ so với đoạn giá trị.}
+\casio{$m=12$: $3\cdot30+10=100$; $m=-28$: $3\cdot30+10=100$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{432}
+Tìm số giá trị của tham số $m$ để giá trị lớn nhất của hàm số $y=|3x^4-4x^3-6mx^2+12mx+m|$ trên đoạn $[1;2]$ bằng $18$.
+\choice{$0$}{$3$}{$1$}{$2$}
+\end{cau}
+\begin{loigiai}
+$p=3x^4-4x^3-6mx^2+12mx+m$, $p'=12(x-1)(x^2-m)$; $p(1)=7m-1$, $p(2)=m+16$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m\le1$: $p$ đồng biến trên $[1;2]$, $\max|p|=\max\{|7m-1|;|m+16|\}=18$. $|m+16|=18$ cho $m=-34$ (khi đó $|7m-1|=239$: loại). $|7m-1|=18$ cho $m=-\frac{17}7$ (khi đó $|m+16|\approx13{,}6$: nhận).
+\item $m\ge4$: $p$ nghịch biến, $p>0$, $\max=7m-1=18\iff m=\frac{19}7<4$: loại.
+\item $1<m<4$:
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$1$,$\sqrt m$,$2$}
+\tkzTabLine{z,-,z,+,}
+\tkzTabVar{+/$7m-1$,-/$p(\sqrt m)$,+/$m+16$}
+\end{bbt}
+$p(\sqrt m)=m(-3m+8\sqrt m+1)>0$ nên $\max|p|=\max\{7m-1;m+16\}$. $m+16=18\iff m=2$ (khi đó $7m-1=13$: nhận). $7m-1=18\iff m=\frac{19}7$ (khi đó $m+16>18$: loại).
+
+Có $2$ giá trị $m\in\left\{-\frac{17}7;2\right\}$.
+\banchat{phân tích $p'$ thành nhân tử $(x-1)(x^2-m)$ để biện luận theo $m$.}
+\casio{$m=2$: TABLE $|p|$ trên $[1;2]$ cho GTLN $18$ tại $X=2$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{433}
+Có bao nhiêu số thực $m$ để giá trị nhỏ nhất của hàm số $y=|x^2-2x+m|+4x$ bằng $-1$?
+\choice{$0$}{$3$}{$2$}{$1$}
+\end{cau}
+\begin{loigiai}
+$y=\max\{x^2+2x+m;\,-x^2+6x-m\}\ge x^2+2x+m\ge m-1$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m>-3$: tại $x=-1$, $x^2-2x+m=m+3>0$ nên $y(-1)=m-1$ và $\min y=m-1=-1\iff m=0$.
+\item $m\le-3$: nghiệm nhỏ $x_1=1-\sqrt{1-m}\le-1$; $y$ giảm trên $(-\infty;x_1]$, đoạn giữa lõm, nên $\min y=4x_1=-1\iff\sqrt{1-m}=\frac54\iff m=-\frac9{16}>-3$: loại.
+\end{itemize}
+Với $m=0$, trên $(-\infty;0]$ thì $y=x^2+2x$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$0$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$-1$,+/$0$}
+\end{bbt}
+Có $1$ giá trị.
+\banchat{$|A|+B=\max\{A+B;-A+B\}$.}
+\casio{$m=0$: CALC $X=-1$: $|1+2|-4=-1$.}
+\dapan{D}
+\end{loigiai}

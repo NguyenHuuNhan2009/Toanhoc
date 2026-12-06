@@ -1,0 +1,267 @@
+%================ Câu 434 -> 446 ================
+\begin{cau}{434}
+Có bao nhiêu giá trị nguyên của $m$ để giá trị lớn nhất của hàm số $f(x)=|x^3-12x+m|$ trên $[1;3]$ không vượt quá $20$?
+\choice{$33$}{$34$}{$35$}{$36$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$1$,$2$,$3$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$-11$,-/$-16$,+/$-9$}
+\end{bbt}
+$p+m\in[m-16;m-9]$: $\max=\left|m-\frac{25}2\right|+\frac72\le20\iff-4\le m\le29$, có $34$ giá trị nguyên.
+\banchat{$\max|t|$ trên $[\alpha;\beta]$ bằng $\left|\frac{\alpha+\beta}2\right|+\frac{\beta-\alpha}2$.}
+\casio{$m=29$: $\max\{13;20\}=20$; $m=-4$: $\max\{20;13\}=20$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{435}
+Cho hàm số bậc bốn $y=f(x)$ có đồ thị như hình vẽ:
+\begin{center}
+\begin{tikzpicture}[scale=0.75,>=stealth,yscale=0.6]
+\draw[->] (-2.8,0)--(2.8,0) node[right]{$x$};
+\draw[->] (0,-2.8)--(0,3.4) node[left]{$y$};
+\draw[dashed] (-2,0)--(-2,2)--(2,2)--(2,0) (-1.414,-2)--(1.414,-2);
+\node[below left] at (-2,0){$-2$}; \node[below right] at (2,0){$2$};
+\node[above left] at (0,2){$2$}; \node[below left] at (0,-2){$-2$};
+\draw[thick,mainblue,domain=-2.15:2.15,samples=120,smooth] plot (\x,{\x*\x*\x*\x-4*\x*\x+2});
+\end{tikzpicture}
+\end{center}
+Có bao nhiêu giá trị nguyên $m\in[0;20]$ sao cho giá trị nhỏ nhất của $g(x)=\big||2f(x)+m+4|-f(x)-3\big|$ trên $[-2;2]$ không bé hơn $1$?
+\choice{$18$}{$19$}{$20$}{$21$}
+\end{cau}
+\begin{loigiai}
+Từ đồ thị, trên $[-2;2]$:
+\begin{bbt}
+\TI[1.6]{$x$/0.8,$f'$/0.8,$f$/1.6}{$-2$,$-\sqrt2$,$0$,$\sqrt2$,$2$}
+\tkzTabLine{,-,z,+,z,-,z,+,}
+\tkzTabVar{+/$2$,-/$-2$,+/$2$,-/$-2$,+/$2$}
+\end{bbt}
+$t=f(x)\in[-2;2]$. Vì $m\ge0$ nên $2t+m+4\ge m\ge0$, do đó $g=|t+m+1|$, với $t+m+1\in[m-1;m+3]$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m\ge2$: $\min g=m-1\ge1$: thỏa.
+\item $m\in\{0;1\}$: đoạn $[m-1;m+3]$ chứa $0$ nên $\min g=0$: loại.
+\end{itemize}
+$m\in\{2;\dots;20\}$: $19$ giá trị.
+\banchat{khử trị tuyệt đối trong nhờ dấu luôn không âm.}
+\casio{$m=2$: $\min|t+3|$ trên $[-2;2]$ là $1$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{436}
+Có tất cả bao nhiêu giá trị nguyên dương của tham số $m$ để hàm số $f(x)=\left|\dfrac{2mx-2\sqrt{4x+8}}{x+2}\right|$ có giá trị nhỏ nhất trên $[-1;1]$ là $a$, thỏa mãn $0<a<1$?
+\choice{$3$}{$4$}{$5$}{$2$}
+\end{cau}
+\begin{loigiai}
+Đặt $h(x)=\dfrac{2mx-4\sqrt{x+2}}{x+2}$, $u=\sqrt{x+2}\in[1;\sqrt3]$, $v=\frac1u\in\left[\frac1{\sqrt3};1\right]$:
+\[h=2m-\frac{4m}{u^2}-\frac4u=2m-4mv^2-4v,\]
+giảm theo $v$, tức tăng theo $x$:
+\begin{bbt}
+\TI{$x$/0.8,$h'$/0.8,$h$/1.6}{$-1$,$1$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-2m-4$,+/$\frac{2m}3-\frac4{\sqrt3}$}
+\end{bbt}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $\frac{2m}3-\frac4{\sqrt3}\ge0\iff m\ge2\sqrt3$: $h$ có nghiệm nên $a=0$: loại.
+\item $m\in\{1;2;3\}$: $h<0$, $a=\frac4{\sqrt3}-\frac{2m}3$. $m=1$: $a\approx1{,}64$ (loại). $m=2$: $a\approx0{,}98$ (nhận). $m=3$: $a\approx0{,}31$ (nhận).
+\end{itemize}
+Có $2$ giá trị.
+\banchat{đổi biến $u=\sqrt{x+2}$ đưa về hàm đa thức theo $v$.}
+\casio{$4\div\sqrt3-4\div3=0{,}976$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{437}
+Cho hàm số bậc bốn $y=f(x)$ có đồ thị như ở câu trên. Gọi $S$ là tập hợp các giá trị nguyên $m\in[1;20]$ sao cho giá trị nhỏ nhất của $g(x)=|2f(x)+m+4|+|f(x)+3m-2|$ trên $[-2;2]$ không bé hơn $2$. Tổng tất cả các phần tử của $S$ bằng
+\choice{$207$}{$209$}{$210$}{$212$}
+\end{cau}
+\begin{loigiai}
+$t=f(x)\in[-2;2]$ (bảng Câu 435). $2t+m+4\ge m>0$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m\ge2$: $t+3m-2\ge3m-4>0$, $g=3t+4m+2\ge4m-4\ge4$: thỏa.
+\item $m=1$: $g=2t+5+|t+1|$.
+\end{itemize}
+\begin{bbt}
+\TI{$t$/0.8,$g'$/0.8,$g$/1.6}{$-2$,$-1$,$2$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$2$,R/,+/$12$}
+\end{bbt}
+$\min g=2\ge2$: thỏa. Vậy $S=\{1;\dots;20\}$, tổng $210$.
+\banchat{khử trị tuyệt đối theo dấu.}
+\casio{$\frac{20\cdot21}2=210$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{438}
+Gọi $S$ là tập hợp các giá trị nguyên dương của tham số $m$ để giá trị nhỏ nhất của hàm số $y=|x^2-5x+4|+mx$ lớn hơn $1$. Số phần tử của $S$ là
+\choice{$7$}{$6$}{$8$}{$3$}
+\end{cau}
+\begin{loigiai}
+Ngoài $[1;4]$: $y=x^2+(m-5)x+4$. Trong $[1;4]$: $y=-x^2+(m+5)x-4$ (lõm, GTNN ở đầu mút: $y(1)=m$, $y(4)=4m$).
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m\le3$: đỉnh $\frac{5-m}2\ge1$, nên $\min y=y(1)=m>1\iff m\in\{2;3\}$.
+\item $m>3$: đỉnh $\frac{5-m}2<1$:
+\end{itemize}
+\begin{bbt}
+\TI[1.6]{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$\frac{5-m}2$,$1$,$4$,$+\infty$}
+\tkzTabLine{,-,z,+,d,+,d,+,}
+\tkzTabVar{+/$+\infty$,-/$4-\frac{(m-5)^2}4$,R/,R/,+/$+\infty$}
+\end{bbt}
+$\min y=4-\frac{(m-5)^2}4>1\iff(m-5)^2<12\iff m\in\{4;\dots;8\}$.
+
+$S=\{2;3;\dots;8\}$: $7$ phần tử.
+\banchat{chia miền theo dấu biểu thức trong trị tuyệt đối.}
+\casio{$m=9$: $4-\frac{16}4=0$ (loại); $m=8$: $1{,}75$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{439}
+Cho biết hàm số $y=f(x)=|x^2-4x-1+m|$ có giá trị lớn nhất bằng $3$ khi $x\in[0;3]$. Số các giá trị của tham số $m$ thỏa mãn là
+\choice{$2$}{$1$}{$3$}{$4$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$q'$/0.8,$q$/1.6}{$0$,$2$,$3$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$0$,-/$-4$,+/$-3$}
+\end{bbt}
+$q+m-1\in[m-5;m-1]$: $\max=|m-3|+2=3\iff m\in\{2;4\}$. Có $2$ giá trị.
+\banchat{như Câu 434.}
+\casio{$m=2$: $\max\{3;1\}=3$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{440}
+Cho $f(x)=-x^3+3x$ và $g(x)=|f(2+\sin x)+m|$, với $m$ là tham số thực. Có bao nhiêu giá trị của $m$ để $\max g(x)+\min g(x)=50$?
+\choice{$0$}{$1$}{$2$}{$3$}
+\end{cau}
+\begin{loigiai}
+$t=2+\sin x\in[1;3]$, $f'=-3t^2+3\le0$:
+\begin{bbt}
+\TI{$t$/0.8,$f'$/0.8,$f$/1.6}{$1$,$3$}
+\tkzTabLine{z,-,}
+\tkzTabVar{+/$2$,-/$-18$}
+\end{bbt}
+$f+m\in[m-18;m+2]$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $-2\le m\le18$: $\min=0$, $|m-8|+10=50$ cho $m\in\{48;-32\}$, ngoài khoảng xét: loại.
+\item $m>18$: $(m+2)+(m-18)=50\iff m=33$.
+\item $m<-2$: $(18-m)+(-m-2)=50\iff m=-17$.
+\end{itemize}
+Có $2$ giá trị.
+\banchat{chia trường hợp theo vị trí của $0$ so với đoạn giá trị.}
+\casio{$m=33$: $35+15=50$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{441}
+Gọi $S$ là tập hợp các giá trị thực của tham số $m$ sao cho giá trị lớn nhất của hàm số $y=|x^2-2x+m|$ trên đoạn $[0;2]$ bằng $3$. Số phần tử của $S$ là
+\choice{$2$}{$1$}{$0$}{$4$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$q'$/0.8,$q$/1.6}{$0$,$1$,$2$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$0$,-/$-1$,+/$0$}
+\end{bbt}
+$q+m\in[m-1;m]$: $\max=\left|m-\frac12\right|+\frac12=3\iff m\in\{3;-2\}$.
+\banchat{như Câu 434.}
+\casio{$m=-2$: $\max\{3;2\}=3$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{442}
+Có bao nhiêu số nguyên $m$ để giá trị nhỏ nhất của hàm số $y=f(x)=|-x^4+8x^2+m|$ trên đoạn $[-1;3]$ đạt giá trị nhỏ nhất?
+\choice{$23$}{$24$}{$25$}{$26$}
+\end{cau}
+\begin{loigiai}
+$p=-x^4+8x^2$, $p'=-4x(x^2-4)$:
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$-1$,$0$,$2$,$3$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/$7$,-/$0$,+/$16$,-/$-9$}
+\end{bbt}
+$p\in[-9;16]$. $\min|p+m|\ge0$, bằng $0$ (nhỏ nhất có thể) $\iff-m\in[-9;16]\iff-16\le m\le9$: $26$ số nguyên.
+\banchat{GTNN của $|u|$ đạt $0$ khi $u$ có nghiệm trên đoạn.}
+\casio{$9-(-16)+1=26$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{443}
+Cho hàm số $f(x)=x^4-2x^3+m$. Tìm tổng tất cả các giá trị của $m$ sao cho $\max\limits_{[0;1]}|f(x)|+2\min\limits_{[0;1]}|f(x)|=10$.
+\choice{$4$}{$-3$}{$1$}{$2$}
+\end{cau}
+\begin{loigiai}
+$p=x^4-2x^3$, $p'=2x^2(2x-3)\le0$ trên $[0;1]$:
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$0$,$1$}
+\tkzTabLine{z,-,}
+\tkzTabVar{+/$0$,-/$-1$}
+\end{bbt}
+$p+m\in[m-1;m]$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $0\le m\le1$: $\max\le1$, $\min=0$: tổng $\le1$: loại.
+\item $m>1$: $m+2(m-1)=10\iff m=4$.
+\item $m<0$: $(1-m)+2(-m)=10\iff m=-3$.
+\end{itemize}
+Tổng $4+(-3)=1$.
+\banchat{như Câu 440.}
+\casio{$m=4$: $4+2\cdot3=10$; $m=-3$: $4+2\cdot3=10$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{444}
+Cho hàm số $y=f(x)$ có đồ thị với hai điểm cực trị $\left(-\frac12;1\right)$, $\left(\frac12;-1\right)$ và đi qua gốc tọa độ (tương ứng $f(x)=4x^3-3x$). Đặt
+\[g(x)=|f(x)|-\sqrt{1-2|x|}+f\left(\frac{\sqrt{1+2m}-\sqrt{1-2m}}{2\sqrt2}\right).\]
+Với giá trị nào của $m$ thì giá trị nhỏ nhất của $g(x)$ là $0$?
+\choice{$-\dfrac12$}{$0$}{$\dfrac12$}{Không tồn tại}
+\end{cau}
+\begin{loigiai}
+Điều kiện $|x|\le\frac12$, $|m|\le\frac12$. Đặt $s=|x|\in\left[0;\frac12\right]$: $|f(x)|=3s-4s^3$. Xét $h(s)=3s-4s^3-\sqrt{1-2s}$, $h'=3-12s^2+\frac1{\sqrt{1-2s}}>0$:
+\begin{bbt}
+\TI{$s$/0.8,$h'$/0.8,$h$/1.6}{$0$,$\frac12$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$-1$,+/$1$}
+\end{bbt}
+$\min g=-1+f(c)$ với $c=\frac{\sqrt{1+2m}-\sqrt{1-2m}}{2\sqrt2}\in\left[-\frac12;\frac12\right]$.
+
+$f(c)=1\iff4c^3-3c-1=0\iff(c-1)(2c+1)^2=0$, nên $c=-\frac12$. Khi đó $\sqrt{1+2m}-\sqrt{1-2m}=-\sqrt2$, mà tổng hai bình phương bằng $2$, nên $\sqrt{1+2m}=0$, tức $m=-\frac12$.
+\banchat{tách $g$ thành phần phụ thuộc $x$ và hằng số theo $m$.}
+\casio{$m=-0{,}5$: $c=-\frac{\sqrt2}{2\sqrt2}=-0{,}5$, $f(-0{,}5)=1$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{445}
+Hàm số $y=x^3+(m^2+1)x+m+1$ đạt giá trị nhỏ nhất bằng $5$ trên đoạn $[0;1]$. Khi đó giá trị của $m$ là
+\choice{$m=5$}{$m=3$}{$m=1$}{$m=4$}
+\end{cau}
+\begin{loigiai}
+$y'=3x^2+m^2+1>0$:
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$0$,$1$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$m+1$,+/$m^2+m+3$}
+\end{bbt}
+$\min=m+1=5\iff m=4$.
+\banchat{hàm đồng biến trên đoạn đạt GTNN tại đầu trái.}
+\casio{$m=4$: $y(0)=5$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{446}
+Cho hàm số $y=x^3-3x+1$. Tìm tập hợp tất cả các giá trị $m>0$ để giá trị nhỏ nhất của hàm số trên đoạn $[m+1;m+2]$ nhỏ hơn $3$.
+\choice{$m\in(0;1)$}{$m\in\left(\dfrac12;1\right)$}{$m\in(-\infty;1)\setminus\{-2\}$}{$m\in(0;2)$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$y'$/0.8,$y$/1.6}{$-\infty$,$-1$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$3$,-/$-1$,+/$+\infty$}
+\end{bbt}
+$m>0\Rightarrow[m+1;m+2]\subset(1;+\infty)$ nên $y$ đồng biến, $\min=y(m+1)$. Đặt $u=m+1>1$:
+\[u^3-3u+1<3\iff(u-2)(u+1)^2<0\iff u<2\iff m<1.\]
+Vậy $m\in(0;1)$.
+\banchat{đoạn nằm hẳn trong miền đồng biến nên GTNN ở đầu trái.}
+\casio{$m=1$: $y(2)=3$, không nhỏ hơn $3$.}
+\dapan{A}
+\end{loigiai}

@@ -1,0 +1,264 @@
+%================ Câu 397 -> 409 ================
+\begin{cau}{397}
+Tìm tổng các giá trị của tham số $m$ để giá trị lớn nhất của hàm số $y=|x^3-x^2+6x+9-m|$ trên đoạn $[0;1]$ bằng $5$.
+\choice{$24$}{$10$}{$14$}{$5$}
+\end{cau}
+\begin{loigiai}
+$p=x^3-x^2+6x+9$, $p'=3x^2-2x+6>0$:
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$0$,$1$}
+\tkzTabLine{,+,}
+\tkzTabVar{-/$9$,+/$15$}
+\end{bbt}
+$p-m\in[9-m;15-m]$: $\max|p-m|=|12-m|+3=5\iff m\in\{10;14\}$. Tổng $24$.
+\banchat{$\max|t|$ trên $[\alpha;\beta]$ bằng $\left|\frac{\alpha+\beta}2\right|+\frac{\beta-\alpha}2$.}
+\casio{$m=10$: $\max\{1;5\}=5$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{398}
+Có bao nhiêu giá trị nguyên của tham số $m$ sao cho giá trị lớn nhất của hàm số
+\[f(x)=\left|\frac14x^4+\frac13(m^2-2)x^3-m^2x^2+m\right|\]
+trên đoạn $[0;2]$ luôn bé hơn hoặc bằng $5$?
+\choice{$0$}{$4$}{$7$}{$8$}
+\end{cau}
+\begin{loigiai}
+$g'=x(x-2)(x+m^2)\le0$ trên $[0;2]$:
+\begin{bbt}
+\TI{$x$/0.8,$g'$/0.8,$g$/1.6}{$0$,$2$}
+\tkzTabLine{,-,}
+\tkzTabVar{+/$m$,-/$-\frac{4m^2-3m+4}3$}
+\end{bbt}
+$g(2)<0$ luôn. Cần $|m|\le5$ và $\frac{4m^2-3m+4}3\le5\iff4m^2-3m-11\le0\iff\frac{3-\sqrt{185}}8\le m\le\frac{3+\sqrt{185}}8$.
+
+$m\in\{-1;0;1;2\}$: $4$ giá trị.
+\banchat{phân tích $g'$ thành nhân tử để thấy $g$ đơn điệu trên đoạn.}
+\casio{$m=2$: $g(2)=-\frac{14}3$, $|g(2)|\le5$; $m=3$: $g(2)=-\frac{31}3$ (loại).}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{399}
+Cho hàm số $f(x)=|x^4-2x^2+m-1|$. Gọi $S$ là tập hợp tất cả các giá trị của tham số $m$ sao cho giá trị nhỏ nhất của hàm số trên đoạn $[0;2]$ bằng $18$. Tổng tất cả các phần tử của $S$ bằng
+\choice{$-5$}{$4$}{$-14$}{$-10$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$0$,$1$,$2$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$0$,-/$-1$,+/$8$}
+\end{bbt}
+$p+m-1\in[m-2;m+7]$. GTNN bằng $18>0$ nên đoạn không chứa $0$: $m-2=18$ hoặc $m+7=-18$, tức $m\in\{20;-25\}$. Tổng $-5$.
+\banchat{GTNN của $|t|$ trên đoạn không chứa $0$ là khoảng cách từ $0$ đến đoạn.}
+\casio{$m=20$: $\min|p+19|=|-1+19|=18$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{400}
+Có tất cả bao nhiêu giá trị của tham số $m$ để giá trị nhỏ nhất của hàm số $f(x)=|x^2-4x+m-2|$ trên $[-2;3]$ bằng $6$?
+\choice{$4$}{$1$}{$3$}{$2$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$q'$/0.8,$q$/1.6}{$-2$,$2$,$3$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$12$,-/$-4$,+/$-3$}
+\end{bbt}
+$q+m-2\in[m-6;m+10]$: $m-6=6$ hoặc $m+10=-6$, tức $m\in\{12;-16\}$. Có $2$ giá trị.
+\banchat{như Câu 399.}
+\casio{$m=12$: $\min=|-4+10|=6$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{401}
+Cho hàm số $f(x)=|x^6+x^3+m|-2x^3$. Gọi $S$ là tập tất cả các giá trị thực của tham số $m$ để giá trị nhỏ nhất của hàm số $f(x)$ bằng $1$. Tổng tất cả các phần tử của $S$ bằng
+\choice{$\dfrac14$}{$\dfrac54$}{$2$}{$0$}
+\end{cau}
+\begin{loigiai}
+$t=x^3\in\R$: $F(t)=|t^2+t+m|-2t$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m\ge\frac14$: $F=t^2-t+m$, $\min F=m-\frac14=1\iff m=\frac54$.
+\item $m<\frac14$: $t^2+t+m$ có nghiệm $t_1<t_2$, tại đó $F=-2t_i$; giữa hai nghiệm $F$ lõm. Nếu $-\frac34<m<\frac14$ thì $\min F=m-\frac14<0$; nếu $m\le-\frac34$ thì $\min F=-2t_2=1-\sqrt{1-4m}\le-1$. Đều khác $1$.
+\end{itemize}
+Với $m=\frac54$:
+\begin{bbt}
+\TI{$t$/0.8,$F'$/0.8,$F$/1.6}{$-\infty$,$\frac12$,$+\infty$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$+\infty$,-/$1$,+/$+\infty$}
+\end{bbt}
+$S=\left\{\frac54\right\}$.
+\banchat{đặt $t=x^3$ (song ánh) để đưa về hàm bậc hai có trị tuyệt đối.}
+\casio{$m=1{,}25$: TABLE $|X^2+X+1{,}25|-2X$ thấy nhỏ nhất bằng $1$ tại $X=0{,}5$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{402}
+Cho hàm số $y=f(x)$ liên tục, có đạo hàm trên $\R$ và có đồ thị như hình vẽ dưới đây:
+\begin{center}
+\begin{tikzpicture}[scale=0.7,>=stealth,yscale=0.6]
+\draw[->] (-0.8,0)--(3.8,0) node[right]{$x$};
+\draw[->] (0,-0.5)--(0,7) node[left]{$y$};
+\draw[dashed] (0,5)--(3,5)--(3,0) (0,3)--(1,3)--(1,0) (0,1)--(2,1)--(2,0);
+\node[left] at (0,5){$5$}; \node[left] at (0,3){$3$}; \node[left] at (0,1){$1$};
+\node[below] at (1,0){$1$}; \node[below] at (2,0){$2$}; \node[below] at (3,0){$3$}; \node[below left] at (0,0){$O$};
+\draw[thick,mainblue,domain=-0.6:3.3,samples=80,smooth] plot (\x,{\x*\x*\x-3*\x*\x+5});
+\fill (0,5) circle (2pt) (1,3) circle (2pt) (2,1) circle (2pt) (3,5) circle (2pt);
+\end{tikzpicture}
+\end{center}
+Tính tổng tất cả các giá trị nguyên của tham số $m$ để giá trị nhỏ nhất của hàm số $y=|f(x^2+2x)+m|$ trên đoạn $[0;1]$ không lớn hơn $4$.
+\choice{$-9$}{$0$}{$25$}{$-39$}
+\end{cau}
+\begin{loigiai}
+$t=x^2+2x$ đồng biến trên $[0;1]$, $t\in[0;3]$:
+\begin{bbt}
+\TI{$t$/0.8,$f'$/0.8,$f$/1.6}{$0$,$2$,$3$}
+\tkzTabLine{z,-,z,+,}
+\tkzTabVar{+/$5$,-/$1$,+/$5$}
+\end{bbt}
+$f+m\in[m+1;m+5]$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $-5\le m\le-1$: $\min=0$: thỏa.
+\item $m>-1$: $\min=m+1\le4\iff m\le3$.
+\item $m<-5$: $\min=-(m+5)\le4\iff m\ge-9$.
+\end{itemize}
+$m\in\{-9;\dots;3\}$, tổng $=\frac{(-9+3)\cdot13}2=-39$.
+\banchat{GTNN của $|t|$ trên một đoạn.}
+\casio{tổng các số nguyên từ $-9$ đến $3$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{403}
+Gọi $S$ là tập các giá trị của tham số $m$ để hàm số $f(x)=|x^2-4x+m-1|$ đạt giá trị nhỏ nhất trên đoạn $[-1;3]$ bằng $4$. Tổng các phần tử của tập $S$ bằng
+\choice{$0$}{$5$}{$1$}{$8$}
+\end{cau}
+\begin{loigiai}
+\begin{bbt}
+\TI{$x$/0.8,$q'$/0.8,$q$/1.6}{$-1$,$2$,$3$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$5$,-/$-4$,+/$-3$}
+\end{bbt}
+$q+m-1\in[m-5;m+4]$: $m-5=4$ hoặc $m+4=-4$, tức $m\in\{9;-8\}$. Tổng $1$.
+\banchat{như Câu 399.}
+\casio{$m=9$: $\min=|-4+8|=4$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{404}
+Biết rằng giá trị lớn nhất của hàm số $y=f(x)=|2x^3-12x^2+9x+m+8|+9x$, với $m$ là tham số, trên đoạn $[0;5]$ bằng $78$. Tính tổng các giá trị của tham số $m$.
+\choice{$6$}{$12$}{$7$}{$8$}
+\end{cau}
+\begin{loigiai}
+$|A|+9x=\max\{A+9x;\,-A+9x\}$ với $A=2x^3-12x^2+9x+m+8$:
+\[A+9x=u(x)+m+8,\ u=2x^3-12x^2+18x;\qquad-A+9x=v(x)-m-8,\ v=-2x^3+12x^2.\]
+\begin{bbt}
+\TI{$x$/0.8,$u'$/0.8,$u$/1.6}{$0$,$1$,$3$,$5$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$0$,+/$8$,-/$0$,+/$40$}
+\end{bbt}
+$\max u=40$; $v'=-6x(x-4)$ nên $\max v=v(4)=64$. Do đó $\max f=\max\{48+m;\,56-m\}=78$:
+\[m=30\ (56-30=26\le78)\quad\text{hoặc}\quad m=-22\ (48-22=26\le78).\]
+Tổng $8$.
+\banchat{$|A|=\max\{A;-A\}$ giúp tách GTLN thành hai bài không có trị tuyệt đối.}
+\casio{$m=30$: CALC $X=5$ được $f(5)=|33|+45=78$; $m=-22$: CALC $X=4$ được $|-42|+36=78$.}
+\dapan{D}
+\end{loigiai}
+
+\begin{cau}{405}
+Cho hàm số $f(x)=x^4-2x^2$. Gọi $S$ là tập hợp tất cả các giá trị thực của tham số $m$ sao cho giá trị lớn nhất của hàm số $y=|f(\cos x+1)+m|$ đạt giá trị nhỏ nhất. Tổng các phần tử của $S$ bằng
+\choice{$4$}{$-7$}{$-\dfrac72$}{$6$}
+\end{cau}
+\begin{loigiai}
+$t=\cos x+1\in[0;2]$:
+\begin{bbt}
+\TI{$t$/0.8,$f'$/0.8,$f$/1.6}{$0$,$1$,$2$}
+\tkzTabLine{z,-,z,+,}
+\tkzTabVar{+/$0$,-/$-1$,+/$8$}
+\end{bbt}
+$f+m\in[m-1;m+8]$: $\max|f+m|=\left|m+\frac72\right|+\frac92\ge\frac92$, nhỏ nhất khi $m=-\frac72$. $S=\left\{-\frac72\right\}$.
+\banchat{GTLN của $|t|$ trên đoạn nhỏ nhất khi đoạn đối xứng qua $0$.}
+\casio{$m=-3{,}5$: $\max\{4{,}5;4{,}5\}$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{406}
+Tổng các giá trị của tham số $m$ sao cho giá trị lớn nhất của hàm số $y=|x^3-3x+m|$ trên đoạn $[0;2]$ bằng $5$ là bao nhiêu?
+\choice{$6$}{$0$}{$8$}{$10$}
+\end{cau}
+\begin{loigiai}
+$p=x^3-3x$, $p'=3x^2-3$; trên $[0;2]$ có $p\in[-2;2]$, nên $\max|p+m|=|m|+2=5\iff m=\pm3$. Tổng $0$.
+\begin{bbt}
+\TI{$x$/0.8,$p'$/0.8,$p$/1.6}{$0$,$1$,$2$}
+\tkzTabLine{,-,z,+,}
+\tkzTabVar{+/$0$,-/$-2$,+/$2$}
+\end{bbt}
+\banchat{dạng lặp.}
+\casio{$m=3$: $\max\{1;5\}=5$.}
+\dapan{B}
+\end{loigiai}
+
+\begin{cau}{407}
+Cho hàm số $f(x)=x^{20-m}-x^7+2$, với $m$ là tham số nguyên dương. Hỏi có bao nhiêu giá trị nguyên của tham số $m$ để hàm số có giá trị nhỏ nhất trên $\R$?
+\choice{$6$}{$5$}{$7$}{$10$}
+\end{cau}
+\begin{loigiai}
+Đặt $n=20-m\le19$ (cần $n\ge0$ để xác định trên $\R$, và $n=0$ cho $f=3-x^7$ không có GTNN).
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $n<7$ hoặc $n$ lẻ lớn hơn $7$: $f\to-\infty$, không có GTNN.
+\item $n=7$ ($m=13$): $f\equiv2$, có GTNN bằng $2$.
+\item $n$ chẵn, $n>7$: $n\in\{8;10;\dots;18\}$, $f\to+\infty$ ở hai phía nên có GTNN.
+\end{itemize}
+Ví dụ $n=8$: $f'=x^6(8x-7)$:
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$0$,$\frac78$,$+\infty$}
+\tkzTabLine{,-,z,-,z,+,}
+\tkzTabVar{+/$+\infty$,R/,-/$f_{\min}$,+/$+\infty$}
+\end{bbt}
+$m\in\{2;4;6;8;10;12;13\}$: $7$ giá trị.
+\luuy{nếu không tính trường hợp hàm hằng $m=13$ thì được $6$ (A). Hàm hằng vẫn có giá trị nhỏ nhất nên đáp án đúng là $7$.}
+\banchat{đa thức có GTNN trên $\R$ khi bậc chẵn với hệ số cao nhất dương (hoặc là hằng số).}
+\casio{$m=13$: $f=x^7-x^7+2=2$.}
+\dapan{C}
+\end{loigiai}
+
+\begin{cau}{408}
+Cho hàm số $f(x)=x^{30-m}-x^6+1$, với $m$ là tham số nguyên dương. Hỏi có bao nhiêu giá trị nguyên của tham số $m$ để hàm số có giá trị lớn nhất trên $\R$?
+\choice{$6$}{$8$}{$7$}{$3$}
+\end{cau}
+\begin{loigiai}
+$n=30-m$. Hàm xác định trên $\R$ cần $n\ge1$ ($n=0$ thì $0^0$ không xác định).
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $n>6$: $x^n$ chiếm ưu thế, $f$ không bị chặn trên.
+\item $n=6$ ($m=24$): $f\equiv1$, có GTLN.
+\item $1\le n\le5$ ($m=25;\dots;29$): $-x^6$ chiếm ưu thế, $f\to-\infty$ hai phía nên có GTLN.
+\end{itemize}
+Ví dụ $n=1$: $f'=1-6x^5$:
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$\frac1{\sqrt[5]6}$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$-\infty$,+/$f_{\max}$,-/$-\infty$}
+\end{bbt}
+$m\in\{24;25;26;27;28;29\}$: $6$ giá trị.
+\banchat{đa thức bậc chẵn hệ số cao nhất âm có GTLN.}
+\casio{$m=24$: $f=x^6-x^6+1=1$.}
+\dapan{A}
+\end{loigiai}
+
+\begin{cau}{409}
+Cho hàm số $f(x)=(m^2-3m)x^{11}-mx^6+x^3-3$, với $m$ là tham số. Hỏi có bao nhiêu giá trị thực của tham số $m$ để hàm số có giá trị lớn nhất trên $\R$?
+\choice{$0$}{$2$}{Vô số}{$1$}
+\end{cau}
+\begin{loigiai}
+Nếu $m^2-3m\ne0$: bậc $11$ lẻ, không có GTLN. Vậy $m\in\{0;3\}$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $m=0$: $f=x^3-3$ không có GTLN.
+\item $m=3$: $f=-3x^6+x^3-3$, bậc chẵn hệ số âm: có GTLN.
+\end{itemize}
+\begin{bbt}
+\TI{$x$/0.8,$f'$/0.8,$f$/1.6}{$-\infty$,$0$,$\frac1{\sqrt[3]6}$,$+\infty$}
+\tkzTabLine{,+,z,+,z,-,}
+\tkzTabVar{-/$-\infty$,R/,+/$-\frac{35}{12}$,-/$-\infty$}
+\end{bbt}
+($f'=3x^2(1-6x^3)$.) Có $1$ giá trị.
+\banchat{xét bậc và dấu hệ số cao nhất.}
+\casio{$m=3$: $f\left(\frac1{\sqrt[3]6}\right)=-3\cdot\frac1{36}+\frac16-3=-\frac{35}{12}$.}
+\dapan{D}
+\end{loigiai}
