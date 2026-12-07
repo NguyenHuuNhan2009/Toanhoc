@@ -472,12 +472,13 @@ function orbMark(x, y, s, a, t) {
   g.strokeStyle = r2; g.beginPath(); g.ellipse(0, 0, s * 1.02, s * .3, .62 + .05 * Math.cos(t * .8), 0, 7); g.stroke();
   g.restore();
 }
+// tên tác giả: cả tên một kiểu chữ (Be Vietnam Pro, chữ đứng), không trộn chữ nghiêng có chân
+const BRAND = 'Nguyễn Hữu Nhân', BRAND_O = { w: 400, ls: .5 };
+function brandW(sc = 1) { return 68 * sc + tw(BRAND, { ...BRAND_O, size: 36 * sc }); }
 function brand(x, y, a, t, sc = 1) {
   if (a <= .01) return;
   orbMark(x + 26 * sc, y, 24 * sc, a, t);
-  txt('Nguyễn Hữu', x + 68 * sc, y + 1, { size: 36 * sc, w: 300, align: 'left', a, ls: .5 });
-  const w = tw('Nguyễn Hữu ', { size: 36 * sc, w: 300, ls: .5 });
-  txt('Nhân', x + 68 * sc + w, y - 1, { size: 42 * sc, w: 400, it: true, font: SERIF, gold: true, align: 'left', a });
+  txt(BRAND, x + 68 * sc, y + 1, { ...BRAND_O, size: 36 * sc, align: 'left', a });
 }
 
 /* =====================================================================
@@ -1092,7 +1093,7 @@ function drawOutro(t) {
   rich([['Bạn chọn đúng chưa? ', { fill: C.ink }], ['Bình luận', { gold: true, it: true, font: SERIF, w: 400, size: 54 }]], W / 2, y + 1222, { size: 44, w: 600, a: a * e });
   txt('↓', W / 2, y + 1272 + bob, { size: 40, w: 700, fill: C.goldS, a: a * e, shadow: false });
   ctx.restore();
-  brand(W / 2 - 190, 218 - (1 - p) * 40, p, t, 1.05);
+  brand(W / 2 - brandW(1.05) / 2, 218 - (1 - p) * 40, p, t, 1.05);
   txt('Mẹo: chụp màn hình để quét sau', W / 2, 1700, { size: 32, w: 400, fill: C.ink3, a: p * prog(t, T0 + 1.4, T0 + 1.8) });
 }
 

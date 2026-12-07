@@ -36,6 +36,7 @@ ffmpeg -i main.mp4 -i mix.wav -map 0:v -map 1:a -c:v libx264 -preset slow -crf 1
 ```
 
 Dòng “Nguồn đề: Anh Shipper Toán” ở góc trên bên phải: hàm `credit()` trong `mo-dau.js` và `loi-giai.js` (đổi tên nguồn ở đó rồi dựng lại).
+Tên tác giả “Nguyễn Hữu Nhân” (góc trên bên trái và trên thẻ mã QR): hàm `brand()` ở cùng hai tệp, cả tên một kiểu chữ Be Vietnam Pro chữ đứng; trên thẻ mã QR tên tự căn giữa theo độ rộng đo được (`brandW()`).
 
 Xem nhanh vài khung: `node render.js shots anh 1.6,3.4,6.6,17` (ảnh PNG vào thư mục `anh/`).
 Ảnh mã QR riêng: `node render.js qrimg ../qr-cau6.png 600` (cỡ khoảng 600 px quét tốt nhất; ảnh quá to với ô mã lớn có thể làm vài trình quét khó đọc).
