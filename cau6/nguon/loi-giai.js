@@ -1009,7 +1009,7 @@ function drawBM(t) {
   fcard(t, 1210, [
     { t: c9.ty, s: '[[V nón]] $= \\dfrac{9}{8}\\ \\times$ [[V cốc]]', size: 44, ms: 54, hl: C.goldS, box: 'goldS' },
     { t: c9.ty + 1.8, s: `$90\\pi = \\dfrac98\\cdot 80\\pi$ ✓ $\\quad$ mọi $R,\\ h$`, size: 34, ms: 40, mc: C.ok, col: C.ink2 },
-  ], OUT0 + .3);
+  ], P_WEB - .05);
 }
 
 /* =====================================================================
@@ -1055,8 +1055,8 @@ function drawOutro(t) {
   const kw = tw('MÔ PHỎNG 3D · CÂU 6', { size: 28, font: MONO, ls: 6 });
   ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = C.gold; ctx.shadowColor = C.gold; ctx.shadowBlur = 14; ctx.beginPath(); ctx.arc(W / 2 - kw / 2 - 26, y + 88, 7, 0, 7); ctx.fill(); ctx.restore();
   txt('MÔ PHỎNG 3D · CÂU 6', W / 2, y + 88, { size: 28, w: 600, font: MONO, fill: C.ink3, ls: 6, a, shadow: false });
-  txt('Tự tay kéo nón', W / 2, y + 178, { size: 84, w: 300, a, shadow: false });
-  txt('kiểm chứng đáp án', W / 2, y + 268, { size: 66, w: 400, it: true, font: SERIF, gold: true, a, shadow: false });
+  txt('Mở trang này', W / 2, y + 178, { size: 84, w: 300, a, shadow: false });
+  txt('ngay trên điện thoại', W / 2, y + 268, { size: 66, w: 400, it: true, font: SERIF, gold: true, a, shadow: false });
   const qs = 540, qx = W / 2 - qs / 2, qy = y + 340, q = eOut(prog(t, T0 + .25, T0 + .85));
   ctx.save(); ctx.globalAlpha = a * q; ctx.translate(W / 2, qy + qs / 2); ctx.scale(lerp(.8, 1, eBack(q)), lerp(.8, 1, eBack(q))); ctx.translate(-W / 2, -(qy + qs / 2));
   ctx.shadowColor = 'rgba(214,185,124,.35)'; ctx.shadowBlur = 60;
@@ -1094,6 +1094,231 @@ function drawOutro(t) {
   ctx.restore();
   brand(W / 2 - 190, 218 - (1 - p) * 40, p, t, 1.05);
   txt('Mẹo: chụp màn hình để quét sau', W / 2, 1700, { size: 32, w: 400, fill: C.ink3, a: p * prog(t, T0 + 1.4, T0 + 1.8) });
+}
+
+/* =====================================================================
+   11b. GIỚI THIỆU WEB — màn hình THẬT của trang mô phỏng trong khung điện thoại
+   Ảnh chụp bằng chup-web.js (web/*.jpg + web-data.js). Phông nền giữ nguyên căn phòng mờ của cả video.
+   ===================================================================== */
+const WEB = window.WEB, WV = WEB.views, WIMG = {};
+const cW = SC.web.cues, P_WEB = SC.web.t0;
+const SS = WEB.DSF;                                              // 1 px CSS của trang = SS px video → ảnh vẽ đúng 1:1
+const PH = { sw: WEB.VW * SS, bar: 118, view: WEB.VIEW * SS, home: 34, bez: 17, y: 376 };
+PH.sh = PH.bar + PH.view + PH.home; PH.w = PH.sw + 2 * PH.bez; PH.h = PH.sh + 2 * PH.bez; PH.x = (W - PH.w) / 2;
+const WT = {
+  sc0: [cW.mo + 1.25, cW.mo + 2.3],                                // cuộn đầu trang → khung 3D
+  drag: [cW.keo, cW.keo + 1.0, cW.keo + 2.5, cW.keo + 3.2],        // kéo a: 2 → 1,15 → 3,7 → 2,5
+  sc1: [cW.dt - .05, cW.dt + .75], gTap: cW.dt + 1.2, glide: [cW.dt + 1.3, cW.dt + 1.9],
+  tTap: cW.thung + .2, sc2: [cW.thung + .75, cW.thung + 1.45], stamp: cW.thung + 1.7,    // dấu "THỦNG NÓN!" đúng lúc đọc "thủng ngay"
+  sc3: [cW.coc - .15, cW.coc + .7], hDrag: [cW.coc + 1.0, cW.coc + 2.3], wow: cW.coc + 2.4,
+  sc4: [cW.buoc - .15, cW.buoc + .7], tabs: [cW.buoc + 1.0, cW.buoc + 1.95, cW.buoc + 2.9],
+  out: [OUT0 - .5, OUT0 + .1],
+};
+function aWeb(t) {
+  const [k0, k1, k2, k3] = WT.drag;
+  if (t < k0) return 2;
+  if (t < k1) return lerp(2, 1.15, ease(prog(t, k0, k1)));
+  if (t < k2) return lerp(1.15, 3.7, eSine(prog(t, k1, k2)));
+  return lerp(3.7, 2.5, ease(prog(t, k2, k3)));
+}
+const flipAt = (arr, u) => { const n = arr.length - 1, i = clamp(Math.floor(u), 0, n); return [i, i < n ? clamp(u - i) : 0]; };
+// nội dung màn hình lúc t: [[ảnh, vị trí cuộn (px CSS trên trang), độ đậm], ...] vẽ chồng theo thứ tự
+function webScreen(t) {
+  const L = [], add = (n, y, a = 1) => { if (a > .003) L.push([n, y ?? WEB.shots[n].top, a]); };
+  const flip = (arr, u) => { const [i, f] = flipAt(arr, u); add(arr[i]); if (f > .003) add(arr[i + 1], undefined, f); };
+  const xfade = (n0, n1, t0, d) => { add(n0); add(n1, undefined, prog(t, t0, t0 + d)); };
+  const scroll = (n, y0, y1, w) => add(n, lerp(y0, y1, ease(prog(t, w[0], w[1]))));
+  const last = arr => arr[arr.length - 1];
+  if (t < WT.drag[0]) scroll('dau', 0, WV.V_STAGE, WT.sc0);
+  else if (t < WT.sc1[0]) flip(WEB.keo, (aWeb(t) - 1.15) / .05);
+  else if (t < WT.sc1[1]) scroll('cuon1', WV.V_STAGE, WV.V_GRAPH, WT.sc1);
+  else if (t < WT.tTap + .05) flip(WEB.dothi, (WEB.dothi.length - 1) * ease(prog(t, ...WT.glide)));
+  else if (t < WT.sc2[0]) xfade(last(WEB.dothi), 'ten_dothi', WT.tTap + .05, .14);
+  else if (t < WT.sc2[1]) scroll('cuonP0', WV.V_GRAPH, WV.V_STAGE, WT.sc2);
+  else if (t < WT.sc3[0]) xfade('ten_0', 'ten_1', WT.stamp, .07);
+  else if (t < WT.sc3[1]) scroll('cuonP1', WV.V_STAGE, WV.V_CUP, WT.sc3);
+  else if (t < WT.sc4[0]) flip(WEB.coc, (WEB.coc.length - 1) * ease(prog(t, ...WT.hDrag)));
+  else if (t < WT.sc4[1]) scroll('cuon4', WV.V_CUP, WV.V_STEPS, WT.sc4);
+  else {                                                         // chạm 3 thẻ: Bước 5, Casio, Bẫy
+    const seq = [['cuon4', WV.V_STEPS, -1e9, 0]];
+    WEB.tabs.forEach((b, j) => seq.push([b.pre, undefined, WT.tabs[j] - .5, .22], [b.post, undefined, WT.tabs[j] + .06, .12]));
+    let k = 0; while (k + 1 < seq.length && t >= seq[k + 1][2]) k++;
+    const [n, y, t0, d] = seq[k];
+    if (k > 0 && t < t0 + d) { add(seq[k - 1][0], seq[k - 1][1]); add(n, y, prog(t, t0, t0 + d)); } else add(n, y);
+  }
+  return L;
+}
+function drawPageImg(n, y, a, X0, Y0) {
+  const s = WEB.shots[n], im = WIMG[n]; if (!im) return;
+  const sy = clamp(Math.round((y - s.top) * SS), 0, im.height - 1), hh = Math.min(PH.view, im.height - sy);
+  const g = ctx; g.save(); g.globalAlpha *= a; g.drawImage(im, 0, sy, im.width, hh, X0, Y0, PH.sw, hh); g.restore();
+}
+// ngón tay: [hiện, nhấn, nhả, tắt, vị trí(t) → px CSS trong vùng trang]
+const thumbAt = (arr, u) => { const [i, f] = flipAt(arr, u), A = WEB.shots[arr[i]].finger, B = WEB.shots[arr[Math.min(i + 1, arr.length - 1)]].finger; return [lerp(A.x, B.x, f), lerp(A.y, B.y, f)]; };
+const swipe = (w, x, up) => ({ t0: w[0] - .15, t1: w[0] - .02, t2: w[0] + .3, t3: w[0] + .5,
+  at: t => { const p = eOut(prog(t, w[0], w[0] + .3)); return up ? [x, lerp(560, 250, p)] : [x, lerp(230, 540, p)]; } });
+const tap = (t1, p) => ({ t0: t1 - .32, t1, t2: t1 + .16, t3: t1 + .36, at: () => [p.x, p.y], ripple: t1 });
+const TOUCH = [
+  swipe(WT.sc0, 300, true),
+  { t0: WT.drag[0] - .38, t1: WT.drag[0] - .06, t2: WT.drag[3] + .1, t3: WT.drag[3] + .3, at: t => thumbAt(WEB.keo, (aWeb(t) - 1.15) / .05), ripple: WT.drag[0] - .06 },
+  swipe(WT.sc1, 300, true),
+  tap(WT.gTap, WEB.gmin),
+  tap(WT.tTap, WEB.goTen),
+  swipe(WT.sc2, 300, false),
+  swipe(WT.sc3, 300, true),
+  { t0: WT.hDrag[0] - .36, t1: WT.hDrag[0] - .06, t2: WT.hDrag[1] + .08, t3: WT.hDrag[1] + .36, at: t => thumbAt(WEB.coc, (WEB.coc.length - 1) * ease(prog(t, ...WT.hDrag))), ripple: WT.hDrag[0] - .06 },
+  swipe(WT.sc4, 300, false),
+  ...WEB.tabs.map((b, j) => tap(WT.tabs[j], b.finger)),
+];
+function drawTouch(t, X0, Y0) {
+  const g = ctx;
+  for (const T of TOUCH) {
+    if (t < T.t0 || t > T.t3) continue;
+    const a = Math.min(eOut(prog(t, T.t0, T.t0 + .16)), 1 - prog(t, T.t3 - .16, T.t3));
+    const press = prog(t, T.t1 - .06, T.t1 + .04) * (1 - prog(t, T.t2, T.t2 + .1));
+    const [fx, fy] = T.at(t), x = X0 + fx * SS, y = Y0 + fy * SS, r = 34 * (1 - .14 * press);
+    g.save(); g.globalAlpha *= a;
+    g.shadowColor = 'rgba(241,220,171,.6)'; g.shadowBlur = 22;
+    g.fillStyle = `rgba(255,252,245,${.16 + .22 * press})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    g.shadowBlur = 0; g.lineWidth = 3; g.strokeStyle = `rgba(255,250,240,${.7 + .25 * press})`; g.stroke();
+    if (T.ripple !== undefined) {
+      const q = prog(t, T.ripple, T.ripple + .5);
+      if (q > 0 && q < 1) { g.globalAlpha *= (1 - q) * .85; g.strokeStyle = C.goldS; g.beginPath(); g.arc(x, y, lerp(34, 92, eOut(q)), 0, 7); g.stroke(); }
+    }
+    g.restore();
+  }
+}
+function glowBox(x, y, w, h, a, t) {
+  if (a <= .01) return;
+  const g = ctx; g.save(); g.globalAlpha *= a * (.78 + .22 * Math.sin(t * 7));
+  g.shadowColor = 'rgba(241,220,171,.95)'; g.shadowBlur = 26; g.lineWidth = 3.5; g.strokeStyle = C.goldS;
+  rrect(x, y, w, h, 18); g.stroke(); g.restore();
+}
+function webOverlay(t, X0, Y0) {
+  const g = ctx;
+  if (t > WT.glide[1] - .05 && t < WT.tTap - .1) {               // tới đáy: vòng vàng lan ra + khung sáng quanh "Nhỏ nhất!"
+    const x = X0 + WEB.gmin.x * SS, y = Y0 + WEB.gmin.y * SS;
+    for (let k = 0; k < 2; k++) {
+      const q = prog(t, WT.glide[1] + k * .35, WT.glide[1] + .8 + k * .35); if (q <= 0 || q >= 1) continue;
+      g.save(); g.globalAlpha *= 1 - q; g.strokeStyle = C.goldS; g.lineWidth = 3; g.beginPath(); g.arc(x, y, lerp(8, 64, eOut(q)), 0, 7); g.stroke(); g.restore();
+    }
+    const m = WEB.minPill, pa = eOut(prog(t, WT.glide[1], WT.glide[1] + .3)) * (1 - prog(t, WT.tTap - .4, WT.tTap - .1));
+    glowBox(X0 + m.x * SS - 7, Y0 + m.y * SS - 7, m.w * SS + 14, m.h * SS + 14, pa, t);
+  }
+  if (t > WT.wow - .05 && t < WT.sc4[0]) {                         // "tỉ số vẫn là 9/8"
+    const m = WEB.wow, pa = eOut(prog(t, WT.wow, WT.wow + .3)) * (1 - prog(t, WT.sc4[0] - .25, WT.sc4[0]));
+    glowBox(X0 + m.x * SS - 7, Y0 + m.y * SS - 7, m.w * SS + 14, m.h * SS + 14, pa, t);
+  }
+}
+function statusBar(SX, SY, A) {                                  // thanh trạng thái + thanh địa chỉ trình duyệt
+  const g = ctx, sw = PH.sw;
+  g.fillStyle = '#0a0a0b'; g.fillRect(SX, SY, sw, PH.bar);
+  txt('9:41', SX + 66, SY + 33, { size: 25, w: 600, a: A, shadow: false });
+  g.fillStyle = '#000'; rrect(SX + sw / 2 - 64, SY + 13, 128, 38, 19); g.fill();            // đảo camera
+  const rx = SX + sw - 64, by = SY + 39;
+  g.fillStyle = C.ink; for (let i = 0; i < 4; i++) { rrect(rx - 100 + i * 9, by - 6 - i * 3.6, 6, 6 + i * 3.6, 1.5); g.fill(); }
+  g.strokeStyle = C.ink; g.lineCap = 'round'; g.lineWidth = 3;
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(rx - 45, by + 1, 4 + i * 5.5, -PI * .76, -PI * .24); g.stroke(); }
+  g.lineWidth = 2; rrect(rx - 20, by - 17, 40, 18, 5); g.stroke(); rrect(rx - 17, by - 14, 30, 12, 3); g.fill(); rrect(rx + 22, by - 11, 3, 6, 1.5); g.fill();
+  const ux = SX + 18, uy = SY + 62, uw = sw - 36, uh = 46;
+  g.fillStyle = '#1e1d20'; rrect(ux, uy, uw, uh, 23); g.fill(); g.strokeStyle = 'rgba(236,232,224,.1)'; g.lineWidth = 1.5; g.stroke();
+  const lx = ux + 30, ly = uy + uh / 2 + 3;                         // ổ khóa
+  g.strokeStyle = C.ink2; g.lineWidth = 2.4; g.beginPath(); g.arc(lx, ly - 6, 5.5, PI, 0); g.stroke();
+  g.fillStyle = C.ink2; rrect(lx - 8, ly - 6, 16, 12, 2.5); g.fill();
+  const dom = 'nguyenhuunhan2009.github.io', w1 = tw(dom, { size: 22, w: 500 });
+  txt(dom, lx + 20, uy + uh / 2 + 1, { size: 22, w: 500, fill: C.ink, align: 'left', a: A, shadow: false });
+  txt('/Toanhoc/cau6', lx + 20 + w1, uy + uh / 2 + 1, { size: 22, w: 400, fill: C.ink3, align: 'left', a: A, shadow: false });
+}
+const WCAP = [                                                   // chú thích dưới điện thoại, đổi theo lời dẫn
+  [cW.mo + .35, 0, 'Mở ngay trên điện thoại · không cần cài'],
+  [cW.keo - .15, 1, 'Kéo điểm tiếp xúc a', t => `V = ${fmt(Va(1.15 + .05 * Math.round((aWeb(t) - 1.15) / .05)), 1)} cm³`, 'V = 000,0 cm³'],
+  [cW.dt - .15, 2, 'Chạm đồ thị V(a): tới đáy 90π'],
+  [cW.thung - .1, 3, 'Nón cao 10 cm: thủng!'],
+  [cW.coc - .15, 4, 'Đổi cốc khác: vẫn đúng 9/8'],
+  [cW.buoc - .15, 5, 'Lời giải từng bước · Casio · Bẫy'],
+];
+function webCaption(t, A) {
+  WCAP.forEach(([t0, n, s, live, ph], i) => {
+    const t1 = i + 1 < WCAP.length ? WCAP[i + 1][0] : WT.out[0];
+    const p = eOut(prog(t, t0, t0 + .35)), q = ease(prog(t, t1 - .12, t1 + .12)), a = A * p * (1 - q);
+    if (a <= .01) return;
+    const bad = n === 3, y = 1778 + (1 - p) * 28 - q * 16, size = 34;
+    const sw0 = tw(s, { size, w: 600 }), bw = n ? 46 : 0, gap = n ? 16 : 0, lw = live ? tw(ph, { size: 30, w: 600, font: MONO }) + 34 : 0;
+    const pw = sw0 + bw + gap + lw + 60, x0 = W / 2 - pw / 2;
+    const g = ctx; g.save(); g.globalAlpha = a;
+    g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 30; g.shadowOffsetY = 10;
+    rrect(x0, y - 38, pw, 76, 38); g.fillStyle = 'rgba(14,13,15,.88)'; g.fill(); g.shadowColor = 'transparent';
+    g.lineWidth = 2; g.strokeStyle = bad ? 'rgba(255,122,104,.75)' : 'rgba(241,220,171,.5)'; g.stroke();
+    if (n) {
+      const bx = x0 + 30 + bw / 2, gr = g.createLinearGradient(bx - 23, 0, bx + 23, 0);
+      (bad ? [[0, '#ffa596'], [1, '#ff6a55']] : G_GOLD).forEach(([p, c]) => gr.addColorStop(p, c));
+      g.fillStyle = gr; g.beginPath(); g.arc(bx, y, 23, 0, 7); g.fill();
+    }
+    g.restore();
+    if (n) txt(String(n), x0 + 30 + bw / 2, y + 1, { size: 26, w: 800, fill: '#141210', a, shadow: false });
+    txt(s, x0 + 30 + bw + gap, y + 1, { size, w: 600, fill: bad ? C.coral : C.ink, align: 'left', a, shadow: false });
+    if (live) {                                                 // số đo chạy theo màn hình (khớp ô H, r, V của trang)
+      const lx = x0 + 30 + bw + gap + sw0 + 17;
+      g.save(); g.globalAlpha = a * .5; g.fillStyle = C.gold; g.fillRect(lx, y - 17, 2, 34); g.restore();
+      txt(live(t), lx + 17, y + 1, { size: 30, w: 600, font: MONO, fill: C.goldS, align: 'left', a, shadow: false });
+    }
+  });
+}
+function drawWeb(t) {
+  const pin = eOut(prog(t, P_WEB, P_WEB + .8)), pout = ease(prog(t, ...WT.out));
+  const A = pin * (1 - pout); if (A <= .002) return;
+  let dx = 0, dy = (1 - pin) * 300 - pout * 170;
+  const ds = t - WT.stamp;                                       // "THỦNG NÓN!": máy rung tắt dần
+  if (ds > 0 && ds < .6) { const k = 14 * Math.exp(-ds * 7.5), n = Math.floor(t * 60); dx += (hash(n + 3) - .5) * 2 * k; dy += (hash(n + 11) - .5) * 2 * k; }
+  const sc = lerp(.86, 1, pin) * lerp(1, .9, pout), rot = (1 - pin) * -.06;
+  const g = ctx, { w, h, bez, sw, sh, bar } = PH;
+  g.save(); g.globalAlpha = A;
+  g.translate(PH.x + w / 2 + dx, PH.y + h / 2 + dy); g.rotate(rot); g.scale(sc, sc); g.translate(-w / 2, -h / 2);
+  const halo = g.createRadialGradient(w / 2, h * .45, 40, w / 2, h * .45, h * .75);   // quầng ấm phía sau máy
+  halo.addColorStop(0, 'rgba(214,185,124,.15)'); halo.addColorStop(1, 'rgba(214,185,124,0)');
+  g.fillStyle = halo; g.fillRect(-w * .7, -h * .3, w * 2.4, h * 1.6);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 70; g.shadowOffsetY = 30;
+  const body = g.createLinearGradient(0, 0, w, h); body.addColorStop(0, '#2c2a27'); body.addColorStop(.5, '#121112'); body.addColorStop(1, '#1f1d1b');
+  rrect(0, 0, w, h, 88); g.fillStyle = body; g.fill(); g.restore();
+  const rimG = g.createLinearGradient(0, 0, w, h); rimG.addColorStop(0, 'rgba(241,220,171,.6)'); rimG.addColorStop(.45, 'rgba(255,255,255,.12)'); rimG.addColorStop(1, 'rgba(214,185,124,.5)');
+  g.lineWidth = 3; rrect(1.5, 1.5, w - 3, h - 3, 87); g.strokeStyle = rimG; g.stroke();
+  g.fillStyle = '#2e2b28'; for (const [x, y, hh] of [[-4, 250, 66], [-4, 336, 104], [-4, 456, 104], [w - 1, 352, 150]]) { rrect(x, y, 5, hh, 2.5); g.fill(); }   // nút bên
+  const SX = bez, SY = bez;
+  g.save(); rrect(SX, SY, sw, sh, 70); g.clip();
+  g.fillStyle = '#0a0a0b'; g.fillRect(SX, SY, sw, sh);
+  const X0 = SX, Y0 = SY + bar;
+  g.save(); g.beginPath(); g.rect(X0, Y0, sw, PH.view); g.clip();
+  for (const [n, y, a] of webScreen(t)) drawPageImg(n, y, a, X0, Y0);
+  webOverlay(t, X0, Y0);
+  drawTouch(t, X0, Y0);
+  g.restore();
+  statusBar(SX, SY, A);
+  g.fillStyle = '#0a0a0b'; g.fillRect(SX, Y0 + PH.view, sw, PH.home);
+  g.fillStyle = 'rgba(236,232,224,.55)'; rrect(SX + sw / 2 - 70, SY + sh - 15, 140, 6, 3); g.fill();   // vạch home
+  const gl = g.createLinearGradient(SX, SY, SX + sw, SY + sh * .6); gl.addColorStop(0, 'rgba(255,255,255,.07)'); gl.addColorStop(.35, 'rgba(255,255,255,0)');
+  g.fillStyle = gl; g.fillRect(SX, SY, sw, sh);                  // kính: vệt sáng chéo rất nhẹ
+  g.restore();
+  g.restore();
+  webCaption(t, A);
+}
+async function loadWeb() {
+  await Promise.all(Object.entries(WEB.shots).map(([k, s]) => new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => { WIMG[k] = im; res(); };
+    im.onerror = () => rej(new Error('thiếu ảnh web/' + s.file + ' — chạy "node chup-web.js" trước'));
+    im.src = 'web/' + s.file;
+  })));
+  for (const im of Object.values(WIMG)) await im.decode();
+}
+// âm thanh đoạn web
+{
+  ev(P_WEB - .1, 'whoosh', { d: .8 }); ev(cW.mo, 'title');
+  for (const w of [WT.sc0, WT.sc1, WT.sc2, WT.sc3, WT.sc4]) ev(w[0], 'card');
+  ev(WT.drag[0] - .06, 'key'); ev(WT.drag[0], 'slide', { d: WT.drag[1] - WT.drag[0] }); ev(WT.drag[1], 'sweep', { d: WT.drag[2] - WT.drag[1] }); ev(WT.drag[2], 'slide', { d: WT.drag[3] - WT.drag[2] });
+  ev(WT.gTap, 'key'); ev(WT.glide[1], 'ding', { f: 1567.98 });
+  ev(WT.tTap, 'key'); ev(WT.stamp, 'stamp');
+  ev(WT.hDrag[0] - .06, 'key'); ev(WT.hDrag[0], 'slide', { d: WT.hDrag[1] - WT.hDrag[0] }); ev(WT.wow, 'shimmer');
+  WT.tabs.forEach(t => { ev(t, 'key'); ev(t + .06, 'pop', { n: 2 }); });
 }
 
 /* =====================================================================
@@ -1157,11 +1382,19 @@ const LAYERS = [
   [t => t >= P_KQ - .5 && t < P_CA + .5, t => [xf(t, P_KQ) * (1 - xf(t, P_CA)), -60 * xf(t, P_CA)], drawKQ],
   [t => t >= P_CA - .5 && t < P_BAY + .5, t => [xf(t, P_CA) * (1 - xf(t, P_BAY)), 90 * (1 - xf(t, P_CA)) - 90 * xf(t, P_BAY)], drawCasio],
   [t => t >= P_BAY - .5 && t < P_BM + .5, t => [xf(t, P_BAY) * (1 - xf(t, P_BM)), 90 * (1 - xf(t, P_BAY)) - 90 * xf(t, P_BM)], drawBay],
-  [t => t >= P_BM - .5 && t < OUT0 + .6, t => [xf(t, P_BM) * (1 - xf(t, OUT0 + .15, .5)), 60 * (1 - xf(t, P_BM))], drawBM],
+  [t => t >= P_BM - .5 && t < P_WEB + .2, t => [xf(t, P_BM) * (1 - xf(t, P_WEB - .25, .4)), 60 * (1 - xf(t, P_BM))], drawBM],
+  [t => t >= P_WEB - .05 && t < OUT0 + .6, () => [1, 0], drawWeb],
   [t => t >= OUT0 - .05, () => [1, 0], drawOutro],
 ];
 const PLATE = document.createElement('canvas'); PLATE.width = W; PLATE.height = H;
 let PRE = false;
+// nền đã làm mờ (đoạn web + thẻ QR): dựng 3D ở nửa độ phân giải cho nhanh — mờ 16 px thì không thấy khác
+let GL_HALF = false;
+function glHalf(on) {
+  if (on === GL_HALF) return; GL_HALF = on;
+  const w = on ? W / 2 : W, h = on ? H / 2 : H;
+  renderer.setSize(w, h, false); LMs.forEach(m => m.resolution.set(w, h));
+}
 function render(t) {
   const g = main; ctx = main;
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none';
@@ -1169,8 +1402,9 @@ function render(t) {
   updateScene(t);
   const A3 = a3D(t), [sx, sy] = shake(t);
   if (A3 > .002 && !PRE) {
+    const qb = eOut(prog(t, P_WEB - .1, P_WEB + .6));
+    glHalf(qb > .25);
     renderer.render(scene, camera);
-    const qb = eOut(prog(t, OUT0, OUT0 + .6));
     g.save(); g.globalAlpha = A3;
     if (qb > 0) { g.filter = `blur(${(16 * qb).toFixed(1)}px) brightness(${(1 - .45 * qb).toFixed(3)})`; g.drawImage(glc, -30 + sx, -50 + sy, W + 60, H + 100); }
     else g.drawImage(glc, sx, sy);
@@ -1209,6 +1443,7 @@ window.INFO = { T_END, FPS: 30, frames: Math.round(T_END * 30), OUT0, V_MIN: Va(
   loads.push(document.fonts.load('italic 400 40px "Playfair Display"', 'Nhân Lời giải Bình luận'), document.fonts.load('italic 700 40px "Playfair Display"', 'a V'));
   for (const w of ['400', '500', '600', '700']) loads.push(document.fonts.load(`${w} 40px "JetBrains Mono"`, 'V ≈ 283 cm³ CÂU fx-580VN X'));
   await Promise.all(loads);
+  await loadWeb();
   // lượt "khô" để gom mọi công thức cần dựng, rồi dựng MathJax một lần
   PRE = true;
   for (let i = 0; i <= 3; i++) { for (let t = 0; t <= T_END; t += .1) render(t); if (!MATH_PENDING.length) break; await buildMath(); }

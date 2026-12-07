@@ -30,7 +30,10 @@ Thêm hai bẫy nữa. Nón cao bằng cốc cho hai trăm sáu mươi hai, như
 [1:35,6 → 1:43,5] BẤT NGỜ · Đúng với mọi cốc parabol
 Điều bất ngờ: nón luôn chạm cốc ở đúng nửa chiều cao, cao gấp rưỡi cốc, và thể tích bằng chín phần tám thể tích cốc, với mọi cốc parabol!
 
-[1:44,4 → 1:50,8] Kết · mã QR mô phỏng 3D
-Quét mã QR để tự tay kéo nón, kiểm chứng chín mươi pi trên mô phỏng ba đê. Bạn chọn đúng chưa? Bình luận nhé!
+[1:44,2 → 2:04,2] GIỚI THIỆU WEB · Mô phỏng 3D tương tác
+Chưa tin? Mở trang web mô phỏng ba đê, tự tay kiểm chứng. Kéo điểm tiếp xúc: nón bè ra, cao lên, thể tích chạy theo từng chút. Chạm vào đồ thị V theo a để nhảy tới đáy: chín mươi pi. Thử úp nón cao mười xăng ti mét: thủng ngay! Đổi sang chiếc cốc khác, tỉ số vẫn là chín phần tám. Có cả lời giải từng bước, cách bấm Casio và các bẫy hay gặp.
 
-Tổng thời lượng: 1:53,5 (mã QR từ 1:43,8 đến hết)
+[2:05,1 → 2:09,8] Kết · mã QR mô phỏng 3D
+Quét mã QR để mở ngay trang này trên điện thoại. Bạn chọn đúng chưa? Bình luận nhé!
+
+Tổng thời lượng: 2:12,8 (mã QR từ 2:04,5 đến hết)

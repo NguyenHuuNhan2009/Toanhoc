@@ -30,4 +30,6 @@ Thêm hai bẫy nữa. Nón cao bằng cốc cho hai trăm sáu mươi hai, như
 
 Điều bất ngờ: nón luôn chạm cốc ở đúng nửa chiều cao, cao gấp rưỡi cốc, và thể tích bằng chín phần tám thể tích cốc, với mọi cốc parabol!
 
-Quét mã QR để tự tay kéo nón, kiểm chứng chín mươi pi trên mô phỏng ba đê. Bạn chọn đúng chưa? Bình luận nhé!
+Chưa tin? Mở trang web mô phỏng ba đê, tự tay kiểm chứng. Kéo điểm tiếp xúc: nón bè ra, cao lên, thể tích chạy theo từng chút. Chạm vào đồ thị V theo a để nhảy tới đáy: chín mươi pi. Thử úp nón cao mười xăng ti mét: thủng ngay! Đổi sang chiếc cốc khác, tỉ số vẫn là chín phần tám. Có cả lời giải từng bước, cách bấm Casio và các bẫy hay gặp.
+
+Quét mã QR để mở ngay trang này trên điện thoại. Bạn chọn đúng chưa? Bình luận nhé!

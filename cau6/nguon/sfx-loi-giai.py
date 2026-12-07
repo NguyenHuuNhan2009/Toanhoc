@@ -18,7 +18,7 @@ OUT0 = J['INFO']['OUT0']
 _tl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'timeline-loi-giai.js'), encoding='utf-8').read()
 TL = json.loads(_tl[_tl.index('{'):_tl.rindex('}') + 1])
 SC = {s['id']: s for s in TL['scenes']}
-P_KHIT, P_KQ, P_CA, P_BAY, P_BM = (SC[k]['t0'] for k in ('khit', 'ket_qua', 'casio', 'bay', 'bi_mat'))
+P_KHIT, P_KQ, P_CA, P_BAY, P_BM, P_WEB = (SC[k]['t0'] for k in ('khit', 'ket_qua', 'casio', 'bay', 'bi_mat', 'web'))
 B0 = SC['cat']['n0']          # nhạc vào cùng câu đầu tiên
 
 # ---------------------------------------------------------------- công cụ
@@ -401,7 +401,7 @@ for e in EV:
 
 # ---------------------------------------------------------------- nhạc nền
 # Nền nhẹ 90 BPM (Am – F – C – G) suốt phần giải, đậm lên ở KẾT QUẢ, lắng xuống khi nói về bẫy,
-# lấp lánh ở phần BẤT NGỜ, rồi nhường chỗ cho hợp âm sáng của thẻ mã QR.
+# lấp lánh ở phần BẤT NGỜ, nhịp tươi lại khi GIỚI THIỆU WEB, rồi nhường chỗ cho hợp âm sáng của thẻ mã QR.
 tm = np.arange(N) / SR
 def env(points):
     """Đường bao nối thẳng các điểm (t, mức)."""
@@ -432,13 +432,15 @@ while tb0 < B1 + 4 * BEAT:
     b += 1; tb0 += 4 * BEAT
 X = 1.2   # độ dài đoạn chuyển mức (s)
 g_arp = env([(0, 0), (B0, 0), (B0 + 1.5, .8), (P_KQ, .8), (P_KQ + X, 1), (P_CA, 1), (P_CA + X, .8), (P_BAY, .8), (P_BAY + X, .55),
-             (P_BM, .55), (P_BM + X, .5), (B1, .5), (B1 + .8, 0), (DUR, 0)])
-g_bass = env([(0, 0), (B0, 0), (B0 + 1.5, 1), (P_BAY, 1), (P_BAY + X, .8), (P_BM, .8), (P_BM + X, .5), (B1, .5), (B1 + .8, 0), (DUR, 0)])
+             (P_BM, .55), (P_BM + X, .5), (P_WEB, .5), (P_WEB + X, .75), (B1, .75), (B1 + .8, 0), (DUR, 0)])
+g_bass = env([(0, 0), (B0, 0), (B0 + 1.5, 1), (P_BAY, 1), (P_BAY + X, .8), (P_BM, .8), (P_BM + X, .5), (P_WEB, .5), (P_WEB + X, .85),
+              (B1, .85), (B1 + .8, 0), (DUR, 0)])
 g_kick = env([(0, 0), (P_KHIT, 0), (P_KHIT + X, .6), (P_KQ, .6), (P_KQ + X, 1), (P_CA, 1), (P_CA + X, .7), (P_BAY, .7), (P_BAY + X, .35),
-              (P_BM, .35), (P_BM + X, 0), (DUR, 0)])
-g_hat = env([(0, 0), (P_KHIT, 0), (P_KHIT + X, .5), (P_KQ, .5), (P_KQ + X, 1), (P_CA, 1), (P_CA + X, .8), (P_BAY, .8), (P_BAY + X, 0), (DUR, 0)])
+              (P_BM, .35), (P_BM + X, 0), (P_WEB, 0), (P_WEB + X, .5), (B1, .5), (B1 + .8, 0), (DUR, 0)])
+g_hat = env([(0, 0), (P_KHIT, 0), (P_KHIT + X, .5), (P_KQ, .5), (P_KQ + X, 1), (P_CA, 1), (P_CA + X, .8), (P_BAY, .8), (P_BAY + X, 0),
+             (P_WEB, 0), (P_WEB + X, .55), (B1, .55), (B1 + .8, 0), (DUR, 0)])
 g_pad = env([(0, 0), (P_KQ, 0), (P_KQ + X, 1), (P_CA, 1), (P_CA + X, .25), (P_BAY, .25), (P_BAY + X, 0), (P_BM, 0), (P_BM + X, .9),
-             (B1, .9), (B1 + .8, 0), (DUR, 0)])
+             (P_WEB, .9), (P_WEB + X, .35), (B1, .35), (B1 + .8, 0), (DUR, 0)])
 mB = (.5 * norm(arp) * g_arp + .55 * norm(fftfilt(bass, hi=400)) * g_bass + .32 * norm(kick) * g_kick + .14 * norm(hat) * g_hat
       + .22 * norm(fftfilt(pad, hi=1400)) * g_pad)
 MUS[:, 0] += .18 * mB; MUS[:, 1] += .18 * mB
@@ -446,8 +448,8 @@ MUS[:, 0] += .18 * mB; MUS[:, 1] += .18 * mB
 tD = tt(P_BM + X - P_BAY)
 drone = sum(np.sin(2 * np.pi * f * tD + rng.uniform(0, 6.28)) for f in (55.0, 55.3, 82.41))
 put(P_BAY, norm(fftfilt(drone, hi=420)) * fade(tD, len(tD) / SR, 1.2, 1.4), .08, buf=MUS)
-# BẤT NGỜ: gió sao lấp lánh
-put(P_BM, s_space(OUT0 - P_BM + .8), .07, buf=MUS)
+# BẤT NGỜ: nền lấp lánh nhẹ, tắt dần khi sang đoạn web
+put(P_BM, s_space(P_WEB - P_BM + 1.2), .07, buf=MUS)
 # thẻ mã QR: hợp âm sáng, lấp lánh rồi tắt dần (như cuối đoạn mở đầu)
 tC = tt(DUR - OUT0)
 qp = sum(np.sin(2 * np.pi * mtof(m) * dt * tC + rng.uniform(0, 6.28)) for m in (48, 55, 64, 67, 71) for dt in (.997, 1.003))

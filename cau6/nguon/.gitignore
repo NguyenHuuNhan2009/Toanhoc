@@ -5,3 +5,5 @@ node_modules
 events*.json
 list*.txt
 anh/
+web/
+web-data.js

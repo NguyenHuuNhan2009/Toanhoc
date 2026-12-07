@@ -8,9 +8,9 @@
 
 | Sản phẩm | Tệp |
 | --- | --- |
-| **Video đầy đủ 9:16** = mở đầu + lời giải (2:12,7, có hiệu ứng âm thanh + nhạc nền, chưa có giọng đọc) | `cau6-video-day-du.mp4` |
+| **Video đầy đủ 9:16** = mở đầu + lời giải (2:32,0, có hiệu ứng âm thanh + nhạc nền, chưa có giọng đọc) | `cau6-video-day-du.mp4` |
 | Đoạn mở đầu video 9:16 (19,2 s, mã QR “nhá hàng” ở cuối đoạn) | `cau6-mo-dau.mp4` |
-| Video lời giải 9:16 (1:53,5, **mã QR ở cuối video**), xem mục 6 | `cau6-loi-giai.mp4` |
+| Video lời giải 9:16 (2:12,8, **giới thiệu trang web** rồi **mã QR ở cuối video**), xem mục 6 | `cau6-loi-giai.mp4` |
 | Trang mô phỏng 3D (mã QR dẫn tới trang này) | `index.html` → https://nguyenhuunhan2009.github.io/Toanhoc/cau6/ |
 | Mã QR riêng (đặt vào CapCut, slide, phiếu bài tập…) | `qr-cau6.png` |
 | Lời dẫn cho Vbee (một khối liền mạch) / mốc thời gian / phụ đề, bản đầy đủ | `loi-dan-video-day-du-tts.txt`, `moc-thoi-gian-video-day-du.txt`, `cau6-video-day-du.srt` |
@@ -158,9 +158,9 @@ Bẫy thứ tư (khi giảng): cho đáy nón bằng miệng cốc (r = 4) thì 
 
 ---
 
-## 6. Video lời giải (đã dựng thành `cau6-loi-giai.mp4`) — mã QR ở cuối video
+## 6. Video lời giải (đã dựng thành `cau6-loi-giai.mp4`) — giới thiệu web + mã QR ở cuối video
 
-Cùng phong cách với đoạn mở đầu (nền tối, chữ vàng kim, parabol hồng, bàn gỗ, cốc thủy tinh, nón x-quang). 1080×1920, 30 khung/giây, 1:53,5. Mọi mốc hình khớp từng câu lời dẫn (nhịp Vbee ≈ 4 âm tiết/giây). Công thức dựng bằng MathJax (chuẩn LaTeX: phân số đứng, chỉ số dưới).
+Cùng phong cách với đoạn mở đầu (nền tối, chữ vàng kim, parabol hồng, bàn gỗ, cốc thủy tinh, nón x-quang). 1080×1920, 30 khung/giây, 2:12,8. Mọi mốc hình khớp từng câu lời dẫn (nhịp Vbee ≈ 4 âm tiết/giây). Công thức dựng bằng MathJax (chuẩn LaTeX: phân số đứng, chỉ số dưới).
 
 | Thời gian | Cảnh | Hình | Âm thanh |
 | --- | --- | --- | --- |
@@ -172,10 +172,13 @@ Cùng phong cách với đoạn mở đầu (nền tối, chữ vàng kim, parab
 | 1:03 – 1:14 | **Kết quả** (3D) | Trở lại bàn gỗ: nón co về đúng nón nhỏ nhất, thước **H = 15**, **r = 3√2**, vòng “chạm ở y = 5”. V<sub>min</sub> = 90π ≈ 282,74 → huy hiệu **283 cm³** + **ĐÁP ÁN B ✓**, tia lấp lánh | Bộ đếm số, kèn, chuông |
 | 1:14 – 1:27 | **Kiểm tra bằng Casio** | Máy fx-580VN X: MENU 8, nhập f(X), Start 1 · End 4 · Step 0,25; bảng cuộn tới X = 2,75 (283,0397, tô đậm), hàng X = 3 (284,0705) viền đỏ + dấu **BẪY!** | Tiếng phím, cuộn bảng, đóng dấu |
 | 1:27 – 1:35 | **Đừng mắc bẫy** | Ba thẻ: 284 (thử a = 3), 262 (nón cao bằng cốc → thủng), 335 (đáy nón = miệng cốc → quá to); mỗi số bị gạch đỏ, đóng dấu, có hình nhỏ minh hoạ | Đóng dấu + rung |
-| 1:35 – 1:44 | **Bất ngờ** (3D) | Thước h, h/2, H = 1,5h; đường nét đứt ở nửa chiều cao; thẻ **V nón = 9/8 × V cốc** (90π = 9/8·80π) với mọi R, h | Lấp lánh, nền “không gian” |
-| 1:44 – 1:53 | **MÃ QR cuối video** | Cảnh 3D mờ và tối dần; thẻ kính trượt lên: MÔ PHỎNG 3D · CÂU 6 · “Tự tay kéo nón · *kiểm chứng đáp án*”, mã QR (cùng kiểu với đoạn mở đầu), tia quét, khung góc nhấp nháy, đường dẫn, 3 nhãn “Kéo điểm tiếp xúc / Đồ thị V(a) / Thử 3 cái bẫy”, “Đáp án: V<sub>min</sub> = 90π ≈ 283 cm³”, “Bạn chọn đúng chưa? *Bình luận* ↓”, “Mẹo: chụp màn hình để quét sau” | Riser → chuông, tiếng quét, “bíp” |
+| 1:35 – 1:44 | **Bất ngờ** (3D) | Thước h, h/2, H = 1,5h; đường nét đứt ở nửa chiều cao; thẻ **V nón = 9/8 × V cốc** (90π = 9/8·80π) với mọi R, h | Lấp lánh nhẹ |
+| 1:44 – 2:04 | **Giới thiệu web** · Mô phỏng 3D tương tác | Phông nền **vẫn là căn phòng bàn gỗ** (làm mờ), không dùng nền vũ trụ. Điện thoại trượt lên giữa khung, màn hình là **ảnh chụp thật của trang** với thanh địa chỉ `nguyenhuunhan2009.github.io/Toanhoc/cau6`. Vòng tròn ngón tay thao tác theo lời dẫn: vuốt từ đầu trang xuống khung 3D → ① kéo điểm tiếp xúc a (nón bè ra, cao lên; chú thích hiện **V chạy theo**) → ② chạm đáy đồ thị V(a), a lướt tới 2√2, nhãn “Nhỏ nhất!” sáng lên → ③ bấm “Nón cao 10 cm”, cuộn lên: nón đỏ, dấu **THỦNG NÓN!** + máy rung → ④ kéo chiều cao cốc 10 → 14, ô “tỉ số vẫn là **9/8**” sáng lên → ⑤ chạm các thẻ Bước 5 · Casio · Bẫy | Vút, tiếng chạm, trượt, ding, đóng dấu, lấp lánh; nhạc nền tươi lại |
+| 2:04 – 2:12 | **MÃ QR cuối video** | Điện thoại rút lên; thẻ kính trượt lên: MÔ PHỎNG 3D · CÂU 6 · “Mở trang này · *ngay trên điện thoại*”, mã QR (cùng kiểu với đoạn mở đầu), tia quét, khung góc nhấp nháy, đường dẫn, 3 nhãn “Kéo điểm tiếp xúc / Đồ thị V(a) / Thử 3 cái bẫy”, “Đáp án: V<sub>min</sub> = 90π ≈ 283 cm³”, “Bạn chọn đúng chưa? *Bình luận* ↓”, “Mẹo: chụp màn hình để quét sau” | Riser → chuông, tiếng quét, “bíp” |
 
-**Mã QR cuối video:** cùng đường dẫn với đoạn mở đầu, đứng yên gần 10 giây (1:44 → 1:53). Đã giải mã bằng ZXing ở các khung 1:45, 1:48, 1:52,5 và khung cuối, cả cỡ gốc lẫn thu nhỏ một nửa: đều đọc đúng `https://nguyenhuunhan2009.github.io/Toanhoc/cau6/`.
+**Đoạn giới thiệu web:** ảnh màn hình chụp từ chính trang mô phỏng (khổ điện thoại 390 px) bằng `nguon/chup-web.js`, nên mọi con số trên máy là số thật của trang. Khung 3D trên trang đã bỏ lớp chấm sao nền: nền tối trơn, không còn kiểu vũ trụ.
+
+**Mã QR cuối video:** cùng đường dẫn với đoạn mở đầu (`https://nguyenhuunhan2009.github.io/Toanhoc/cau6/`), đứng yên hơn 8 giây (2:04,5 → 2:12,8).
 
 ### Lồng giọng đọc (Vbee) cho video lời giải
 
@@ -186,4 +189,4 @@ Cùng phong cách với đoạn mở đầu (nền tối, chữ vàng kim, parab
 
 ### Bản đầy đủ `cau6-video-day-du.mp4`
 
-Mở đầu (0:00 → 0:19,2, mã QR “nhá hàng”) → tối dần → lời giải (0:19,2 → 2:12,7, **mã QR chốt ở cuối**). Lồng giọng bằng `loi-dan-video-day-du-tts.txt` (đầu giọng ở 0:00,1), mốc ở `moc-thoi-gian-video-day-du.txt`, phụ đề `cau6-video-day-du.srt`. Đăng TikTok/Reels dài 2 phút vẫn ổn; muốn đăng hai video ngắn thì dùng riêng `cau6-mo-dau.mp4` và `cau6-loi-giai.mp4`.
+Mở đầu (0:00 → 0:19,2, mã QR “nhá hàng”) → tối dần → lời giải (0:19,2 → 2:32,0; **giới thiệu web** 2:03,3 → 2:23,8, **mã QR chốt ở cuối**). Lồng giọng bằng `loi-dan-video-day-du-tts.txt` (đầu giọng ở 0:00,1), mốc ở `moc-thoi-gian-video-day-du.txt`, phụ đề `cau6-video-day-du.srt`. Đăng TikTok/Reels dài 2 phút rưỡi vẫn ổn; muốn đăng hai video ngắn thì dùng riêng `cau6-mo-dau.mp4` và `cau6-loi-giai.mp4`.

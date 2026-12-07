@@ -143,10 +143,34 @@ cao gấp rưỡi cốc,
 và V = 9/8 thể tích cốc — với mọi cốc parabol!
 
 37
-00:01:44,350 --> 00:01:48,950
-Quét mã QR: tự tay kéo nón, kiểm chứng 90π trên mô phỏng 3D.
+00:01:44,250 --> 00:01:47,603
+Chưa tin? Mở trang web mô phỏng 3D, tự tay kiểm chứng.
 
 38
-00:01:48,950 --> 00:01:50,850
+00:01:47,603 --> 00:01:51,396
+Kéo điểm tiếp xúc: nón bè ra, cao lên, thể tích chạy theo.
+
+39
+00:01:51,396 --> 00:01:54,842
+Chạm đồ thị V(a) để nhảy tới đáy: 90π.
+
+40
+00:01:54,842 --> 00:01:57,359
+Thử nón cao 10 cm: thủng ngay!
+
+41
+00:01:57,359 --> 00:02:00,340
+Đổi sang cốc khác: tỉ số vẫn là 9/8.
+
+42
+00:02:00,340 --> 00:02:04,250
+Có cả lời giải từng bước, bấm Casio và các bẫy hay gặp.
+
+43
+00:02:05,050 --> 00:02:07,927
+Quét mã QR: mở ngay trang này trên điện thoại.
+
+44
+00:02:07,927 --> 00:02:09,800
 Bạn chọn đúng chưa? Bình luận nhé!
 

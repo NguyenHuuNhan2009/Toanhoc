@@ -126,7 +126,7 @@ window.TL = {
    "kicker": "BẤT NGỜ",
    "title": "Đúng với mọi cốc parabol",
    "t0": 95.4,
-   "t1": 103.85,
+   "t1": 104.1,
    "n0": 95.55,
    "n1": 103.55,
    "cues": {
@@ -134,6 +134,23 @@ window.TL = {
     "half": 96.324,
     "h15": 98.526,
     "ty": 99.538
+   }
+  },
+  {
+   "id": "web",
+   "kicker": "GIỚI THIỆU WEB",
+   "title": "Mô phỏng 3D tương tác",
+   "t0": 104.1,
+   "t1": 124.55,
+   "n0": 104.25,
+   "n1": 124.25,
+   "cues": {
+    "mo": 104.25,
+    "keo": 107.603,
+    "dt": 111.396,
+    "thung": 114.842,
+    "coc": 117.359,
+    "buoc": 120.34
    }
   }
  ],
@@ -319,25 +336,55 @@ window.TL = {
    "và V = 9/8 thể tích cốc — với mọi cốc parabol!"
   ],
   [
-   104.35,
-   108.95,
-   "Quét mã QR: tự tay kéo nón, kiểm chứng 90π trên mô phỏng 3D."
+   104.25,
+   107.603,
+   "Chưa tin? Mở trang web mô phỏng 3D, tự tay kiểm chứng."
   ],
   [
-   108.95,
-   110.85,
+   107.603,
+   111.396,
+   "Kéo điểm tiếp xúc: nón bè ra, cao lên, thể tích chạy theo."
+  ],
+  [
+   111.396,
+   114.842,
+   "Chạm đồ thị V(a) để nhảy tới đáy: 90π."
+  ],
+  [
+   114.842,
+   117.359,
+   "Thử nón cao 10 cm: thủng ngay!"
+  ],
+  [
+   117.359,
+   120.34,
+   "Đổi sang cốc khác: tỉ số vẫn là 9/8."
+  ],
+  [
+   120.34,
+   124.25,
+   "Có cả lời giải từng bước, bấm Casio và các bẫy hay gặp."
+  ],
+  [
+   125.05,
+   127.927,
+   "Quét mã QR: mở ngay trang này trên điện thoại."
+  ],
+  [
+   127.927,
+   129.8,
    "Bạn chọn đúng chưa? Bình luận nhé!"
   ]
  ],
  "outro": {
-  "t0": 103.85,
-  "t1": 113.4667,
-  "n0": 104.35,
-  "n1": 110.85,
+  "t0": 124.55,
+  "t1": 132.8333,
+  "n0": 125.05,
+  "n1": 129.8,
   "cues": {
-   "qr": 104.35,
-   "cmt": 108.95
+   "qr": 125.05,
+   "cmt": 127.927
   }
  },
- "end": 113.4667
+ "end": 132.8333
 };

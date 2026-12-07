@@ -13,9 +13,9 @@ RATE = 4.0       # âm tiết/giây (Vbee ~3,9–4,1)
 GAP = 0.4        # nghỉ giữa hai cảnh: lời dẫn nối liền
 LEAD = 0.15      # hình của cảnh mới vào trước lời 0,15 s
 START = 1.5      # câu đầu tiên bắt đầu ở 1,5 s (thẻ "Lời giải" mở từ nền đen)
-EXTRA = {'casio': 0.6, 'outro': 0.4}   # nghỉ thêm: sau "Đáp án B!", trước thẻ QR
+EXTRA = {'casio': 0.6, 'web': 0.3, 'outro': 0.4}   # nghỉ thêm: sau "Đáp án B!", trước đoạn web, trước thẻ QR
 OUT_LEAD = 0.5   # thẻ QR hiện trước lời 0,5 s
-OUT_HOLD = 2.6   # giữ mã QR thêm sau câu cuối để kịp chụp màn hình
+OUT_HOLD = 3.0   # giữ mã QR thêm sau câu cuối để kịp chụp màn hình
 FPS = 30
 HERE = os.path.dirname(os.path.abspath(__file__))
 UP = os.path.join(HERE, '..')
@@ -76,9 +76,18 @@ SCENES = [
     ('h15', 'cao gấp rưỡi cốc,', 'cao gấp rưỡi cốc,'),
     ('ty', 'và thể tích bằng chín phần tám thể tích cốc, với mọi cốc parabol!', 'và V = 9/8 thể tích cốc — với mọi cốc parabol!'),
   ]),
+  # giới thiệu trang web: quay màn hình thật của trang mô phỏng (ảnh chụp bằng chup-web.js) trong khung điện thoại
+  ('web', 'GIỚI THIỆU WEB', 'Mô phỏng 3D tương tác', [
+    ('mo', 'Chưa tin? Mở trang web mô phỏng ba đê, tự tay kiểm chứng.', 'Chưa tin? Mở trang web mô phỏng 3D, tự tay kiểm chứng.'),
+    ('keo', 'Kéo điểm tiếp xúc: nón bè ra, cao lên, thể tích chạy theo từng chút.', 'Kéo điểm tiếp xúc: nón bè ra, cao lên, thể tích chạy theo.'),
+    ('dt', 'Chạm vào đồ thị V theo a để nhảy tới đáy: chín mươi pi.', 'Chạm đồ thị V(a) để nhảy tới đáy: 90π.'),
+    ('thung', 'Thử úp nón cao mười xăng ti mét: thủng ngay!', 'Thử nón cao 10 cm: thủng ngay!'),
+    ('coc', 'Đổi sang chiếc cốc khác, tỉ số vẫn là chín phần tám.', 'Đổi sang cốc khác: tỉ số vẫn là 9/8.'),
+    ('buoc', 'Có cả lời giải từng bước, cách bấm Casio và các bẫy hay gặp.', 'Có cả lời giải từng bước, bấm Casio và các bẫy hay gặp.'),
+  ]),
 ]
 OUTRO = [
-  ('qr', 'Quét mã QR để tự tay kéo nón, kiểm chứng chín mươi pi trên mô phỏng ba đê.', 'Quét mã QR: tự tay kéo nón, kiểm chứng 90π trên mô phỏng 3D.'),
+  ('qr', 'Quét mã QR để mở ngay trang này trên điện thoại.', 'Quét mã QR: mở ngay trang này trên điện thoại.'),
   ('cmt', 'Bạn chọn đúng chưa? Bình luận nhé!', 'Bạn chọn đúng chưa? Bình luận nhé!'),
 ]
 
