@@ -34,6 +34,8 @@ ffmpeg -i main.mp4 -i mix.wav -map 0:v -map 1:a -c:v libx264 -preset slow -crf 1
   -c:a aac -b:a 192k -movflags +faststart -t 19.2 ../cau6-mo-dau.mp4
 ```
 
+Dòng “Nguồn đề: Anh Shipper Toán” ở góc trên bên phải: hàm `credit()` trong `mo-dau.js` và `loi-giai.js` (đổi tên nguồn ở đó rồi dựng lại).
+
 Xem nhanh vài khung: `node render.js shots anh 1.6,3.4,6.6,17` (ảnh PNG vào thư mục `anh/`).
 Ảnh mã QR riêng: `node render.js qrimg ../qr-cau6.png 600` (cỡ khoảng 600 px quét tốt nhất; ảnh quá to với ô mã lớn có thể làm vài trình quét khó đọc).
 

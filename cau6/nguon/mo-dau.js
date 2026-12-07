@@ -695,6 +695,15 @@ function frameDeco(t) {
   const ba = prog(t, .3, .8) * (1 - prog(t, T.qr0 - .2, T.qr0 + .2));
   brand(56, 92, ba, t, .9);
   txt('CÂU 6 · TOÁN THỰC TẾ', W - 56, 94, { size: 24, w: 600, font: MONO, fill: C.ink3, align: 'right', ls: 4, a: ba * .9 });
+  credit(prog(t, .3, .8));
+}
+
+// nguồn đề bài: góc trên bên phải, hiện suốt video
+function credit(a) {
+  if (a <= .01) return;
+  const nm = 'Anh Shipper Toán', x = W - 56, y = 134;
+  txt(nm, x, y, { size: 26, w: 600, fill: C.goldS, align: 'right', a });
+  txt('Nguồn đề: ', x - tw(nm, { size: 26, w: 600 }), y, { size: 26, w: 400, fill: C.ink2, align: 'right', a });
 }
 function flash(t, t0, d, col, amax) { const p = prog(t, t0, t0 + d); if (t < t0 || p >= 1) return; ctx.save(); ctx.globalAlpha = amax * (1 - p); ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); ctx.restore(); }
 

@@ -2,6 +2,8 @@
 
 > Đề: Một chiếc cốc có thiết diện qua trục là parabol, cao h = 10 cm, miệng cốc là hình tròn bán kính R = 4 cm. Úp ngược cốc rồi chụp lên nó một hình nón tròn xoay. Thể tích nhỏ nhất của hình nón úp vừa khít chiếc cốc là bao nhiêu cm³ (làm tròn đến hàng đơn vị)?
 
+**Nguồn đề: Anh Shipper Toán.** Cả hai video đều ghi “Nguồn đề: Anh Shipper Toán” ở góc trên bên phải, hiện suốt video (kể cả lúc hiện mã QR); trang mô phỏng ghi ngay dưới phần giới thiệu.
+
 **Đáp án: V<sub>min</sub> = 90π ≈ 282,74 → 283 cm³.**
 
 | Sản phẩm | Tệp |
@@ -150,6 +152,7 @@ Bẫy thứ tư (khi giảng): cho đáy nón bằng miệng cốc (r = 4) thì 
 3. Chiếc nón nhỏ nhất luôn bằng đúng 9/8 cái cốc — bạn tin không?
 
 **Caption:** Cốc parabol cao 10 cm, miệng bán kính 4 cm. Tìm hình nón nhỏ nhất úp vừa khít. Quét mã QR trong video để tự tay kéo nón trên mô phỏng 3D, rồi bình luận đáp án của bạn trước khi xem lời giải 👇
+📌 Nguồn đề: Anh Shipper Toán (nếu kênh có tài khoản TikTok, gắn thẻ @ khi đăng)
 
 **Hashtag:** #toanthucte #toan12 #onthithpt #giaitoan #hinhnon #parabol #daoham #meogiaitoan #hoccungtiktok #LearnOnTikTok
 
