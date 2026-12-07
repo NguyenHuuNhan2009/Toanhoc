@@ -1,0 +1,21 @@
+Bước một: cắt dọc qua trục. Cốc thành parabol, nón thành tam giác cân. Đặt gốc O ở tâm miệng cốc. Parabol có đỉnh cao mười, cắt mặt bàn tại cộng trừ bốn, nên y bằng mười trừ năm phần tám x bình.
+
+Vừa khít nghĩa là gì? Nếu cạnh nón cắt parabol, đỉnh cốc chọc thủng nón. Vậy cạnh nón phải tiếp xúc parabol tại một điểm M, hoành độ a. Hệ số góc tiếp tuyến là đạo hàm tại a: trừ năm a phần tư.
+
+Viết phương trình tiếp tuyến tại M. Cho x bằng không: chiều cao H bằng mười cộng năm phần tám a bình. Cho y bằng không: bán kính đáy r bằng tổng a bình cộng mười sáu, chia hai a.
+
+Thể tích nón: một phần ba pi r bình H, gọn lại là năm pi nhân lập phương của a bình cộng mười sáu, chia chín mươi sáu a bình. a nhỏ thì nón bè, a lớn thì nón cao: V giảm rồi lại tăng.
+
+Đặt u bằng a bình, xét f bằng lập phương của u cộng mười sáu, chia u. Đạo hàm bằng bình phương của u cộng mười sáu, nhân hai u trừ mười sáu, chia u bình. Bằng không khi u bằng tám, tức a bằng hai căn hai. Bảng biến thiên: giảm rồi tăng, đây chính là đáy.
+
+Khi đó nón cao mười lăm, bán kính đáy ba căn hai, thể tích bằng chín mươi pi, xấp xỉ hai trăm tám mươi hai phẩy bảy bốn. Làm tròn: hai trăm tám mươi ba xăng ti mét khối. Đáp án B!
+
+Kiểm tra bằng Casio: MENU tám, nhập hàm V. Cho X từ một đến bốn, bước không phẩy hai lăm. Nhỏ nhất tại hai phẩy bảy lăm, cỡ hai trăm tám mươi ba. Còn X bằng ba cho hai trăm tám mươi tư: chính là bẫy!
+
+Thêm hai bẫy nữa. Nón cao bằng cốc cho hai trăm sáu mươi hai, nhưng bị thủng. Cho đáy nón bằng miệng cốc thì ra ba trăm ba mươi lăm, quá to.
+
+Điều bất ngờ: nón luôn chạm cốc ở đúng nửa chiều cao, cao gấp rưỡi cốc, và thể tích bằng chín phần tám thể tích cốc, với mọi cốc parabol!
+
+Chưa tin? Mở trang web mô phỏng ba đê, tự tay kiểm chứng. Kéo điểm tiếp xúc: nón bè ra, cao lên, thể tích chạy theo từng chút. Chạm vào đồ thị V theo a để nhảy tới đáy: chín mươi pi. Thử úp nón cao mười xăng ti mét: thủng ngay! Đổi sang chiếc cốc khác, tỉ số vẫn là chín phần tám. Có cả lời giải từng bước, cách bấm Casio và các bẫy hay gặp.
+
+Quét mã QR để mở ngay trang này trên điện thoại. Bạn chọn đúng chưa? Bình luận nhé!
