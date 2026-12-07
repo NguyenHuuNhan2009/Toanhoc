@@ -178,7 +178,7 @@ Cùng phong cách với đoạn mở đầu (nền tối, chữ vàng kim, parab
 
 **Đoạn giới thiệu web:** ảnh màn hình chụp từ chính trang mô phỏng (khổ điện thoại 390 px) bằng `nguon/chup-web.js`, nên mọi con số trên máy là số thật của trang. Khung 3D trên trang đã bỏ lớp chấm sao nền: nền tối trơn, không còn kiểu vũ trụ.
 
-**Mã QR cuối video:** cùng đường dẫn với đoạn mở đầu (`https://nguyenhuunhan2009.github.io/Toanhoc/cau6/`), đứng yên hơn 8 giây (2:04,5 → 2:12,8).
+**Mã QR cuối video:** cùng đường dẫn với đoạn mở đầu (`https://nguyenhuunhan2009.github.io/Toanhoc/cau6/`), đứng yên hơn 8 giây (2:04,5 → 2:12,8). Đã giải mã bằng ZXing ở các khung 2:05,5, 2:08, 2:12,5 và khung cuối (bản đầy đủ: 2:24,7, 2:27,2, 2:31,7 và khung cuối), ở cỡ gốc, một nửa và một phần tư: đều đọc đúng.
 
 ### Lồng giọng đọc (Vbee) cho video lời giải
 
