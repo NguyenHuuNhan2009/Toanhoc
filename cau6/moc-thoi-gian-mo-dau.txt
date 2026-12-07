@@ -1,0 +1,26 @@
+CÂU 6 · ĐOẠN MỞ ĐẦU — mốc đặt lời dẫn (nhịp đọc Vbee khoảng 4 âm tiết/giây)
+Dán cả file loi-dan-mo-dau-tts.txt vào Vbee thành MỘT file giọng, đặt ở 0:00,1.
+Nếu giọng nhanh/chậm hơn, kéo giãn từng đoạn trong CapCut cho khớp mốc bên dưới.
+
+[0:00,1 → 0:03,1] Hỏi + nón rơi xuống
+Cốc cao mười phân, úp nón cao mười phân lên, vừa khít không?
+
+[0:03,2 → 0:04,3] RẮC! Thủng
+Rắc! Thủng luôn!
+
+[0:05,2 → 0:07,4] Nón bè
+Nón bè: tám trăm lẻ bốn, phí quá!
+
+[0:07,5 → 0:09,3] Nón cao
+Nón cao: ba trăm ba mươi lăm.
+
+[0:09,4 → 0:12,1] Câu hỏi chốt
+Vậy nón nhỏ nhất úp vừa khít là bao nhiêu?
+
+[0:12,2 → 0:14,6] Ba lựa chọn
+Hai sáu hai, hai tám ba, hay hai tám tư?
+
+[0:14,8 → 0:19,0] Mã QR → lời giải
+Quét mã để tự tay úp nón trên mô phỏng ba đê. Lời giải ngay sau đây!
+
+Tổng thời lượng đoạn mở đầu: 0:19,2

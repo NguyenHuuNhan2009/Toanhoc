@@ -21,6 +21,7 @@ assets/img/                Biểu tượng ứng dụng, ảnh xem trước dự
 cyber-midnight.html        Phiên bản trước của trang (giữ lại như một dự án)
 cau10/                     Mô phỏng 3D Câu 10 (máy cày vượt đỉnh dốc) và video giải, lời dẫn cho Vbee, nhạc nền + hiệu ứng tách riêng, mã QR trang web, mã dựng video
 cau2/                      Mô phỏng 3D Câu 2 và video
+cau6/                      Mô phỏng 3D Câu 6 (cốc parabol & chiếc nón nhỏ nhất), video mở đầu 9:16 có mã QR, kịch bản KICH-BAN.md, lời dẫn Vbee, mã dựng video
 sw.js, manifest.webmanifest  Cài trang như ứng dụng (PWA)
 ```
 

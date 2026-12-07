@@ -50,6 +50,16 @@ export const projects = [
         tags: ['Three.js', 'KaTeX', 'Toán THPT']
     },
     {
+        title: 'Câu 6 — Cốc parabol & chiếc nón nhỏ nhất',
+        kind: 'Mô phỏng Toán học 3D',
+        description: 'Úp nón cao bằng cốc thì thủng! Kéo điểm tiếp xúc hoặc tự chọn nón để tìm hình nón nhỏ nhất úp vừa khít cốc parabol — 90π ≈ 283 cm³. Kèm đồ thị V(a), Casio, ba cái bẫy và video mở đầu 9:16 có mã QR.',
+        image: 'cau6/cau6-mo-phong.jpg',
+        imageAlt: 'Ảnh xem trước mô phỏng 3D Câu 6: cốc thủy tinh parabol úp ngược bên trong hình nón vàng kim, vòng tiếp xúc phát sáng',
+        href: 'cau6/',
+        links: [{ label: 'Xem video mở đầu', href: 'cau6/cau6-mo-dau.mp4' }],
+        tags: ['Three.js', 'KaTeX', 'Toán THPT']
+    },
+    {
         title: 'Phòng Toán học 3D',
         kind: 'Công cụ học Toán trên web',
         description: 'Bề mặt 3D y = |x⁴ − 4x² + m| theo (x, m), đồ thị 2D, giả lập Casio và trắc nghiệm — tất cả chạy ngay trong trình duyệt.',
