@@ -1,6 +1,7 @@
 node_modules
 *.mp4
 *.wav
-events.json
-list.txt
+*.log
+events*.json
+list*.txt
 anh/

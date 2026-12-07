@@ -1,0 +1,36 @@
+CÂU 6 · VIDEO LỜI GIẢI (cau6-loi-giai.mp4) — mốc đặt lời dẫn (nhịp đọc Vbee ~4 âm tiết/giây)
+Các đoạn đọc nối liền nhau, chỉ nghỉ khoảng 0,4 giây giữa hai đoạn.
+Cách đơn giản nhất: dán cả file lời dẫn vào Vbee thành MỘT file giọng, đặt đầu giọng đúng mốc của đoạn đầu tiên.
+Nếu giọng nhanh/chậm hơn một chút, kéo giãn/thu ngắn từng đoạn trong CapCut cho khớp mốc bên dưới.
+
+[0:01,5 → 0:13,2] BƯỚC 1 · Cắt dọc qua trục
+Bước một: cắt dọc qua trục. Cốc thành parabol, nón thành tam giác cân. Đặt gốc O ở tâm miệng cốc. Parabol có đỉnh cao mười, cắt mặt bàn tại cộng trừ bốn, nên y bằng mười trừ năm phần tám x bình.
+
+[0:13,7 → 0:25,6] BƯỚC 2 · Vừa khít là gì?
+Vừa khít nghĩa là gì? Nếu cạnh nón cắt parabol, đỉnh cốc chọc thủng nón. Vậy cạnh nón phải tiếp xúc parabol tại một điểm M, hoành độ a. Hệ số góc tiếp tuyến là đạo hàm tại a: trừ năm a phần tư.
+
+[0:26,0 → 0:36,0] BƯỚC 3 · Chiều cao H, bán kính r
+Viết phương trình tiếp tuyến tại M. Cho x bằng không: chiều cao H bằng mười cộng năm phần tám a bình. Cho y bằng không: bán kính đáy r bằng tổng a bình cộng mười sáu, chia hai a.
+
+[0:36,4 → 0:47,7] BƯỚC 4 · Thể tích theo a
+Thể tích nón: một phần ba pi r bình H, gọn lại là năm pi nhân lập phương của a bình cộng mười sáu, chia chín mươi sáu a bình. a nhỏ thì nón bè, a lớn thì nón cao: V giảm rồi lại tăng.
+
+[0:48,1 → 1:02,6] BƯỚC 5 · Đạo hàm tìm đáy
+Đặt u bằng a bình, xét f bằng lập phương của u cộng mười sáu, chia u. Đạo hàm bằng bình phương của u cộng mười sáu, nhân hai u trừ mười sáu, chia u bình. Bằng không khi u bằng tám, tức a bằng hai căn hai. Bảng biến thiên: giảm rồi tăng, đây chính là đáy.
+
+[1:03,0 → 1:13,5] KẾT QUẢ · Nón nhỏ nhất
+Khi đó nón cao mười lăm, bán kính đáy ba căn hai, thể tích bằng chín mươi pi, xấp xỉ hai trăm tám mươi hai phẩy bảy bốn. Làm tròn: hai trăm tám mươi ba xăng ti mét khối. Đáp án B!
+
+[1:14,5 → 1:26,8] KIỂM TRA · Bấm Casio
+Kiểm tra bằng Casio: MENU tám, nhập hàm V. Cho X từ một đến bốn, bước không phẩy hai lăm. Nhỏ nhất tại hai phẩy bảy lăm, cỡ hai trăm tám mươi ba. Còn X bằng ba cho hai trăm tám mươi tư: chính là bẫy!
+
+[1:27,2 → 1:35,2] CẢNH GIÁC · Đừng mắc bẫy
+Thêm hai bẫy nữa. Nón cao bằng cốc cho hai trăm sáu mươi hai, nhưng bị thủng. Cho đáy nón bằng miệng cốc thì ra ba trăm ba mươi lăm, quá to.
+
+[1:35,6 → 1:43,5] BẤT NGỜ · Đúng với mọi cốc parabol
+Điều bất ngờ: nón luôn chạm cốc ở đúng nửa chiều cao, cao gấp rưỡi cốc, và thể tích bằng chín phần tám thể tích cốc, với mọi cốc parabol!
+
+[1:44,4 → 1:50,8] Kết · mã QR mô phỏng 3D
+Quét mã QR để tự tay kéo nón, kiểm chứng chín mươi pi trên mô phỏng ba đê. Bạn chọn đúng chưa? Bình luận nhé!
+
+Tổng thời lượng: 1:53,5 (mã QR từ 1:43,8 đến hết)

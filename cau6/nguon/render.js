@@ -2,6 +2,7 @@
 // node render.js chunk <ra.mp4> <khung đầu> <khung cuối> [fps]  → dựng một đoạn, đẩy thẳng vào ffmpeg
 // node render.js info <events.json>                  → xuất sự kiện âm thanh + mốc thời gian
 // node render.js qrimg <ra.png> [cỡ] [logo 0/1]       → ảnh mã QR riêng (mặc định 1200 px, có biểu tượng)
+// Mặc định dựng đoạn mở đầu (mo-dau.html); PAGE=loi-giai.html node render.js ... → video lời giải.
 // Cần Chromium có WebGL (Playwright). Không có GPU vẫn chạy được nhờ SwiftShader (chậm hơn).
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -13,7 +14,7 @@ const { spawn } = require('child_process');
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   page.on('console', m => { if (!/GL Driver|GPU stall/.test(m.text())) console.log('PAGE:', m.text()); });
   page.on('pageerror', e => console.log('PAGE ERROR:', e.message));
-  await page.goto('file://' + path.join(__dirname, 'mo-dau.html'));
+  await page.goto('file://' + path.join(__dirname, process.env.PAGE || 'mo-dau.html'));
   await page.waitForFunction(() => window.READY === true, null, { timeout: 300000, polling: 250 });
   const grab = (t, type) => page.evaluate(([t, type]) => { window.render(t); return document.getElementById('c').toDataURL(type); }, [t, type]);
   if (mode === 'info') {

@@ -1,4 +1,4 @@
-# Câu 6 · Cốc parabol & chiếc nón nhỏ nhất: kịch bản video, mở đầu và mã QR
+# Câu 6 · Cốc parabol & chiếc nón nhỏ nhất: kịch bản video, mở đầu, lời giải và mã QR
 
 > Đề: Một chiếc cốc có thiết diện qua trục là parabol, cao h = 10 cm, miệng cốc là hình tròn bán kính R = 4 cm. Úp ngược cốc rồi chụp lên nó một hình nón tròn xoay. Thể tích nhỏ nhất của hình nón úp vừa khít chiếc cốc là bao nhiêu cm³ (làm tròn đến hàng đơn vị)?
 
@@ -6,11 +6,15 @@
 
 | Sản phẩm | Tệp |
 | --- | --- |
-| Đoạn mở đầu video 9:16 (19,2 s, có hiệu ứng âm thanh + nhạc nền, chưa có giọng đọc) | `cau6-mo-dau.mp4` |
+| **Video đầy đủ 9:16** = mở đầu + lời giải (2:12,7, có hiệu ứng âm thanh + nhạc nền, chưa có giọng đọc) | `cau6-video-day-du.mp4` |
+| Đoạn mở đầu video 9:16 (19,2 s, mã QR “nhá hàng” ở cuối đoạn) | `cau6-mo-dau.mp4` |
+| Video lời giải 9:16 (1:53,5, **mã QR ở cuối video**), xem mục 6 | `cau6-loi-giai.mp4` |
 | Trang mô phỏng 3D (mã QR dẫn tới trang này) | `index.html` → https://nguyenhuunhan2009.github.io/Toanhoc/cau6/ |
 | Mã QR riêng (đặt vào CapCut, slide, phiếu bài tập…) | `qr-cau6.png` |
-| Lời dẫn cho Vbee (một khối liền mạch) / mốc thời gian / phụ đề | `loi-dan-mo-dau-tts.txt`, `moc-thoi-gian-mo-dau.txt`, `cau6-mo-dau.srt` |
-| Nhạc nền và hiệu ứng tách riêng (để tự trộn với giọng đọc) | `am-thanh/nhac-nen.m4a`, `am-thanh/hieu-ung.m4a` |
+| Lời dẫn cho Vbee (một khối liền mạch) / mốc thời gian / phụ đề, bản đầy đủ | `loi-dan-video-day-du-tts.txt`, `moc-thoi-gian-video-day-du.txt`, `cau6-video-day-du.srt` |
+| … riêng đoạn mở đầu | `loi-dan-mo-dau-tts.txt`, `moc-thoi-gian-mo-dau.txt`, `cau6-mo-dau.srt` |
+| … riêng video lời giải | `loi-dan-loi-giai-tts.txt`, `moc-thoi-gian-loi-giai.txt`, `cau6-loi-giai.srt` |
+| Nhạc nền và hiệu ứng tách riêng (để tự trộn với giọng đọc) | `am-thanh/nhac-nen.m4a`, `am-thanh/hieu-ung.m4a` (mở đầu); `am-thanh/nhac-nen-loi-giai.m4a`, `am-thanh/hieu-ung-loi-giai.m4a` (lời giải) |
 | Mã dựng video (dựng lại khi đổi lời, đổi mốc) | `nguon/` (xem `nguon/README.md`) |
 
 ---
@@ -132,7 +136,9 @@ Bẫy thứ tư (khi giảng): cho đáy nón bằng miệng cốc (r = 4) thì 
 | Gài bẫy (open loop) | “Thử a = 3 ra 284… nhưng khoan, đáp án lại không phải 284!” | Đạo hàm, u = a², a = 2√2 |
 | Kích thích bình luận (cuối) | “Nón nhỏ nhất luôn bằng đúng 9/8 cái cốc. Đổi cốc to nhỏ thế nào cũng vậy — bạn tin không? Bình luận nhé!” | Thẻ “Đổi chiếc cốc khác” trên trang mô phỏng |
 
-**Gợi ý dựng phần lời giải (60–75 s):** quay màn hình trang mô phỏng ở chế độ ẩn giao diện (`…/cau6/?anh`) hoặc bấm các thẻ “Bước 1 → Bẫy” để có sẵn từng cảnh: *Mặt cắt qua trục* cho bước 1–3, *đồ thị V(a)* cho bước 4–5, *Cận cảnh chỗ tiếp xúc* cho bước 6, nút *Nón cao 10 cm* để nhắc lại cú thủng, thẻ *Casio* cho phần bấm máy.
+**Phần lời giải đã dựng thành `cau6-loi-giai.mp4` (xem mục 6).** Các câu hỏi trên đã nằm sẵn trong lời dẫn: “Vừa khít nghĩa là gì?” (Bước 2), “a nhỏ thì nón bè, a lớn thì nón cao” (Bước 4), bẫy 284 ở cảnh Casio, câu 9/8 và lời mời bình luận ở cuối.
+
+**Muốn tự dựng thêm cảnh quay màn hình (tuỳ chọn):** quay màn hình trang mô phỏng ở chế độ ẩn giao diện (`…/cau6/?anh`) hoặc bấm các thẻ “Bước 1 → Bẫy” để có sẵn từng cảnh: *Mặt cắt qua trục* cho bước 1–3, *đồ thị V(a)* cho bước 4–5, *Cận cảnh chỗ tiếp xúc* cho bước 6, nút *Nón cao 10 cm* để nhắc lại cú thủng, thẻ *Casio* cho phần bấm máy.
 
 ---
 
@@ -146,3 +152,35 @@ Bẫy thứ tư (khi giảng): cho đáy nón bằng miệng cốc (r = 4) thì 
 **Caption:** Cốc parabol cao 10 cm, miệng bán kính 4 cm. Tìm hình nón nhỏ nhất úp vừa khít. Quét mã QR trong video để tự tay kéo nón trên mô phỏng 3D, rồi bình luận đáp án của bạn trước khi xem lời giải 👇
 
 **Hashtag:** #toanthucte #toan12 #onthithpt #giaitoan #hinhnon #parabol #daoham #meogiaitoan #hoccungtiktok #LearnOnTikTok
+
+---
+
+## 6. Video lời giải (đã dựng thành `cau6-loi-giai.mp4`) — mã QR ở cuối video
+
+Cùng phong cách với đoạn mở đầu (nền tối, chữ vàng kim, parabol hồng, bàn gỗ, cốc thủy tinh, nón x-quang). 1080×1920, 30 khung/giây, 1:53,5. Mọi mốc hình khớp từng câu lời dẫn (nhịp Vbee ≈ 4 âm tiết/giây). Công thức dựng bằng MathJax (chuẩn LaTeX: phân số đứng, chỉ số dưới).
+
+| Thời gian | Cảnh | Hình | Âm thanh |
+| --- | --- | --- | --- |
+| 0:00 – 0:13 | **Bước 1 · Cắt dọc qua trục** | Thẻ “Lời giải” mở từ nền đen. Mặt phẳng cắt dâng từ mặt bàn qua trục cốc và nón, máy quay xoay về chính diện rồi chuyển liền sang mặt cắt 2D: parabol (cốc), tam giác cân (nón), hệ trục với gốc O ở tâm miệng cốc, đỉnh I(0; 10), A(4; 0). Thẻ: y = 10 − kx² → k = 5/8 → **(P): y = 10 − (5/8)x²** | Vút, nét vẽ, pop, ding |
+| 0:13 – 0:26 | **Bước 2 · Vừa khít là gì?** | Nón cao 10 (đỏ) cắt (P) tại (±3,2; 3,6), phần cốc lòi ra nhấp nháy đỏ, dấu **THỦNG!** + rung khung. Tam giác vàng vẽ lại từ điểm tiếp xúc M(a; 10 − 5a²/8). Thẻ: tiếp xúc, **y′(a) = −5a/4** | Đóng dấu, rung, nét vẽ |
+| 0:26 – 0:36 | **Bước 3 · H và r** | Tiếp tuyến kéo dài (nét đứt), thước H tới đỉnh S, thước r tới B, nhãn “ví dụ a = 2: H = 12,5; r = 5”. Thẻ: **H = 5(a² + 16)/8**, **r = (a² + 16)/(2a)** | Nét vẽ, pop |
+| 0:36 – 0:48 | **Bước 4 · V theo a** | Thẻ V = ⅓πr²H → **V(a) = 5π(a² + 16)³/(96a²)**. Kéo a: 2 → 1,5 (nón bè) → 4 (nón cao) → 2,55; tam giác co giãn theo, đồ thị V(a) sáng dần theo chấm, nhãn “đáy ở đâu?” | Trượt, “hmm?” |
+| 0:48 – 1:03 | **Bước 5 · Đạo hàm** | u = a², f(u) = (u + 16)³/u, f′(u) = (u + 16)²(2u − 16)/u², f′ = 0 ⇔ u = 8 ⇔ **a = 2√2**; bảng biến thiên +∞ ↘ **1728** ↗ 2048 | Ding, tick |
+| 1:03 – 1:14 | **Kết quả** (3D) | Trở lại bàn gỗ: nón co về đúng nón nhỏ nhất, thước **H = 15**, **r = 3√2**, vòng “chạm ở y = 5”. V<sub>min</sub> = 90π ≈ 282,74 → huy hiệu **283 cm³** + **ĐÁP ÁN B ✓**, tia lấp lánh | Bộ đếm số, kèn, chuông |
+| 1:14 – 1:27 | **Kiểm tra bằng Casio** | Máy fx-580VN X: MENU 8, nhập f(X), Start 1 · End 4 · Step 0,25; bảng cuộn tới X = 2,75 (283,0397, tô đậm), hàng X = 3 (284,0705) viền đỏ + dấu **BẪY!** | Tiếng phím, cuộn bảng, đóng dấu |
+| 1:27 – 1:35 | **Đừng mắc bẫy** | Ba thẻ: 284 (thử a = 3), 262 (nón cao bằng cốc → thủng), 335 (đáy nón = miệng cốc → quá to); mỗi số bị gạch đỏ, đóng dấu, có hình nhỏ minh hoạ | Đóng dấu + rung |
+| 1:35 – 1:44 | **Bất ngờ** (3D) | Thước h, h/2, H = 1,5h; đường nét đứt ở nửa chiều cao; thẻ **V nón = 9/8 × V cốc** (90π = 9/8·80π) với mọi R, h | Lấp lánh, nền “không gian” |
+| 1:44 – 1:53 | **MÃ QR cuối video** | Cảnh 3D mờ và tối dần; thẻ kính trượt lên: MÔ PHỎNG 3D · CÂU 6 · “Tự tay kéo nón · *kiểm chứng đáp án*”, mã QR (cùng kiểu với đoạn mở đầu), tia quét, khung góc nhấp nháy, đường dẫn, 3 nhãn “Kéo điểm tiếp xúc / Đồ thị V(a) / Thử 3 cái bẫy”, “Đáp án: V<sub>min</sub> = 90π ≈ 283 cm³”, “Bạn chọn đúng chưa? *Bình luận* ↓”, “Mẹo: chụp màn hình để quét sau” | Riser → chuông, tiếng quét, “bíp” |
+
+**Mã QR cuối video:** cùng đường dẫn với đoạn mở đầu, đứng yên gần 10 giây (1:44 → 1:53). Đã giải mã bằng ZXing ở các khung 1:45, 1:48, 1:52,5 và khung cuối, cả cỡ gốc lẫn thu nhỏ một nửa: đều đọc đúng `https://nguyenhuunhan2009.github.io/Toanhoc/cau6/`.
+
+### Lồng giọng đọc (Vbee) cho video lời giải
+
+1. Dán nguyên `loi-dan-loi-giai-tts.txt` vào Vbee (một khối, tốc độ 1,0), xuất **một** file giọng.
+2. CapCut: đặt `cau6-loi-giai.mp4`, kéo file giọng vào, **đầu giọng ở 0:01,5** (lúc hiện “Bước 1 / 5”). Nếu giọng nhanh hoặc chậm hơn, tách giọng theo đoạn trong `moc-thoi-gian-loi-giai.txt` và kéo từng đoạn về đúng mốc.
+3. Phụ đề: Chữ → Nhập phụ đề → `cau6-loi-giai.srt`.
+4. Âm thanh trong video đã để chừa chỗ cho giọng (nhạc nền khoảng −28 dB). Muốn tự trộn lại: tắt tiếng gốc, dùng `am-thanh/nhac-nen-loi-giai.m4a` và `am-thanh/hieu-ung-loi-giai.m4a`.
+
+### Bản đầy đủ `cau6-video-day-du.mp4`
+
+Mở đầu (0:00 → 0:19,2, mã QR “nhá hàng”) → tối dần → lời giải (0:19,2 → 2:12,7, **mã QR chốt ở cuối**). Lồng giọng bằng `loi-dan-video-day-du-tts.txt` (đầu giọng ở 0:00,1), mốc ở `moc-thoi-gian-video-day-du.txt`, phụ đề `cau6-video-day-du.srt`. Đăng TikTok/Reels dài 2 phút vẫn ổn; muốn đăng hai video ngắn thì dùng riêng `cau6-mo-dau.mp4` và `cau6-loi-giai.mp4`.
