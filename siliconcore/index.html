@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="vi" data-mode="overview">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SiliconCore Lab</title>
+<meta name="claude:search" content="SiliconCore Lab là phòng thí nghiệm vi mạch bán dẫn tương tác bằng tiếng Việt. Người xem khám phá bản đồ nhân chip SoC ở chế độ kiến trúc, lớp kim loại EDA và bản đồ nhiệt, mô phỏng cắt wafer 300 mm để tính yield theo mô hình Poisson hoặc Murphy và giá mỗi chip, so sánh tiến trình 28 nm đến CFET, rồi đi theo quy trình từ cát đến chip, chuỗi cung ứng và chiplet. Giao diện tối như phần mềm thiết kế EDA với số liệu kiểu datasheet, giống một sách giáo khoa điện tử kiêm trình mô phỏng công nghệ bán dẫn." />
+<meta name="description" content="Khám phá vi mạch bán dẫn tương tác: bản đồ nhân chip SoC, mô phỏng wafer 300 mm và yield, tiến trình 28 nm → CFET, từ cát đến chip, chuỗi cung ứng và chiplet. Hai chế độ Tổng quan và Kỹ sư." />
+<meta name="theme-color" content="#070B14" />
+<meta name="color-scheme" content="dark" />
+<link rel="canonical" href="https://nguyenhuunhan2009.github.io/Toanhoc/siliconcore/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="SiliconCore Lab — Khám phá vi mạch bán dẫn tương tác" />
+<meta property="og:description" content="Bản đồ nhân chip SoC, mô phỏng cắt wafer 300 mm và tính yield, tiến trình 28 nm → CFET, từ cát đến chip và chiplet." />
+<meta property="og:image" content="https://nguyenhuunhan2009.github.io/Toanhoc/siliconcore/siliconcore-mo-phong.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='4' fill='%230F172A' stroke='%2338BDF8' stroke-width='2'/%3E%3Crect x='8' y='8' width='7' height='7' fill='%2310B981'/%3E%3Crect x='17' y='8' width='7' height='7' fill='%2310B981'/%3E%3Crect x='8' y='17' width='16' height='3' fill='%23F43F5E'/%3E%3Crect x='8' y='22' width='16' height='2' fill='%23F59E0B'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script>
+  try { if (localStorage.getItem('sc-mode') === 'engineer') document.documentElement.dataset.mode = 'engineer'; } catch (e) {}
+</script>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: { obsidian: '#070B14', panel: '#0F172A', m1: '#38BDF8', m2: '#F43F5E', poly: '#10B981', via: '#F59E0B' },
+        fontFamily: {
+          display: ['"Space Grotesk"', 'Inter', 'system-ui', 'sans-serif'],
+          sans: ['Inter', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+        }
+      }
+    }
+  };
+</script>
+<style>
+/* VOICE   kỹ thuật, chính xác như một datasheet; tiếng Việt chuyên ngành, giữ thuật ngữ quốc tế trong ngoặc
+   IDEA    bàn làm việc EDA trong phòng sạch: tấm wafer, ảnh die dưới kính hiển vi, các lớp layout Metal/Poly/Via
+   PICTURE wafer 300 mm đúng tỉ lệ với lưới die, trường phơi sáng và xung tín hiệu Manhattan; die SC-X1 tương tác
+   COLOUR  nền obsidian #070B14/#0F172A, viền 1px slate mờ; M1 #38BDF8, M2 #F43F5E, Poly #10B981, Via #F59E0B
+   TYPE    Space Grotesk cho tiêu đề, Inter cho chữ, JetBrains Mono cho mọi thông số
+   LAYOUT  thanh điều hướng cố định có nút Tổng quan/Kỹ sư; mỗi mô-đun: hình lớn + bảng điều khiển bên cạnh, xếp dọc trên điện thoại */
+
+/* ---------- 0. Nền tảng ---------- */
+:root {
+  --bg: #070B14; --bg2: #0A1120; --panel: #0F172A; --panel2: #0C1424;
+  --line: rgba(148, 163, 184, 0.15); --line2: rgba(148, 163, 184, 0.3);
+  --ink: #E2E8F0; --ink2: #AEBBCD; --ink3: #8B9AB1;
+  --m1: #38BDF8; --m2: #F43F5E; --poly: #10B981; --via: #F59E0B; --sram: #A78BFA; --noc: #94A3B8;
+  --fd: 'Space Grotesk', Inter, system-ui, sans-serif;
+  --fs: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fm: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --r: 12px; --gut: clamp(16px, 2.6vw, 32px);
+  color-scheme: dark;
+}
+:root[data-theme=light], :root[data-theme=dark] { color-scheme: dark; }
+html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body.sc { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--fs); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+:where(.sc) a { color: inherit; }
+:where(.sc) p { margin: 0; }
+:where(.sc) :is(h1, h2, h3, h4) { margin: 0; }
+.mono, .num { font-family: var(--fm); font-variant-numeric: tabular-nums; }
+.nw { white-space: nowrap; }
+html[data-mode=overview] .eng-only { display: none !important; }
+html[data-mode=engineer] .ovr-only { display: none !important; }
+:focus-visible { outline: 2px solid var(--via); outline-offset: 2px; }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 99; background: var(--via); color: #111; padding: 8px 12px; border-radius: 8px; }
+.skip:focus { left: 8px; }
+.wrap { max-width: 1304px; margin: 0 auto; padding: 0 var(--gut); }
+.band { position: relative; padding: clamp(56px, 7vw, 104px) 0; border-top: 1px solid var(--line); }
+.band--alt { background: linear-gradient(180deg, #081022 0%, var(--bg) 100%); }
+
+/* ---------- Thanh điều hướng ---------- */
+.nav { position: fixed; inset: 0 0 auto; z-index: 60; background: rgba(7, 11, 20, 0.84); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.nav__in { max-width: 1360px; margin: 0 auto; height: 64px; padding: 0 var(--gut); display: flex; align-items: center; gap: 14px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 600 18px/1 var(--fd); letter-spacing: -0.01em; white-space: nowrap; color: var(--ink); }
+.brand b { font-weight: 600; color: var(--m1); }
+.brand svg { width: 28px; height: 28px; flex: none; }
+.nav__links { display: flex; gap: 2px; margin-left: auto; }
+.nav__links a { padding: 8px 11px; border-radius: 8px; color: var(--ink2); text-decoration: none; font-size: 14.5px; white-space: nowrap; transition: color .2s, background .2s; }
+.nav__links a:hover, .nav__links a[aria-current=true] { color: var(--ink); background: rgba(148, 163, 184, 0.1); }
+.mode { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid var(--line2); border-radius: 11px; background: rgba(12, 20, 36, 0.9); flex: none; }
+.mode::before { content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 8px; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.55); transition: transform .3s cubic-bezier(.3, .7, .2, 1), background .3s, border-color .3s; }
+html[data-mode=engineer] .mode::before { transform: translateX(100%); background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.6); }
+.mode button { position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 40px; padding: 0 14px; border: 0; background: none; color: var(--ink3); cursor: pointer; font: 600 14px/1 var(--fs); transition: color .2s; }
+.mode button small { font: 500 10.5px/1 var(--fm); letter-spacing: .02em; color: inherit; opacity: .8; }
+.mode button[aria-pressed=true] { color: var(--ink); }
+.nav__home { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--line); color: var(--ink2); flex: none; transition: border-color .2s, color .2s; }
+.nav__home:hover { color: var(--ink); border-color: var(--line2); }
+.nav__home svg { width: 19px; height: 19px; }
+.jump { display: none; }
+@media (max-width: 1100px) {
+  .nav__links { display: none; }
+  .mode { margin-left: auto; }
+  .jump { display: flex; gap: 8px; overflow-x: auto; padding: 14px var(--gut) 0; scrollbar-width: none; }
+  .jump::-webkit-scrollbar { display: none; }
+  .jump a { flex: none; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--ink2); text-decoration: none; background: rgba(15, 23, 42, 0.7); }
+}
+@media (max-width: 520px) {
+  .nav__in { gap: 8px; }
+  .brand { font-size: 16px; gap: 8px; }
+  .brand svg { width: 24px; height: 24px; }
+  .mode button { padding: 0 10px; font-size: 13.5px; }
+  .mode button small { display: none; }
+  .nav__home { width: 40px; height: 40px; }
+}
+@media (max-width: 370px) { .brand .brand__t { display: none; } }
+
+/* ---------- Nút, thẻ, điều khiển ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line2); color: var(--ink); text-decoration: none; font: 500 15px/1 var(--fs); background: rgba(15, 23, 42, 0.7); cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
+.btn:hover { border-color: rgba(56, 189, 248, 0.6); background: rgba(56, 189, 248, 0.08); }
+.btn--pri { background: var(--m1); color: #03121f; border-color: transparent; font-weight: 600; }
+.btn--pri:hover { background: #7dd3fc; color: #03121f; }
+.btn--sm { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.btn:disabled, .btn:disabled:hover { opacity: .38; cursor: not-allowed; border-color: var(--line2); background: rgba(15, 23, 42, 0.7); }
+.card { background: linear-gradient(180deg, rgba(15, 23, 42, 0.94), rgba(12, 20, 36, 0.94)); border: 1px solid var(--line); border-radius: var(--r); }
+.card__h { font: 600 17px/1.3 var(--fd); letter-spacing: -0.01em; color: var(--ink); }
+.muted { color: var(--ink2); }
+.small { font-size: 14px; line-height: 1.55; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: rgba(7, 11, 20, 0.75); }
+.seg button { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--ink2); font: 500 14.5px/1 var(--fs); cursor: pointer; transition: color .2s, background .2s, border-color .2s; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-selected=true], .seg button[aria-pressed=true] { color: var(--ink); background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.5); }
+.seg--via button[aria-pressed=true] { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.55); }
+.ctl-row { display: grid; gap: 6px; }
+.ctl-row + .ctl-row { margin-top: 14px; }
+.ctl-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ctl-top label, .ctl-top .lbl { font-size: 14.5px; color: var(--ink2); }
+.ctl-top .val { font: 500 15px/1 var(--fm); color: var(--ink); white-space: nowrap; }
+.rng { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; margin: 0; background: transparent; cursor: pointer; --p: 50%; --c: var(--m1); touch-action: pan-y; }
+.rng::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--c) var(--p), rgba(148, 163, 184, 0.25) var(--p)); }
+.rng::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: #E2E8F0; border: 5px solid var(--c); box-shadow: 0 0 0 4px rgba(7, 11, 20, 0.9); }
+.rng::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(148, 163, 184, 0.25); }
+.rng::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--c); }
+.rng::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #E2E8F0; border: 5px solid var(--c); }
+.rng:focus-visible { outline: none; }
+.rng:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--via); }
+.numin { width: 6.2em; min-height: 38px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line2); background: #0A1120; color: var(--ink); font: 500 16px/1 var(--fm); text-align: right; }
+.numin:focus { border-color: var(--m1); outline: none; }
+.kbd { font: 500 13px/1 var(--fm); padding: 3px 6px; border: 1px solid var(--line2); border-radius: 6px; color: var(--ink2); }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--c); flex: none; }
+
+/* ---------- Tiêu đề mục ---------- */
+.sec-head { display: grid; gap: 14px; margin-bottom: 28px; max-width: 900px; }
+.h2 { font: 600 clamp(30px, 3.7vw, 46px)/1.07 var(--fd); letter-spacing: -0.025em; color: #F8FAFC; text-wrap: balance; }
+.h2 .en { display: inline-block; vertical-align: middle; margin-left: 10px; padding: 5px 9px; border: 1px solid var(--line2); border-radius: 7px; font: 500 14px/1 var(--fm); letter-spacing: 0; color: var(--ink2); transform: translateY(-4px); }
+.lead { font-size: 17px; line-height: 1.6; color: var(--ink2); max-width: 70ch; }
+.lead b { color: var(--ink); font-weight: 600; }
+.explain { margin-top: 18px; padding: 14px 16px; border-left: 2px solid var(--m1); background: rgba(56, 189, 248, 0.05); border-radius: 0 10px 10px 0; color: var(--ink2); font-size: 15px; max-width: 80ch; }
+.explain b { color: var(--ink); }
+.formulas { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin-top: 18px; }
+.formula { padding: 14px 16px; border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 10px; background: rgba(245, 158, 11, 0.04); }
+.formula h4 { font: 600 14px/1.3 var(--fs); color: var(--via); margin-bottom: 8px; }
+.formula .tex { color: var(--ink); font-size: 16px; white-space: nowrap; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.formula p { font-size: 14px; color: var(--ink2); margin-top: 8px; line-height: 1.55; }
+.formula code, .live { font: 500 13.5px/1.5 var(--fm); color: var(--ink); overflow-wrap: anywhere; }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; overflow: hidden; padding: 92px 0 36px; isolation: isolate; }
+.hero__glow { position: absolute; z-index: -1; right: -18vw; top: -12vw; width: min(1100px, 92vw); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 200deg, rgba(56, 189, 248, 0.2), rgba(167, 139, 250, 0.16), rgba(244, 114, 182, 0.13), rgba(245, 158, 11, 0.13), rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.2));
+  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent 100%); mask: radial-gradient(closest-side, #000 30%, transparent 100%); opacity: .55; }
+.hero__grid { display: grid; gap: 18px; align-items: center; }
+.hero__title { font: 700 clamp(46px, 7.4vw, 96px)/0.96 var(--fd); letter-spacing: -0.04em; color: #F8FAFC; }
+.hero__lead { margin-top: 20px; font: 500 clamp(19px, 1.7vw, 22px)/1.45 var(--fs); color: var(--ink); max-width: 34em; text-wrap: pretty; }
+.hero__sub { margin-top: 14px; font-size: 16.5px; color: var(--ink2); max-width: 38em; }
+.hero__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.hero__hint { margin-top: 18px; font-size: 14px; color: var(--ink3); max-width: 40em; }
+.hero__hint b { color: var(--ink2); }
+.hero__fig { margin: 0; position: relative; }
+.hero__fig svg { display: block; width: 100%; height: auto; }
+@media (min-width: 960px) {
+  .hero__grid { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.2fr); min-height: min(600px, calc(100svh - 250px)); }
+  .hero__fig { margin-right: calc((min(100vw, 1304px) - 100vw) / 2 - var(--gut)); }
+}
+@media (max-width: 959px) { .hero__fig { margin: 0 calc(-1 * var(--gut)); } }
+@media (max-width: 600px) { .hero__fig .hw-lab { display: none; } }
+.hw-part rect { fill: #1A2232; stroke: rgba(148, 163, 184, 0.16); stroke-width: 1; }
+.hw-trace path { fill: none; stroke-width: 1.4; opacity: .35; }
+.hw-via rect { fill: var(--via); opacity: .9; }
+.pulse { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 6 94; animation: run 6s linear infinite; }
+@keyframes run { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.paused .pulse, .paused .noc-pulse { animation-play-state: paused; }
+.ds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 26px 0 0; border: 1px solid var(--line2); border-radius: var(--r); background: rgba(9, 15, 28, 0.9); overflow: hidden; }
+.ds__cell { padding: 16px 18px 18px; border-left: 1px solid var(--line); }
+.ds__cell:first-child { border-left: 0; }
+.ds dt { font-size: 14px; color: var(--ink3); margin: 0 0 6px; }
+.ds dd { margin: 0; display: flex; align-items: baseline; gap: 7px; font-family: var(--fm); white-space: nowrap; }
+.ds__v { font-size: clamp(28px, 3.3vw, 42px); font-weight: 500; color: #FFFFFF; letter-spacing: -0.03em; line-height: 1.05; }
+.ds__u { font-size: 15px; color: var(--ink2); }
+.ds__s { margin-top: 6px !important; font-size: 14px; color: var(--ink2); }
+.ds__e { margin-top: 8px !important; font: 13px/1.5 var(--fm); color: #FCD34D; }
+.ds__note { margin-top: 12px; font: 13.5px/1.6 var(--fm); color: var(--ink2); }
+@media (max-width: 860px) {
+  .ds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ds__cell:nth-child(3) { border-left: 0; }
+  .ds__cell:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 380px) { .ds__cell { padding: 14px 12px 16px; } .ds__v { font-size: 26px; } }
+
+/* ---------- Mô-đun 1: Die Explorer ---------- */
+.die-grid { display: grid; gap: 18px; }
+@media (min-width: 1020px) { .die-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; } .die-side { position: sticky; top: 84px; } }
+.die-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.die-meta { font: 13.5px/1.4 var(--fm); color: var(--ink3); }
+.die-fig { position: relative; aspect-ratio: 28 / 24; border-radius: 10px; overflow: hidden; background: #060A13; border: 1px solid var(--line2); touch-action: manipulation; }
+.die-fig > svg, .die-fig > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.die-fig > canvas { opacity: 0; transition: opacity .35s; }
+.die-fig[data-view=thermal] > canvas { opacity: 1; }
+.die-fig text { font-family: var(--fm); font-size: 12px; fill: #E2E8F0; paint-order: stroke; stroke: #060A13; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.die-fig .t-sm { font-size: 11px; }
+.die-fig .t-lg { font-size: 13px; font-weight: 600; }
+.die-fig .t-dim { fill: var(--ink2); }
+.d-base { fill: #0B1324; transition: fill .3s; }
+.die-fig[data-view=eda] .d-base { fill: url(#pDots); }
+.die-fig[data-view=thermal] .d-base { fill: transparent; }
+.blk-fill { transition: fill-opacity .3s, opacity .3s; }
+.die-fig[data-view=arch] .blk-fill { fill-opacity: .18; }
+.die-fig[data-view=eda] .blk-fill { fill-opacity: .05; }
+.die-fig[data-view=thermal] .blk-fill { fill-opacity: 0; }
+.blk-line { fill: none; stroke-width: 1; transition: stroke .3s, stroke-width .2s, opacity .3s; }
+.die-fig[data-view=eda] .blk-line { stroke: rgba(226, 232, 240, 0.55); }
+.die-fig[data-view=thermal] .blk-line { stroke: rgba(226, 232, 240, 0.45); }
+.v-arch, .v-eda, .v-th { opacity: 0; transition: opacity .35s; pointer-events: none; }
+.die-fig[data-view=arch] .v-arch, .die-fig[data-view=eda] .v-eda, .die-fig[data-view=thermal] .v-th { opacity: 1; }
+.lay { transition: opacity .3s; }
+.die-fig.off-poly .lay-poly, .die-fig.off-m1 .lay-m1, .die-fig.off-m2 .lay-m2, .die-fig.off-via .lay-via { opacity: 0; }
+.die-fig[data-view=arch] [data-cat].dim { opacity: .45; }
+.blk.sel .blk-line { stroke: #F8FAFC; stroke-width: 2; }
+.die-fig[data-view=thermal] .blk.sel .blk-line { stroke: #FFFFFF; stroke-width: 2.2; }
+.hits rect { fill: transparent; cursor: pointer; pointer-events: all; }
+.noc-line { fill: none; stroke: rgba(148, 163, 184, 0.35); stroke-width: 1; }
+.noc-pulse { fill: none; stroke: var(--m1); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 2.5 97.5; animation: run 5s linear infinite; }
+.noc-r { fill: var(--via); }
+.die-tip { position: absolute; z-index: 3; pointer-events: none; min-width: 150px; max-width: 300px; padding: 8px 10px; border-radius: 8px; background: rgba(7, 11, 20, 0.94); border: 1px solid var(--line2); font-size: 13px; line-height: 1.45; color: var(--ink); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
+.die-tip b { display: block; font-weight: 600; }
+.die-tip span { font-family: var(--fm); color: var(--ink2); white-space: nowrap; }
+.die-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; min-height: 30px; margin-top: 10px; font: 13.5px/1.4 var(--fm); color: var(--ink2); }
+.heat-bar { display: grid; gap: 4px; width: min(100%, 360px); }
+.heat-bar__g { height: 10px; border-radius: 3px; background: linear-gradient(90deg, #0B1A3D 0%, #1D4ED8 18.75%, #7C3AED 37.5%, #E11D48 56.25%, #F97316 75%, #FACC15 93.75%, #FEF9C3 100%); }
+.heat-bar__t { display: flex; justify-content: space-between; font: 12.5px/1 var(--fm); color: var(--ink3); }
+.legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+@media (max-width: 400px) { .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.legend button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: rgba(12, 20, 36, 0.8); color: var(--ink2); font: 500 14px/1 var(--fs); cursor: pointer; }
+.legend button span.num { margin-left: auto; color: var(--ink3); font-size: 13px; }
+.legend button[aria-pressed=true] { color: var(--ink); border-color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.die-side { display: grid; gap: 14px; }
+.ctl { padding: 16px; }
+.layers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.layer { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; user-select: none; background: rgba(7, 11, 20, 0.6); }
+.layer input { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin: 0; border-radius: 4px; border: 2px solid var(--c); display: grid; place-items: center; flex: none; cursor: pointer; }
+.layer input:checked { background: var(--c); }
+.layer input:checked::after { content: ''; width: 8px; height: 4px; border: 2px solid #050A14; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+.layer span { display: grid; line-height: 1.2; }
+.layer b { font-weight: 600; font-size: 14.5px; color: var(--ink); }
+.layer small { font: 12.5px/1.3 var(--fm); color: var(--ink3); }
+.info { padding: 18px; }
+.info__head { display: flex; align-items: flex-start; gap: 12px; }
+.info__head .sw { width: 14px; height: 14px; margin-top: 6px; }
+.info__head h3 { font: 600 20px/1.25 var(--fd); color: #F8FAFC; }
+.info__head .en { font: 13.5px/1.4 var(--fm); color: var(--ink3); }
+.info__tag { margin-left: auto; font: 12.5px/1 var(--fm); color: var(--ink3); border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; white-space: nowrap; }
+.info__fn { margin-top: 12px !important; color: var(--ink2); font-size: 15px; }
+.kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 14px 0 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--line); }
+.kv > div { background: #0B1322; padding: 10px 12px; }
+.kv dt { font-size: 13px; color: var(--ink3); }
+.kv dd { margin: 2px 0 0; font: 500 18px/1.3 var(--fm); color: #F8FAFC; white-space: nowrap; }
+.kv dd small { display: block; font-size: 13px; color: var(--ink2); font-weight: 400; }
+.speclist { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.speclist li { display: grid; grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr); gap: 10px; font-size: 14px; color: var(--ink2); }
+.speclist li b { font-weight: 500; color: var(--ink3); }
+.speclist li span { font-family: var(--fm); font-size: 13.5px; color: var(--ink); }
+.cellsvg { display: block; width: 100%; height: auto; margin-top: 10px; }
+.cell-card { margin-top: 14px; display: grid; gap: 4px 20px; }
+.cell-card[hidden] { display: none; }
+@media (min-width: 640px) { .cell-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; } .cell-card__fig { order: -1; } .cell-card .cellsvg { margin-top: 0; } }
+.cellsvg text { font-family: var(--fm); font-size: 12px; fill: #E2E8F0; paint-order: stroke; stroke: #070D1A; stroke-width: 3px; }
+.cl { transition: opacity .3s; }
+.cell-off-poly .cl-poly, .cell-off-m1 .cl-m1, .cell-off-m2 .cl-m2, .cell-off-via .cl-via { opacity: 0; }
+.gds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin-top: 10px; font: 13px/1.4 var(--fm); color: var(--ink2); }
+.gds span { display: flex; align-items: center; gap: 8px; }
+.share { margin-top: 18px; padding: 18px; }
+.share__h { font: 600 17px/1.35 var(--fd); color: #F8FAFC; }
+.share__k { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; font-size: 13.5px; color: var(--ink3); }
+.share__k i { display: inline-block; width: 18px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.sh-rows { display: grid; gap: 10px; margin-top: 14px; }
+.sh-row { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.sh-name { font-size: 14px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.sh-bars { display: grid; gap: 3px; }
+.sh-bars i { display: block; height: 8px; border-radius: 2px; background: var(--c); transition: width .3s; }
+.sh-bars i.p { background: repeating-linear-gradient(135deg, var(--c) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1px var(--c); }
+.sh-val { font: 13.5px/1.3 var(--fm); color: var(--ink2); text-align: right; white-space: nowrap; }
+@media (max-width: 600px) {
+  .sh-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .sh-bars { grid-column: 1 / -1; grid-row: 2; }
+  .layers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .kv dd { font-size: 16px; }
+}
+
+/* ---------- Mô-đun 2: Wafer & Yield ---------- */
+.wf-grid { display: grid; gap: 20px; }
+@media (min-width: 1020px) { .wf-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } .wf-figcol { position: sticky; top: 84px; } }
+.wf-fig { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1 / 1; margin: 0 auto; }
+.wf-fig canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: manipulation; }
+.wf-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--ink2); }
+.wf-legend li { display: inline-flex; align-items: center; gap: 7px; }
+.wf-legend i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; flex: none; }
+.wf-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin-top: 12px; font: 13.5px/1.4 var(--fm); color: var(--ink2); }
+.wf-side { display: grid; gap: 14px; }
+.res { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line2); border-radius: var(--r); overflow: hidden; }
+.res > div { background: #0C1424; padding: 14px 16px; }
+.res .k { font-size: 14px; color: var(--ink3); }
+.res .v { margin-top: 2px; font: 500 clamp(26px, 2.8vw, 34px)/1.1 var(--fm); color: #FFFFFF; white-space: nowrap; letter-spacing: -0.02em; }
+.res .s { margin-top: 4px; font: 13px/1.4 var(--fm); color: var(--ink2); }
+.res .v.ok { color: #6EE7B7; }
+.res-x { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; padding: 12px 16px; font: 13.5px/1.5 var(--fm); color: var(--ink2); background: #0A1120; grid-column: 1 / -1; }
+.res-x b { color: var(--ink); font-weight: 500; }
+.warn { padding: 14px 16px; border: 1px solid rgba(245, 158, 11, 0.6); background: rgba(245, 158, 11, 0.08); border-radius: var(--r); color: #FDE7B0; font-size: 14.5px; line-height: 1.6; }
+.warn h4 { display: flex; align-items: center; gap: 8px; font: 600 15.5px/1.3 var(--fs); color: var(--via); margin-bottom: 6px; }
+.warn h4 svg { width: 18px; height: 18px; flex: none; }
+.warn b { color: #FFF3D6; }
+.warn a { color: var(--via); }
+.note-hna { padding: 10px 14px; border: 1px dashed rgba(245, 158, 11, 0.45); border-radius: 10px; font-size: 14px; color: var(--ink2); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.presets button { min-height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: rgba(7, 11, 20, 0.6); color: var(--ink2); font: 500 13.5px/1 var(--fs); cursor: pointer; }
+.presets button:hover { color: var(--ink); border-color: var(--line2); }
+.presets button span { font-family: var(--fm); color: var(--ink3); margin-left: 4px; }
+.yc { position: relative; height: 220px; }
+.yc svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.yc text, .ppa text, .xs-svg text, .litho text, .pkg text { font-family: var(--fm); font-size: 12px; fill: var(--ink2); paint-order: stroke; stroke: #0C1424; stroke-width: 3px; stroke-linejoin: round; }
+.wf-sticky { display: none; }
+@media (max-width: 1019px) {
+  .wf-sticky { position: sticky; bottom: 0; z-index: 20; display: flex; justify-content: space-around; gap: 8px; margin: 18px calc(-1 * var(--gut)) 0; padding: 10px var(--gut) calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(7, 11, 20, 0.94); border-top: 1px solid var(--line2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font: 500 14px/1.2 var(--fm); color: var(--ink); }
+  .wf-sticky span { display: grid; text-align: center; white-space: nowrap; }
+  .wf-sticky small { font: 400 11.5px/1.2 var(--fs); color: var(--ink3); }
+}
+.wf-tip { position: absolute; z-index: 3; pointer-events: none; max-width: 250px; padding: 8px 10px; border-radius: 8px; background: rgba(7, 11, 20, 0.95); border: 1px solid var(--line2); font: 12.5px/1.5 var(--fm); color: var(--ink); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+.wf-tip b { font-family: var(--fs); font-weight: 600; }
+
+/* ---------- Mô-đun 3: Tiến trình ---------- */
+.node-sel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line2); border-radius: var(--r); overflow: hidden; background: rgba(7, 11, 20, 0.6); }
+.node-sel button { position: relative; display: grid; gap: 4px; text-align: left; padding: 14px 16px 16px; min-height: 76px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--ink2); cursor: pointer; transition: background .25s, color .25s; }
+.node-sel button:first-child { border-left: 0; }
+.node-sel button b { font: 600 clamp(18px, 2vw, 24px)/1.1 var(--fm); color: var(--ink); letter-spacing: -0.02em; }
+.node-sel button span { font-size: 13.5px; line-height: 1.3; }
+.node-sel button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: transparent; transition: background .25s; }
+.node-sel button[aria-checked=true] { background: rgba(16, 185, 129, 0.08); color: var(--ink); }
+.node-sel button[aria-checked=true]::after { background: var(--poly); }
+.node-sel button.fut b::after { content: ' *'; color: var(--via); }
+@media (max-width: 700px) { .node-sel { grid-template-columns: repeat(2, minmax(0, 1fr)); } .node-sel button:nth-child(3) { border-left: 0; } .node-sel button:nth-child(n+3) { border-top: 1px solid var(--line); } }
+.node-grid { display: grid; gap: 16px; margin-top: 16px; }
+@media (min-width: 1020px) { .node-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.xs-card { padding: 18px; display: grid; gap: 14px; align-content: start; }
+.xs-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.xs-top h3 { font: 600 21px/1.25 var(--fd); color: #F8FAFC; }
+.xs-top p { font: 13.5px/1.4 var(--fm); color: var(--ink3); }
+.xs-fig { position: relative; aspect-ratio: 5 / 3; border-radius: 10px; background: #070D1A; border: 1px solid var(--line); overflow: hidden; }
+.xs-fig svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.xs { opacity: 0; transition: opacity .45s; }
+.xs.on { opacity: 1; }
+.xs .fa { stroke: #F8FAFC; stroke-width: 1.6; }
+.xs.on .fa { animation: field 2.2s ease-in-out infinite; }
+@keyframes field { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.xs-svg .lead-l { stroke: rgba(226, 232, 240, 0.45); stroke-width: 1; }
+.xs-svg text { fill: var(--ink); stroke: #070D1A; }
+.sides { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: baseline; }
+.sides .big { font: 500 clamp(30px, 3.4vw, 40px)/1 var(--fm); color: var(--poly); white-space: nowrap; }
+.sides .lbl { font-size: 14.5px; color: var(--ink2); }
+.node-note { font-size: 15px; color: var(--ink2); }
+.node-note b { color: var(--ink); font-weight: 600; }
+.node-right { display: grid; gap: 16px; align-content: start; }
+.ppa-card, .litho-card { padding: 18px; }
+.ppa { position: relative; height: 300px; margin-top: 6px; }
+.ppa svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ppa-keys { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font: 13px/1.4 var(--fm); color: var(--ink3); }
+.ppa-keys i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--c); margin-right: 6px; vertical-align: middle; }
+.ppa-keys i.d { border-top-style: dashed; }
+.foot { margin-top: 10px !important; font-size: 13.5px; line-height: 1.55; color: var(--ink3); }
+.litho { position: relative; height: 128px; margin-top: 8px; }
+.litho svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tbl-wrap { margin-top: 16px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: rgba(12, 20, 36, 0.9); }
+.spec { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14.5px; }
+.spec th, .spec td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.spec thead th { font: 600 14px/1.3 var(--fm); color: var(--ink); background: #0A1120; }
+.spec tbody th { font-weight: 500; color: var(--ink3); width: 15%; }
+.spec td { font: 13.5px/1.5 var(--fm); color: var(--ink2); }
+.spec .on { background: rgba(16, 185, 129, 0.09); color: var(--ink); }
+.spec thead .on { box-shadow: inset 0 -2px 0 var(--poly); }
+.spec tr:last-child th, .spec tr:last-child td { border-bottom: 0; }
+
+/* ---------- Mô-đun 4: Từ cát đến chip ---------- */
+.flow-tabs { margin-bottom: 14px; }
+.route { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(136px, 1fr); gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 10px; scrollbar-width: thin; }
+.stn { position: relative; scroll-snap-align: start; display: grid; justify-items: start; gap: 6px; padding: 0 6px 6px 0; border: 0; background: none; color: var(--ink2); text-align: left; cursor: pointer; }
+.stn::before { content: ''; position: absolute; top: 21px; left: 44px; right: -8px; height: 2px; background: rgba(148, 163, 184, 0.25); }
+.stn:last-child::before { display: none; }
+.stn.done::before { background: linear-gradient(90deg, var(--m1), var(--m1)); }
+.stn.done::after { content: ''; position: absolute; top: 20px; left: 44px; width: 18px; height: 4px; border-radius: 2px; background: #E0F2FE; box-shadow: 0 0 10px var(--m1); animation: hop 1.6s linear infinite; }
+@keyframes hop { from { transform: translateX(0); opacity: 1; } to { transform: translateX(90px); opacity: 0; } }
+.stn__dot { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line2); background: #0B1322; color: var(--ink2); transition: border-color .25s, background .25s, color .25s; }
+.stn__dot svg { width: 22px; height: 22px; }
+.stn__n { font: 12.5px/1 var(--fm); color: var(--ink3); }
+.stn__t { font: 600 14.5px/1.3 var(--fs); color: var(--ink2); }
+.stn[aria-selected=true] .stn__dot { border-color: var(--m1); background: rgba(56, 189, 248, 0.14); color: #E0F2FE; box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12); }
+.stn[aria-selected=true] .stn__t { color: #F8FAFC; }
+.stn.loop .stn__dot { border-style: dashed; }
+.loop-note { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 14px; color: var(--ink2); }
+.loop-note svg { width: 20px; height: 20px; color: var(--via); flex: none; }
+.station { margin-top: 14px; padding: 20px; display: grid; gap: 14px; }
+@media (min-width: 900px) { .station { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+.station h3 { font: 600 22px/1.25 var(--fd); color: #F8FAFC; }
+.station .en { font: 13.5px/1.4 var(--fm); color: var(--ink3); margin-top: 4px !important; }
+.station .desc { margin-top: 12px !important; color: var(--ink2); font-size: 16px; }
+.station .out { margin-top: 12px !important; font-size: 14.5px; color: var(--ink2); }
+.station .out b { color: var(--ink); font-weight: 600; }
+.station .eng { padding: 14px; border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 10px; background: rgba(245, 158, 11, 0.04); font-size: 14.5px; color: var(--ink2); }
+.station .eng h4 { font: 600 14px/1.3 var(--fs); color: var(--via); margin-bottom: 6px; }
+.station-nav { display: flex; gap: 8px; margin-top: 14px; }
+.code { position: relative; margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; background: #050913; }
+.code pre { margin: 0; padding: 14px; padding-top: 46px; overflow-x: auto; font: 13px/1.6 var(--fm); color: #CBD5E1; font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0; }
+.code .copy { position: absolute; top: 8px; right: 8px; min-height: 32px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--line2); background: #0B1322; color: var(--ink2); font: 500 12.5px/1 var(--fs); cursor: pointer; }
+.code::before { content: 'mac.sv · SystemVerilog'; position: absolute; top: 17px; left: 14px; font: 12px/1 var(--fm); color: var(--ink3); }
+.code .kw { color: #F472B6; } .code .ty { color: var(--m1); } .code .cm { color: #64748B; } .code .nu { color: var(--via); }
+.chain { display: grid; gap: 12px; }
+.chain__up { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.up { padding: 12px 14px; border: 1px dashed var(--line2); border-radius: 10px; font-size: 14px; color: var(--ink2); }
+.up b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
+.chain__row { display: grid; grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr) 92px minmax(0, 1fr); align-items: stretch; margin: 0; padding: 0; list-style: none; }
+.cnode { padding: 18px; border: 1px solid var(--line2); border-radius: var(--r); background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(12, 20, 36, 0.95)); }
+.cnode h3 { display: flex; align-items: center; gap: 10px; font: 600 22px/1.2 var(--fd); color: #F8FAFC; }
+.cnode h3 .sw { width: 12px; height: 12px; }
+.cnode .role { margin-top: 4px !important; font: 13.5px/1.4 var(--fm); color: var(--ink3); }
+.cnode .d { margin-top: 10px !important; font-size: 15px; color: var(--ink2); }
+.cnode .ex { margin-top: 10px !important; font-size: 14px; color: var(--ink); }
+.cnode .ex span { color: var(--ink3); }
+.carrow { display: grid; place-items: center; align-content: center; gap: 6px; padding: 0 6px; text-align: center; font: 12.5px/1.35 var(--fm); color: var(--ink2); }
+.carrow svg { width: 70px; height: 14px; color: var(--m1); }
+.chain__idm { padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: rgba(167, 139, 250, 0.06); font-size: 14.5px; color: var(--ink2); }
+.chain__idm b { color: var(--ink); }
+@media (max-width: 900px) {
+  .chain__row { grid-template-columns: minmax(0, 1fr); }
+  .carrow { grid-auto-flow: column; justify-content: start; padding: 8px 0 8px 18px; text-align: left; }
+  .carrow svg { width: 14px; height: 40px; }
+  .chain__up { grid-template-columns: minmax(0, 1fr); }
+}
+.vn { margin-top: 14px; padding: 14px 16px; border-left: 2px solid var(--m2); background: rgba(244, 63, 94, 0.05); border-radius: 0 10px 10px 0; font-size: 15px; color: var(--ink2); }
+.vn b { color: var(--ink); }
+.pkg-grid { display: grid; gap: 16px; }
+@media (min-width: 900px) { .pkg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pkg-card { padding: 18px; }
+.pkg-card h3 { font: 600 19px/1.3 var(--fd); color: #F8FAFC; }
+.pkg-card .sub { margin-top: 4px !important; font-size: 14.5px; color: var(--ink2); }
+.pkg { position: relative; aspect-ratio: 100 / 58; margin-top: 12px; border-radius: 10px; background: #070D1A; border: 1px solid var(--line); overflow: hidden; }
+.pkg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pkg text { stroke: #070D1A; fill: var(--ink); }
+.pkg .lab-in { fill: #F8FAFC; stroke: none; font-weight: 500; }
+.cmp { margin-top: 16px; padding: 18px; }
+.cmp-grid { display: grid; gap: 12px; margin-top: 12px; }
+@media (min-width: 800px) { .cmp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cmp-cell { padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #0A1120; }
+.cmp-cell .k { font-size: 14px; color: var(--ink3); }
+.cmp-cell .v { margin-top: 4px; font: 500 26px/1.1 var(--fm); color: #F8FAFC; white-space: nowrap; }
+.cmp-cell .s { margin-top: 6px; font: 13px/1.5 var(--fm); color: var(--ink2); }
+.cmp-cell.win { border-color: rgba(16, 185, 129, 0.5); }
+.cmp-cell.win .v { color: #6EE7B7; }
+.specs-eng { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); margin-top: 16px; }
+.specs-eng div { padding: 12px 14px; border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 10px; background: rgba(245, 158, 11, 0.04); font-size: 14px; color: var(--ink2); }
+.specs-eng b { display: block; color: var(--via); font-weight: 600; margin-bottom: 4px; }
+.specs-eng span { font-family: var(--fm); font-size: 13.5px; color: var(--ink); }
+
+/* ---------- Chân trang ---------- */
+.foot-band { padding: 40px 0 56px; border-top: 1px solid var(--line); }
+.foot-grid { display: grid; gap: 18px; }
+@media (min-width: 900px) { .foot-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } }
+.foot-grid h2 { font: 600 22px/1.2 var(--fd); color: #F8FAFC; }
+.foot-grid p { font-size: 14.5px; color: var(--ink2); margin-top: 8px; }
+.foot-grid a { color: var(--m1); }
+.katex { font-size: 1.08em; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .pulse, .noc-pulse { display: none; }
+}
+</style>
+</head>
+<body class="sc">
+<a class="skip" href="#die">Bỏ qua tới nội dung chính</a>
+
+<!-- =================== THANH ĐIỀU HƯỚNG (cố định) =================== -->
+<header class="nav">
+  <div class="nav__in">
+    <a class="brand" href="#top" aria-label="SiliconCore Lab, về đầu trang">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="1.6"/><rect x="8" y="8" width="7" height="7" fill="#10B981"/><rect x="17" y="8" width="7" height="7" fill="#10B981"/><rect x="8" y="17" width="16" height="3" fill="#F43F5E"/><rect x="8" y="22" width="16" height="2" fill="#F59E0B"/></svg>
+      <span class="brand__t">SiliconCore <b>Lab</b></span>
+    </a>
+    <nav class="nav__links" aria-label="Các mô-đun">
+      <a href="#die" data-spy="die">Nhân chip</a>
+      <a href="#wafer" data-spy="wafer">Wafer &amp; Yield</a>
+      <a href="#node" data-spy="node">Tiến trình</a>
+      <a href="#fab" data-spy="fab">Cát → Chip</a>
+      <a href="#supply" data-spy="supply">Chuỗi cung ứng</a>
+      <a href="#chiplet" data-spy="chiplet">Chiplet</a>
+    </nav>
+    <div class="mode" role="group" aria-label="Chế độ hiển thị theo đối tượng">
+      <button type="button" data-set-mode="overview" aria-pressed="true"><span>Tổng quan</span><small>Overview</small></button>
+      <button type="button" data-set-mode="engineer" aria-pressed="false"><span>Kỹ sư</span><small>Engineer Spec</small></button>
+    </div>
+    <a class="nav__home" href="https://nguyenhuunhan2009.github.io/Toanhoc/#projects" aria-label="Về trang chính, mục Dự án" title="Về trang chính">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg>
+    </a>
+  </div>
+</header>
+
+<main>
+<!-- =================== PHẦN 0 · HERO =================== -->
+<section class="hero" id="top" aria-labelledby="heroTitle">
+  <div class="hero__glow" aria-hidden="true"></div>
+  <div class="wrap hero__grid">
+    <div class="hero__text">
+      <h1 class="hero__title" id="heroTitle">SiliconCore Lab</h1>
+      <p class="hero__lead">Khám phá con chip như một kỹ sư thiết kế: từ tấm wafer 300&nbsp;mm, qua bản đồ nhân chip, tới bóng bán dẫn chỉ dày vài nanomet.</p>
+      <p class="hero__sub">Một chip AI hiện đại chứa hàng chục tỷ bóng bán dẫn, được in lên silicon bằng ánh sáng cực tím 13,5&nbsp;nm qua hàng chục lớp mặt nạ, rồi cắt, đóng gói và kiểm thử trong một chuỗi cung ứng trải khắp thế giới.</p>
+      <div class="hero__cta">
+        <a class="btn btn--pri" href="#die">Mở bản đồ nhân chip</a>
+        <a class="btn" href="#wafer">Mô phỏng yield wafer</a>
+      </div>
+      <p class="hero__hint ovr-only">Đang ở chế độ <b>Tổng quan</b>. Bấm <b>Kỹ sư</b> trên thanh điều hướng để hiện công thức, mật độ lỗi D₀, chỉ số PPA, lớp GDSII và các thông số vật lý.</p>
+      <p class="hero__hint eng-only">Chế độ <b>Kỹ sư</b> đang bật: các công thức, tham số vật lý, ánh xạ lớp GDSII và điều khiển nâng cao đã hiện ra ở từng mô-đun.</p>
+    </div>
+    <figure class="hero__fig" aria-hidden="true">
+      <svg id="heroWafer" viewBox="0 0 1000 820" preserveAspectRatio="xMidYMid meet"></svg>
+    </figure>
+  </div>
+  <div class="wrap">
+    <dl class="ds" aria-label="Thanh thông số neo">
+      <div class="ds__cell">
+        <dt>Đường kính wafer thương mại</dt>
+        <dd><span class="ds__v">300</span><span class="ds__u">mm</span></dd>
+        <p class="ds__s">Chuẩn của mọi nhà máy tiên tiến</p>
+        <p class="ds__e eng-only">SEMI M1 · dày 775 µm · 706,9 cm² · notch ⟨110⟩</p>
+      </div>
+      <div class="ds__cell">
+        <dt>Bước sóng quang khắc EUV</dt>
+        <dd><span class="ds__v">13,5</span><span class="ds__u">nm</span></dd>
+        <p class="ds__s">Ngắn hơn DUV 193&nbsp;nm khoảng 14 lần</p>
+        <p class="ds__e eng-only">Plasma thiếc Sn · gương Mo/Si · NA 0,33 → 0,55</p>
+      </div>
+      <div class="ds__cell">
+        <dt>Giới hạn phơi sáng (reticle limit)</dt>
+        <dd><span class="ds__v">858</span><span class="ds__u">mm²</span></dd>
+        <p class="ds__s mono">26 × 33 mm</p>
+        <p class="ds__e eng-only">Mask 6″ thu nhỏ 4× · High-NA: 26 × 16,5 mm</p>
+      </div>
+      <div class="ds__cell">
+        <dt>Mật độ tiến trình 3&nbsp;nm/2&nbsp;nm</dt>
+        <dd><span class="ds__v">&gt;&nbsp;200</span><span class="ds__u">MTr/mm²</span></dd>
+        <p class="ds__s">Triệu bóng bán dẫn trên mỗi mm²</p>
+        <p class="ds__e eng-only">Ô logic mật độ cao (HD) · ước tính công khai</p>
+      </div>
+    </dl>
+    <p class="ds__note eng-only" id="rayleighNote">Tiêu chí Rayleigh CD = k₁·λ/NA: DUV ArF ngâm nước (193 nm, NA 1,35, k₁ 0,27) ≈ 38,6 nm · EUV (NA 0,33, k₁ 0,32) ≈ 13,1 nm · EUV High-NA (NA 0,55, k₁ 0,33) ≈ 8,1 nm — khớp độ phân giải công bố của máy quét ASML.</p>
+  </div>
+  <nav class="jump" aria-label="Đi tới mô-đun">
+    <a href="#die">Nhân chip</a><a href="#wafer">Wafer &amp; Yield</a><a href="#node">Tiến trình</a><a href="#fab">Cát → Chip</a><a href="#supply">Chuỗi cung ứng</a><a href="#chiplet">Chiplet</a>
+  </nav>
+</section>
+
+<!-- =================== MÔ-ĐUN 1 · DIE EXPLORER =================== -->
+<section class="band" id="die" aria-labelledby="dieTitle">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 class="h2" id="dieTitle">Bản đồ nhân chip SoC <span class="en">Die Explorer</span></h2>
+      <p class="lead"><b>SC-X1</b> là một die AI/HPC giả định trên tiến trình lớp 3&nbsp;nm, kích thước <span class="mono nw">28 × 24 mm = 672 mm²</span>. Di chuột hoặc chạm vào từng khối: diện tích được đo thẳng trên hình vẽ, công suất và nhiệt độ được tính từ mô hình nhiệt theo tải xử lý.</p>
+    </header>
+
+    <div class="die-grid">
+      <div class="die-col">
+        <div class="die-tools">
+          <div class="seg" role="tablist" aria-label="Góc nhìn">
+            <button type="button" role="tab" id="vArch" data-view="arch" aria-selected="true" aria-controls="dieFig">Kiến trúc</button>
+            <button type="button" role="tab" id="vEda" data-view="eda" aria-selected="false" aria-controls="dieFig">Lớp kim loại EDA</button>
+            <button type="button" role="tab" id="vTh" data-view="thermal" aria-selected="false" aria-controls="dieFig">Bản đồ nhiệt</button>
+          </div>
+          <p class="die-meta" id="dieMeta">SC-X1 · lớp 3 nm · TDP 600 W</p>
+        </div>
+        <div class="die-fig" id="dieFig" data-view="arch">
+          <canvas id="dieHeat" aria-hidden="true"></canvas>
+          <svg id="dieSvg" role="img" aria-label="Sơ đồ mặt bằng die SC-X1 gồm cụm CPU, nhân NPU, bộ nhớ đệm SRAM, giao tiếp HBM3e, PCIe và SerDes, mạng trên chip"></svg>
+          <div class="die-tip" id="dieTip" hidden></div>
+        </div>
+        <div class="die-status">
+          <span id="dieStatus">Chọn một khối để xem thông số</span>
+          <div class="heat-bar" id="heatBar" hidden>
+            <div class="heat-bar__g"></div>
+            <div class="heat-bar__t"><span>25 °C</span><span>45</span><span>65</span><span>85</span><span>105 °C</span></div>
+          </div>
+        </div>
+        <div class="legend" id="dieLegend" aria-label="Chọn vùng chức năng"></div>
+        <article class="card info cell-card" id="cellCard" hidden>
+          <div class="cell-card__txt">
+            <h3 class="card__h">Phóng to một ô chuẩn NAND2</h3>
+            <p class="small muted" style="margin-top:4px">Hai cổng Poly (A, B), ray nguồn VDD/VSS trên Metal 1, đầu ra Y đi lên Metal 2 qua Via. Bật/tắt lớp ở trên để thấy từng tầng.</p>
+            <div class="eng-only">
+              <p class="small muted" style="margin-top:10px">Ví dụ số hiệu lớp GDSII (layer/datatype) trong PDK mã nguồn mở <b>SkyWater SKY130</b>; bản đồ lớp của tiến trình 3 nm thương mại là tài liệu mật của foundry.</p>
+              <div class="gds">
+                <span><i class="sw" style="--c:#10B981"></i>poly · 66/20</span>
+                <span><i class="sw" style="--c:#38BDF8"></i>met1 · 68/20</span>
+                <span><i class="sw" style="--c:#F59E0B"></i>via · 68/44</span>
+                <span><i class="sw" style="--c:#F43F5E"></i>met2 · 69/20</span>
+              </div>
+              <p class="small muted" style="margin-top:8px">Ô rộng 3 CPP, cao khoảng 6 track kim loại; ở nút 3 nm cả ô chỉ cỡ 0,1 µm².</p>
+            </div>
+          </div>
+          <div class="cell-card__fig">
+            <svg class="cellsvg" id="cellSvg" viewBox="0 0 340 230" role="img" aria-label="Layout ô chuẩn NAND2 với các lớp Poly, Metal 1, Metal 2 và Via">
+              <defs>
+                <pattern id="cDiff" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="rgba(148,163,184,.28)" /></pattern>
+              </defs>
+              <rect x="0" y="0" width="340" height="230" fill="#070D1A" />
+              <rect x="24" y="14" width="252" height="100" fill="rgba(148,163,184,.05)" stroke="rgba(148,163,184,.35)" stroke-dasharray="3 3" />
+              <rect x="30" y="20" width="240" height="190" fill="none" stroke="rgba(226,232,240,.4)" stroke-dasharray="5 3" />
+              <g>
+                <rect x="50" y="52" width="200" height="40" fill="url(#cDiff)" stroke="rgba(148,163,184,.55)" />
+                <rect x="50" y="138" width="200" height="40" fill="url(#cDiff)" stroke="rgba(148,163,184,.55)" />
+              </g>
+              <g class="cl cl-poly" fill="#10B981">
+                <rect x="105" y="40" width="12" height="152" fill-opacity=".8" />
+                <rect x="183" y="40" width="12" height="152" fill-opacity=".8" />
+                <rect x="99" y="96" width="24" height="14" fill-opacity=".8" />
+                <rect x="177" y="96" width="24" height="14" fill-opacity=".8" />
+                <rect x="26" y="40" width="8" height="152" fill-opacity=".35" />
+                <rect x="266" y="40" width="8" height="152" fill-opacity=".35" />
+              </g>
+              <g class="cl cl-m1" fill="#38BDF8" fill-opacity=".72">
+                <rect x="20" y="20" width="260" height="16" />
+                <rect x="20" y="194" width="260" height="16" />
+                <rect x="64" y="36" width="16" height="44" />
+                <rect x="220" y="36" width="16" height="44" />
+                <rect x="220" y="150" width="16" height="44" />
+                <rect x="142" y="60" width="16" height="66" />
+                <rect x="64" y="114" width="94" height="12" />
+                <rect x="64" y="114" width="16" height="52" />
+                <rect x="95" y="97" width="32" height="12" />
+                <rect x="173" y="97" width="32" height="12" />
+              </g>
+              <g class="cl cl-m2" fill="#F43F5E" fill-opacity=".55">
+                <rect x="143" y="0" width="14" height="230" />
+                <rect x="38" y="0" width="10" height="230" fill-opacity=".3" />
+                <rect x="252" y="0" width="10" height="230" fill-opacity=".3" />
+              </g>
+              <g class="cl cl-via">
+                <g fill="#F8FAFC" fill-opacity=".85">
+                  <rect x="68" y="66" width="8" height="8" /><rect x="146" y="66" width="8" height="8" /><rect x="224" y="66" width="8" height="8" />
+                  <rect x="68" y="154" width="8" height="8" /><rect x="224" y="154" width="8" height="8" />
+                  <rect x="107" y="99" width="8" height="8" /><rect x="185" y="99" width="8" height="8" />
+                </g>
+                <rect x="144" y="84" width="12" height="12" fill="#F59E0B" />
+              </g>
+              <text x="34" y="32">VDD</text>
+              <text x="34" y="206">VSS</text>
+              <text x="86" y="93">A</text>
+              <text x="206" y="93">B</text>
+              <text x="162" y="14">Y</text>
+              <text x="282" y="76">pMOS</text>
+              <text x="282" y="162">nMOS</text>
+            </svg>
+          </div>
+        </article>
+      </div>
+
+      <aside class="die-side" aria-label="Bảng thông số khối">
+        <div class="card ctl">
+          <div class="ctl-row">
+            <div class="ctl-top"><label for="dieLoad">Tải xử lý (Workload)</label><span class="val" id="dieLoadV">75%</span></div>
+            <input class="rng" id="dieLoad" type="range" min="10" max="100" step="1" value="75" style="--c: var(--via)" />
+            <p class="small muted">CPU và NPU nóng lên nhanh hơn nhiều so với bộ nhớ đệm và khối I/O vì mật độ công suất cao hơn.</p>
+          </div>
+          <div class="ctl-row" id="layerCtl" hidden>
+            <div class="ctl-top"><span class="lbl">Lớp hiển thị</span><span class="val">GDSII</span></div>
+            <div class="layers">
+              <label class="layer" style="--c:#38BDF8"><input type="checkbox" id="lyM1" data-layer="m1" checked /><span><b>Metal 1</b><small>dây ngang</small></span></label>
+              <label class="layer" style="--c:#F43F5E"><input type="checkbox" id="lyM2" data-layer="m2" checked /><span><b>Metal 2</b><small>dây dọc</small></span></label>
+              <label class="layer" style="--c:#10B981"><input type="checkbox" id="lyPoly" data-layer="poly" checked /><span><b>Poly</b><small>cổng transistor</small></span></label>
+              <label class="layer" style="--c:#F59E0B"><input type="checkbox" id="lyVia" data-layer="via" checked /><span><b>Via</b><small>nối giữa các lớp</small></span></label>
+            </div>
+          </div>
+        </div>
+
+        <article class="card info" id="dieInfo" aria-live="polite"></article>
+      </aside>
+    </div>
+
+    <div class="card share">
+      <p class="share__h" id="shareH">Diện tích và công suất</p>
+      <div class="share__k"><span><i style="background:#94A3B8"></i>Diện tích die</span><span><i style="background:repeating-linear-gradient(135deg,#94A3B8 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #94A3B8"></i>Công suất ở tải hiện tại</span></div>
+      <div class="sh-rows" id="shareRows"></div>
+    </div>
+
+    <p class="explain ovr-only"><b>Hiểu nhanh:</b> một con chip giống một thành phố thu nhỏ. Khu NPU là "nhà máy" làm phép nhân ma trận cho AI nên ngốn điện và nóng nhất; bộ nhớ đệm SRAM là "kho" ngay cạnh nhà máy; HBM3e và PCIe là "cảng" đưa dữ liệu ra vào; mạng trên chip (NoC) là hệ thống đường cao tốc nối tất cả.</p>
+
+    <div class="formulas eng-only">
+      <div class="formula">
+        <h4>Công suất mỗi khối</h4>
+        <div class="tex" data-tex="P = P_{leak} + \alpha\,C\,V_{DD}^{2}\,f">P = P_leak + α·C·V²·f</div>
+        <p>Phần rò rỉ (leakage) gần như cố định; phần động tỉ lệ với tải α. Mô hình ở đây: P(w) = P<sub>max</sub>·(s + (1 − s)·w), s là tỉ lệ rò rỉ của từng khối (NPU 0,12; SRAM 0,35; SerDes 0,40).</p>
+      </div>
+      <div class="formula">
+        <h4>Mô hình nhiệt tấm phẳng</h4>
+        <div class="tex" data-tex="-k\,\nabla^{2}T + g\,(T - T_{c}) = q''(x,y)">−k·∇²T + g·(T − T_c) = q''(x,y)</div>
+        <p>Giải bằng SOR trên lưới 56 × 48 ô (0,5 mm): T<sub>c</sub> = 35 °C (tấm làm mát chất lỏng), R″ = 1/g = 44 K·mm²/W, chiều dài lan nhiệt √(k/g) = 1,6 mm.</p>
+      </div>
+      <div class="formula">
+        <h4>Hiệu năng đỉnh của NPU</h4>
+        <div class="tex" data-tex="\text{FLOPS} = 2\,N_{MAC}\,f">FLOPS = 2·N_MAC·f</div>
+        <p class="live" id="flopsLive">2 × 524 288 MAC × 1,9 GHz ≈ 1,99 PFLOPS FP8 (dense)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== MÔ-ĐUN 2 · WAFER YIELD =================== -->
+<section class="band band--alt" id="wafer" aria-labelledby="wfTitle">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 class="h2" id="wfTitle">Mô phỏng cắt wafer 300 mm &amp; hiệu suất <span class="en">Wafer Yield</span></h2>
+      <p class="lead">Lưới die được tự động xếp sao cho nhiều die nhất lọt trọn vào vùng khả dụng (bán kính 147&nbsp;mm sau khi trừ <b>3 mm mép loại trừ</b>). Bụi và khuyết tật rơi ngẫu nhiên theo mật độ <b>D₀</b>; die nào dính lỗi bị loại.</p>
+    </header>
+
+    <div class="wf-grid">
+      <div class="wf-figcol">
+        <div class="wf-fig" id="wfFig">
+          <canvas id="wfCanvas" role="img" aria-label="Bản đồ wafer 300 mm: die đạt chuẩn, die lỗi và die khuyết mép"></canvas>
+          <div class="wf-tip" id="wfTip" hidden></div>
+        </div>
+        <ul class="wf-legend">
+          <li><i style="background:#10B981"></i>Die đạt chuẩn (Good)</li>
+          <li><i style="background:#9F1239;box-shadow:inset 0 0 0 4px #9F1239,inset 0 0 0 7px #FDE68A"></i>Die lỗi + chấm tọa độ lỗi</li>
+          <li><i style="background:#2A3344"></i>Die khuyết mép (Partial)</li>
+          <li><i style="background:repeating-linear-gradient(135deg,rgba(148,163,184,.5) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px rgba(245,158,11,.6)"></i>Vùng loại trừ mép 3 mm</li>
+        </ul>
+        <div class="wf-actions">
+          <button class="btn btn--sm" type="button" id="wfSeed">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+            Chạy lại mô phỏng lỗi (Re-seed)
+          </button>
+          <span id="wfSimLine">Seed #1</span>
+        </div>
+      </div>
+
+      <div class="wf-side">
+        <div class="res" aria-live="polite">
+          <div><p class="k">Tổng die nguyên vẹn (Gross DPW)</p><p class="v" id="rGross">—</p><p class="s" id="rGrossS">—</p></div>
+          <div><p class="k">Die đạt chuẩn (Good Dies)</p><p class="v ok" id="rGood">—</p><p class="s" id="rGoodS">—</p></div>
+          <div><p class="k">Hiệu suất (Yield)</p><p class="v" id="rYield">—</p><p class="s" id="rYieldS">—</p></div>
+          <div><p class="k">Chi phí / die đạt chuẩn</p><p class="v" id="rCost">—</p><p class="s" id="rCostS">—</p></div>
+          <div class="res-x eng-only" id="rEng"></div>
+        </div>
+
+        <div class="warn" id="reticleWarn" role="alert" hidden></div>
+        <p class="note-hna eng-only" id="hnaNote" hidden></p>
+
+        <div class="card ctl">
+          <div class="presets" id="wfPresets" aria-label="Kích thước mẫu">
+            <button type="button" data-w="5" data-h="5">Vi điều khiển IoT<span>5×5</span></button>
+            <button type="button" data-w="11" data-h="10">SoC điện thoại<span>11×10</span></button>
+            <button type="button" data-w="28" data-h="24">Die SC-X1<span>28×24</span></button>
+            <button type="button" data-w="26" data-h="33">Sát reticle<span>26×33</span></button>
+          </div>
+          <div class="ctl-row">
+            <div class="ctl-top"><label for="wfW">Chiều rộng die W</label><span class="nw"><input class="numin" id="wfWn" type="number" min="5" max="35" step="0.1" inputmode="decimal" aria-label="Chiều rộng die W (mm)" /> <span class="kbd">mm</span></span></div>
+            <input class="rng" id="wfW" type="range" min="5" max="35" step="0.1" />
+          </div>
+          <div class="ctl-row">
+            <div class="ctl-top"><label for="wfH">Chiều cao die H</label><span class="nw"><input class="numin" id="wfHn" type="number" min="5" max="35" step="0.1" inputmode="decimal" aria-label="Chiều cao die H (mm)" /> <span class="kbd">mm</span></span></div>
+            <input class="rng" id="wfH" type="range" min="5" max="35" step="0.1" />
+          </div>
+          <div class="ctl-row">
+            <div class="ctl-top"><label for="wfD">Mật độ lỗi D₀</label><span class="nw"><input class="numin" id="wfDn" type="number" min="0" max="1.5" step="0.01" inputmode="decimal" aria-label="Mật độ lỗi D0 (lỗi trên cm²)" /> <span class="kbd">lỗi/cm²</span></span></div>
+            <input class="rng" id="wfD" type="range" min="0.05" max="1.5" step="0.01" style="--c: var(--m2)" />
+          </div>
+          <div class="ctl-row">
+            <div class="ctl-top"><label for="wfC">Chi phí 1 tấm wafer</label><span class="nw"><span class="kbd">$</span> <input class="numin" id="wfCn" type="number" min="5000" max="20000" step="100" inputmode="numeric" aria-label="Chi phí một tấm wafer (USD)" /></span></div>
+            <input class="rng" id="wfC" type="range" min="5000" max="20000" step="100" style="--c: var(--via)" />
+          </div>
+          <div class="ctl-row eng-only">
+            <div class="ctl-top"><label for="wfS">Đường cắt (scribe lane)</label><span class="val" id="wfSv">100 µm</span></div>
+            <input class="rng" id="wfS" type="range" min="0" max="0.2" step="0.01" style="--c: var(--noc)" />
+          </div>
+          <div class="ctl-row">
+            <div class="ctl-top"><span class="lbl">Mô hình yield</span></div>
+            <div class="seg seg--via" id="wfModel" role="group" aria-label="Mô hình yield">
+              <button type="button" data-model="poisson" aria-pressed="true">Poisson</button>
+              <button type="button" data-model="murphy" aria-pressed="false">Murphy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card ctl">
+          <p class="card__h">Yield giảm theo diện tích die</p>
+          <p class="small muted" id="ycNote" style="margin-top:4px">Cùng một D₀, die càng to thì xác suất "trúng" bụi càng cao.</p>
+          <div class="yc" id="ycFig"><svg id="ycSvg" role="img" aria-label="Đồ thị yield theo diện tích die cho mô hình Poisson và Murphy"></svg></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="explain ovr-only"><b>Hiểu nhanh:</b> một tấm wafer giá hàng nghìn USD được chia thành hàng trăm con chip. Chip ở mép bị cắt cụt nên bỏ đi; chip trúng hạt bụi cũng hỏng. Chip càng to thì càng ít con trên mỗi tấm <i>và</i> càng dễ trúng bụi, nên giá mỗi con chip tốt tăng rất nhanh.</p>
+
+    <div class="formulas eng-only">
+      <div class="formula">
+        <h4>Mô hình Poisson</h4>
+        <div class="tex" data-tex="Y = e^{-A\,D_0}">Y = e^(−A·D₀)</div>
+        <p>Lỗi điểm phân bố đều, độc lập: xác suất một die không có lỗi nào. Đúng với cách bản đồ mô phỏng rải lỗi.</p>
+      </div>
+      <div class="formula">
+        <h4>Mô hình Murphy</h4>
+        <div class="tex" data-tex="Y = \left(\dfrac{1 - e^{-A D_0}}{A D_0}\right)^{2}">Y = ((1 − e^(−A·D₀)) / (A·D₀))²</div>
+        <p>D thay đổi giữa các die theo phân bố tam giác trên [0, 2D₀]; bản đồ mô phỏng lấy D<sub>i</sub> = D₀·(u₁ + u₂) cho từng die. Khi A·D₀ → 0, Y → 1 (không chia cho 0).</p>
+      </div>
+      <div class="formula">
+        <h4>Đơn vị &amp; điều kiện lọt wafer</h4>
+        <div class="tex" data-tex="A = \frac{W \times H}{100}\ \text{cm}^2,\quad x^2 + y^2 \le R_{eff}^2">A = W×H/100 cm², x² + y² ≤ R_eff²</div>
+        <p>Cả 4 đỉnh của die phải nằm trong R<sub>eff</sub> = 150 − 3 = 147 mm. Lưới được dịch thử 24 × 24 vị trí trong một bước để tìm cách xếp nhiều die nhất.</p>
+      </div>
+      <div class="formula">
+        <h4>Ước lượng nhanh &amp; giá thành</h4>
+        <div class="tex" data-tex="\text{DPW} \approx \frac{\pi d^2}{4S} - \frac{\pi d}{\sqrt{2S}}">DPW ≈ πd²/(4S) − πd/√(2S)</div>
+        <div class="tex" data-tex="C_{good} = \frac{C_{wafer}}{\text{DPW}\cdot Y}">C_good = C_wafer/(DPW·Y)</div>
+        <p class="live" id="dpwLive">—</p>
+      </div>
+    </div>
+
+    <div class="wf-sticky" id="wfSticky" aria-hidden="true">
+      <span><small>Gross</small><b id="sGross">—</b></span>
+      <span><small>Đạt chuẩn</small><b id="sGood">—</b></span>
+      <span><small>Yield</small><b id="sYield">—</b></span>
+      <span><small>$/die tốt</small><b id="sCost">—</b></span>
+    </div>
+  </div>
+</section>
+
+<!-- =================== MÔ-ĐUN 3 · PROCESS NODE =================== -->
+<section class="band" id="node" aria-labelledby="nodeTitle">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 class="h2" id="nodeTitle">Tiến hóa tiến trình: 28 nm → 1,4 nm <span class="en">Process Node</span></h2>
+      <p class="lead">Mỗi bước thu nhỏ đòi hỏi cổng điều khiển "ôm" kênh dẫn chặt hơn để chặn dòng rò: từ cổng phẳng 1 mặt, sang vây 3 mặt, tới các lá silicon được bao kín 4 mặt, rồi xếp chồng nFET lên pFET.</p>
+    </header>
+
+    <div class="node-sel" id="nodeSel" role="radiogroup" aria-label="Chọn mốc công nghệ"></div>
+
+    <div class="node-grid">
+      <article class="card xs-card">
+        <div class="xs-top">
+          <h3 id="xsTitle">—</h3>
+          <p id="xsYear">—</p>
+        </div>
+        <div class="xs-fig" id="xsFig"><svg class="xs-svg" id="xsSvg" role="img" aria-label="Mặt cắt bóng bán dẫn vuông góc với hướng dòng điện"></svg></div>
+        <div class="sides"><span class="big" id="xsSides">—</span><span class="lbl">mặt cổng bao quanh kênh dẫn · mặt cắt vuông góc hướng dòng điện (nguồn → máng đi xuyên mặt phẳng hình)</span></div>
+        <p class="node-note" id="xsNote">—</p>
+      </article>
+
+      <div class="node-right">
+        <article class="card ppa-card">
+          <p class="card__h">Tam giác đánh đổi PPA</p>
+          <p class="small muted" style="margin-top:4px">Hiệu năng (Performance), tiết kiệm điện (Power) và mật độ (Area) so với 28 nm, thang log.</p>
+          <div class="ppa" id="ppaFig"><svg id="ppaSvg" role="img" aria-label="Biểu đồ tam giác PPA so sánh các mốc tiến trình"></svg></div>
+          <div class="ppa-keys" id="ppaKeys"></div>
+          <p class="foot">Mỗi trục là lợi ích tối đa khi tối ưu riêng cho trục đó (foundry công bố dạng "nhanh hơn X % <i>hoặc</i> tiết kiệm Y % điện"), nhân dồn qua các thế hệ TSMC 16FF+, N10, N7, N5, N3E, N2; không đạt cả ba cùng lúc. Mốc CFET là dự báo.</p>
+        </article>
+        <article class="card litho-card">
+          <p class="card__h">Ánh sáng dùng để in mạch</p>
+          <div class="litho" id="lithoFig"><svg id="lithoSvg" role="img" aria-label="So sánh bước sóng DUV 193 nm và EUV 13,5 nm vẽ cùng tỉ lệ"></svg></div>
+          <p class="small muted" id="lithoNote" style="margin-top:6px">—</p>
+          <p class="small eng-only" style="margin-top:8px;color:var(--ink2)">Rayleigh CD = k₁·λ/NA: ArF ngâm nước 38,6 nm · EUV NA 0,33 → 13,1 nm · High-NA 0,55 → 8,1 nm. Pitch kim loại 40 nm của N7 (half-pitch 20 nm) nhỏ hơn giới hạn in một lần của DUV, nên phải dùng đa mẫu: SAQP (một lần phơi sáng rồi hai vòng spacer để nhân 4 mật độ nét) cộng các mặt nạ cắt.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="tbl-wrap"><table class="spec" id="nodeTable"></table></div>
+    <p class="foot">* Dự báo. Số liệu: công bố của TSMC, Samsung, Intel và lộ trình imec; mật độ, CPP và MMP là giá trị công khai xấp xỉ (≈) cho ô logic mật độ cao.</p>
+  </div>
+</section>
+
+<!-- =================== MÔ-ĐUN 4 · TỪ CÁT ĐẾN CHIP =================== -->
+<section class="band band--alt" id="fab" aria-labelledby="fabTitle">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 class="h2" id="fabTitle">Từ cát đến chip <span class="en">Design &amp; Fab Flow</span></h2>
+      <p class="lead">Hai luồng tách bạch: kỹ sư thiết kế biến ý tưởng thành tệp bản vẽ <b>GDSII</b>; nhà máy đúc biến cát thành tấm wafer chứa hàng trăm con chip theo đúng bản vẽ đó.</p>
+    </header>
+    <div class="seg flow-tabs" role="tablist" aria-label="Luồng quy trình">
+      <button type="button" role="tab" id="tabDesign" data-flow="design" aria-selected="true" aria-controls="route">Luồng 1 · Thiết kế vi mạch (IC Design)</button>
+      <button type="button" role="tab" id="tabFab" data-flow="fab" aria-selected="false" aria-controls="route">Luồng 2 · Chế tạo wafer (Wafer Fab)</button>
+    </div>
+    <div class="route" id="route" role="tablist" aria-label="Các bước của luồng"></div>
+    <p class="loop-note" id="loopNote" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>
+      Bước 3 → 6 (cùng lắng đọng màng và mài CMP) lặp lại cho hàng chục lớp mặt nạ: hơn 1.000 bước công nghệ, mất khoảng 3–4 tháng cho một lô wafer.
+    </p>
+    <article class="card station" id="station" aria-live="polite"></article>
+  </div>
+</section>
+
+<section class="band" id="supply" aria-labelledby="supTitle">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 class="h2" id="supTitle">Chuỗi cung ứng toàn cầu: 3 mắt xích</h2>
+      <p class="lead">Rất ít công ty tự làm trọn một con chip. Bản vẽ, nhà máy và dây chuyền đóng gói thường thuộc ba doanh nghiệp khác nhau, ở ba quốc gia khác nhau.</p>
+    </header>
+    <div class="chain">
+      <div class="chain__up">
+        <div class="up"><b>Đầu vào cho khâu thiết kế: EDA &amp; IP</b>Phần mềm Synopsys, Cadence, Siemens EDA; lõi IP mua sẵn như kiến trúc Arm, PHY HBM, PCIe.</div>
+        <div class="up"><b>Đầu vào cho nhà máy: thiết bị &amp; vật liệu</b>ASML (duy nhất có máy EUV), Applied Materials, Lam Research, Tokyo Electron, KLA; wafer từ Shin-Etsu, SUMCO.</div>
+      </div>
+      <ol class="chain__row">
+        <li class="cnode">
+          <h3><i class="sw" style="--c:#38BDF8"></i>Fabless</h3>
+          <p class="role">Thiết kế không nhà máy</p>
+          <p class="d">Sở hữu kiến trúc, mã RTL và bản vẽ chip; tập trung vào thiết kế và phần mềm, thuê foundry sản xuất.</p>
+          <p class="ex"><span>Ví dụ:</span> NVIDIA, AMD, Qualcomm, MediaTek, Broadcom</p>
+        </li>
+        <li class="carrow" aria-hidden="true"><svg viewBox="0 0 70 14" class="h-ar"><path d="M0 7h62" stroke="currentColor" stroke-width="2"/><path d="M60 2l7 5-7 5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>gửi tệp GDSII</span></li>
+        <li class="cnode">
+          <h3><i class="sw" style="--c:#10B981"></i>Foundry</h3>
+          <p class="role">Xưởng đúc gia công</p>
+          <p class="d">Làm bộ mặt nạ và chế tạo wafer cho nhiều khách hàng; một nhà máy tiên tiến tốn hàng chục tỷ USD.</p>
+          <p class="ex"><span>Ví dụ:</span> TSMC, Samsung Foundry, Intel Foundry, GlobalFoundries, UMC, SMIC</p>
+        </li>
+        <li class="carrow" aria-hidden="true"><svg viewBox="0 0 70 14" class="h-ar"><path d="M0 7h62" stroke="currentColor" stroke-width="2"/><path d="M60 2l7 5-7 5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>giao wafer đã chế tạo</span></li>
+        <li class="cnode">
+          <h3><i class="sw" style="--c:#F59E0B"></i>OSAT</h3>
+          <p class="role">Lắp ráp, đóng gói &amp; kiểm thử thuê ngoài</p>
+          <p class="d">Kiểm tra wafer, cắt die, đóng gói, kiểm thử cuối rồi giao chip thành phẩm cho nhà sản xuất thiết bị.</p>
+          <p class="ex"><span>Ví dụ:</span> ASE, Amkor, JCET</p>
+        </li>
+      </ol>
+      <p class="chain__idm"><b>IDM (Integrated Device Manufacturer)</b> tự làm cả ba khâu, như Intel, Samsung, Texas Instruments, Micron. Ranh giới đang mờ dần: TSMC tự làm đóng gói tiên tiến CoWoS/SoIC, còn Intel vừa là IDM vừa mở dịch vụ đúc Intel Foundry.</p>
+    </div>
+    <p class="vn"><b>Việt Nam trong chuỗi:</b> tham gia mạnh nhất ở khâu OSAT, với nhà máy lắp ráp – kiểm thử của Intel tại TP.HCM (lớn nhất trong mạng lưới của Intel), Amkor tại Bắc Ninh, Hana Micron tại Bắc Giang; đồng thời đang mở rộng đội ngũ thiết kế vi mạch.</p>
+  </div>
+</section>
+
+<section class="band band--alt" id="chiplet" aria-labelledby="chipTitle">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 class="h2" id="chipTitle">Vượt định luật Moore: chiplet &amp; đóng gói 2.5D/3D <span class="en">More-than-Moore</span></h2>
+      <p class="lead">Khi die chạm giới hạn reticle và yield giảm theo hàm mũ của diện tích, ngành chia con chip thành nhiều <b>chiplet</b> nhỏ, đặt cạnh nhau trên một <b>interposer silicon</b> có lỗ xuyên TSV, xếp chồng bộ nhớ HBM và cả SRAM theo chiều dọc.</p>
+    </header>
+    <div class="pkg-grid">
+      <article class="card pkg-card">
+        <h3>Chip nguyên khối (Monolithic)</h3>
+        <p class="sub">Một die lớn gắn úp (flip-chip) thẳng lên đế đóng gói; DRAM nằm ngoài gói.</p>
+        <div class="pkg" id="pkgMonoFig"><svg id="pkgMono" role="img" aria-label="Mặt cắt chip nguyên khối trên đế đóng gói"></svg></div>
+      </article>
+      <article class="card pkg-card">
+        <h3>Chiplet + 2.5D/3D + HBM</h3>
+        <p class="sub">Các chiplet và chồng HBM nối nhau qua interposer; SRAM xếp chồng 3D bằng hybrid bonding.</p>
+        <div class="pkg" id="pkgChipFig"><svg id="pkgChip" role="img" aria-label="Mặt cắt chiplet trên interposer silicon với TSV, HBM và SRAM xếp chồng"></svg></div>
+      </article>
+    </div>
+    <div class="card cmp" id="cmp" aria-live="polite"></div>
+    <div class="specs-eng eng-only">
+      <div><b>Bước nối (pitch)</b><span>BGA ~0,4–1 mm · C4 ~130–150 µm · microbump ~36–55 µm · hybrid bonding ≤ 10 µm (3D V-Cache ~9 µm)</span></div>
+      <div><b>TSV</b><span>Ø ~5–10 µm, sâu ~50–100 µm; interposer CoWoS có thể lớn tới ~3 lần reticle nhờ ghép trường (stitching)</span></div>
+      <div><b>UCIe 1.0 (die-to-die)</b><span>4–32 GT/s mỗi làn · gói tiêu chuẩn bump 100–130 µm · gói tiên tiến 25–55 µm</span></div>
+      <div><b>HBM3e mỗi chồng</b><span>1 024 bit × ~9,2–9,8 Gb/s ≈ 1,2 TB/s · 12 lớp DRAM 24 Gb = 36 GB</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot-band">
+  <div class="wrap foot-grid">
+    <div>
+      <h2>SiliconCore Lab</h2>
+      <p>Một dự án trong <a href="https://nguyenhuunhan2009.github.io/Toanhoc/#projects">portfolio của Nguyễn Hữu Nhân</a>. Mọi hình vẽ được dựng bằng SVG và Canvas ngay trong trình duyệt.</p>
+    </div>
+    <div>
+      <p><b style="color:var(--ink)">Về số liệu:</b> die SC-X1 là thiết kế giả định để minh họa; diện tích của nó đo trực tiếp trên hình. Thông số wafer, EUV, reticle, HBM3e, PCIe theo chuẩn SEMI, JEDEC, PCI-SIG và công bố của ASML; số liệu tiến trình theo công bố của TSMC, Samsung, Intel và lộ trình imec. Giá trị có dấu ≈ là ước tính công khai, có dấu * là dự báo.</p>
+    </div>
+  </div>
+</footer>
+<script>
+{
+'use strict';
+/* =====================================================================
+   SiliconCore Lab — mã tương tác (Vanilla JS, không thư viện ngoài
+   trừ KaTeX để hiển thị công thức). Mỗi mô-đun là một khối riêng:
+   0. Tiện ích · Chế độ Tổng quan/Kỹ sư · Hero
+   1. Die Explorer  2. Wafer Yield  3. Process Node  4. Từ cát đến chip
+   Dữ liệu (CATS, BLOCKS, NODES, FLOWS…) đặt ở đầu mỗi khối để dễ sửa.
+   ===================================================================== */
+
+/* ---------- 0. Tiện ích chung ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const root = document.documentElement;
+const NF = new Map();
+function fmt(n, d = 0) {
+  if (!Number.isFinite(n)) return '—';
+  let f = NF.get(d);
+  if (!f) { f = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }); NF.set(d, f); }
+  return f.format(n);
+}
+const usd = (n, d = 0) => (Number.isFinite(n) ? '$' + fmt(n, d) : '—');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const f1 = (v) => String(Math.round(v * 10) / 10);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } }
+};
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash3(a, b, c) {
+  let h = (Math.imul(a | 0, 0x27d4eb2d) ^ Math.imul(b | 0, 0x165667b1) ^ Math.imul(c | 0, 0x9e3779b1)) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+function rafThrottle(fn) {
+  let queued = false;
+  return () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; fn(); }); };
+}
+function setFill(input) {
+  const min = +input.min, max = +input.max;
+  input.style.setProperty('--p', clamp(((+input.value - min) / (max - min)) * 100, 0, 100) + '%');
+}
+const isEng = () => root.dataset.mode === 'engineer';
+
+/* ---------- Chế độ đối tượng: Tổng quan / Kỹ sư ---------- */
+const modeBtns = $$('[data-set-mode]');
+function setMode(m, save) {
+  root.dataset.mode = m;
+  modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setMode === m)));
+  if (save) store.set('sc-mode', m);
+  document.dispatchEvent(new CustomEvent('sc:mode'));
+}
+modeBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.setMode, true)));
+setMode(root.dataset.mode === 'engineer' ? 'engineer' : 'overview', false);
+
+/* ---------- Công thức (KaTeX; nếu CDN lỗi thì giữ bản chữ thường) ---------- */
+function renderMath() {
+  if (!window.katex) return;
+  $$('[data-tex]').forEach((el) => {
+    try { window.katex.render(el.dataset.tex, el, { throwOnError: false, displayMode: false }); } catch (e) { /* giữ chữ thường */ }
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderMath); else renderMath();
+
+/* ---------- Hero: wafer 300 mm đúng tỉ lệ + xung tín hiệu Manhattan ---------- */
+function heroWafer() {
+  const svg = $('#heroWafer');
+  if (!svg) return;
+  const VW = 1000, VH = 820, CX = 590, CY = 520, R = 470, s = R / 150;
+  const dw = 13 * s, dh = 16.5 * s, st = 3, px = dw + st, py = dh + st;
+  const Reff = R - 3 * s, E2 = Reff * Reff, ox = st / 2, oy = st / 2;
+  const imin = Math.floor((-R - ox) / px) - 1, imax = Math.ceil((R - ox) / px) + 1;
+  const jmin = Math.floor((-R - oy) / py) - 1, jmax = Math.ceil((R - oy) / py) + 1;
+  const full = new Set();
+  let dies = '', parts = '';
+  for (let j = jmin; j <= jmax; j++) {
+    for (let i = imin; i <= imax; i++) {
+      const x0 = ox + i * px, y0 = oy + j * py, x1 = x0 + dw, y1 = y0 + dh;
+      const ax = CX + x0, ay = CY + y0;
+      if (ax > VW || ay > VH || ax + dw < 0 || ay + dh < 0) continue;
+      if (Math.max(x0 * x0, x1 * x1) + Math.max(y0 * y0, y1 * y1) <= E2) {
+        dies += `<use href="#hd" x="${f1(ax)}" y="${f1(ay)}"/>`;
+        full.add(i + ',' + j);
+      } else {
+        const cx = clamp(0, x0, x1), cy = clamp(0, y0, y1);
+        if (cx * cx + cy * cy < R * R) parts += `<rect x="${f1(ax)}" y="${f1(ay)}" width="${f1(dw)}" height="${f1(dh)}"/>`;
+      }
+    }
+  }
+  const rnd = mulberry32(20261207);
+  const cols = ['#38BDF8', '#F43F5E', '#10B981', '#38BDF8', '#F59E0B', '#F43F5E', '#38BDF8', '#10B981', '#38BDF8'];
+  const ok = (i, j) => {
+    const x = i * px, y = j * py, X = CX + x, Y = CY + y;
+    return x * x + y * y < (Reff * 0.93) ** 2 && X > 16 && X < VW - 16 && Y > 16 && Y < VH - 16;
+  };
+  let traces = '', pulses = '', vias = '';
+  for (let r = 0; r < cols.length; r++) {
+    let i = 0, j = 0, guard = 0;
+    do { i = Math.round((rnd() - 0.5) * 30); j = Math.round((rnd() - 0.5) * 24); } while (!ok(i, j) && ++guard < 80);
+    if (!ok(i, j)) continue;
+    const pts = [[i, j]];
+    let horiz = rnd() < 0.5;
+    for (let seg = 0; seg < 5; seg++) {
+      const len = 2 + Math.floor(rnd() * 6), dir = rnd() < 0.5 ? -1 : 1;
+      let ni = i, nj = j;
+      for (let k = 0; k < len; k++) {
+        const ti = horiz ? ni + dir : ni, tj = horiz ? nj : nj + dir;
+        if (!ok(ti, tj)) break;
+        ni = ti; nj = tj;
+      }
+      if (ni !== i || nj !== j) { pts.push([ni, nj]); i = ni; j = nj; }
+      horiz = !horiz;
+    }
+    if (pts.length < 3) continue;
+    const d = pts.map((p, k) => (k ? 'L' : 'M') + f1(CX + p[0] * px) + ' ' + f1(CY + p[1] * py)).join(' ');
+    traces += `<path d="${d}" stroke="${cols[r]}"/>`;
+    pulses += `<path class="pulse" d="${d}" pathLength="100" stroke="${cols[r]}" style="animation-duration:${(4.5 + rnd() * 4).toFixed(1)}s;animation-delay:-${(rnd() * 8).toFixed(1)}s"/>`;
+    for (let k = 1; k < pts.length - 1; k++) vias += `<rect x="${f1(CX + pts[k][0] * px - 3.5)}" y="${f1(CY + pts[k][1] * py - 3.5)}" width="7" height="7"/>`;
+  }
+  let field = '';
+  for (let j = -6; j <= -2 && !field; j++) {
+    for (let i = -8; i <= -2 && !field; i++) {
+      if (full.has(i + ',' + j) && full.has(i + 1 + ',' + j) && full.has(i + ',' + (j + 1)) && full.has(i + 1 + ',' + (j + 1))) {
+        const x = CX + i * px, y = CY + j * py;
+        field = `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(2 * px)}" height="${f1(2 * py)}" fill="rgba(245,158,11,.08)" stroke="#F59E0B" stroke-width="2.2" stroke-dasharray="8 5"/>
+          <text class="hw-lab" x="${f1(x)}" y="${f1(y - 12)}" fill="#FCD34D" stroke="#0A1120" stroke-width="6" paint-order="stroke" font-family="'JetBrains Mono', monospace" font-size="19">1 lần phơi sáng · 26 × 33 mm</text>`;
+      }
+    }
+  }
+  let npu = '';
+  for (let c = 0; c < 3; c++) for (let r = 0; r < 4; r++) npu += `<rect x="${f1(2.8 + c * 3.8)}" y="${f1(2.8 + r * 3.8)}" width="3" height="3"/>`;
+  svg.innerHTML = `<defs>
+    <radialGradient id="hwBody" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#1E2A42"/><stop offset=".65" stop-color="#111A2C"/><stop offset="1" stop-color="#0A1120"/></radialGradient>
+    <linearGradient id="hwIrid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8" stop-opacity=".26"/><stop offset=".3" stop-color="#A78BFA" stop-opacity=".18"/><stop offset=".55" stop-color="#F472B6" stop-opacity=".13"/><stop offset=".78" stop-color="#F59E0B" stop-opacity=".13"/><stop offset="1" stop-color="#10B981" stop-opacity=".2"/></linearGradient>
+    <radialGradient id="hwSpec" cx="28%" cy="20%" r="42%"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".16"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <clipPath id="hwClip"><circle cx="${CX}" cy="${CY}" r="${R}"/></clipPath>
+    <g id="hd">
+      <rect width="${f1(dw)}" height="${f1(dh)}" rx=".8" fill="#0D1628" stroke="rgba(148,163,184,.3)" stroke-width=".7"/>
+      <rect x="1.3" y="1.3" width="${f1(dw - 2.6)}" height="${f1(dh - 2.6)}" fill="none" stroke="rgba(245,158,11,.3)" stroke-width=".7"/>
+      <g fill="rgba(16,185,129,.36)">${npu}</g>
+      <rect x="14.6" y="2.8" width="3.2" height="14.4" fill="rgba(56,189,248,.34)"/>
+      <rect x="2.8" y="18.2" width="15" height="3" fill="rgba(167,139,250,.34)"/>
+      <rect x="2.8" y="22.2" width="15" height="1.2" fill="rgba(244,63,94,.34)"/>
+    </g>
+  </defs>
+  <circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#hwBody)"/>
+  <g class="hw-part" clip-path="url(#hwClip)">${parts}</g>
+  <g>${dies}</g>
+  <circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#hwIrid)"/>
+  <circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#hwSpec)"/>
+  <circle cx="${CX}" cy="${CY}" r="${f1(Reff)}" fill="none" stroke="rgba(245,158,11,.32)" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="rgba(203,213,225,.45)" stroke-width="2"/>
+  <g class="hw-trace">${traces}</g>
+  <g class="hw-pulse">${pulses}</g>
+  <g class="hw-via">${vias}</g>
+  ${field}`;
+}
+
+/* =====================================================================
+   1. DIE EXPLORER — dữ liệu die SC-X1 (giả định, đơn vị mm, gốc ở góc trên trái)
+   ===================================================================== */
+const DIE_W = 28, DIE_H = 24, DIE_A = DIE_W * DIE_H, MTR = 140;
+const ORDER = ['npu', 'cpu', 'sram', 'hbm', 'io', 'noc'];
+const CATS = {
+  npu: { name: 'Nhân tăng tốc AI', en: 'NPU / Tensor Cores', short: 'NPU', bar: 'Nhân AI (NPU)', color: '#10B981', pMax: 372, leak: 0.12,
+    fn: 'Mảng nhân ma trận (systolic array / tensor core) làm gần một triệu tỷ phép nhân – cộng tích lũy (MAC) mỗi giây cho huấn luyện và suy luận mạng nơ-ron.',
+    spec: [['Cấu hình', '16 tile × 8 mảng systolic 64 × 64 MAC'], ['Xung nhịp', '1,9 GHz · 0,75 V'], ['Đỉnh FP8 (dense)', '≈ 1,99 PFLOPS'], ['SRAM cục bộ', '16 × 4 MB scratchpad']] },
+  cpu: { name: 'Cụm nhân CPU', en: 'CPU Cores', short: 'CPU', bar: 'Nhân CPU', color: '#38BDF8', pMax: 60, leak: 0.15,
+    fn: 'Điều phối toàn hệ thống: chạy hệ điều hành, driver và các phần việc tuần tự, chia nhỏ công việc rồi giao cho NPU.',
+    spec: [['Cấu hình', '16 nhân 64-bit out-of-order · 2 cụm × 8'], ['Xung nhịp', '3,2 GHz · 0,85 V'], ['Bộ nhớ đệm riêng', 'L1 64 KB + 64 KB · L2 2 MB mỗi nhân']] },
+  sram: { name: 'Bộ nhớ đệm L2/L3', en: 'L2/L3 SRAM Cache', short: 'LLC', bar: 'Bộ nhớ đệm (LLC)', color: '#A78BFA', pMax: 48, leak: 0.35,
+    fn: 'Giữ dữ liệu và trọng số mô hình ngay cạnh nhân tính toán, giảm số lần phải ra HBM — xa hơn, chậm hơn và tốn điện hơn nhiều lần.',
+    spec: [['Dung lượng', 'LLC dùng chung 128 MB = 16 lát × 8 MB'], ['Ô nhớ', 'SRAM 6T mật độ cao ≈ 0,021 µm²/bit'], ['Lưu ý', 'SRAM gần như không thu nhỏ từ N5 sang N3E']] },
+  hbm: { name: 'Giao tiếp bộ nhớ HBM3e', en: 'HBM3e PHY / Memory Controller', short: 'HBM', bar: 'HBM3e PHY', color: '#F59E0B', pMax: 54, leak: 0.30,
+    fn: 'Lớp vật lý (PHY) và bộ điều khiển nối die với 4 chồng DRAM HBM3e đặt sát bên trên interposer, qua hàng nghìn đường tín hiệu song song.',
+    spec: [['Giao tiếp', '4 × 1 024 bit · 9,2 Gb/s mỗi chân'], ['Băng thông', '≈ 4,7 TB/s (4 × 1,18 TB/s)'], ['Dung lượng', '4 chồng × 36 GB (12 lớp DRAM) = 144 GB']] },
+  io: { name: 'Giao tiếp ngoại vi', en: 'PCIe Gen5 / I/O & SerDes', short: 'I/O', bar: 'PCIe & SerDes', color: '#F43F5E', pMax: 36, leak: 0.40,
+    fn: 'Cửa ngõ ra bên ngoài: PCIe Gen5 tới CPU chủ và card mạng, SerDes tốc độ cao nối nhiều chip thành cụm máy chủ AI.',
+    spec: [['PCIe 5.0 ×16', '32 GT/s/làn, mã 128b/130b ≈ 63 GB/s mỗi chiều'], ['SerDes', '48 làn 112G PAM4 (56 GBd) ≈ 672 GB/s mỗi chiều'], ['CXL 2.0', 'chạy trên lớp vật lý PCIe 5.0']] },
+  noc: { name: 'Mạng trên chip & khối hệ thống', en: 'NoC / Uncore', short: 'NoC', bar: 'NoC & hệ thống', color: '#94A3B8', pMax: 30, leak: 0.25,
+    fn: 'Mạng trên chip (NoC) chuyển dữ liệu giữa các khối, cùng các khối hệ thống: tạo xung nhịp (PLL), quản lý nguồn (PMU), cảm biến nhiệt, kiểm thử (DFT/JTAG) và vùng đi dây.',
+    spec: [['Cấu trúc', 'Lưới 2D (mesh), router tại các giao lộ'], ['Xung nhịp', '4 PLL, phân phối dạng cây + lưới'], ['Kiểm thử', 'Scan chain, MBIST, JTAG IEEE 1149.1']] }
+};
+const BLOCKS = [
+  { id: 'npuN', c: 'npu', x: 8.0, y: 2.4, w: 16.8, h: 7.2, inst: 'u_npu_n', tile0: 0 },
+  { id: 'npuS', c: 'npu', x: 8.0, y: 14.4, w: 16.8, h: 7.2, inst: 'u_npu_s', tile0: 8 },
+  { id: 'cpu0', c: 'cpu', x: 3.2, y: 2.4, w: 4.4, h: 7.2, inst: 'u_cpu_cl0', label: 'CPU 0–7' },
+  { id: 'cpu1', c: 'cpu', x: 3.2, y: 14.4, w: 4.4, h: 7.2, inst: 'u_cpu_cl1', label: 'CPU 8–15' },
+  { id: 'llc', c: 'sram', x: 3.2, y: 10.0, w: 21.6, h: 4.0, inst: 'u_llc', label: 'LLC · SRAM 128 MB' },
+  { id: 'hbm0', c: 'hbm', x: 0.4, y: 1.2, w: 2.4, h: 10.2, inst: 'u_hbm_phy0', label: 'HBM3e PHY 0' },
+  { id: 'hbm1', c: 'hbm', x: 0.4, y: 12.6, w: 2.4, h: 10.2, inst: 'u_hbm_phy1', label: 'HBM3e PHY 1' },
+  { id: 'hbm2', c: 'hbm', x: 25.2, y: 1.2, w: 2.4, h: 10.2, inst: 'u_hbm_phy2', label: 'HBM3e PHY 2' },
+  { id: 'hbm3', c: 'hbm', x: 25.2, y: 12.6, w: 2.4, h: 10.2, inst: 'u_hbm_phy3', label: 'HBM3e PHY 3' },
+  { id: 'pcie', c: 'io', x: 3.2, y: 0.4, w: 21.6, h: 1.6, inst: 'u_pcie_x16', label: 'PCIe Gen5 ×16 · CXL' },
+  { id: 'serdes', c: 'io', x: 3.2, y: 22.0, w: 21.6, h: 1.6, inst: 'u_serdes', label: 'SerDes 112G PAM4 ×48' }
+];
+const UNC = [
+  { x: 0.4, y: 0.3, w: 2.4, h: 0.7 }, { x: 25.2, y: 0.3, w: 2.4, h: 0.7 }, { x: 0.4, y: 23.0, w: 2.4, h: 0.7 },
+  { x: 25.2, y: 23.0, w: 2.4, h: 0.7 }, { x: 0.4, y: 11.6, w: 2.4, h: 0.8 }, { x: 25.2, y: 11.6, w: 2.4, h: 0.8 }
+];
+ORDER.forEach((id) => { CATS[id].area = 0; });
+BLOCKS.forEach((b) => { CATS[b.c].area += b.w * b.h; });
+CATS.noc.area = DIE_A - ORDER.reduce((s, id) => s + (id === 'noc' ? 0 : CATS[id].area), 0);
+const powerOf = (id, w) => CATS[id].pMax * (CATS[id].leak + (1 - CATS[id].leak) * w);
+const totalPower = (w) => ORDER.reduce((s, id) => s + powerOf(id, w), 0);
+const blockAt = (x, y) => BLOCKS.find((b) => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) || null;
+
+/* ---------- Mô hình nhiệt: −k∇²T + g(T − Tc) = q'' giải bằng SOR, tuyến tính theo công suất ---------- */
+const TH = { nx: 56, ny: 48, dx: 0.5, Tc: 35, Rv: 44, Ls: 1.6, ready: false, w: -1 };
+function thermalPrep() {
+  const { nx, ny, dx } = TH, N = nx * ny;
+  const cat = new Uint8Array(N), blk = new Int16Array(N).fill(-1);
+  for (let j = 0; j < ny; j++) {
+    for (let i = 0; i < nx; i++) {
+      const b = blockAt((i + 0.5) * dx, (j + 0.5) * dx), p = j * nx + i;
+      if (b) { cat[p] = ORDER.indexOf(b.c); blk[p] = BLOCKS.indexOf(b); } else cat[p] = 5;
+    }
+  }
+  const cnt = new Array(6).fill(0);
+  for (let p = 0; p < N; p++) cnt[cat[p]]++;
+  const g = 1 / TH.Rv, a = (g * TH.Ls * TH.Ls) / (dx * dx), om = 1.6;
+  const G = [];
+  for (let c = 0; c < 6; c++) {
+    const T = new Float32Array(N);
+    for (let it = 0; it < 260; it++) {
+      for (let j = 0; j < ny; j++) {
+        for (let i = 0; i < nx; i++) {
+          const p = j * nx + i;
+          let s = 0, n = 0;
+          if (i > 0) { s += T[p - 1]; n++; }
+          if (i < nx - 1) { s += T[p + 1]; n++; }
+          if (j > 0) { s += T[p - nx]; n++; }
+          if (j < ny - 1) { s += T[p + nx]; n++; }
+          const t = (a * s + (cat[p] === c ? 1 : 0)) / (a * n + g);
+          T[p] += om * (t - T[p]);
+        }
+      }
+    }
+    G.push(T);
+  }
+  Object.assign(TH, { cat, blk, cnt, G, field: new Float32Array(N), ready: true });
+}
+function thermalField(w) {
+  const { G, cnt, field, dx, cat, blk } = TH, N = field.length;
+  const q = ORDER.map((id, c) => powerOf(id, w) / (cnt[c] * dx * dx));
+  let hot = 0;
+  const st = ORDER.map(() => ({ s: 0, n: 0, m: -1e9 })), bs = BLOCKS.map(() => ({ s: 0, n: 0, m: -1e9 }));
+  for (let p = 0; p < N; p++) {
+    let t = TH.Tc;
+    for (let c = 0; c < 6; c++) t += q[c] * G[c][p];
+    field[p] = t;
+    const a = st[cat[p]]; a.s += t; a.n++; if (t > a.m) a.m = t;
+    if (blk[p] >= 0) { const b = bs[blk[p]]; b.s += t; b.n++; if (t > b.m) b.m = t; }
+    if (t > field[hot]) hot = p;
+  }
+  TH.stats = {};
+  ORDER.forEach((id, c) => { TH.stats[id] = { avg: st[c].s / st[c].n, max: st[c].m }; });
+  TH.bstats = bs.map((b) => ({ avg: b.s / b.n, max: b.m }));
+  TH.hot = { x: ((hot % TH.nx) + 0.5) * dx, y: (Math.floor(hot / TH.nx) + 0.5) * dx, t: field[hot] };
+  TH.w = w;
+}
+const HEAT = [[25, [11, 26, 61]], [41, [29, 78, 216]], [57, [124, 58, 237]], [73, [225, 29, 72]], [89, [249, 115, 22]], [105, [250, 204, 21]], [118, [254, 249, 195]]];
+function heatRGB(t) {
+  if (t <= HEAT[0][0]) return HEAT[0][1];
+  for (let i = 1; i < HEAT.length; i++) {
+    if (t <= HEAT[i][0]) {
+      const t0 = HEAT[i - 1][0], c0 = HEAT[i - 1][1], t1 = HEAT[i][0], c1 = HEAT[i][1], u = (t - t0) / (t1 - t0);
+      return [c0[0] + (c1[0] - c0[0]) * u, c0[1] + (c1[1] - c0[1]) * u, c0[2] + (c1[2] - c0[2]) * u];
+    }
+  }
+  return HEAT[HEAT.length - 1][1];
+}
+
+/* ---------- Vẽ die (SVG ở đúng kích thước điểm ảnh) ---------- */
+const dieFig = $('#dieFig'), dieSvg = $('#dieSvg'), heatCv = $('#dieHeat'), dieTip = $('#dieTip');
+const dieState = { view: 'arch', sel: 'npu', hover: null, load: 0.75 };
+const LID = { poly: 'Poly', m1: 'M1', m2: 'M2', via: 'Via' };
+function edaDefs() {
+  return `
+  <pattern id="pPolyL" width="3" height="8" patternUnits="userSpaceOnUse"><rect x="1" y="0" width="1" height="6.5" fill="#10B981" fill-opacity=".6"/></pattern>
+  <pattern id="pPolyS" width="3" height="3" patternUnits="userSpaceOnUse"><rect x=".8" y=".4" width="1" height="2" fill="#10B981" fill-opacity=".55"/></pattern>
+  <pattern id="pPolyI" width="9" height="12" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="1.2" height="8" fill="#10B981" fill-opacity=".55"/><rect x="5.5" y="2" width="1.2" height="8" fill="#10B981" fill-opacity=".55"/></pattern>
+  <pattern id="pM1L" width="20" height="8" patternUnits="userSpaceOnUse"><rect x="0" y="6.6" width="20" height="1.4" fill="#38BDF8" fill-opacity=".8"/><rect x="1" y="2" width="8" height="1" fill="#38BDF8" fill-opacity=".7"/><rect x="11" y="2" width="7" height="1" fill="#38BDF8" fill-opacity=".7"/><rect x="3" y="4.3" width="10" height="1" fill="#38BDF8" fill-opacity=".7"/><rect x="15" y="4.3" width="4" height="1" fill="#38BDF8" fill-opacity=".7"/></pattern>
+  <pattern id="pM1S" width="3" height="3" patternUnits="userSpaceOnUse"><rect x="0" y="2" width="3" height=".8" fill="#38BDF8" fill-opacity=".6"/></pattern>
+  <pattern id="pM1I" width="10" height="7" patternUnits="userSpaceOnUse"><rect x="0" y="2" width="10" height="2.4" fill="#38BDF8" fill-opacity=".6"/></pattern>
+  <pattern id="pM2L" width="9" height="30" patternUnits="userSpaceOnUse"><rect x="1.5" y="0" width="1.2" height="17" fill="#F43F5E" fill-opacity=".75"/><rect x="1.5" y="20" width="1.2" height="8" fill="#F43F5E" fill-opacity=".75"/><rect x="6" y="5" width="1.2" height="22" fill="#F43F5E" fill-opacity=".75"/></pattern>
+  <pattern id="pM2S" width="3" height="6" patternUnits="userSpaceOnUse"><rect x="2" y="0" width=".9" height="6" fill="#F43F5E" fill-opacity=".55"/></pattern>
+  <pattern id="pM2I" width="8" height="10" patternUnits="userSpaceOnUse"><rect x="2" y="0" width="3" height="10" fill="#F43F5E" fill-opacity=".6"/></pattern>
+  <pattern id="pViaL" width="18" height="30" patternUnits="userSpaceOnUse"><rect x="1.2" y="1.7" width="1.8" height="1.8" fill="#F59E0B"/><rect x="5.7" y="6.4" width="1.8" height="1.8" fill="#F59E0B"/><rect x="10.2" y="22.1" width="1.8" height="1.8" fill="#F59E0B"/><rect x="14.7" y="13.7" width="1.8" height="1.8" fill="#F59E0B"/></pattern>
+  <pattern id="pViaS" width="6" height="6" patternUnits="userSpaceOnUse"><rect x="1.6" y="1.6" width="1.4" height="1.4" fill="#F59E0B" fill-opacity=".9"/></pattern>
+  <pattern id="pViaI" width="8" height="7" patternUnits="userSpaceOnUse"><rect x="2.5" y="2.2" width="2" height="2" fill="#F59E0B"/></pattern>`;
+}
+function renderDie() {
+  const W = dieFig.clientWidth, H = dieFig.clientHeight;
+  if (!W || !H) return;
+  const k = W / DIE_W;
+  const X = (mm) => f1(mm * k);
+  const R = (x, y, w, h, a) => `<rect x="${X(x)}" y="${X(y)}" width="${X(w)}" height="${X(h)}" ${a || ''}/>`;
+  const fits = (t, wpx, fs) => t.length * fs * 0.62 + 10 <= wpx;
+  const pe = Math.max(3, 0.24 * k), bits = Math.max(2.2, 0.09 * k), bump = Math.max(4.5, 0.3 * k), lane = Math.max(5, 0.5 * k);
+  const defs = `
+    <pattern id="pPE" width="${f1(pe)}" height="${f1(pe)}" patternUnits="userSpaceOnUse"><rect x=".6" y=".6" width="${f1(pe - 1.2)}" height="${f1(pe - 1.2)}" fill="#10B981" fill-opacity=".4"/></pattern>
+    <pattern id="pBits" width="4" height="${f1(bits)}" patternUnits="userSpaceOnUse"><rect width="4" height="${f1(bits * 0.45)}" fill="#A78BFA" fill-opacity=".45"/></pattern>
+    <pattern id="pBump" width="${f1(bump)}" height="${f1(bump)}" patternUnits="userSpaceOnUse"><circle cx="${f1(bump / 2)}" cy="${f1(bump / 2)}" r="1.1" fill="#F59E0B" fill-opacity=".8"/></pattern>
+    <pattern id="pLane" width="${f1(lane)}" height="8" patternUnits="userSpaceOnUse"><rect width="${f1(lane * 0.55)}" height="8" fill="#F43F5E" fill-opacity=".34"/></pattern>
+    <pattern id="pDots" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#05080F"/><circle cx="5" cy="5" r=".7" fill="#334155"/></pattern>` + edaDefs();
+  const typ = (c) => (c === 'sram' ? 'S' : c === 'hbm' || c === 'io' ? 'I' : 'L');
+  const lay = { poly: '', m1: '', m2: '', via: '' };
+  let blk = '', det = '', labA = '', labE = '';
+  UNC.forEach((u) => {
+    blk += `<g class="blk" data-cat="noc">${R(u.x, u.y, u.w, u.h, 'class="blk-fill" fill="#94A3B8"')}${R(u.x, u.y, u.w, u.h, 'class="blk-line" stroke="#94A3B8" stroke-opacity=".7"')}</g>`;
+    Object.keys(lay).forEach((l) => { lay[l] += R(u.x, u.y, u.w, u.h, `fill="url(#p${LID[l]}L)"`); });
+  });
+  BLOCKS.forEach((b) => {
+    const c = CATS[b.c], wpx = b.w * k, hpx = b.h * k, cx = (b.x + b.w / 2) * k, cy = (b.y + b.h / 2) * k;
+    blk += `<g class="blk" data-cat="${b.c}" data-b="${b.id}">${R(b.x, b.y, b.w, b.h, `class="blk-fill" fill="${c.color}"`)}${R(b.x, b.y, b.w, b.h, `class="blk-line" stroke="${c.color}" stroke-opacity=".8"`)}</g>`;
+    Object.keys(lay).forEach((l) => { lay[l] += R(b.x, b.y, b.w, b.h, `fill="url(#p${LID[l]}${typ(b.c)})"`); });
+    if (b.c === 'hbm') {
+      if (hpx > b.inst.length * 7.2 + 12 && wpx > 16) labE += `<text class="t-sm" x="${f1(cx)}" y="${f1(cy + 4)}" text-anchor="middle" transform="rotate(-90 ${f1(cx)} ${f1(cy)})">${b.inst}</text>`;
+    } else if (fits(b.inst, wpx, 11)) {
+      labE += `<text class="t-sm" x="${f1(b.x * k + 5)}" y="${f1(b.y * k + Math.min(14, hpx / 2 + 4))}">${b.inst}</text>`;
+    }
+    if (b.c === 'npu') {
+      const g = 0.12, tw = (b.w - g * 5) / 4, th = (b.h - g * 3) / 2;
+      const tileFits = fits('NPU 10', tw * k, 12);
+      for (let t = 0; t < 8; t++) {
+        const col = t % 4, row = Math.floor(t / 4), x = b.x + g + col * (tw + g), y = b.y + g + row * (th + g);
+        det += R(x, y, tw, th, 'fill="#0D1D1A" stroke="#10B981" stroke-opacity=".55"');
+        det += R(x + 0.2, y + 0.2, tw - 0.4, th * 0.66, 'fill="url(#pPE)"');
+        det += R(x + 0.2, y + th * 0.74, tw - 0.4, th * 0.2, 'fill="#A78BFA" fill-opacity=".32"');
+        if (tileFits) labA += `<text x="${X(x + tw / 2)}" y="${f1((y + th * 0.38) * k + 4)}" text-anchor="middle">NPU ${b.tile0 + t}</text>`;
+      }
+      if (!tileFits) labA += `<text class="t-lg" x="${f1(cx)}" y="${f1(cy + 4)}" text-anchor="middle">NPU × 8 tile</text>`;
+    } else if (b.c === 'cpu') {
+      const g = 0.12, cw = (b.w - g * 3) / 2, ch = (b.h - g * 5) / 4;
+      for (let t = 0; t < 8; t++) {
+        const col = t % 2, row = Math.floor(t / 2), x = b.x + g + col * (cw + g), y = b.y + g + row * (ch + g);
+        det += R(x, y, cw, ch, 'fill="#0B1A2B" stroke="#38BDF8" stroke-opacity=".55"');
+        det += R(x + cw * 0.6, y + 0.15, cw * 0.34, ch - 0.3, 'fill="#A78BFA" fill-opacity=".34"');
+        det += R(x + 0.18, y + 0.18, cw * 0.36, ch * 0.42, 'fill="#38BDF8" fill-opacity=".32"');
+      }
+      labA += `<text class="t-lg" x="${f1(cx)}" y="${f1(cy + 4)}" text-anchor="middle">${fits(b.label, wpx, 13) ? b.label : 'CPU'}</text>`;
+    } else if (b.c === 'sram') {
+      const g = 0.12, sw = (b.w - g * 9) / 8, sh = (b.h - g * 3) / 2;
+      for (let t = 0; t < 16; t++) {
+        const col = t % 8, row = Math.floor(t / 8), x = b.x + g + col * (sw + g), y = b.y + g + row * (sh + g);
+        det += R(x, y, sw, sh, 'fill="url(#pBits)" stroke="#A78BFA" stroke-opacity=".5"');
+      }
+      labA += `<text class="t-lg" x="${f1(cx)}" y="${f1(cy + 4)}" text-anchor="middle">${fits(b.label, wpx, 13) ? b.label : 'LLC'}</text>`;
+    } else if (b.c === 'hbm') {
+      const left = b.x < DIE_W / 2, cw = 0.7, phyX = left ? b.x : b.x + cw, ctlX = left ? b.x + b.w - cw : b.x;
+      det += R(phyX + 0.15, b.y + 0.15, b.w - cw - 0.3, b.h - 0.3, 'fill="url(#pBump)"');
+      det += R(ctlX, b.y, cw, b.h, 'fill="#F59E0B" fill-opacity=".22"');
+      const t = hpx > 9 * 7.6 + 14 ? 'HBM3e PHY' : 'HBM';
+      if (wpx > 15) labA += `<text x="${f1(cx)}" y="${f1(cy + 4)}" text-anchor="middle" transform="rotate(-90 ${f1(cx)} ${f1(cy)})">${t}</text>`;
+    } else if (b.c === 'io') {
+      det += R(b.x + 0.15, b.y + 0.15, b.w - 0.3, b.h - 0.3, 'fill="url(#pLane)"');
+      const t = fits(b.label, wpx, 12) ? b.label : b.id === 'pcie' ? 'PCIe Gen5' : 'SerDes';
+      if (hpx > 13) labA += `<text x="${f1(cx)}" y="${f1(cy + 4)}" text-anchor="middle">${t}</text>`;
+    }
+  });
+  // Mạng trên chip (NoC): đường bus trong các rãnh, router, xung nhịp
+  const lines = [[3, 2.2, 25, 2.2], [3, 9.8, 25, 9.8], [3, 14.2, 25, 14.2], [3, 21.8, 25, 21.8], [3, 2.2, 3, 21.8], [25, 2.2, 25, 21.8], [7.8, 2.2, 7.8, 9.8], [7.8, 14.2, 7.8, 21.8]];
+  let noc = lines.map((l) => `<line class="noc-line" x1="${X(l[0])}" y1="${X(l[1])}" x2="${X(l[2])}" y2="${X(l[3])}"/>`).join('');
+  const rs = Math.max(4, 0.3 * k);
+  [3, 7.8, 12.2, 16.4, 20.6, 25].forEach((x) => [2.2, 9.8, 14.2, 21.8].forEach((y) => { noc += `<rect class="noc-r" x="${f1(x * k - rs / 2)}" y="${f1(y * k - rs / 2)}" width="${f1(rs)}" height="${f1(rs)}"/>`; }));
+  const ring = `M${X(3)} ${X(2.2)} H${X(25)} V${X(21.8)} H${X(3)} Z`;
+  noc += `<path class="noc-pulse" d="${ring}" pathLength="100" style="animation-duration:9s"/>`;
+  noc += `<path class="noc-pulse" d="${ring}" pathLength="100" style="animation-duration:9s;animation-delay:-4.5s"/>`;
+  noc += `<path class="noc-pulse" d="M${X(3)} ${X(9.8)} H${X(25)}" pathLength="100" style="animation-duration:3.4s;stroke:#F59E0B"/>`;
+  noc += `<path class="noc-pulse" d="M${X(25)} ${X(14.2)} H${X(3)}" pathLength="100" style="animation-duration:3.4s;animation-delay:-1.7s;stroke:#F59E0B"/>`;
+  // Dây nguồn toàn cục trong các rãnh (thuộc lớp M1/M2 ở chế độ EDA)
+  lay.m2 += [3, 7.8, 25].map((x) => R(x - 0.08, 1.2, 0.16, 21.6, 'fill="#F43F5E" fill-opacity=".85"')).join('');
+  lay.m1 += [2.2, 9.8, 14.2, 21.8].map((y) => R(2.9, y - 0.08, 22.2, 0.16, 'fill="#38BDF8" fill-opacity=".9"')).join('');
+  let hits = `<rect data-cat="noc" x="0" y="0" width="${f1(W)}" height="${f1(H)}"/>`;
+  BLOCKS.forEach((b) => { hits += R(b.x, b.y, b.w, b.h, `data-cat="${b.c}" data-b="${b.id}"`); });
+  dieSvg.setAttribute('viewBox', `0 0 ${f1(W)} ${f1(H)}`);
+  dieSvg.innerHTML = `<defs>${defs}</defs>
+  <g style="pointer-events:none">
+    <rect class="d-base" x="0" y="0" width="${f1(W)}" height="${f1(H)}"/>
+    ${blk}
+    <g class="v-arch">${det}</g>
+    <g class="v-eda"><g class="lay lay-poly">${lay.poly}</g><g class="lay lay-m1">${lay.m1}</g><g class="lay lay-m2">${lay.m2}</g><g class="lay lay-via">${lay.via}</g></g>
+    <g class="v-arch nocg" data-cat="noc">${noc}</g>
+    <g class="v-arch">${labA}</g>
+    <g class="v-eda">${labE}</g>
+    <g class="v-th" id="thLab"></g>
+    <rect x=".5" y=".5" width="${f1(W - 1)}" height="${f1(H - 1)}" fill="none" stroke="rgba(203,213,225,.55)"/>
+  </g>
+  <g class="hits">${hits}</g>`;
+  setHL();
+  renderThermLabels();
+}
+function renderHeat() {
+  if (!TH.ready) return;
+  if (TH.w !== dieState.load) thermalField(dieState.load);
+  const W = dieFig.clientWidth, H = dieFig.clientHeight;
+  if (!W || !H) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+  if (heatCv.width !== cw || heatCv.height !== ch) { heatCv.width = cw; heatCv.height = ch; }
+  const small = renderHeat.small || (renderHeat.small = document.createElement('canvas'));
+  small.width = TH.nx; small.height = TH.ny;
+  const sx = small.getContext('2d'), img = sx.createImageData(TH.nx, TH.ny);
+  for (let p = 0; p < TH.field.length; p++) {
+    const c = heatRGB(TH.field[p]);
+    img.data[p * 4] = c[0]; img.data[p * 4 + 1] = c[1]; img.data[p * 4 + 2] = c[2]; img.data[p * 4 + 3] = 255;
+  }
+  sx.putImageData(img, 0, 0);
+  const ctx = heatCv.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(small, 0, 0, cw, ch);
+}
+function renderThermLabels() {
+  const g = $('#thLab', dieSvg);
+  if (!g || !TH.ready) return;
+  if (TH.w !== dieState.load) thermalField(dieState.load);
+  const k = dieFig.clientWidth / DIE_W;
+  let s = '';
+  BLOCKS.forEach((b, i) => {
+    const st = TH.bstats[i], cx = (b.x + b.w / 2) * k, wpx = b.w * k, hpx = b.h * k;
+    const cy = (b.y + b.h * (b.c === 'npu' ? 0.3 : 0.5)) * k;
+    const short = fmt(st.avg, 0) + '°';
+    const long = `${b.c === 'io' ? (b.id === 'pcie' ? 'PCIe' : 'SerDes') : CATS[b.c].short} ${fmt(st.avg, 0)} °C`;
+    if (b.c === 'hbm') {
+      if (wpx > 15) s += `<text class="t-lg" x="${f1(cx)}" y="${f1(cy + 4)}" text-anchor="middle" transform="rotate(-90 ${f1(cx)} ${f1(cy)})">${hpx > long.length * 8 + 12 ? long : short}</text>`;
+    } else if (hpx > 13) {
+      s += `<text class="t-lg" x="${f1(cx)}" y="${f1(cy + 4)}" text-anchor="middle">${wpx > long.length * 8.2 + 12 ? long : short}</text>`;
+    }
+  });
+  const hx = TH.hot.x * k, hy = TH.hot.y * k;
+  s += `<circle cx="${f1(hx)}" cy="${f1(hy)}" r="7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
+    <path d="M${f1(hx - 13)} ${f1(hy)}H${f1(hx - 7)}M${f1(hx + 7)} ${f1(hy)}H${f1(hx + 13)}M${f1(hx)} ${f1(hy - 13)}V${f1(hy - 7)}M${f1(hx)} ${f1(hy + 7)}V${f1(hy + 13)}" stroke="#FFFFFF" stroke-width="1.6"/>
+    <text x="${f1(hx + 12)}" y="${f1(hy + 24)}">điểm nóng ${fmt(TH.hot.t, 1)} °C</text>`;
+  g.innerHTML = s;
+}
+
+/* ---------- Bảng thông số, chú giải, thanh diện tích – công suất ---------- */
+function setHL() {
+  const cat = dieState.hover || dieState.sel;
+  $$('[data-cat]', dieSvg).forEach((el) => {
+    const on = el.dataset.cat === cat;
+    el.classList.toggle('dim', !on);
+    el.classList.toggle('sel', on);
+  });
+  $$('#dieLegend button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === dieState.sel)));
+  renderInfo();
+}
+function renderLegend() {
+  $('#dieLegend').innerHTML = ORDER.map((id) => {
+    const c = CATS[id];
+    return `<button type="button" data-cat="${id}" style="--c:${c.color}" aria-pressed="false"><i class="sw" style="--c:${c.color}"></i>${c.short}<span class="num">${fmt((c.area / DIE_A) * 100, 1)}%</span></button>`;
+  }).join('');
+  $$('#dieLegend button').forEach((b) => {
+    b.addEventListener('click', () => { dieState.sel = b.dataset.cat; dieState.hover = null; setHL(); });
+    b.addEventListener('mouseenter', () => { dieState.hover = b.dataset.cat; setHL(); });
+    b.addEventListener('mouseleave', () => { dieState.hover = null; setHL(); });
+  });
+}
+function renderInfo() {
+  const id = dieState.hover || dieState.sel, c = CATS[id], w = dieState.load;
+  const P = powerOf(id, w), Pt = totalPower(w);
+  let temp = '<dd>—<small>đang tính…</small></dd>';
+  if (TH.ready) {
+    if (TH.w !== w) thermalField(w);
+    const st = TH.stats[id];
+    temp = `<dd>${fmt(st.avg, 0)} °C<small>đỉnh ${fmt(st.max, 0)} °C</small></dd>`;
+  }
+  $('#dieInfo').innerHTML = `
+    <div class="info__head"><i class="sw" style="--c:${c.color}"></i><div><h3>${c.name}</h3><p class="en">${c.en}</p></div><span class="info__tag">${dieState.hover ? 'đang xem' : 'đã chọn'}</span></div>
+    <p class="info__fn">${c.fn}</p>
+    <dl class="kv">
+      <div><dt>Diện tích</dt><dd>${fmt(c.area, 1)} mm²<small>${fmt((c.area / DIE_A) * 100, 1)}% die</small></dd></div>
+      <div><dt>Công suất @ ${fmt(w * 100)}%</dt><dd>${fmt(P, 0)} W<small>${fmt((P / Pt) * 100, 1)}% tổng ${fmt(Pt, 0)} W</small></dd></div>
+      <div><dt>Nhiệt độ hoạt động</dt>${temp}</div>
+      <div><dt>Mật độ công suất</dt><dd>${fmt(P / c.area, 2)} W/mm²<small>tối đa ${fmt(c.pMax, 0)} W</small></dd></div>
+    </dl>
+    <ul class="speclist eng-only">${c.spec.map((s) => `<li><b>${s[0]}</b><span>${s[1]}</span></li>`).join('')}<li><b>Tỉ lệ rò rỉ</b><span>${fmt(c.leak * 100, 0)}% P<sub>max</sub> (tĩnh)</span></li></ul>`;
+}
+function renderShare() {
+  const w = dieState.load, Pt = totalPower(w);
+  const n = CATS.npu, nP = (powerOf('npu', w) / Pt) * 100, nA = (n.area / DIE_A) * 100;
+  $('#shareH').textContent = `NPU chiếm ${fmt(nA, 0)}% diện tích nhưng dùng ${fmt(nP, 0)}% công suất ở tải ${fmt(w * 100)}%.`;
+  $('#shareRows').innerHTML = ORDER.map((id) => {
+    const c = CATS[id], a = (c.area / DIE_A) * 100, p = (powerOf(id, w) / Pt) * 100;
+    return `<div class="sh-row"><span class="sh-name"><i class="sw" style="--c:${c.color}"></i>${c.bar}</span><div class="sh-bars" aria-hidden="true"><i class="a" style="--c:${c.color};width:${f1(a)}%"></i><i class="p" style="--c:${c.color};width:${f1(p)}%"></i></div><span class="sh-val">${fmt(a, 1)}% · ${fmt(p, 1)}%</span></div>`;
+  }).join('');
+}
+function dieStatus() {
+  const el = $('#dieStatus');
+  if (dieState.view === 'arch') el.textContent = 'Xung sáng chạy dọc mạng trên chip (NoC): mỗi xung là một gói dữ liệu đi theo nhịp clock.';
+  else if (dieState.view === 'eda') el.textContent = 'Di chuột trên die để đọc tọa độ như trong công cụ layout (gốc ở góc dưới trái).';
+  else if (TH.ready) el.textContent = `Điểm nóng ${fmt(TH.hot.t, 1)} °C · tải ${fmt(dieState.load * 100)}% · làm mát ${TH.Tc} °C`;
+}
+function renderDieMeta() {
+  $('#dieMeta').textContent = isEng()
+    ? `N3-class · ${fmt(DIE_A)} mm² · ≈ ${fmt((DIE_A * MTR) / 1000, 0)} tỷ transistor · TDP ${fmt(totalPower(1))} W`
+    : `SC-X1 · lớp 3 nm · công suất tối đa ${fmt(totalPower(1))} W`;
+}
+function dieLocal(e) {
+  const r = dieSvg.getBoundingClientRect();
+  return { px: e.clientX - r.left, py: e.clientY - r.top, x: ((e.clientX - r.left) / r.width) * DIE_W, y: ((e.clientY - r.top) / r.height) * DIE_H, w: r.width, h: r.height };
+}
+let tipTimer = 0;
+function showDieTip(L, t, sticky) {
+  if (!t) { dieTip.hidden = true; return; }
+  const cat = t.dataset.cat, c = CATS[cat], bi = t.dataset.b ? BLOCKS.findIndex((b) => b.id === t.dataset.b) : -1;
+  const b = bi >= 0 ? BLOCKS[bi] : null;
+  const name = b ? (b.label || (b.c === 'npu' ? `NPU tile ${b.tile0}–${b.tile0 + 7}` : c.short)) : c.short;
+  let line2 = `${fmt(c.area, 1)} mm² · ${fmt((c.area / DIE_A) * 100, 1)}% die`;
+  const Pc = powerOf(cat, dieState.load);
+  const multi = b && BLOCKS.filter((x) => x.c === cat).length > 1;
+  let line3 = multi ? `${fmt((Pc * b.w * b.h) / c.area, 0)} W / ${fmt(Pc, 0)} W cả nhóm` : `${fmt(Pc, 0)} W`;
+  if (TH.ready) { if (TH.w !== dieState.load) thermalField(dieState.load); line3 += ` · ${fmt(b ? TH.bstats[bi].avg : TH.stats[cat].avg, 0)} °C`; }
+  if (b) line2 = `${fmt(b.w, 1)} × ${fmt(b.h, 1)} mm · ${fmt(b.w * b.h, 1)} mm²`;
+  dieTip.innerHTML = `<b>${name}</b><span>${line2}</span><br><span>${line3}</span>`;
+  dieTip.hidden = false;
+  const tw = dieTip.offsetWidth, th = dieTip.offsetHeight;
+  let x = L.px + 14, y = L.py + 14;
+  if (x + tw > L.w - 4) x = L.px - tw - 14;
+  if (y + th > L.h - 4) y = L.py - th - 14;
+  dieTip.style.left = clamp(x, 4, L.w - tw - 4) + 'px';
+  dieTip.style.top = clamp(y, 4, L.h - th - 4) + 'px';
+  clearTimeout(tipTimer);
+  if (sticky) tipTimer = setTimeout(() => { dieTip.hidden = true; }, 2600);
+}
+dieSvg.addEventListener('pointermove', (e) => {
+  const t = e.target.closest ? e.target.closest('[data-cat]') : null, L = dieLocal(e);
+  if (e.pointerType === 'mouse') {
+    const cat = t ? t.dataset.cat : null;
+    if (cat !== dieState.hover) { dieState.hover = cat; setHL(); }
+    showDieTip(L, t, false);
+  }
+  if (dieState.view === 'eda') {
+    const b = blockAt(L.x, L.y);
+    $('#dieStatus').textContent = `X ${fmt(L.x, 3)} mm · Y ${fmt(DIE_H - L.y, 3)} mm · ${b ? b.inst : 'uncore'}`;
+  }
+});
+dieSvg.addEventListener('pointerleave', () => { if (dieState.hover) { dieState.hover = null; setHL(); } dieTip.hidden = true; if (dieState.view === 'eda') dieStatus(); });
+dieSvg.addEventListener('click', (e) => {
+  const t = e.target.closest ? e.target.closest('[data-cat]') : null;
+  if (!t) return;
+  dieState.sel = t.dataset.cat; dieState.hover = null; setHL();
+  showDieTip(dieLocal(e), t, true);
+});
+function setView(v) {
+  dieState.view = v;
+  dieFig.dataset.view = v;
+  $$('button[data-view]').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.view === v)); b.tabIndex = b.dataset.view === v ? 0 : -1; });
+  $('#layerCtl').hidden = v !== 'eda';
+  $('#cellCard').hidden = v !== 'eda';
+  $('#heatBar').hidden = v !== 'thermal';
+  if (v === 'thermal') { renderHeat(); renderThermLabels(); }
+  dieStatus();
+}
+$$('button[data-view]').forEach((b, i, all) => {
+  b.addEventListener('click', () => setView(b.dataset.view));
+  b.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const n = all[(i + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length];
+    n.focus(); setView(n.dataset.view);
+  });
+});
+$$('[data-layer]').forEach((cb) => cb.addEventListener('change', () => {
+  dieFig.classList.toggle('off-' + cb.dataset.layer, !cb.checked);
+  $('#cellSvg').classList.toggle('cell-off-' + cb.dataset.layer, !cb.checked);
+}));
+const loadIn = $('#dieLoad');
+const onLoad = rafThrottle(() => {
+  dieState.load = +loadIn.value / 100;
+  $('#dieLoadV').textContent = loadIn.value + '%';
+  setFill(loadIn);
+  if (TH.ready) { thermalField(dieState.load); if (dieState.view === 'thermal') renderHeat(); renderThermLabels(); }
+  renderInfo(); renderShare(); dieStatus();
+});
+loadIn.addEventListener('input', onLoad);
+setFill(loadIn);
+
+/* =====================================================================
+   2. WAFER YIELD — wafer 300 mm, mép loại trừ 3 mm, lỗi ngẫu nhiên theo D0
+   ===================================================================== */
+const WF = { R: 150, EE: 3, DC: 3.0 };            // DC: mật độ "ứng viên" lỗi tối đa (≥ 2·D0 max cho Murphy)
+const wf = { W: 12, H: 10, D0: 0.15, cost: 17000, model: 'poisson', scribe: 0.1, seed: 1 };
+(function restoreWafer() {
+  try {
+    const s = JSON.parse(store.get('sc-wafer') || 'null');
+    if (!s || typeof s !== 'object') return;
+    if (Number.isFinite(s.W)) wf.W = clamp(s.W, 5, 35);
+    if (Number.isFinite(s.H)) wf.H = clamp(s.H, 5, 35);
+    if (Number.isFinite(s.D0)) wf.D0 = clamp(s.D0, 0, 1.5);
+    if (Number.isFinite(s.cost)) wf.cost = clamp(s.cost, 5000, 20000);
+    if (Number.isFinite(s.scribe)) wf.scribe = clamp(s.scribe, 0, 0.2);
+    if (s.model === 'poisson' || s.model === 'murphy') wf.model = s.model;
+  } catch (e) { /* dữ liệu cũ hỏng: dùng mặc định */ }
+})();
+/* Yield: Poisson Y = e^(−A·D0); Murphy Y = ((1 − e^(−A·D0)) / (A·D0))². A·D0 = 0 → Y = 1 (không chia cho 0). */
+function yieldOf(model, A, D) {
+  const x = A * D;
+  if (!(x > 0)) return 1;
+  if (model === 'murphy') { const t = -Math.expm1(-x) / x; return t * t; }
+  return Math.exp(-x);
+}
+/* Đếm die lọt trọn vòng tròn R: theo từng hàng, cả 4 đỉnh thỏa x² + y² ≤ R² */
+function countGrid(W, H, px, py, ox, oy, R) {
+  const R2 = R * R;
+  let n = 0;
+  const jmin = Math.floor((-R - oy) / py) - 1, jmax = Math.ceil((R - oy) / py) + 1;
+  for (let j = jmin; j <= jmax; j++) {
+    const y0 = oy + j * py, y1 = y0 + H, m = Math.max(y0 * y0, y1 * y1);
+    if (m > R2) continue;
+    const hx = Math.sqrt(R2 - m);
+    const a = Math.ceil((-hx - ox) / px - 1e-9), b = Math.floor((hx - W - ox) / px + 1e-9);
+    if (b >= a) n += b - a + 1;
+  }
+  return n;
+}
+function bestOffset(W, H, s, R) {
+  const px = W + s, py = H + s, cx = [s / 2, W / 2 + s], cy = [s / 2, H / 2 + s];
+  for (let a = 0; a < 24; a++) { cx.push((a / 24) * px); cy.push((a / 24) * py); }
+  let best = { n: -1, ox: 0, oy: 0 };
+  for (const ox of cx) for (const oy of cy) {
+    const n = countGrid(W, H, px, py, ox, oy, R);
+    if (n > best.n) best = { n, ox, oy };
+  }
+  return best;
+}
+const key = (i, j) => (i + 2048) * 4096 + (j + 2048);
+function buildLayout(W, H, s) {
+  const R = WF.R, Reff = R - WF.EE, px = W + s, py = H + s, E2 = Reff * Reff, R2 = R * R;
+  const { ox, oy } = bestOffset(W, H, s, Reff);
+  const full = [], part = [], map = new Map(), pmap = new Map();
+  const imin = Math.floor((-R - ox) / px) - 1, imax = Math.ceil((R - ox) / px) + 1;
+  const jmin = Math.floor((-R - oy) / py) - 1, jmax = Math.ceil((R - oy) / py) + 1;
+  let ci = Infinity, cj = Infinity;
+  for (let j = jmin; j <= jmax; j++) {
+    for (let i = imin; i <= imax; i++) {
+      const x0 = ox + i * px, y0 = oy + j * py, x1 = x0 + W, y1 = y0 + H;
+      if (Math.max(x0 * x0, x1 * x1) + Math.max(y0 * y0, y1 * y1) <= E2 + 1e-9) {
+        map.set(key(i, j), full.length);
+        full.push({ i, j, x0, y0, bad: 0, defs: [], D: 0 });
+        if (i < ci) ci = i;
+        if (j < cj) cj = j;
+      } else {
+        const cx = clamp(0, x0, x1), cy = clamp(0, y0, y1);
+        if (cx * cx + cy * cy < R2) { pmap.set(key(i, j), part.length); part.push({ i, j, x0, y0 }); }
+      }
+    }
+  }
+  return { W, H, s, px, py, ox, oy, full, part, map, pmap, ci, cj };
+}
+function poissonRand(lam, rnd) {
+  let n = 0;
+  const knuth = (l) => { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= rnd(); } while (p > L); return k - 1; };
+  while (lam > 30) { n += knuth(30); lam -= 30; }
+  return n + knuth(lam);
+}
+function genCands(seed) {
+  const rnd = mulberry32(seed * 2654435761 + 12345);
+  const n = poissonRand((WF.DC * Math.PI * WF.R * WF.R) / 100, rnd);
+  const xs = new Float32Array(n), ys = new Float32Array(n), us = new Float32Array(n);
+  for (let k = 0; k < n; k++) {
+    const r = WF.R * Math.sqrt(rnd()), t = 2 * Math.PI * rnd();
+    xs[k] = r * Math.cos(t); ys[k] = r * Math.sin(t); us[k] = rnd();
+  }
+  return { seed, n, xs, ys, us };
+}
+let wfL = null, wfCands = null, wfKept = [], wfRes = null, wfHover = null, wfGeom = null;
+/* Tỉa (thinning) quá trình Poisson: giữ lỗi nếu u·DC < D cục bộ → mật độ đúng bằng D */
+function applyDefects() {
+  const L = wfL, C = wfCands, D0 = wf.D0, murphy = wf.model === 'murphy';
+  for (const d of L.full) {
+    d.bad = 0; d.defs.length = 0; d.D = D0;
+    if (murphy) { const r = mulberry32(hash3(d.i, d.j, wf.seed)); d.D = D0 * (r() + r()); }
+  }
+  const kept = [];
+  for (let q = 0; q < C.n; q++) {
+    const x = C.xs[q], y = C.ys[q];
+    let idx = -1;
+    const i = Math.floor((x - L.ox) / L.px), j = Math.floor((y - L.oy) / L.py);
+    if (x - (L.ox + i * L.px) < L.W && y - (L.oy + j * L.py) < L.H) { const m = L.map.get(key(i, j)); if (m !== undefined) idx = m; }
+    const Dl = idx >= 0 ? L.full[idx].D : D0;
+    if (C.us[q] * WF.DC < Dl) {
+      kept.push(x, y, idx);
+      if (idx >= 0) { const d = L.full[idx]; d.bad++; if (d.defs.length < 8) d.defs.push(x, y); }
+    }
+  }
+  wfKept = kept;
+}
+const hatch = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 8;
+  const x = c.getContext('2d');
+  x.strokeStyle = 'rgba(148,163,184,.42)'; x.lineWidth = 1;
+  x.beginPath(); x.moveTo(-2, 10); x.lineTo(10, -2); x.moveTo(-2, 2); x.lineTo(2, -2); x.moveTo(6, 10); x.lineTo(10, 6); x.stroke();
+  return c;
+})();
+const wfCv = $('#wfCanvas'), wfFig = $('#wfFig'), wfTip = $('#wfTip');
+function drawWafer() {
+  const size = wfFig.clientWidth;
+  if (!size || !wfL) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(size * dpr);
+  if (wfCv.width !== cw || wfCv.height !== cw) { wfCv.width = cw; wfCv.height = cw; }
+  const ctx = wfCv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, size, size);
+  const pad = 18, sc = (size - 2 * pad) / (2 * WF.R), c0 = size / 2, R = WF.R, Reff = R - WF.EE, L = wfL;
+  wfGeom = { sc, c0, size };
+  const X = (v) => c0 + v * sc;
+  const nd = Math.max(1, 5 / sc), da = Math.asin(nd / R);
+  const wafer = new Path2D();
+  wafer.arc(c0, c0, R * sc, Math.PI / 2 + da, Math.PI / 2 - da + 2 * Math.PI);
+  wafer.lineTo(c0, c0 + (R - nd) * sc);
+  wafer.closePath();
+  const gb = ctx.createRadialGradient(X(-45), X(-55), 10, c0, c0, R * sc);
+  gb.addColorStop(0, '#22304A'); gb.addColorStop(0.7, '#121B2E'); gb.addColorStop(1, '#0B1222');
+  ctx.fillStyle = gb; ctx.fill(wafer);
+  const gi = ctx.createLinearGradient(X(-R), X(-R), X(R), X(R));
+  gi.addColorStop(0, 'rgba(56,189,248,.18)'); gi.addColorStop(0.3, 'rgba(167,139,250,.13)'); gi.addColorStop(0.55, 'rgba(244,114,182,.1)'); gi.addColorStop(0.78, 'rgba(245,158,11,.1)'); gi.addColorStop(1, 'rgba(16,185,129,.14)');
+  ctx.fillStyle = gi; ctx.fill(wafer);
+  const ins = clamp(L.W * sc * 0.05, 0.3, 0.8), dw = Math.max(0.6, L.W * sc - 2 * ins), dh = Math.max(0.6, L.H * sc - 2 * ins);
+  ctx.save();
+  ctx.clip(wafer);
+  ctx.beginPath(); ctx.arc(c0, c0, R * sc + 2, 0, 2 * Math.PI); ctx.arc(c0, c0, Reff * sc, 0, 2 * Math.PI, true);
+  ctx.fillStyle = ctx.createPattern(hatch, 'repeat'); ctx.fill();
+  ctx.fillStyle = '#2A3344';
+  for (const d of L.part) ctx.fillRect(X(d.x0) + ins, X(d.y0) + ins, dw, dh);
+  ctx.restore();
+  ctx.fillStyle = '#10B981';
+  for (const d of L.full) if (!d.bad) ctx.fillRect(X(d.x0) + ins, X(d.y0) + ins, dw, dh);
+  ctx.fillStyle = '#9F1239';
+  for (const d of L.full) if (d.bad) ctx.fillRect(X(d.x0) + ins, X(d.y0) + ins, dw, dh);
+  if (dw > 7) {
+    ctx.fillStyle = 'rgba(255,255,255,.12)';
+    for (const d of L.full) ctx.fillRect(X(d.x0) + ins, X(d.y0) + ins, dw, 1);
+  }
+  ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(245,158,11,.8)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(c0, c0, Reff * sc, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(203,213,225,.65)'; ctx.lineWidth = 1.2; ctx.stroke(wafer);
+  const K = wfKept;
+  for (let q = 0; q < K.length; q += 3) {
+    const x = X(K[q]), y = X(K[q + 1]);
+    if (K[q + 2] >= 0) {
+      ctx.beginPath(); ctx.arc(x, y, 2.1, 0, 6.2832);
+      ctx.fillStyle = '#FDE68A'; ctx.fill();
+      ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(7,11,20,.9)'; ctx.stroke();
+    } else {
+      ctx.fillStyle = 'rgba(253,230,138,.55)'; ctx.fillRect(x - 0.9, y - 0.9, 1.8, 1.8);
+    }
+  }
+  if (wfHover) {
+    ctx.strokeStyle = '#F8FAFC'; ctx.lineWidth = 1.8;
+    ctx.strokeRect(X(wfHover.d.x0) + 0.5, X(wfHover.d.y0) + 0.5, L.W * sc - 1, L.H * sc - 1);
+  }
+  ctx.font = '500 11.5px "JetBrains Mono", ui-monospace, monospace';
+  ctx.fillStyle = 'rgba(203,213,225,.85)';
+  ctx.textAlign = 'center'; ctx.fillText('notch', c0, size - 3);
+  ctx.textAlign = 'left'; ctx.fillText('Ø 300 mm', 4, 13);
+  ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(252,211,77,.9)'; ctx.fillText('R_eff 147 mm', size - 4, 13);
+}
+function wfDieAt(mx, my) {
+  if (!wfGeom || !wfL) return null;
+  const { sc, c0 } = wfGeom, L = wfL, x = (mx - c0) / sc, y = (my - c0) / sc;
+  // Điểm rơi vào đường cắt (scribe) được gán cho die cùng ô lưới, để chạm tay luôn trúng một die
+  const i = Math.floor((x - L.ox) / L.px), j = Math.floor((y - L.oy) / L.py);
+  const k = key(i, j);
+  if (L.map.has(k)) return { d: L.full[L.map.get(k)], full: true };
+  if (L.pmap.has(k)) return { d: L.part[L.pmap.get(k)], full: false };
+  return null;
+}
+function wfShowTip(mx, my) {
+  const hit = wfDieAt(mx, my);
+  const prev = wfHover;
+  wfHover = hit;
+  if ((prev && prev.d) !== (hit && hit.d)) drawWafer();
+  if (!hit) { wfTip.hidden = true; return; }
+  const L = wfL, d = hit.d, cxm = d.x0 + L.W / 2, cym = -(d.y0 + L.H / 2);
+  let h;
+  if (!hit.full) h = `<b>Die khuyết mép</b><br>một phần nằm ngoài R<sub>eff</sub> = 147 mm<br>tâm (${fmt(cxm, 1)}; ${fmt(cym, 1)}) mm`;
+  else {
+    const pos = `cột ${d.i - L.ci + 1}, hàng ${d.j - L.cj + 1}`;
+    h = `<b>Die ${pos} · ${d.bad ? 'lỗi: ' + d.bad + ' hạt' : 'đạt chuẩn'}</b><br>tâm (${fmt(cxm, 1)}; ${fmt(cym, 1)}) mm`;
+    for (let q = 0; q < d.defs.length && q < 6; q += 2) h += `<br>• lỗi tại (${fmt(d.defs[q], 2)}; ${fmt(-d.defs[q + 1], 2)})`;
+    if (wf.model === 'murphy' && isEng()) h += `<br>D cục bộ = ${fmt(d.D, 3)} lỗi/cm²`;
+  }
+  wfTip.innerHTML = h;
+  wfTip.hidden = false;
+  const tw = wfTip.offsetWidth, th = wfTip.offsetHeight, S = wfGeom.size;
+  let x = mx + 14, y = my + 14;
+  if (x + tw > S - 4) x = mx - tw - 14;
+  if (y + th > S - 4) y = my - th - 14;
+  wfTip.style.left = clamp(x, 2, S - tw - 2) + 'px';
+  wfTip.style.top = clamp(y, 2, S - th - 2) + 'px';
+}
+wfCv.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = wfCv.getBoundingClientRect(); wfShowTip(e.clientX - r.left, e.clientY - r.top); });
+wfCv.addEventListener('pointerleave', () => { wfTip.hidden = true; if (wfHover) { wfHover = null; drawWafer(); } });
+wfCv.addEventListener('click', (e) => { const r = wfCv.getBoundingClientRect(); wfShowTip(e.clientX - r.left, e.clientY - r.top); });
+
+function chipletPlan() {
+  const A = wf.W * wf.H, Reff = WF.R - WF.EE;
+  let best = null;
+  for (const k of [2, 3, 4, 6, 8]) {
+    const a = (A * 1.05) / k + 8, side = Math.sqrt(a);
+    if (side > 26) continue;
+    const n = bestOffset(side, side, wf.scribe, Reff).n, Y = yieldOf(wf.model, a / 100, wf.D0);
+    const cost = n > 0 && Y > 0 ? (k * wf.cost) / (n * Y) : Infinity;
+    if (!best || cost < best.cost) best = { k, a, side, n, Y, cost };
+  }
+  return best;
+}
+const WARN_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>';
+function renderReticle() {
+  const W = wf.W, H = wf.H, A = W * H;
+  const fits = (W <= 26 && H <= 33) || (W <= 33 && H <= 26);
+  const fitsHNA = (W <= 26 && H <= 16.5) || (W <= 16.5 && H <= 26);
+  const warn = $('#reticleWarn'), note = $('#hnaNote');
+  if (!fits) {
+    const p = chipletPlan(), r = wfRes;
+    const reason = A > 858 ? `diện tích ${fmt(A, 0)} mm² lớn hơn` : 'có cạnh vượt quá';
+    warn.innerHTML = `<h4>${WARN_IC}Vượt giới hạn phơi sáng (reticle limit)</h4>
+      <p>Die ${fmt(W, 1)} × ${fmt(H, 1)} mm ${reason} trường phơi sáng tối đa <b>26 × 33 mm = 858 mm²</b> của máy quét EUV/DUV. Một lần chiếu không in trọn được die, nên không thể sản xuất nguyên khối.</p>
+      ${p ? `<p style="margin-top:8px"><b>Đề xuất: tách thành ${p.k} chiplet</b> khoảng ${fmt(p.side, 1)} × ${fmt(p.side, 1)} mm (đã cộng diện tích PHY die-to-die), ghép trên interposer silicon 2.5D. Yield mỗi chiplet ${fmt(p.Y * 100, 1)}%, chi phí silicon đạt chuẩn ≈ <b>${usd(p.cost, 0)}</b> mỗi hệ thống, so với ≈ ${usd(r.cpg, 0)} nếu giả định in được nguyên khối (yield ${fmt(r.Y * 100, 1)}%). <a href="#chiplet">Xem kiến trúc chiplet ↓</a></p>` : ''}`;
+    warn.hidden = false;
+  } else warn.hidden = true;
+  if (fits && !fitsHNA) {
+    note.textContent = `Với EUV High-NA, trường phơi sáng chỉ còn 26 × 16,5 mm = 429 mm²: die ${fmt(W, 1)} × ${fmt(H, 1)} mm phải ghép 2 trường (stitching) hoặc tách chiplet.`;
+    note.hidden = false;
+  } else note.hidden = true;
+}
+function renderWfResults() {
+  const L = wfL, A = (wf.W * wf.H) / 100, Y = yieldOf(wf.model, A, wf.D0);
+  const gross = L.full.length, good = gross * Y;
+  let sim = 0;
+  for (const d of L.full) if (!d.bad) sim++;
+  const cpg = good > 0 ? wf.cost / good : Infinity;
+  wfRes = { gross, good, Y, cpg, sim };
+  const other = wf.model === 'poisson' ? 'murphy' : 'poisson';
+  $('#rGross').textContent = fmt(gross);
+  $('#rGrossS').textContent = `${fmt(L.part.length)} die khuyết mép bị bỏ`;
+  $('#rGood').textContent = fmt(Math.round(good));
+  $('#rGoodS').textContent = `kỳ vọng · bản đồ này: ${fmt(sim)}`;
+  $('#rYield').textContent = fmt(Y * 100, 1) + '%';
+  $('#rYieldS').textContent = `${wf.model === 'poisson' ? 'Poisson' : 'Murphy'} · bản đồ: ${gross ? fmt((sim / gross) * 100, 1) : '—'}%`;
+  $('#rCost').textContent = Number.isFinite(cpg) ? usd(cpg, 2) : 'không có die tốt';
+  $('#rCostS').textContent = gross ? `die thô ${usd(wf.cost / gross, 2)} · wafer ${usd(wf.cost)}` : 'không có die nào lọt wafer';
+  const S = (wf.W + wf.scribe) * (wf.H + wf.scribe), d = 2 * (WF.R - WF.EE);
+  const approx = (Math.PI * d * d) / (4 * S) - (Math.PI * d) / Math.sqrt(2 * S);
+  const util = (gross * wf.W * wf.H) / (Math.PI * WF.R * WF.R);
+  let nDef = 0;
+  for (let q = 2; q < wfKept.length; q += 3) nDef++;
+  $('#rEng').innerHTML = `<span>λ = A·D₀ = <b>${fmt(A * wf.D0, 3)}</b> lỗi/die</span><span>${other === 'murphy' ? 'Murphy' : 'Poisson'}: <b>${fmt(yieldOf(other, A, wf.D0) * 100, 1)}%</b></span>
+    <span>Bước lưới <b>${fmt(wf.W + wf.scribe, 2)} × ${fmt(wf.H + wf.scribe, 2)}</b> mm</span><span>Tận dụng diện tích <b>${fmt(util * 100, 1)}%</b></span>
+    <span>DPW công thức ≈ <b>${fmt(approx, 0)}</b></span><span>Lỗi rơi trên wafer: <b>${fmt(nDef)}</b></span>`;
+  $('#dpwLive').textContent = `S = ${fmt(wf.W + wf.scribe, 2)} × ${fmt(wf.H + wf.scribe, 2)} = ${fmt(S, 1)} mm², d = 294 mm → DPW ≈ ${fmt(approx, 1)}; đếm chính xác: ${fmt(gross)} · C_good = ${usd(wf.cost)} / (${fmt(gross)} × ${fmt(Y, 4)}) = ${Number.isFinite(cpg) ? usd(cpg, 2) : '∞'}`;
+  $('#wfSimLine').textContent = `Seed #${wf.seed} · bản đồ: ${fmt(sim)} tốt / ${fmt(gross - sim)} lỗi`;
+  $('#sGross').textContent = fmt(gross);
+  $('#sGood').textContent = fmt(Math.round(good));
+  $('#sYield').textContent = fmt(Y * 100, 1) + '%';
+  $('#sCost').textContent = Number.isFinite(cpg) ? usd(cpg, cpg < 1000 ? 2 : 0) : '—';
+  $('#ycNote').textContent = `Đường đậm: mô hình đang chọn. Chấm trắng: die ${fmt(wf.W, 1)} × ${fmt(wf.H, 1)} mm với D₀ = ${fmt(wf.D0, 2)} lỗi/cm².`;
+}
+function drawYC() {
+  const s = $('#ycSvg'), W = s.clientWidth, H = s.clientHeight;
+  if (!W || !H) return;
+  const m = { l: 42, r: 70, t: 14, b: 32 }, iw = W - m.l - m.r, ih = H - m.t - m.b, xmax = 1250;
+  const X = (a) => m.l + (a / xmax) * iw, Y = (y) => m.t + (1 - y) * ih, narrow = W < 420;
+  let g = '';
+  [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
+    g += `<line x1="${m.l}" x2="${f1(W - m.r)}" y1="${f1(Y(v))}" y2="${f1(Y(v))}" stroke="rgba(148,163,184,${v === 0 ? 0.45 : 0.13})"/><text x="${m.l - 6}" y="${f1(Y(v) + 4)}" text-anchor="end">${fmt(v * 100)}%</text>`;
+  });
+  (narrow ? [0, 500, 1000] : [0, 250, 500, 750, 1000]).forEach((a) => { g += `<text x="${f1(X(a))}" y="${f1(H - m.b + 18)}" text-anchor="middle">${fmt(a)}</text>`; });
+  g += `<text x="${f1(W - m.r + 6)}" y="${f1(H - m.b + 18)}">mm²</text>`;
+  if (isEng()) g += `<line x1="${f1(X(429))}" x2="${f1(X(429))}" y1="${m.t}" y2="${f1(Y(0))}" stroke="#94A3B8" stroke-dasharray="3 4"/><text x="${f1(X(429) + 4)}" y="${m.t + 10}">High-NA 429</text>`;
+  g += `<line x1="${f1(X(858))}" x2="${f1(X(858))}" y1="${m.t}" y2="${f1(Y(0))}" stroke="#F59E0B" stroke-dasharray="4 4"/><text x="${f1(X(858) + 4)}" y="${m.t + 10}" style="fill:#FCD34D">reticle 858</text>`;
+  const path = (md) => { let d = ''; for (let a = 0; a <= xmax; a += 10) d += (a ? 'L' : 'M') + f1(X(a)) + ' ' + f1(Y(yieldOf(md, a / 100, wf.D0))); return d; };
+  ['poisson', 'murphy'].forEach((md) => {
+    const on = md === wf.model;
+    g += `<path d="${path(md)}" fill="none" stroke="${md === 'poisson' ? '#F43F5E' : '#10B981'}" stroke-width="${on ? 2.6 : 1.4}" stroke-opacity="${on ? 1 : 0.5}"/>`;
+  });
+  let lp = Y(yieldOf('poisson', xmax / 100, wf.D0)) + 4, lm = Y(yieldOf('murphy', xmax / 100, wf.D0)) + 4;
+  if (lp - lm < 15) lm = lp - 15;
+  g += `<text x="${f1(W - m.r + 6)}" y="${f1(lm)}" style="fill:#6EE7B7">Murphy</text><text x="${f1(W - m.r + 6)}" y="${f1(lp)}" style="fill:#FDA4AF">Poisson</text>`;
+  const A = wf.W * wf.H, yc = yieldOf(wf.model, A / 100, wf.D0), cx = X(Math.min(A, xmax)), cy = Y(yc);
+  g += `<line x1="${f1(cx)}" x2="${f1(cx)}" y1="${f1(cy)}" y2="${f1(Y(0))}" stroke="rgba(226,232,240,.4)" stroke-dasharray="2 3"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="5.5" fill="#F8FAFC" stroke="#0C1424" stroke-width="2"/>`;
+  const right = cx > m.l + iw * 0.55, ty = cy - 12 < m.t + 12 ? cy + 20 : cy - 12;
+  g += `<text x="${f1(right ? cx - 9 : cx + 9)}" y="${f1(ty)}" text-anchor="${right ? 'end' : 'start'}" style="fill:#F8FAFC">${fmt(A, 0)} mm² · ${fmt(yc * 100, 1)}%</text>`;
+  s.innerHTML = g;
+}
+function wfUpdate(regrid) {
+  if (regrid || !wfL) wfL = buildLayout(wf.W, wf.H, wf.scribe);
+  if (!wfCands || wfCands.seed !== wf.seed) wfCands = genCands(wf.seed);
+  wfHover = null; wfTip.hidden = true;
+  applyDefects();
+  renderWfResults();
+  drawWafer();
+  drawYC();
+  renderReticle();
+  store.set('sc-wafer', JSON.stringify({ W: wf.W, H: wf.H, D0: wf.D0, cost: wf.cost, model: wf.model, scribe: wf.scribe }));
+  document.dispatchEvent(new CustomEvent('sc:wafer'));
+}
+let wfNeedGrid = false;
+const wfRun = rafThrottle(() => { const g = wfNeedGrid; wfNeedGrid = false; wfUpdate(g); });
+function wfSchedule(regrid) { if (regrid) wfNeedGrid = true; wfRun(); }
+const WCTL = [
+  { r: 'wfW', n: 'wfWn', k: 'W', min: 5, max: 35, d: 1, g: true },
+  { r: 'wfH', n: 'wfHn', k: 'H', min: 5, max: 35, d: 1, g: true },
+  { r: 'wfD', n: 'wfDn', k: 'D0', min: 0, max: 1.5, d: 2, g: false },
+  { r: 'wfC', n: 'wfCn', k: 'cost', min: 5000, max: 20000, d: 0, g: false }
+];
+function syncInputs() {
+  WCTL.forEach((c) => { const r = $('#' + c.r), n = $('#' + c.n); r.value = wf[c.k]; n.value = wf[c.k].toFixed(c.d); setFill(r); });
+  const sIn = $('#wfS'); sIn.value = wf.scribe; setFill(sIn); $('#wfSv').textContent = fmt(wf.scribe * 1000, 0) + ' µm';
+  $$('#wfModel button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.model === wf.model)));
+}
+WCTL.forEach((c) => {
+  const r = $('#' + c.r), n = $('#' + c.n);
+  r.addEventListener('input', () => { wf[c.k] = +r.value; n.value = (+r.value).toFixed(c.d); setFill(r); wfSchedule(c.g); });
+  n.addEventListener('change', () => {
+    let v = parseFloat(String(n.value).replace(',', '.'));
+    if (!Number.isFinite(v)) v = wf[c.k];
+    v = clamp(v, c.min, c.max);
+    wf[c.k] = v; n.value = v.toFixed(c.d); r.value = v; setFill(r); wfSchedule(c.g);
+  });
+});
+$('#wfS').addEventListener('input', (e) => { wf.scribe = +e.target.value; setFill(e.target); $('#wfSv').textContent = fmt(wf.scribe * 1000, 0) + ' µm'; wfSchedule(true); });
+$$('#wfModel button').forEach((b) => b.addEventListener('click', () => { wf.model = b.dataset.model; syncInputs(); wfSchedule(false); }));
+$$('#wfPresets button').forEach((b) => b.addEventListener('click', () => { wf.W = +b.dataset.w; wf.H = +b.dataset.h; syncInputs(); wfSchedule(true); }));
+$('#wfSeed').addEventListener('click', () => { wf.seed++; wfSchedule(false); });
+
+/* =====================================================================
+   3. PROCESS NODE — 28 nm → 7 nm → 3/2 nm → 1,4 nm+ (CFET)
+   PPA: nhân dồn công bố "hoặc" của TSMC (16FF+/28HPM: +65% tốc độ, −70% điện, 2× mật độ;
+   N10: +15%/−35%/2×; N7: +20%/−40%/1,6×; N5: +15%/−30%/1,8×; N3E: +18%/−34%/1,6×; N2: +12,5%/−27,5%/1,15×)
+   ===================================================================== */
+const NODES = [
+  { id: 'n28', name: '28 nm', short: 'Planar MOSFET', title: 'Planar MOSFET · cổng phẳng', year: 'Sản xuất hàng loạt 2011', sidesN: '1',
+    arch: 'Planar MOSFET (HKMG)', yr: '2011', sides: '1 mặt (phía trên)', litho: 'duv', lithoT: 'DUV ArF ngâm nước 193 nm, phơi sáng 1 lần', dens: '≈ 14', cpp: '≈ 117 nm', mmp: '≈ 90 nm', sram: '0,127 µm²', vdd: '0,9–1,0 V', tech: 'Cổng kim loại + điện môi high-k (HKMG, gate-last)',
+    note: 'Kênh dẫn chỉ là lớp mỏng ở mặt trên silicon nên cổng điều khiển được từ <b>một phía</b>. Thu nhỏ tiếp, vùng phía dưới kênh rò điện mạnh (hiệu ứng kênh ngắn): giới hạn của transistor phẳng.',
+    ppa: { p: 1, e: 1, d: 1 }, col: '#94A3B8' },
+  { id: 'n7', name: '7 nm', short: 'FinFET', title: 'FinFET · cổng 3 mặt', year: 'Sản xuất hàng loạt 2018', sidesN: '3',
+    arch: 'FinFET', yr: '2018', sides: '3 mặt (trên + 2 bên)', litho: 'duv', lithoT: 'DUV 193i + đa mẫu (SAQP, LELE); N7+ thêm EUV cho vài lớp', dens: '≈ 91', cpp: '57 nm', mmp: '40 nm', sram: '0,027 µm²', vdd: '≈ 0,75 V', tech: 'Vây Si bước 30 nm, cao ~50 nm, rộng ~6–7 nm',
+    note: 'Kênh dẫn dựng đứng thành <b>vây (fin)</b>; cổng ôm 3 mặt nên chặn dòng rò tốt hơn hẳn. Muốn transistor mạnh hơn thì thêm vây, nên độ rộng hiệu dụng chỉ tăng theo số nguyên vây.',
+    ppa: { p: 2.3, e: 8.5, d: 6.4 }, col: '#38BDF8' },
+  { id: 'n2', name: '3 nm / 2 nm', short: 'GAA Nanosheet', title: 'GAA Nanosheet · cổng 4 mặt', year: '2022 (Samsung 3 nm) · 2025 (TSMC N2, Intel 18A)', sidesN: '4',
+    arch: 'GAA Nanosheet (MBCFET / RibbonFET)', yr: '2022 · 2025', sides: '4 mặt (bao quanh)', litho: 'euv', lithoT: 'EUV 13,5 nm (NA 0,33), một số lớp phơi sáng 2 lần', dens: '≈ 200–300', cpp: '≈ 45–50 nm', mmp: '≈ 21–23 nm', sram: '0,021 µm² (N3E) · ~38 Mb/mm² (N2)', vdd: '≈ 0,65–0,75 V', tech: '3–4 lá Si dày ~5 nm; Intel 18A cấp nguồn mặt sau (PowerVia)',
+    note: 'Các <b>lá silicon</b> mỏng xếp chồng, cổng bao kín <b>cả 4 mặt</b> từng lá. Độ rộng lá chỉnh liên tục được, giúp cân bằng hiệu năng và điện năng. Lưu ý: TSMC N3 vẫn là FinFET; TSMC chuyển sang GAA từ N2.',
+    ppa: { p: 3.5, e: 25, d: 21 }, col: '#10B981' },
+  { id: 'n14', name: '1,4 nm+', short: 'CFET (tương lai)', title: 'CFET · xếp chồng nFET trên pFET', year: 'Dự báo ≈ 2032 (imec, thế hệ A7)', sidesN: '4 × 2', fut: true,
+    arch: 'CFET (Complementary FET) *', yr: '≈ 2032 *', sides: '4 mặt × 2 tầng', litho: 'hna', lithoT: 'EUV High-NA (NA 0,55) *', dens: 'chưa công bố; ~1,5–2× nanosheet *', cpp: '≈ 40 nm *', mmp: '≈ 16–18 nm *', sram: '—', vdd: '≈ 0,6 V *', tech: 'nFET chồng lên pFET, lớp cách ly giữa tầng (MDI) *',
+    note: 'Đặt <b>nFET chồng lên pFET</b> trong cùng một cột, mỗi tầng vẫn là lá GAA, nên chiều cao ô chuẩn giảm mạnh. Lưu ý chuẩn xác: các tiến trình 1,4 nm đã công bố (TSMC A14, Intel 14A) vẫn dùng GAA nanosheet; imec dự báo CFET vào khoảng thế hệ A7.',
+    ppa: { p: 4.3, e: 45, d: 40 }, col: '#F59E0B' }
+];
+let nodeSel = 2;
+function renderNodeSel() {
+  $('#nodeSel').innerHTML = NODES.map((n, i) => `<button type="button" role="radio" class="${n.fut ? 'fut' : ''}" aria-checked="${i === nodeSel}" tabindex="${i === nodeSel ? 0 : -1}" data-i="${i}"><b>${n.name}</b><span>${n.short}</span></button>`).join('');
+  $$('#nodeSel button').forEach((b) => {
+    b.addEventListener('click', () => selectNode(+b.dataset.i));
+    b.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      selectNode((nodeSel + d + NODES.length) % NODES.length);
+      $(`#nodeSel button[data-i="${nodeSel}"]`).focus();
+    });
+  });
+}
+function selectNode(i) {
+  nodeSel = i;
+  $$('#nodeSel button').forEach((b) => { const on = +b.dataset.i === i; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+  const n = NODES[i];
+  $('#xsTitle').textContent = n.title;
+  $('#xsYear').textContent = n.year;
+  $('#xsSides').textContent = n.sidesN;
+  $('#xsNote').innerHTML = n.note;
+  $$('#xsSvg .xs').forEach((g) => g.classList.toggle('on', g.dataset.n === n.id));
+  drawPPA(); drawLitho(); renderTable();
+}
+function drawXsec() {
+  const s = $('#xsSvg'), W = s.clientWidth, H = s.clientHeight;
+  if (!W || !H) return;
+  const ux = W / 100, uy = H / 60;
+  const X = (u) => f1(u * ux), Y = (v) => f1(v * uy);
+  const R = (x, y, w, h, a) => `<rect x="${X(x)}" y="${Y(y)}" width="${X(w)}" height="${Y(h)}" ${a}/>`;
+  const AR = (x1, y1, x2, y2) => `<line class="fa" x1="${X(x1)}" y1="${Y(y1)}" x2="${X(x2)}" y2="${Y(y2)}" marker-end="url(#xa)"/>`;
+  const L = (txt, side, ty, px, py) => {
+    const r = side === 'r', tx = r ? 79.5 : 20.5, lx = r ? 79 : 21;
+    return `<line class="lead-l" x1="${X(px)}" y1="${Y(py)}" x2="${X(lx)}" y2="${Y(ty)}"/><text x="${X(tx)}" y="${f1(ty * uy + 4)}" text-anchor="${r ? 'start' : 'end'}">${txt}</text>`;
+  };
+  const SUB = 'fill="url(#xsSi)"', OX = 'fill="url(#xsOx)" stroke="rgba(148,163,184,.3)"', SI = 'fill="#B6C2D3"', HK = 'fill="#F59E0B"';
+  const GATE = 'fill="#10B981" fill-opacity=".78" stroke="#34D399" stroke-width="1"', CH = 'fill="none" stroke="#38BDF8" stroke-width="2"';
+  const on = (id) => (NODES[nodeSel].id === id ? ' on' : '');
+  let g = `<defs>
+    <pattern id="xsSi" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#1A2436"/><circle cx="2" cy="2" r=".8" fill="rgba(148,163,184,.35)"/><circle cx="5.5" cy="5.5" r=".8" fill="rgba(148,163,184,.22)"/></pattern>
+    <pattern id="xsOx" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#111B2E"/><rect width="1.4" height="6" fill="rgba(148,163,184,.22)"/></pattern>
+    <marker id="xa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#F8FAFC"/></marker>
+  </defs>`;
+  // 28 nm phẳng
+  g += `<g class="xs${on('n28')}" data-n="n28">${R(22, 40, 56, 20, SUB)}${R(22, 40, 8, 10, OX)}${R(70, 40, 8, 10, OX)}
+    ${R(30, 40, 40, 1.8, 'fill="#38BDF8" fill-opacity=".75"')}${R(28, 38.4, 44, 1.6, HK)}${R(26, 22, 48, 16.4, GATE)}
+    ${AR(38, 30, 38, 39.6)}${AR(50, 30, 50, 39.6)}${AR(62, 30, 62, 39.6)}
+    ${L('Cổng', 'r', 27, 74, 27)}${L('High-k', 'r', 35, 72, 39)}${L('Kênh dẫn', 'r', 44, 69, 40.9)}${L('STI', 'l', 45, 26, 45)}${L('Đế Si', 'l', 54, 34, 54)}</g>`;
+  // 7 nm FinFET
+  let fins = '', chs = '';
+  [38, 50, 62].forEach((cx) => {
+    fins += R(cx - 2.6, 14.4, 5.2, 23.6, HK) + R(cx - 1.8, 15.2, 3.6, 31, SI);
+    chs += `<path d="M${X(cx - 1.8)} ${Y(38)}V${Y(15.2)}H${X(cx + 1.8)}V${Y(38)}" ${CH}/>`;
+  });
+  g += `<g class="xs${on('n7')}" data-n="n7">${R(22, 46, 56, 14, SUB)}${R(22, 38, 56, 8, OX)}${R(26, 9, 48, 29, GATE)}${fins}${chs}
+    ${AR(43.2, 25, 47.4, 25)}${AR(56.8, 25, 52.6, 25)}${AR(50, 10.2, 50, 14)}
+    ${L('Cổng', 'r', 12, 74, 12)}${L('Vây Si', 'r', 27, 63.8, 27)}${L('STI', 'r', 42, 70, 42)}${L('High-k', 'l', 20, 35.4, 20)}${L('Đế Si', 'l', 53, 30, 53)}</g>`;
+  // 3/2 nm GAA nanosheet
+  let sh = '';
+  [14, 23, 32].forEach((y0) => { sh += R(34.2, y0 - 0.8, 31.6, 5.6, HK) + R(35, y0, 30, 4, SI) + R(35, y0, 30, 4, CH); });
+  g += `<g class="xs${on('n2')}" data-n="n2">${R(22, 48, 56, 12, SUB)}${R(36, 41, 28, 7, SI)}${R(22, 41, 14, 7, OX)}${R(64, 41, 14, 7, OX)}${R(26, 8, 48, 33, GATE)}${sh}
+    ${AR(50, 19, 50, 22)}${AR(50, 31, 50, 28)}${AR(29.2, 25, 33.6, 25)}${AR(70.8, 25, 66.4, 25)}
+    ${L('Cổng', 'r', 11, 74, 11)}${L('Lá Si ×3', 'r', 35, 65, 34)}${L('STI', 'r', 45, 70, 44)}${L('High-k', 'l', 16, 34.2, 16)}${L('Đế Si', 'l', 54, 30, 54)}</g>`;
+  // 1,4 nm+ CFET
+  let cf = '';
+  [8, 13.6, 19.2].forEach((y0) => { cf += R(35.3, y0 - 0.7, 29.4, 4.4, HK) + R(36, y0, 28, 3, 'fill="#BAE6FD"') + R(36, y0, 28, 3, 'fill="none" stroke="#38BDF8" stroke-width="1.6"'); });
+  [30.2, 35.8, 41.2].forEach((y0) => { cf += R(35.3, y0 - 0.7, 29.4, 4.4, HK) + R(36, y0, 28, 3, 'fill="#FECDD3"') + R(36, y0, 28, 3, 'fill="none" stroke="#F43F5E" stroke-width="1.6"'); });
+  g += `<g class="xs${on('n14')}" data-n="n14">${R(22, 50, 56, 10, SUB)}${R(37, 45, 26, 5, SI)}${R(22, 45, 15, 5, OX)}${R(63, 45, 15, 5, OX)}${R(26, 4, 48, 41, GATE)}${cf}
+    ${R(33, 24.6, 34, 3, 'fill="#334155" stroke="rgba(226,232,240,.45)"')}
+    ${L('nFET', 'r', 14, 64, 14.5)}${L('pFET', 'r', 37, 64, 37)}${L('Cách ly', 'l', 26, 33, 26)}${L('Cổng', 'l', 9, 26, 9)}${L('Đế Si', 'l', 55, 30, 55)}</g>`;
+  s.innerHTML = g;
+}
+function drawPPA() {
+  const s = $('#ppaSvg'), W = s.clientWidth, H = s.clientHeight;
+  if (!W || !H) return;
+  const cx = W / 2, cy = H * 0.54, r = Math.min(W * 0.3, H * 0.34);
+  const axes = [{ k: 'p', a: -90, t: 'Hiệu năng' }, { k: 'e', a: 30, t: 'Tiết kiệm điện' }, { k: 'd', a: 150, t: 'Mật độ' }];
+  const vmax = { p: 4.3, e: 45, d: 40 };
+  const rad = (k, v) => r * (0.16 + (0.84 * Math.log(v)) / Math.log(vmax[k]));
+  const pt = (ax, rr) => [cx + rr * Math.cos((ax.a * Math.PI) / 180), cy + rr * Math.sin((ax.a * Math.PI) / 180)];
+  const poly = (n) => axes.map((ax) => pt(ax, rad(ax.k, n.ppa[ax.k])).map(f1).join(',')).join(' ');
+  let g = '';
+  [0.25, 0.5, 0.75, 1].forEach((f) => { g += `<polygon points="${axes.map((ax) => pt(ax, r * f).map(f1).join(',')).join(' ')}" fill="none" stroke="rgba(148,163,184,${f === 1 ? 0.35 : 0.13})"/>`; });
+  axes.forEach((ax) => { const [x, y] = pt(ax, r); g += `<line x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(x)}" y2="${f1(y)}" stroke="rgba(148,163,184,.2)"/>`; });
+  NODES.forEach((n, i) => { if (i !== nodeSel) g += `<polygon points="${poly(n)}" fill="none" stroke="${n.col}" stroke-opacity=".55" stroke-width="1.2" ${n.fut ? 'stroke-dasharray="4 3"' : ''}/>`; });
+  const n = NODES[nodeSel];
+  g += `<polygon points="${poly(n)}" fill="${n.col}" fill-opacity=".2" stroke="${n.col}" stroke-width="2.4" ${n.fut ? 'stroke-dasharray="6 4"' : ''}/>`;
+  axes.forEach((ax) => { const [x, y] = pt(ax, rad(ax.k, n.ppa[ax.k])); g += `<circle cx="${f1(x)}" cy="${f1(y)}" r="4" fill="${n.col}" stroke="#0C1424" stroke-width="1.5"/>`; });
+  axes.forEach((ax) => {
+    const [vx, vy] = pt(ax, r), top = ax.a === -90;
+    const val = '×' + fmt(n.ppa[ax.k], n.ppa[ax.k] < 10 ? 1 : 0) + (n.fut ? '*' : '');
+    const est = Math.max(ax.t.length, val.length) * 7.6 / 2 + 6, x = clamp(vx, est, W - est);
+    const y1 = top ? vy - 26 : vy + 22, y2 = top ? vy - 10 : vy + 39;
+    g += `<text x="${f1(x)}" y="${f1(y1)}" text-anchor="middle">${ax.t}</text><text x="${f1(x)}" y="${f1(y2)}" text-anchor="middle" style="fill:${n.col};font-weight:600;font-size:13.5px">${val}</text>`;
+  });
+  s.innerHTML = g;
+  $('#ppaKeys').innerHTML = NODES.map((m) => `<span><i class="${m.fut ? 'd' : ''}" style="--c:${m.col}"></i>${m.name}</span>`).join('');
+}
+function drawLitho() {
+  const s = $('#lithoSvg'), W = s.clientWidth, H = s.clientHeight;
+  if (!W || !H) return;
+  const nm = 400, k = W / nm, n = NODES[nodeSel];
+  const rows = [
+    { key: 'duv', lam: 193, y: H * 0.3, a: 12, c: '#818CF8', t: 'DUV ArF · 193 nm' },
+    { key: 'euv', lam: 13.5, y: H * 0.72, a: 9, c: '#F59E0B', t: n.litho === 'hna' ? 'EUV 13,5 nm · High-NA 0,55' : 'EUV · 13,5 nm' }
+  ];
+  let g = '';
+  rows.forEach((row) => {
+    const act = n.litho === row.key || (n.litho === 'hna' && row.key === 'euv');
+    let d = '';
+    for (let x = 0; x <= W; x += 0.75) d += (x ? 'L' : 'M') + f1(x) + ' ' + f1(row.y + row.a * Math.sin((2 * Math.PI * x) / (row.lam * k)));
+    g += `<path d="${d}" fill="none" stroke="${row.c}" stroke-width="${act ? 2 : 1.2}" stroke-opacity="${act ? 1 : 0.28}"/>`;
+    g += `<text x="4" y="${f1(row.y - row.a - 7)}" style="fill:${act ? row.c : '#64748B'};font-weight:${act ? 600 : 400}">${row.t}${act ? ' ← đang dùng' : ''}</text>`;
+  });
+  const bar = 100 * k;
+  g += `<line x1="${f1(W - bar - 4)}" x2="${f1(W - 4)}" y1="${f1(H - 6)}" y2="${f1(H - 6)}" stroke="#CBD5E1" stroke-width="2"/><text x="${f1(W - 4)}" y="${f1(H - 11)}" text-anchor="end">100 nm</text>`;
+  s.innerHTML = g;
+  const notes = {
+    duv: n.id === 'n7' ? 'Bước kim loại 40 nm nhỏ hơn khả năng in một lần của ánh sáng 193 nm, nên phải dùng đa mẫu: SAQP nhân 4 mật độ nét bằng các vòng spacer, cộng thêm mặt nạ cắt, tốn thêm nhiều bước và mặt nạ.' : 'Ánh sáng 193 nm đi qua lớp nước (ngâm nước) để tăng độ phân giải; ở 28 nm vẫn in được bằng một lần phơi sáng.',
+    euv: 'EUV có bước sóng ngắn hơn khoảng 14,3 lần, in trong một lần những nét mà DUV phải dùng đa mẫu nhiều bước (SAQP hoặc 3–4 lần phơi sáng LE), nên giảm số bước, số mặt nạ và lỗi chồng lớp.',
+    hna: 'High-NA EUV tăng khẩu độ số từ 0,33 lên 0,55, in nét nhỏ khoảng 8 nm; đổi lại trường phơi sáng chỉ còn một nửa (26 × 16,5 mm).'
+  };
+  $('#lithoNote').textContent = notes[n.litho];
+}
+const NROWS = [
+  { k: 'arch', t: 'Kiến trúc transistor' }, { k: 'yr', t: 'Sản xuất hàng loạt' }, { k: 'sides', t: 'Cổng bao kênh' },
+  { k: 'lithoT', t: 'Quang khắc' }, { k: 'dens', t: 'Mật độ logic (MTr/mm²)' }, { k: 'cpp', t: 'Bước cổng (CPP)', eng: true },
+  { k: 'mmp', t: 'Bước kim loại nhỏ nhất (MMP)', eng: true }, { k: 'sram', t: 'Ô nhớ SRAM mật độ cao', eng: true },
+  { k: 'vdd', t: 'Điện áp lõi Vdd', eng: true }, { k: 'tech', t: 'Điểm kỹ thuật', eng: true }
+];
+function renderTable() {
+  const head = `<thead><tr><th scope="col">Thông số</th>${NODES.map((n, i) => `<th scope="col" class="${i === nodeSel ? 'on' : ''}">${n.name}${n.fut ? ' *' : ''}</th>`).join('')}</tr></thead>`;
+  const body = NROWS.map((r) => `<tr class="${r.eng ? 'eng-only' : ''}"><th scope="row">${r.t}</th>${NODES.map((n, i) => `<td class="${i === nodeSel ? 'on' : ''}">${n[r.k]}</td>`).join('')}</tr>`).join('');
+  $('#nodeTable').innerHTML = head + `<tbody>${body}</tbody>`;
+}
+
+/* =====================================================================
+   4. TỪ CÁT ĐẾN CHIP — hai luồng quy trình
+   ===================================================================== */
+const RTL = `<span class="kw">module</span> mac #(<span class="kw">parameter</span> W = <span class="nu">8</span>) (
+  <span class="kw">input</span>  <span class="ty">logic</span>                   clk, rst_n, en,
+  <span class="kw">input</span>  <span class="ty">logic signed</span> [W-1:0]   a, b,
+  <span class="kw">output</span> <span class="ty">logic signed</span> [4*W-1:0] acc
+);
+  <span class="kw">always_ff</span> @(<span class="kw">posedge</span> clk <span class="kw">or negedge</span> rst_n)
+    <span class="kw">if</span> (!rst_n)   acc &lt;= <span class="nu">'0</span>;
+    <span class="kw">else if</span> (en) acc &lt;= acc + a * b;  <span class="cm">// nhân – cộng tích lũy (MAC)</span>
+<span class="kw">endmodule</span>`;
+const IC = {
+  arch: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>',
+  rtl: '<path d="M8 6 3 12l5 6"/><path d="M16 6l5 6-5 6"/><path d="M14 4l-4 16"/>',
+  ver: '<path d="M2 16h4V8h4v8h4V8h4v8h4"/>',
+  pnr: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18" stroke-opacity=".45"/><path d="M6 6h6v6h6v6" stroke-width="2.2"/>',
+  gds: '<path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="M2 13l10 5 10-5"/><path d="M2 17.5l10 5 10-5"/>',
+  ingot: '<rect x="7" y="3" width="10" height="18" rx="5"/><path d="M7 9h10M7 14h10"/>',
+  slice: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v4c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 16c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  coat: '<ellipse cx="12" cy="17" rx="9" ry="3"/><path d="M12 3v7"/><path d="M9.5 8 12 10.5 14.5 8"/>',
+  litho: '<path d="M4 5h16"/><path d="M7 5l3 11M17 5l-3 11M12 5v11"/><path d="M3 19h18"/>',
+  etch: '<path d="M3 9h5v9h8V9h5"/><path d="M10 3v4M14 3v4M12 2v5"/>',
+  imp: '<path d="M3 20h18"/><path d="M7 4v11M12 4v11M17 4v11"/><path d="M5 13l2 2 2-2M10 13l2 2 2-2M15 13l2 2 2-2"/>',
+  pkg: '<rect x="4" y="9" width="16" height="7" rx="1"/><rect x="8" y="5.5" width="8" height="3.5"/><path d="M6 19.5h.01M10 19.5h.01M14 19.5h.01M18 19.5h.01" stroke-width="2.6"/>'
+};
+const FLOWS = {
+  design: [
+    { ic: IC.arch, t: 'Kiến trúc hệ thống', en: 'System Architecture', d: 'Đặt mục tiêu hiệu năng – điện năng – diện tích (PPA), chia chip thành các khối CPU, NPU, bộ nhớ, giao tiếp và lập ngân sách cho từng khối.',
+      out: 'đặc tả kiến trúc (spec), mô hình hiệu năng', eng: 'Mô hình hiệu năng C++/SystemC, ước lượng băng thông bộ nhớ (roofline), phân vùng nguồn và xung nhịp, chọn IP mua ngoài (PHY HBM3e, PCIe 5.0) và tiến trình.',
+      easy: 'Giống quy hoạch một thành phố: quyết định đặt nhà máy, kho hàng, đường cao tốc ở đâu trước khi xây viên gạch đầu tiên.' },
+    { ic: IC.rtl, t: 'Mã hóa RTL', en: 'Verilog / SystemVerilog', d: 'Kỹ sư mô tả phần cứng ở mức chuyển thanh ghi (Register Transfer Level): ở mỗi nhịp clock, dữ liệu đi từ thanh ghi nào qua mạch logic nào.',
+      out: 'mã nguồn .sv/.v, ràng buộc ban đầu', eng: 'Kiểm tra lint, CDC (vượt miền xung nhịp), RDC; một SoC lớn có hàng triệu dòng RTL kể cả IP. Ví dụ dưới là một khối nhân – cộng tích lũy, phần tử cơ bản của mảng systolic trong NPU.',
+      easy: 'Kỹ sư "viết" phần cứng bằng một ngôn ngữ trông giống lập trình, nhưng mỗi dòng mã sẽ trở thành mạch điện thật.', code: true },
+    { ic: IC.ver, t: 'Xác minh', en: 'Verification', d: 'Mô phỏng hàng tỷ chu kỳ để chứng minh RTL làm đúng đặc tả, trước khi bỏ hàng chục triệu USD làm bộ mặt nạ. Thường chiếm phần lớn công sức của dự án.',
+      out: 'báo cáo độ phủ (coverage), RTL đóng băng', eng: 'Testbench UVM, kiểm chứng hình thức (formal), giả lập phần cứng (emulation: Cadence Palladium, Synopsys ZeBu) và mẫu thử FPGA; mục tiêu độ phủ chức năng ~100%.',
+      easy: 'Chạy thử hàng tỷ tình huống trên máy tính, vì một lỗi lọt qua buộc phải làm lại bộ mặt nạ đắt đỏ và mất thêm nhiều tháng.' },
+    { ic: IC.pnr, t: 'Tổng hợp & Đặt – Nối dây', en: 'Synthesis · Place & Route', d: 'Phần mềm EDA dịch RTL thành mạng hàng tỷ cổng logic lấy từ thư viện ô chuẩn của foundry, đặt từng ô lên die rồi nối dây qua hơn chục lớp kim loại.',
+      out: 'netlist, DEF, SPEF', eng: 'Synopsys Fusion Compiler, Cadence Genus + Innovus; ràng buộc SDC, thư viện Liberty (.lib), LEF/DEF; dựng cây xung nhịp (CTS); sign-off STA (PrimeTime, Tempus) trên hàng chục góc PVT, phân tích sụt áp IR và điện di EM (RedHawk, Voltus).',
+      easy: 'Như xếp hàng tỷ viên Lego vào đúng chỗ rồi nối dây giữa chúng mà không sợi nào chạm nhau, và tín hiệu nào cũng phải tới kịp nhịp clock.' },
+    { ic: IC.gds, t: 'Xuất bản vẽ GDSII', en: 'Tape-out', d: 'Bản vẽ hình học của từng lớp được kiểm tra luật thiết kế, rồi xuất thành tệp GDSII gửi foundry để làm bộ mặt nạ quang khắc.',
+      out: 'tệp GDSII/OASIS → bộ mặt nạ', eng: 'DRC (luật thiết kế), LVS (layout khớp sơ đồ), ERC, kiểm tra mật độ và antenna (Calibre, IC Validator, Pegasus); OASIS gọn hơn GDSII cho tệp hàng trăm GB; nhà làm mask chạy hiệu chỉnh quang học OPC/ILT.',
+      easy: 'Bản vẽ cuối cùng, giống tệp in khổ lớn gửi xưởng in, chỉ khác là sẽ được "in" bằng ánh sáng lên silicon.' }
+  ],
+  fab: [
+    { ic: IC.ingot, t: 'Tinh luyện silicon', en: 'Polysilicon 9N → Czochralski', d: 'Cát thạch anh (SiO₂) được khử thành silicon, tinh chế tới độ tinh khiết 99,9999999% (9N), rồi kéo thành thỏi đơn tinh thể đường kính 300 mm bằng phương pháp Czochralski.',
+      out: 'thỏi đơn tinh thể Si', eng: 'Quy trình Siemens (trichlorosilane SiHCl₃) cho polysilicon điện tử 9N–11N; thỏi Cz dài tới khoảng 2 m, pha tạp nhẹ boron (loại p), mặt tinh thể (100).',
+      easy: 'Từ cát thường tới silicon sạch tới mức cứ một tỷ nguyên tử chỉ lẫn khoảng một nguyên tử lạ.' },
+    { ic: IC.slice, t: 'Cắt lát wafer', en: 'Slicing · Lapping · CMP', d: 'Thỏi được cưa thành lát mỏng bằng dây kim cương, mài phẳng rồi đánh bóng hóa – cơ (CMP) tới mặt gương.',
+      out: 'wafer trần 300 mm', eng: 'Dày 775 ± 25 µm (SEMI M1), notch định hướng ⟨110⟩, độ phẳng cục bộ cỡ chục nanomet; có thể phủ thêm lớp epitaxy.',
+      easy: 'Thái thỏi silicon như thái giò, mỗi lát mỏng chưa tới 1 mm rồi đánh bóng phẳng như gương.' },
+    { ic: IC.coat, t: 'Phủ cảm quang', en: 'Photoresist coating', d: 'Wafer quay nhanh để trải đều một lớp chất cảm quang (photoresist) chỉ dày vài chục nanomet.',
+      out: 'lớp resist đồng đều', eng: 'Spin-coat và sấy mềm; resist khuếch đại hóa học (CAR) hoặc resist oxit kim loại (MOR) cho EUV; thêm lớp chống phản xạ và hardmask.',
+      easy: 'Phủ một lớp "phim ảnh" nhạy sáng lên wafer, mỏng hơn sợi tóc hàng nghìn lần.' },
+    { ic: IC.litho, t: 'Quang khắc EUV', en: 'EUV lithography', d: 'Máy quét chiếu ánh sáng cực tím 13,5 nm qua mặt nạ, thu nhỏ 4 lần lên wafer, in hoa văn của một lớp mạch theo từng trường 26 × 33 mm.',
+      out: 'hình ảnh ẩn trên resist → tráng rửa', eng: 'Nguồn plasma thiếc (laser CO₂ bắn giọt Sn), quang học toàn gương Mo/Si trong chân không; NA 0,33 (NXE) → 0,55 (High-NA EXE); khoảng 160–220 wafer/giờ; ASML là nhà cung cấp duy nhất.',
+      easy: 'Như chụp ảnh: chiếu sáng qua "phim âm bản" (mặt nạ) để in hoa văn mạch lên lớp cảm quang.' },
+    { ic: IC.etch, t: 'Khắc ăn mòn', en: 'Etching', d: 'Plasma ăn mòn phần vật liệu không được resist che, chuyển hoa văn xuống lớp bên dưới; sau đó bóc resist.',
+      out: 'rãnh, vây, lỗ tiếp xúc', eng: 'Khắc ion phản ứng (RIE) dị hướng, khắc lớp nguyên tử (ALE); với GAA phải khắc chọn lọc SiGe để "giải phóng" các lá Si.',
+      easy: 'Dùng plasma "gọt" đi phần không được bảo vệ, khắc hoa văn xuống vật liệu bên dưới.' },
+    { ic: IC.imp, t: 'Cấy ion', en: 'Ion implantation', d: 'Bắn ion boron, phốt pho, asen vào silicon để pha tạp, tạo các vùng dẫn điện cho nguồn và máng; sau đó ủ nhiệt để kích hoạt.',
+      out: 'transistor và lớp nối', eng: 'Năng lượng từ vài keV đến MeV, liều 10¹²–10¹⁶ ion/cm²; ủ nhiệt nhanh (RTA) hoặc ủ laser mili giây. Kết hợp lắng đọng CVD/ALD, mạ đồng và CMP để làm phần nối dây.',
+      easy: 'Bắn nguyên tử tạp chất vào silicon để biến từng vùng thành chỗ dẫn điện theo ý muốn.' },
+    { ic: IC.pkg, t: 'Đóng gói & kiểm thử', en: 'Packaging & Test', d: 'Kiểm tra từng die ngay trên wafer, cắt rời, gắn lên đế đóng gói hoặc interposer, bọc lại, kiểm thử lần cuối và phân loại theo tốc độ.',
+      out: 'chip thành phẩm', eng: 'Wafer sort bằng probe card → dicing → flip-chip/microbump → đóng gói 2.5D/3D → final test, burn-in, binning; chỉ die tốt đã biết (KGD) mới được ghép thành chiplet.',
+      easy: 'Thử từng con chip, cắt rời, bọc vỏ bảo vệ rồi kiểm tra lần cuối trước khi xuất xưởng.' }
+  ]
+};
+const flow = { k: 'design', i: 0 };
+function renderRoute() {
+  const list = FLOWS[flow.k];
+  $('#route').innerHTML = list.map((s, i) => `<button type="button" role="tab" class="stn${i < flow.i ? ' done' : ''}${flow.k === 'fab' && i >= 2 && i <= 5 ? ' loop' : ''}" aria-selected="${i === flow.i}" tabindex="${i === flow.i ? 0 : -1}" data-i="${i}"><span class="stn__dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s.ic}</svg></span><span class="stn__n">Bước ${i + 1}</span><span class="stn__t">${s.t}</span></button>`).join('');
+  $('#loopNote').hidden = flow.k !== 'fab';
+}
+function renderStation() {
+  const list = FLOWS[flow.k], st = list[flow.i], loop = flow.k === 'fab' && flow.i >= 2 && flow.i <= 5;
+  $('#station').innerHTML = `<div>
+      <p class="stn__n">Bước ${flow.i + 1}/${list.length}${loop ? ' · thuộc chu trình lặp cho mỗi lớp mặt nạ' : ''}</p>
+      <h3 style="margin-top:6px">${st.t}</h3><p class="en">${st.en}</p>
+      <p class="desc">${st.d}</p>
+      <p class="out"><b>Đầu ra:</b> ${st.out}</p>
+      <div class="station-nav"><button class="btn btn--sm" type="button" data-step="-1"${flow.i === 0 ? ' disabled' : ''}>← Bước trước</button><button class="btn btn--sm" type="button" data-step="1"${flow.i === list.length - 1 ? ' disabled' : ''}>Bước tiếp →</button></div>
+    </div>
+    <div>
+      <p class="explain ovr-only" style="margin-top:0"><b>Hiểu nhanh:</b> ${st.easy}</p>
+      <div class="eng eng-only"><h4>Chi tiết kỹ sư</h4><p>${st.eng}</p></div>
+      ${st.code ? `<div class="code eng-only"><button class="copy" type="button" data-copy>Sao chép</button><pre><code>${RTL}</code></pre></div>` : ''}
+    </div>`;
+}
+function goStation(i, focus) {
+  flow.i = clamp(i, 0, FLOWS[flow.k].length - 1);
+  renderRoute(); renderStation();
+  const b = $(`#route .stn[data-i="${flow.i}"]`);
+  if (b && focus) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+}
+$('#route').addEventListener('click', (e) => { const b = e.target.closest('.stn'); if (b) goStation(+b.dataset.i, true); });
+$('#route').addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') { e.preventDefault(); goStation(flow.i + 1, true); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); goStation(flow.i - 1, true); }
+});
+$('#station').addEventListener('click', (e) => {
+  const st = e.target.closest('[data-step]');
+  if (st) { goStation(flow.i + +st.dataset.step, true); return; }
+  const cp = e.target.closest('[data-copy]');
+  if (cp) {
+    const plain = RTL.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    const done = (t) => { cp.textContent = t; setTimeout(() => { cp.textContent = 'Sao chép'; }, 1600); };
+    try { navigator.clipboard.writeText(plain).then(() => done('Đã chép'), () => done('Không chép được')); } catch (err) { done('Không chép được'); }
+  }
+});
+$$('[data-flow]').forEach((b) => b.addEventListener('click', () => {
+  flow.k = b.dataset.flow; flow.i = 0;
+  $$('[data-flow]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+  renderRoute(); renderStation();
+}));
+
+/* ---------- Chiplet: mặt cắt đóng gói + so sánh chi phí sống theo mục Wafer ---------- */
+function drawPkg(id, kind) {
+  const s = $('#' + id), W = s.clientWidth, H = s.clientHeight;
+  if (!W || !H) return;
+  const u = W / 100, v = H / 58;
+  const X = (x) => f1(x * u), Y = (y) => f1(y * v);
+  const R = (x, y, w, h, a) => `<rect x="${X(x)}" y="${Y(y)}" width="${X(w)}" height="${Y(h)}" ${a}/>`;
+  const C = (x, y, r, a) => `<circle cx="${X(x)}" cy="${Y(y)}" r="${f1(r * u)}" ${a}/>`;
+  const L = (t, ty, px, py) => `<line x1="${X(px)}" y1="${Y(py)}" x2="${X(78)}" y2="${Y(ty)}" stroke="rgba(226,232,240,.45)"/><text x="${X(79)}" y="${f1(ty * v + 4)}">${t}</text>`;
+  const IN = (t, x, y, sm) => `<text class="lab-in" x="${X(x)}" y="${f1(y * v + 4)}" text-anchor="middle"${sm ? ' style="font-size:11px"' : ''}>${t}</text>`;
+  let g = kind !== 'mono' ? '' : '<defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#CBD5E1"/></marker></defs>';
+  for (let x = 6; x <= 72.5; x += 4.4) g += C(x, 53.6, 1.7, 'fill="#94A3B8" fill-opacity=".85"');
+  g += R(2, 43, 74, 8.6, 'fill="#1E293B" stroke="rgba(148,163,184,.45)"');
+  [45, 47.3, 49.6].forEach((y, i) => { for (let x = 4 + i * 3; x < 72; x += 11) g += R(x, y, 7, 0.5, 'fill="#F59E0B" fill-opacity=".45"'); });
+  g += IN('Đế đóng gói (substrate)', 39, 47.6, true);
+  if (kind === 'mono') {
+    for (let x = 11; x <= 65.5; x += 2.6) g += C(x, 41.7, 0.95, 'fill="#CBD5E1"');
+    g += R(9, 30, 58, 10.6, 'fill="#0F1A2E" stroke="#CBD5E1" stroke-opacity=".6"');
+    g += R(10.5, 31.2, 30, 5.6, 'fill="#10B981" fill-opacity=".3"') + R(41.5, 31.2, 8, 5.6, 'fill="#38BDF8" fill-opacity=".3"') + R(50.5, 31.2, 15, 5.6, 'fill="#A78BFA" fill-opacity=".3"');
+    [37.6, 38.5, 39.4].forEach((y, i) => { g += R(9.6, y, 56.8, 0.4, `fill="${['#38BDF8', '#F43F5E', '#38BDF8'][i]}" fill-opacity=".6"`); });
+    g += IN('Die nguyên khối ~800 mm²', 38, 34.2);
+    g += R(7.4, 27.2, 61.2, 14.6, 'fill="none" stroke="#F59E0B" stroke-width="1.4" stroke-dasharray="5 4"');
+    const narrow = W < 520;
+    g += `<text x="${X(7.4)}" y="${f1(25 * v)}" style="fill:#FCD34D">${narrow ? 'reticle 26 × 33 mm' : 'giới hạn reticle 26 × 33 mm'}</text>`;
+    g += `<path d="M${X(9)} ${Y(17)}V${Y(21)}M${X(67)} ${Y(17)}V${Y(21)}" stroke="#CBD5E1" stroke-width="1.2"/><line x1="${X(9.6)}" x2="${X(66.4)}" y1="${Y(19)}" y2="${Y(19)}" stroke="#CBD5E1" stroke-width="1.2" marker-start="url(#pa)" marker-end="url(#pa)"/>`;
+    g += `<text x="${X(38)}" y="${f1(15.6 * v)}" text-anchor="middle">${narrow ? 'die 25 × 32 mm' : 'die 25 × 32 mm, chỉ còn cách giới hạn 1 mm'}</text>`;
+    g += `<text x="${X(2)}" y="${f1(6.4 * v)}" style="fill:#94A3B8">${narrow ? 'DRAM nằm ngoài gói' : 'DRAM (GDDR/DDR) nằm ngoài gói, nối qua bo mạch'}</text>`;
+    g += L('Metal', 34.5, 66.5, 38.6) + L('C4', 41.7, 66, 41.7) + L('BGA', 53.6, 73.5, 53.6);
+  } else {
+    for (let x = 8; x <= 72; x += 2.6) g += C(x, 41.7, 0.95, 'fill="#CBD5E1"');
+    g += R(5, 36, 70, 4.6, 'fill="#26344A" stroke="rgba(203,213,225,.5)"') + R(5, 36, 70, 0.7, 'fill="#38BDF8" fill-opacity=".55"');
+    for (let x = 7; x <= 73; x += 3) g += R(x - 0.3, 36.7, 0.6, 3.9, 'fill="#F59E0B" fill-opacity=".75"');
+    const ub = (x0, x1) => { let t = ''; for (let x = x0 + 0.7; x <= x1 - 0.5; x += 1.3) t += C(x, 35.4, 0.42, 'fill="#E2E8F0"'); return t; };
+    const hbm = (x0) => {
+      let t = R(x0, 31, 11, 3.6, 'fill="#1E293B" stroke="rgba(148,163,184,.5)"');
+      for (let i = 0; i < 8; i++) t += R(x0, 12 + i * 2.375, 11, 2.375, `fill="${i % 2 ? '#2F3D52' : '#283548'}" stroke="rgba(148,163,184,.35)"`);
+      [2.5, 5.5, 8.5].forEach((dx) => { t += R(x0 + dx - 0.25, 12.5, 0.5, 21.6, 'fill="#F59E0B" fill-opacity=".7"'); });
+      return t + ub(x0, x0 + 11) + IN('HBM3e', x0 + 5.5, 21.5, true);
+    };
+    g += hbm(7) + hbm(61);
+    [[20, 38.5], [40.5, 58.5]].forEach(([a, b]) => {
+      g += R(a, 23, b - a, 11.6, 'fill="#10B981" fill-opacity=".2" stroke="#10B981"') + R(a, 32.6, b - a, 1, 'fill="#38BDF8" fill-opacity=".5"') + ub(a, b) + IN('Chiplet', (a + b) / 2, 28.6);
+    });
+    g += R(22, 15.4, 14.5, 7, 'fill="#A78BFA" fill-opacity=".25" stroke="#A78BFA"') + IN('SRAM 3D', 29.25, 18.9, true);
+    g += `<line x1="${X(21.5)}" x2="${X(37)}" y1="${Y(22.8)}" y2="${Y(22.8)}" stroke="#F59E0B" stroke-width="1.6" stroke-dasharray="3 2"/>`;
+    g += `<line x1="${X(29.25)}" y1="${Y(15.4)}" x2="${X(29.25)}" y2="${Y(8.6)}" stroke="rgba(226,232,240,.45)"/><text x="${X(20)}" y="${f1(7 * v)}">bond Cu–Cu ≤ 10 µm (hybrid bonding)</text>`;
+    g += IN('Interposer silicon + TSV', 40, 38.4, true);
+    g += L('μbump', 31.5, 57.8, 35.4) + L('TSV', 37.4, 73, 38.4) + L('C4', 43, 69.8, 41.7) + L('BGA', 53.6, 73.5, 53.6);
+  }
+  s.innerHTML = g;
+}
+function renderCmp() {
+  const Reff = WF.R - WF.EE, Am = 800, Wm = 25, Hm = 32, k = 4, ac = (Am * 1.05) / k + 8, sc = Math.sqrt(ac);
+  const dm = bestOffset(Wm, Hm, wf.scribe, Reff).n, dc = bestOffset(sc, sc, wf.scribe, Reff).n;
+  const Ym = yieldOf(wf.model, Am / 100, wf.D0), Yc = yieldOf(wf.model, ac / 100, wf.D0);
+  const cm = wf.cost / (dm * Ym), cc = (k * wf.cost) / (dc * Yc), save = 1 - cc / cm;
+  const model = wf.model === 'poisson' ? 'Poisson' : 'Murphy';
+  $('#cmp').innerHTML = `<p class="card__h">Cùng một mức bụi, chia nhỏ rẻ hơn bao nhiêu?</p>
+    <p class="small muted" style="margin-top:4px">Tính trực tiếp theo thiết lập ở mục <a href="#wafer" style="color:var(--m1)">Wafer &amp; Yield</a>: D₀ = ${fmt(wf.D0, 2)} lỗi/cm² · wafer ${usd(wf.cost)} · mô hình ${model}.</p>
+    <div class="cmp-grid">
+      <div class="cmp-cell${save <= 0 ? ' win' : ''}"><p class="k">Nguyên khối 25 × 32 mm (800 mm²)</p><p class="v">${usd(cm, 0)}</p><p class="s">yield ${fmt(Ym * 100, 1)}% · ${fmt(dm * Ym, 0)} die tốt/wafer</p></div>
+      <div class="cmp-cell${save > 0 ? ' win' : ''}"><p class="k">4 chiplet ${fmt(sc, 1)} × ${fmt(sc, 1)} mm (${fmt(ac, 0)} mm²)</p><p class="v">${usd(cc, 0)}</p><p class="s">yield ${fmt(Yc * 100, 1)}% mỗi chiplet · ${fmt(dc * Yc, 0)} chiplet tốt/wafer · đã nhân 4</p></div>
+      <div class="cmp-cell"><p class="k">Tiết kiệm chi phí silicon</p><p class="v">${fmt(save * 100, 0)}%</p><p class="s">Đã cộng 5% tổng diện tích và 8 mm² mỗi chiplet cho PHY die-to-die; chưa tính interposer, đóng gói 2.5D và kiểm thử KGD.</p></div>
+    </div>`;
+}
+document.addEventListener('sc:wafer', renderCmp);
+
+/* ---------- Đánh dấu mục đang xem trên thanh điều hướng ---------- */
+const spyLinks = $$('[data-spy]');
+const spyObs = new IntersectionObserver((ents) => {
+  ents.forEach((en) => { if (en.isIntersecting) spyLinks.forEach((a) => a.setAttribute('aria-current', String(a.dataset.spy === en.target.id))); });
+}, { rootMargin: '-45% 0px -50% 0px' });
+['die', 'wafer', 'node', 'fab', 'supply', 'chiplet'].forEach((id) => { const el = document.getElementById(id); if (el) spyObs.observe(el); });
+const pauseObs = new IntersectionObserver((ents) => { ents.forEach((en) => en.target.classList.toggle('paused', !en.isIntersecting)); });
+[$('.hero'), dieFig].forEach((el) => el && pauseObs.observe(el));
+
+/* ---------- Khởi tạo + vẽ lại theo kích thước thật ---------- */
+heroWafer();
+renderLegend();
+renderDieMeta();
+renderDie();
+renderShare();
+dieStatus();
+syncInputs();
+wfUpdate(true);
+renderNodeSel();
+selectNode(nodeSel);
+drawXsec();
+renderRoute();
+renderStation();
+const dieObs = new ResizeObserver(rafThrottle(() => { renderDie(); if (dieState.view === 'thermal') renderHeat(); }));
+dieObs.observe(dieFig);
+const wfObs = new ResizeObserver(rafThrottle(drawWafer));
+wfObs.observe(wfFig);
+const ycObs = new ResizeObserver(rafThrottle(drawYC));
+ycObs.observe($('#ycFig'));
+const xsObs = new ResizeObserver(rafThrottle(drawXsec));
+xsObs.observe($('#xsFig'));
+const ppaObs = new ResizeObserver(rafThrottle(drawPPA));
+ppaObs.observe($('#ppaFig'));
+const lithoObs = new ResizeObserver(rafThrottle(drawLitho));
+lithoObs.observe($('#lithoFig'));
+const pkgObs = new ResizeObserver(rafThrottle(() => { drawPkg('pkgMono', 'mono'); drawPkg('pkgChip', 'chip'); }));
+pkgObs.observe($('#pkgMonoFig'));
+pkgObs.observe($('#pkgChipFig'));
+document.addEventListener('sc:mode', () => { renderDieMeta(); drawYC(); renderInfo(); });
+setTimeout(() => {
+  thermalPrep();
+  thermalField(dieState.load);
+  renderThermLabels();
+  renderInfo();
+  dieStatus();
+  if (dieState.view === 'thermal') renderHeat();
+}, 60);
+}
+</script>
+</body>
+</html>
