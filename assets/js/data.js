@@ -60,6 +60,15 @@ export const projects = [
         tags: ['Three.js', 'KaTeX', 'Toán THPT']
     },
     {
+        title: 'SiliconCore Lab — Vi mạch bán dẫn tương tác',
+        kind: 'Trực quan hóa công nghệ bán dẫn',
+        description: 'Bản đồ nhân chip SoC có lớp kim loại EDA và bản đồ nhiệt, mô phỏng cắt wafer 300 mm tính yield (Poisson/Murphy) và giá mỗi chip, tiến trình 28 nm → CFET, từ cát đến chip và chiplet — kèm chế độ Tổng quan/Kỹ sư.',
+        image: 'siliconcore/siliconcore-mo-phong.jpg',
+        imageAlt: 'Ảnh xem trước SiliconCore Lab: tấm wafer 300 mm với lưới die và xung tín hiệu, tiêu đề và thanh thông số',
+        href: 'siliconcore/',
+        tags: ['SVG', 'Canvas', 'Tailwind CSS']
+    },
+    {
         title: 'Phòng Toán học 3D',
         kind: 'Công cụ học Toán trên web',
         description: 'Bề mặt 3D y = |x⁴ − 4x² + m| theo (x, m), đồ thị 2D, giả lập Casio và trắc nghiệm — tất cả chạy ngay trong trình duyệt.',

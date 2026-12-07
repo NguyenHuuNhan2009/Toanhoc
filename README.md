@@ -22,6 +22,7 @@ cyber-midnight.html        Phiên bản trước của trang (giữ lại như m
 cau10/                     Mô phỏng 3D Câu 10 (máy cày vượt đỉnh dốc) và video giải, lời dẫn cho Vbee, nhạc nền + hiệu ứng tách riêng, mã QR trang web, mã dựng video
 cau6/                      Mô phỏng 3D Câu 6 (cốc parabol & chiếc nón nhỏ nhất) và video giải 9:16 (mở đầu, lời giải có giới thiệu trang web, mã QR cuối video), kịch bản KICH-BAN.md, lời dẫn Vbee, nhạc nền + hiệu ứng tách riêng, mã dựng video
 cau2/                      Mô phỏng 3D Câu 2 và video
+siliconcore/               SiliconCore Lab: trang khám phá vi mạch bán dẫn tương tác (một file HTML: Tailwind CDN + SVG/Canvas), ảnh xem trước
 sw.js, manifest.webmanifest  Cài trang như ứng dụng (PWA)
 ```
 
