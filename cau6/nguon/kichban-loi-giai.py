@@ -5,6 +5,7 @@
 #   ../loi-dan-loi-giai-tts.txt     toàn bộ lời dẫn phần lời giải, một file, không mốc → dán thẳng vào Vbee
 #   ../moc-thoi-gian-loi-giai.txt   mốc đặt từng đoạn lời
 #   ../cau6-loi-giai.srt            phụ đề (số viết bằng chữ số)
+#   ../TTS-VBEE.txt                 tất cả trong một file: cách dùng, phần 1 (mở đầu) + phần 2 (lời giải) để dán Vbee, mốc từng câu
 #   và bản ghép cả video (mở đầu 0:00 → lời giải): ../loi-dan-video-day-du-tts.txt,
 #   ../moc-thoi-gian-video-day-du.txt, ../cau6-video-day-du.srt
 import json, math, os, re
@@ -108,30 +109,34 @@ def layout(chunks, n0):
     clean = ' '.join(c[1] for c in chunks)
     total_w = sum(weight(c[1]) for c in chunks)
     D = syl(clean) / RATE
-    cues, subs, acc = {}, [], 0.0
+    cues, subs, says, acc = {}, [], [], 0.0
     for cue, spoken, shown in chunks:
         a = n0 + D * acc / total_w
         acc += weight(spoken)
         b = n0 + D * acc / total_w
         cues[cue] = round(a, 3)
         subs.append([round(a, 3), round(b, 3), shown])
-    return clean, cues, round(n0 + D, 3), subs
+        says.append([round(a, 3), round(b, 3), spoken])
+    return clean, cues, round(n0 + D, 3), subs, says
 
 tl = {'scenes': [], 'lines': []}
 paras = []      # (tiêu đề, n0, n1, lời sạch)
+say_blocks = [] # (tiêu đề, [[a, b, lời đọc của từng câu], ...]) → mốc từng câu trong TTS-VBEE.txt
 n1 = None
 for idx, (sid, kicker, title, chunks) in enumerate(SCENES):
     n0 = START if idx == 0 else n1 + GAP + EXTRA.get(sid, 0)
     t0 = 0.0 if idx == 0 else round(n0 - LEAD, 3)
     if idx: tl['scenes'][-1]['t1'] = t0
-    clean, cues, n1, subs = layout(chunks, n0)
+    clean, cues, n1, subs, says = layout(chunks, n0)
+    say_blocks.append((f'{kicker} · {title}', says))
     tl['scenes'].append({'id': sid, 'kicker': kicker, 'title': title, 't0': t0, 't1': None, 'n0': round(n0, 3), 'n1': n1, 'cues': cues})
     tl['lines'] += subs
     paras.append((f'{kicker} · {title}', n0, n1, clean))
 n0 = n1 + GAP + EXTRA['outro']
 OUT0 = round(n0 - OUT_LEAD, 3)
 tl['scenes'][-1]['t1'] = OUT0
-clean, cues, n1, subs = layout(OUTRO, n0)
+clean, cues, n1, subs, says = layout(OUTRO, n0)
+say_blocks.append(('KẾT · Mã QR mô phỏng 3D', says))
 T_END = math.ceil((n1 + OUT_HOLD) * FPS) / FPS
 tl['outro'] = {'t0': OUT0, 't1': round(T_END, 4), 'n0': round(n0, 3), 'n1': n1, 'cues': cues}
 tl['lines'] += subs
@@ -182,6 +187,33 @@ with open(os.path.join(UP, 'moc-thoi-gian-video-day-du.txt'), 'w', encoding='utf
         f.write(f'[{fmt(a + OPEN_END)} → {fmt(b + OPEN_END)}] {title}\n{s}\n\n')
     f.write(f'Tổng thời lượng: {fmt(OPEN_END + T_END)}\n')
 write_srt(os.path.join(UP, 'cau6-video-day-du.srt'), open_srt + [[a + OPEN_END, b + OPEN_END, s] for a, b, s in tl['lines']])
+
+# ---------------------------------------------------------------- tất cả trong một file cho Vbee
+P1, P2 = OPEN_LINES[0][0], paras[0][1]          # mốc đặt giọng phần 1 (video đầy đủ) và phần 2 (video lời giải riêng)
+with open(os.path.join(UP, 'TTS-VBEE.txt'), 'w', encoding='utf-8') as f:
+    f.write('CÂU 6 · LỜI DẪN TTS CHO VBEE — TẤT CẢ TRONG MỘT FILE\n')
+    f.write(f'Video đầy đủ cau6-video-day-du.mp4 ({fmt(OPEN_END + T_END)}): mở đầu 0:00 → {fmt(OPEN_END)}, lời giải {fmt(OPEN_END)} → hết.\n\n')
+    f.write('CÁCH DÙNG\n'
+            '1. Copy PHẦN 1 (chỉ phần chữ nằm giữa hai dòng =====) dán vào Vbee, tạo file giọng 1.\n'
+            '2. Copy PHẦN 2, làm tương tự để có file giọng 2. Để tốc độ đọc bình thường (khoảng 4 tiếng mỗi giây).\n'
+            f'3. Mở CapCut, thêm cau6-video-day-du.mp4: đặt giọng 1 ở {fmt(P1)}, giọng 2 ở {fmt(P2 + OPEN_END)}.\n'
+            f'   Chỉ dùng video lời giải cau6-loi-giai.mp4: đặt giọng 2 ở {fmt(P2)}.\n'
+            '4. Giọng nhanh hoặc chậm hơn hình: tách giọng ở chỗ ngắt câu, kéo từng câu về đúng mốc ở mục MỐC TỪNG CÂU cuối file.\n'
+            '5. Tài khoản Vbee miễn phí có thể chèn một câu quảng cáo vào giữa file giọng: cắt bỏ câu đó trước khi ghép.\n'
+            '6. Phụ đề: nhập cau6-video-day-du.srt (video lời giải riêng: cau6-loi-giai.srt). Nhạc nền trong video đã để nhỏ, chừa chỗ cho giọng.\n\n')
+    f.write(f'===== PHẦN 1 · MỞ ĐẦU — đặt ở {fmt(P1)} =====\n\n')
+    f.write('\n\n'.join(s for _, _, s in OPEN_LINES) + '\n\n===== HẾT PHẦN 1 =====\n\n')
+    f.write(f'===== PHẦN 2 · LỜI GIẢI — đặt ở {fmt(P2 + OPEN_END)} (video lời giải riêng: {fmt(P2)}) =====\n\n')
+    f.write('\n\n'.join(p[3] for p in paras) + '\n\n===== HẾT PHẦN 2 =====\n\n')
+    f.write('MỐC TỪNG CÂU (lúc câu bắt đầu đọc)\n\nPhần 1 · Mở đầu\n')
+    for a, b, s in OPEN_LINES:
+        f.write(f'  {fmt(a)}  {s}\n')
+    f.write('\nPhần 2 · Lời giải — mốc trong video đầy đủ (trong ngoặc: video lời giải riêng)\n')
+    for title, says in say_blocks:
+        f.write(f'\n{title}\n')
+        for a, b, s in says:
+            f.write(f'  {fmt(a + OPEN_END)} ({fmt(a)})  {s}\n')
+    f.write(f'\nTổng thời lượng: video đầy đủ {fmt(OPEN_END + T_END)} · video lời giải riêng {fmt(T_END)}\n')
 
 print('tổng', fmt(T_END), f'({T_END:.4f} s, {round(T_END * FPS)} khung)', '| âm tiết', sum(syl(p[3]) for p in paras), '| mở đầu', OPEN_END, 's')
 for sc in tl['scenes']:

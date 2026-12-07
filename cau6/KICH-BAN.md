@@ -13,6 +13,7 @@
 | Video lời giải 9:16 (2:12,8, **giới thiệu trang web** rồi **mã QR ở cuối video**), xem mục 6 | `cau6-loi-giai.mp4` |
 | Trang mô phỏng 3D (mã QR dẫn tới trang này) | `index.html` → https://nguyenhuunhan2009.github.io/Toanhoc/cau6/ |
 | Mã QR riêng (đặt vào CapCut, slide, phiếu bài tập…) | `qr-cau6.png` |
+| **Lời dẫn TTS cho Vbee — tất cả trong một file:** cách dùng, phần 1 (mở đầu, đặt ở 0:00,1), phần 2 (lời giải, đặt ở 0:20,7), mốc từng câu | `TTS-VBEE.txt` |
 | Lời dẫn cho Vbee (một khối liền mạch) / mốc thời gian / phụ đề, bản đầy đủ | `loi-dan-video-day-du-tts.txt`, `moc-thoi-gian-video-day-du.txt`, `cau6-video-day-du.srt` |
 | … riêng đoạn mở đầu | `loi-dan-mo-dau-tts.txt`, `moc-thoi-gian-mo-dau.txt`, `cau6-mo-dau.srt` |
 | … riêng video lời giải | `loi-dan-loi-giai-tts.txt`, `moc-thoi-gian-loi-giai.txt`, `cau6-loi-giai.srt` |

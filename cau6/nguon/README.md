@@ -10,7 +10,7 @@
 | `kichban.py` | Xuất `loi-dan-mo-dau-tts.txt` (dán vào Vbee), `moc-thoi-gian-mo-dau.txt`, `cau6-mo-dau.srt`. |
 | `loi-giai.html`, `loi-giai.js` | Trang dựng **video lời giải** (2:12,8): cùng cảnh 3D, thêm mặt cắt 2D, thẻ công thức MathJax, bảng biến thiên, Casio, ba cái bẫy, **đoạn giới thiệu trang web** (màn hình thật trong khung điện thoại) và **thẻ mã QR ở cuối**. Mốc lấy từ `timeline-loi-giai.js`. |
 | `chup-web.js` | Chụp **trang mô phỏng thật** (`../index.html`) ở khổ điện thoại 390 px cho đoạn giới thiệu web: kéo điểm tiếp xúc, chạm đồ thị V(a), nón cao 10 cm bị thủng, đổi cốc (9/8), các thẻ lời giải. Ra `web/*.jpg` + `web-data.js` (vị trí ngón tay, vùng cuộn). Cần mạng vì trang nạp three.js, KaTeX, phông chữ từ CDN. |
-| `kichban-loi-giai.py` | Lời dẫn video lời giải → `timeline-loi-giai.js` (mốc từng câu, nhịp ≈ 4 âm tiết/giây) + `loi-dan-loi-giai-tts.txt`, `moc-thoi-gian-loi-giai.txt`, `cau6-loi-giai.srt` và ba tệp tương ứng cho bản đầy đủ (mở đầu + lời giải). |
+| `kichban-loi-giai.py` | Lời dẫn video lời giải → `timeline-loi-giai.js` (mốc từng câu, nhịp ≈ 4 âm tiết/giây) + `loi-dan-loi-giai-tts.txt`, `moc-thoi-gian-loi-giai.txt`, `cau6-loi-giai.srt` và ba tệp tương ứng cho bản đầy đủ (mở đầu + lời giải), cùng `../TTS-VBEE.txt` (tất cả trong một file: cách dùng, phần 1 + phần 2 để dán Vbee, mốc từng câu). |
 | `sfx-loi-giai.py` | Hiệu ứng âm thanh + nhạc nền cho video lời giải (mốc từ `events-loi-giai.json`). |
 | `qrdata.js`, `taoqr.py` | Ma trận mã QR dẫn tới https://nguyenhuunhan2009.github.io/Toanhoc/cau6/ (mức sửa lỗi H). Đổi địa chỉ: `python3 taoqr.py <địa_chỉ>` (cần `pip install segno`). |
 
