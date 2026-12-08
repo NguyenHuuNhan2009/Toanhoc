@@ -24,15 +24,7 @@ def timeline(name):
     return json.loads(s[s.index('{'):s.rindex('}') + 1])
 
 
-# máy đọc hay đọc sai chữ cái Latin và từ viết tắt: viết lại theo cách đọc của thầy cô
-SAY = [(r'\bMSB\b', 'em ét bê'), (r'\bASC\b', 'a ét xê'), (r'\bSB\b', 'ét bê'), (r'\bSC\b', 'ét xê'), (r'\bSA\b', 'ét a'),
-       (r'\bAM\b', 'a em'), (r'\bMB\b', 'em bê'), (r'\bQR\b', 'kiu a'), (r'\bMENU\b', 'mê nu'), (r'\bradian\b', 'ra-đi-an'),
-       (r'\bB\b', 'bê'), (r'\bC\b', 'xê'), (r'\bM\b', 'em'), (r'\bT\b', 'tê'), (r'\bA\b', 'a'), (r'\bx\b', 'ích')]
-
-
-def for_tts(s):
-    for a, b in SAY: s = re.sub(a, b, s)
-    return s[:1].upper() + s[1:]
+for_tts = _ns['for_tts']                                         # chữ cái → cách đọc (định nghĩa trong kichban.py)
 
 
 def lines(tag):

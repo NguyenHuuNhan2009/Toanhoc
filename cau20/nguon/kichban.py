@@ -107,6 +107,14 @@ LOI_GIAI = dict(start=1.5, extra={'casio': 0.5, 'web': 0.3}, hold={}, out_lead=0
   ('cmt', 'Bạn chọn đúng chưa? Bình luận nhé!', 'Bạn chọn đúng chưa? Bình luận nhé!'),
 ])
 
+# Lời dán vào máy đọc (Vbee): viết lại chữ cái Latin và từ viết tắt theo cách đọc của thầy cô (mốc thời gian vẫn tính từ lời gốc)
+SAY = [(r'\bMSB\b', 'em ét bê'), (r'\bASC\b', 'a ét xê'), (r'\bSB\b', 'ét bê'), (r'\bSC\b', 'ét xê'), (r'\bSA\b', 'ét a'),
+       (r'\bAM\b', 'a em'), (r'\bMB\b', 'em bê'), (r'\bQR\b', 'kiu a'), (r'\bMENU\b', 'mê nu'), (r'\bradian\b', 'ra-đi-an'),
+       (r'\bB\b', 'bê'), (r'\bC\b', 'xê'), (r'\bM\b', 'em'), (r'\bT\b', 'tê'), (r'\bA\b', 'a'), (r'\bx\b', 'ích')]
+def for_tts(s):
+    for a, b in SAY: s = re.sub(a, b, s)
+    return re.sub(r'(^|[.!?]\s+)([a-zà-ỹ])', lambda m: m.group(1) + m.group(2).upper(), s)
+
 WORD = r'[\wÀ-ỹ]+'
 MULTI = {'casio': 3, 'radian': 3, 'shipper': 2, 'gamma': 2, 'menu': 2}
 LETTERS = {'SB': 2, 'SC': 2, 'SA': 2, 'AM': 2, 'MB': 2, 'MSB': 3, 'ASC': 3, 'QR': 2}
@@ -179,10 +187,10 @@ for name, P, var in (('mo-dau', MO_DAU, 'TL_MD'), ('loi-giai', LOI_GIAI, 'TL')):
     with open(os.path.join(HERE, f'timeline-{name}.js'), 'w', encoding='utf-8') as f:
         f.write('// Sinh tự động bởi kichban.py — đừng sửa tay.\nwindow.' + var + ' = ' + json.dumps(tl, ensure_ascii=False, indent=1) + ';\n')
     with open(os.path.join(UP, f'loi-dan-{name}-tts.txt'), 'w', encoding='utf-8') as f:
-        f.write('\n\n'.join(p[3] for p in paras) + '\n')
+        f.write('\n\n'.join(for_tts(p[3]) for p in paras) + '\n')
     with open(os.path.join(UP, f'moc-thoi-gian-{name}.txt'), 'w', encoding='utf-8') as f:
         f.write(f'CÂU 20 · {"ĐOẠN MỞ ĐẦU" if name == "mo-dau" else "VIDEO LỜI GIẢI"} (cau20-{name}.mp4) — mốc đặt lời dẫn (nhịp đọc Vbee ~4 âm tiết/giây)\n' + HEAD)
-        for title, a, b, s in paras: f.write(f'[{fmt(a)} → {fmt(b)}] {title}\n{s}\n\n')
+        for title, a, b, s in paras: f.write(f'[{fmt(a)} → {fmt(b)}] {title}\n{for_tts(s)}\n\n')
         f.write('Mốc từng câu:\n'); lines_txt(f, tl)
         f.write(f'\nTổng thời lượng: {fmt(tl["end"])}\n')
     write_srt(os.path.join(UP, f'cau20-{name}.srt'), tl['lines'])
@@ -190,13 +198,13 @@ for name, P, var in (('mo-dau', MO_DAU, 'TL_MD'), ('loi-giai', LOI_GIAI, 'TL')):
 # bản đầy đủ = mở đầu + lời giải (nối thẳng, mở đầu tối dần 0,3 s cuối)
 tlA, pA = out['mo-dau']; tlB, pB = out['loi-giai']; OFF = tlA['end']
 with open(os.path.join(UP, 'loi-dan-video-day-du-tts.txt'), 'w', encoding='utf-8') as f:
-    f.write('\n\n'.join([p[3] for p in pA] + [p[3] for p in pB]) + '\n')
+    f.write('\n\n'.join([for_tts(p[3]) for p in pA] + [for_tts(p[3]) for p in pB]) + '\n')
 with open(os.path.join(UP, 'moc-thoi-gian-video-day-du.txt'), 'w', encoding='utf-8') as f:
     f.write('CÂU 20 · VIDEO ĐẦY ĐỦ (cau20-video-day-du.mp4 = mở đầu + lời giải) — mốc đặt lời dẫn\n' + HEAD)
     f.write(f'— PHẦN MỞ ĐẦU (0:00,0 → {fmt(OFF)}) —\n\n')
-    for title, a, b, s in pA: f.write(f'[{fmt(a)} → {fmt(b)}] {title}\n{s}\n\n')
+    for title, a, b, s in pA: f.write(f'[{fmt(a)} → {fmt(b)}] {title}\n{for_tts(s)}\n\n')
     f.write(f'— PHẦN LỜI GIẢI (bắt đầu ở {fmt(OFF)}) —\n\n')
-    for title, a, b, s in pB: f.write(f'[{fmt(a + OFF)} → {fmt(b + OFF)}] {title}\n{s}\n\n')
+    for title, a, b, s in pB: f.write(f'[{fmt(a + OFF)} → {fmt(b + OFF)}] {title}\n{for_tts(s)}\n\n')
     f.write(f'Tổng thời lượng: {fmt(OFF + tlB["end"])}\n')
 write_srt(os.path.join(UP, 'cau20-video-day-du.srt'), tlA['lines'] + [[a + OFF, b + OFF, s] for a, b, s in tlB['lines']])
 

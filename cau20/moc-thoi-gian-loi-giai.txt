@@ -4,37 +4,37 @@ Cách đơn giản nhất: dán cả file lời dẫn vào Vbee thành MỘT fil
 Nếu giọng nhanh/chậm hơn một chút, tách và kéo từng câu trong CapCut cho khớp mốc bên dưới.
 
 [0:01,5 → 0:12,6] BƯỚC 1 · Đường sinh và điểm B
-Bước một: tính đường sinh. Đường sinh bằng căn bốn mươi bình cộng ba mươi bình, bằng năm mươi mét. SB bằng hai lăm, đúng nửa đường sinh: B là trung điểm của SC, với C là điểm đối diện A.
+Bước một: tính đường sinh. Đường sinh bằng căn bốn mươi bình cộng ba mươi bình, bằng năm mươi mét. Ét bê bằng hai lăm, đúng nửa đường sinh: bê là trung điểm của ét xê, với xê là điểm đối diện a.
 
 [0:13,0 → 0:31,5] BƯỚC 2 · Trải phẳng mặt nón
-Bước hai: cắt dọc đường sinh SA, rồi trải phẳng mặt núi. Ta được hình quạt bán kính năm mươi, góc ở tâm ba mươi chia năm mươi nhân ba trăm sáu mươi độ, bằng hai trăm mười sáu độ. C nằm chính giữa, nên góc ASC bằng một trăm lẻ tám độ. Đường leo ngắn nhất trên sườn núi chính là đoạn thẳng trên hình quạt.
+Bước hai: cắt dọc đường sinh ét a, rồi trải phẳng mặt núi. Ta được hình quạt bán kính năm mươi, góc ở tâm ba mươi chia năm mươi nhân ba trăm sáu mươi độ, bằng hai trăm mười sáu độ. Xê nằm chính giữa, nên góc a ét xê bằng một trăm lẻ tám độ. Đường leo ngắn nhất trên sườn núi chính là đoạn thẳng trên hình quạt.
 
 [0:31,9 → 0:45,7] BƯỚC 3 · Đặt ẩn γ
-Bước ba: gọi gamma là góc MSB trên hình quạt. Quãng đi bộ là cung AM, bằng năm mươi nhân hiệu ba pi phần năm trừ gamma. Quãng leo MB, theo định lí cô-sin, bằng hai lăm nhân căn của năm trừ bốn cô-sin gamma.
+Bước ba: gọi gamma là góc em ét bê trên hình quạt. Quãng đi bộ là cung a em, bằng năm mươi nhân hiệu ba pi phần năm trừ gamma. Quãng leo em bê, theo định lí cô-sin, bằng hai lăm nhân căn của năm trừ bốn cô-sin gamma.
 
 [0:46,1 → 0:59,3] BƯỚC 4 · Hàm thời gian
-Bước bốn: thời gian bằng quãng đường chia vận tốc. T bằng sáu pi trừ mười gamma, cộng hai lăm phần hai căn năm trừ bốn cô-sin gamma. Hai đầu mút là hai cách quen thuộc, đều hơn ba mươi mốt giây. Ở giữa có một chỗ trũng!
+Bước bốn: thời gian bằng quãng đường chia vận tốc. Tê bằng sáu pi trừ mười gamma, cộng hai lăm phần hai căn năm trừ bốn cô-sin gamma. Hai đầu mút là hai cách quen thuộc, đều hơn ba mươi mốt giây. Ở giữa có một chỗ trũng!
 
 [0:59,7 → 1:14,2] BƯỚC 5 · Đạo hàm tìm đáy
 Bước năm: cho đạo hàm bằng không. Bình phương hai vế, được phương trình bậc hai theo cô-sin gamma. Hai nghiệm: cô-sin gamma bằng tám cộng trừ ba căn hai mốt, chia hai lăm. Bảng biến thiên: gamma xấp xỉ không phẩy năm hai là đáy, nghiệm còn lại là đỉnh.
 
 [1:14,6 → 1:24,7] KẾT QUẢ · Đường nhanh nhất
-Đi bộ sáu mươi tám phẩy năm mét, hết mười ba phẩy bảy giây. Leo ba mươi phẩy tám mét, hết mười lăm phẩy bốn giây. Tổng cộng xấp xỉ hai mươi chín phẩy một giây. Đáp án B!
+Đi bộ sáu mươi tám phẩy năm mét, hết mười ba phẩy bảy giây. Leo ba mươi phẩy tám mét, hết mười lăm phẩy bốn giây. Tổng cộng xấp xỉ hai mươi chín phẩy một giây. Đáp án bê!
 
 [1:25,6 → 1:37,3] KIỂM TRA · Bấm Casio
-Kiểm tra bằng Casio, nhớ chuyển sang radian. MENU tám, nhập hàm T theo x. Cho x từ không đến một phẩy tám, bước không phẩy một. Nhỏ nhất tại x bằng không phẩy năm: hai mươi chín phẩy một.
+Kiểm tra bằng Casio, nhớ chuyển sang ra-đi-an. Mê nu tám, nhập hàm tê theo ích. Cho ích từ không đến một phẩy tám, bước không phẩy một. Nhỏ nhất tại ích bằng không phẩy năm: hai mươi chín phẩy một.
 
 [1:37,7 → 1:47,4] CẢNH GIÁC · Đừng mắc bẫy
 Cảnh giác ba cái bẫy. Hai tư phẩy sáu: đi thẳng xuyên núi, phải đào hầm! Ba mươi phẩy sáu: quên đổi góc khi trải phẳng. Ba mươi mốt phẩy hai: chọn nhầm nghiệm, rơi vào đỉnh.
 
 [1:47,8 → 1:57,9] BẤT NGỜ · Góc rẽ của tia sáng
-Điều bất ngờ: tại điểm rẽ, cô-sin góc rẽ đúng bằng tỉ số hai vận tốc, hai phần năm, y hệt định luật khúc xạ ánh sáng! Núi to hay nhỏ, B ở đâu, góc rẽ vẫn vậy.
+Điều bất ngờ: tại điểm rẽ, cô-sin góc rẽ đúng bằng tỉ số hai vận tốc, hai phần năm, y hệt định luật khúc xạ ánh sáng! Núi to hay nhỏ, bê ở đâu, góc rẽ vẫn vậy.
 
 [1:58,6 → 2:13,9] GIỚI THIỆU WEB · Mô phỏng 3D tương tác
-Muốn tự thử? Mở trang mô phỏng ba đê ngay trên điện thoại. Kéo điểm rẽ M: thời gian chạy theo từng chút. Bấm trải phẳng: ngọn núi mở ra thành hình quạt. Bấm đua: ba shipper cùng xuất phát, xem ai về trước. Có cả lời giải từng bước, Casio và các bẫy hay gặp.
+Muốn tự thử? Mở trang mô phỏng ba đê ngay trên điện thoại. Kéo điểm rẽ em: thời gian chạy theo từng chút. Bấm trải phẳng: ngọn núi mở ra thành hình quạt. Bấm đua: ba shipper cùng xuất phát, xem ai về trước. Có cả lời giải từng bước, Casio và các bẫy hay gặp.
 
 [2:14,7 → 2:18,9] Kết · mã QR mô phỏng 3D
-Quét mã QR để mở ngay trang này. Bạn chọn đúng chưa? Bình luận nhé!
+Quét mã kiu a để mở ngay trang này. Bạn chọn đúng chưa? Bình luận nhé!
 
 Mốc từng câu:
   [0:01,5] Bước 1: tính đường sinh.
