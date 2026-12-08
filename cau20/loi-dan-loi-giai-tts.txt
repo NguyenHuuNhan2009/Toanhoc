@@ -1,0 +1,21 @@
+Bước một: tính đường sinh. Đường sinh bằng căn bốn mươi bình cộng ba mươi bình, bằng năm mươi mét. Ét bê bằng hai lăm, đúng nửa đường sinh: bê là trung điểm của ét xê, với xê là điểm đối diện a.
+
+Bước hai: cắt dọc đường sinh ét a, rồi trải phẳng mặt núi. Ta được hình quạt bán kính năm mươi, góc ở tâm ba mươi chia năm mươi nhân ba trăm sáu mươi độ, bằng hai trăm mười sáu độ. Xê nằm chính giữa, nên góc a ét xê bằng một trăm lẻ tám độ. Đường leo ngắn nhất trên sườn núi chính là đoạn thẳng trên hình quạt.
+
+Bước ba: gọi gamma là góc em ét bê trên hình quạt. Quãng đi bộ là cung a em, bằng năm mươi nhân hiệu ba pi phần năm trừ gamma. Quãng leo em bê, theo định lí cô-sin, bằng hai lăm nhân căn của năm trừ bốn cô-sin gamma.
+
+Bước bốn: thời gian bằng quãng đường chia vận tốc. Tê bằng sáu pi trừ mười gamma, cộng hai lăm phần hai căn năm trừ bốn cô-sin gamma. Hai đầu mút là hai cách quen thuộc, đều hơn ba mươi mốt giây. Ở giữa có một chỗ trũng!
+
+Bước năm: cho đạo hàm bằng không. Bình phương hai vế, được phương trình bậc hai theo cô-sin gamma. Hai nghiệm: cô-sin gamma bằng tám cộng trừ ba căn hai mốt, chia hai lăm. Bảng biến thiên: gamma xấp xỉ không phẩy năm hai là đáy, nghiệm còn lại là đỉnh.
+
+Đi bộ sáu mươi tám phẩy năm mét, hết mười ba phẩy bảy giây. Leo ba mươi phẩy tám mét, hết mười lăm phẩy bốn giây. Tổng cộng xấp xỉ hai mươi chín phẩy một giây. Đáp án bê!
+
+Kiểm tra bằng Casio, nhớ chuyển sang ra-đi-an. Mê nu tám, nhập hàm tê theo ích. Cho ích từ không đến một phẩy tám, bước không phẩy một. Nhỏ nhất tại ích bằng không phẩy năm: hai mươi chín phẩy một.
+
+Cảnh giác ba cái bẫy. Hai tư phẩy sáu: đi thẳng xuyên núi, phải đào hầm! Ba mươi phẩy sáu: quên đổi góc khi trải phẳng. Ba mươi mốt phẩy hai: chọn nhầm nghiệm, rơi vào đỉnh.
+
+Điều bất ngờ: tại điểm rẽ, cô-sin góc rẽ đúng bằng tỉ số hai vận tốc, hai phần năm, y hệt định luật khúc xạ ánh sáng! Núi to hay nhỏ, bê ở đâu, góc rẽ vẫn vậy.
+
+Muốn tự thử? Mở trang mô phỏng ba đê ngay trên điện thoại. Kéo điểm rẽ em: thời gian chạy theo từng chút. Bấm trải phẳng: ngọn núi mở ra thành hình quạt. Bấm đua: ba shipper cùng xuất phát, xem ai về trước. Có cả lời giải từng bước, Casio và các bẫy hay gặp.
+
+Quét mã kiu a để mở ngay trang này. Bạn chọn đúng chưa? Bình luận nhé!

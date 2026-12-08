@@ -60,6 +60,16 @@ export const projects = [
         tags: ['Three.js', 'KaTeX', 'Toán THPT']
     },
     {
+        title: 'Câu 20 — Shipper lên núi cát',
+        kind: 'Mô phỏng Toán học 3D',
+        description: 'Leo luôn hay đi vòng? Núi cát giữa rừng, có đàn chim bay: kéo điểm rẽ M, trải phẳng núi hình nón thành hình quạt 216° và cho 3 shipper đua để tìm đường nhanh nhất lên B — ≈ 29,1 giây. Kèm đồ thị T(γ), Casio, ba cái bẫy và video giải 9:16 có mã QR.',
+        image: 'cau20/cau20-mo-phong.jpg',
+        imageAlt: 'Ảnh xem trước mô phỏng 3D Câu 20: núi cát hình nón giữa bãi trống trong rừng thông lúc hoàng hôn, đàn cò trắng bay, đường đi bộ xanh quanh chân núi từ A đến M và đường leo vàng từ M lên lá cờ B, T = 29,10 giây',
+        href: 'cau20/',
+        links: [{ label: 'Xem video', href: 'cau20/cau20-video-day-du-v2.mp4' }],
+        tags: ['Three.js', 'KaTeX', 'Toán THPT']
+    },
+    {
         title: 'SiliconCore Lab — Vi mạch bán dẫn tương tác',
         kind: 'Trực quan hóa công nghệ bán dẫn',
         description: 'Bản đồ nhân chip SoC có lớp kim loại EDA và bản đồ nhiệt, mô phỏng cắt wafer 300 mm tính yield (Poisson/Murphy) và giá mỗi chip, tiến trình 28 nm → CFET, từ cát đến chip và chiplet — kèm chế độ Tổng quan/Kỹ sư.',

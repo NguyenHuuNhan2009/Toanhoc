@@ -1,0 +1,14 @@
+{
+  "name": "cau20-nui-cat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Câu 20 · Shipper leo núi cát — dựng đoạn mở đầu và video lời giải 9:16 (Three.js + canvas, chụp khung bằng Playwright).",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.2.8",
+    "@fontsource/jetbrains-mono": "^5.2.8",
+    "@fontsource/playfair-display": "^5.2.8",
+    "mathjax": "^3.2.2",
+    "three": "0.160.0"
+  }
+}

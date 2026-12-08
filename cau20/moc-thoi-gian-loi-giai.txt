@@ -1,0 +1,83 @@
+CÂU 20 · VIDEO LỜI GIẢI (cau20-loi-giai.mp4) — mốc đặt lời dẫn (nhịp đọc Vbee ~4 âm tiết/giây)
+Các đoạn đọc nối liền nhau, chỉ nghỉ khoảng 0,4 giây giữa hai đoạn (đoạn có cuộc đua thì nghỉ lâu hơn, đã ghi mốc).
+Cách đơn giản nhất: dán cả file lời dẫn vào Vbee thành MỘT file giọng, đặt đầu giọng đúng mốc của đoạn đầu tiên.
+Nếu giọng nhanh/chậm hơn một chút, tách và kéo từng câu trong CapCut cho khớp mốc bên dưới.
+
+[0:01,5 → 0:12,6] BƯỚC 1 · Đường sinh và điểm B
+Bước một: tính đường sinh. Đường sinh bằng căn bốn mươi bình cộng ba mươi bình, bằng năm mươi mét. Ét bê bằng hai lăm, đúng nửa đường sinh: bê là trung điểm của ét xê, với xê là điểm đối diện a.
+
+[0:13,0 → 0:31,5] BƯỚC 2 · Trải phẳng mặt nón
+Bước hai: cắt dọc đường sinh ét a, rồi trải phẳng mặt núi. Ta được hình quạt bán kính năm mươi, góc ở tâm ba mươi chia năm mươi nhân ba trăm sáu mươi độ, bằng hai trăm mười sáu độ. Xê nằm chính giữa, nên góc a ét xê bằng một trăm lẻ tám độ. Đường leo ngắn nhất trên sườn núi chính là đoạn thẳng trên hình quạt.
+
+[0:31,9 → 0:45,7] BƯỚC 3 · Đặt ẩn γ
+Bước ba: gọi gamma là góc em ét bê trên hình quạt. Quãng đi bộ là cung a em, bằng năm mươi nhân hiệu ba pi phần năm trừ gamma. Quãng leo em bê, theo định lí cô-sin, bằng hai lăm nhân căn của năm trừ bốn cô-sin gamma.
+
+[0:46,1 → 0:59,3] BƯỚC 4 · Hàm thời gian
+Bước bốn: thời gian bằng quãng đường chia vận tốc. Tê bằng sáu pi trừ mười gamma, cộng hai lăm phần hai căn năm trừ bốn cô-sin gamma. Hai đầu mút là hai cách quen thuộc, đều hơn ba mươi mốt giây. Ở giữa có một chỗ trũng!
+
+[0:59,7 → 1:14,2] BƯỚC 5 · Đạo hàm tìm đáy
+Bước năm: cho đạo hàm bằng không. Bình phương hai vế, được phương trình bậc hai theo cô-sin gamma. Hai nghiệm: cô-sin gamma bằng tám cộng trừ ba căn hai mốt, chia hai lăm. Bảng biến thiên: gamma xấp xỉ không phẩy năm hai là đáy, nghiệm còn lại là đỉnh.
+
+[1:14,6 → 1:24,7] KẾT QUẢ · Đường nhanh nhất
+Đi bộ sáu mươi tám phẩy năm mét, hết mười ba phẩy bảy giây. Leo ba mươi phẩy tám mét, hết mười lăm phẩy bốn giây. Tổng cộng xấp xỉ hai mươi chín phẩy một giây. Đáp án bê!
+
+[1:25,6 → 1:37,3] KIỂM TRA · Bấm Casio
+Kiểm tra bằng Casio, nhớ chuyển sang ra-đi-an. Mê nu tám, nhập hàm tê theo ích. Cho ích từ không đến một phẩy tám, bước không phẩy một. Nhỏ nhất tại ích bằng không phẩy năm: hai mươi chín phẩy một.
+
+[1:37,7 → 1:47,4] CẢNH GIÁC · Đừng mắc bẫy
+Cảnh giác ba cái bẫy. Hai tư phẩy sáu: đi thẳng xuyên núi, phải đào hầm! Ba mươi phẩy sáu: quên đổi góc khi trải phẳng. Ba mươi mốt phẩy hai: chọn nhầm nghiệm, rơi vào đỉnh.
+
+[1:47,8 → 1:57,9] BẤT NGỜ · Góc rẽ của tia sáng
+Điều bất ngờ: tại điểm rẽ, cô-sin góc rẽ đúng bằng tỉ số hai vận tốc, hai phần năm, y hệt định luật khúc xạ ánh sáng! Núi to hay nhỏ, bê ở đâu, góc rẽ vẫn vậy.
+
+[1:58,6 → 2:13,9] GIỚI THIỆU WEB · Mô phỏng 3D tương tác
+Muốn tự thử? Mở trang mô phỏng ba đê ngay trên điện thoại. Kéo điểm rẽ em: thời gian chạy theo từng chút. Bấm trải phẳng: ngọn núi mở ra thành hình quạt. Bấm đua: ba shipper cùng xuất phát, xem ai về trước. Có cả lời giải từng bước, Casio và các bẫy hay gặp.
+
+[2:14,7 → 2:18,9] Kết · mã QR mô phỏng 3D
+Quét mã kiu a để mở ngay trang này. Bạn chọn đúng chưa? Bình luận nhé!
+
+Mốc từng câu:
+  [0:01,5] Bước 1: tính đường sinh.
+  [0:02,9] l = √(40² + 30²) = 50 m.
+  [0:06,7] SB = 25 = l/2 → B là trung điểm SC,
+  [0:10,8] với C là điểm đối diện A.
+  [0:13,0] Bước 2: cắt dọc đường sinh SA, trải phẳng mặt núi.
+  [0:16,9] Hình quạt bán kính 50, góc ở tâm (30/50)·360° = 216°.
+  [0:24,1] C nằm chính giữa → ∠ASC = 108°.
+  [0:27,9] Đường leo ngắn nhất trên sườn núi = đoạn thẳng trên hình quạt.
+  [0:31,9] Bước 3: gọi γ = ∠MSB trên hình quạt.
+  [0:35,2] Đi bộ: cung AM = 50(3π/5 − γ).
+  [0:40,1] Leo: MB = 25√(5 − 4cos γ) (định lí côsin).
+  [0:46,1] Bước 4: thời gian = quãng đường : vận tốc.
+  [0:48,7] T(γ) = 6π − 10γ + (25/2)·√(5 − 4cos γ).
+  [0:54,1] Hai đầu mút là hai cách quen thuộc: đều hơn 31 giây.
+  [0:57,7] Ở giữa có một chỗ trũng!
+  [0:59,7] Bước 5: cho T′(γ) = 0.
+  [1:01,5] Bình phương hai vế → phương trình bậc hai theo cos γ.
+  [1:05,1] cos γ = (8 ± 3√21)/25.
+  [1:09,5] BBT: γ ≈ 0,52 là đáy, nghiệm còn lại là đỉnh.
+  [1:14,6] Đi bộ 68,5 m → 13,7 giây.
+  [1:18,2] Leo 30,8 m → 15,4 giây.
+  [1:21,3] Tổng: T ≈ 29,1 giây.
+  [1:23,9] Đáp án B!
+  [1:25,6] Casio: nhớ chuyển sang Radian!
+  [1:28,7] MENU 8 (Bảng), nhập hàm T theo x.
+  [1:30,8] Bắt đầu 0, kết thúc 1,8, bước 0,1.
+  [1:33,9] Nhỏ nhất tại x = 0,5: ≈ 29,1.
+  [1:37,7] Cảnh giác 3 cái bẫy.
+  [1:39,0] 24,6: đi thẳng xuyên núi — phải đào hầm!
+  [1:41,9] 30,6: quên đổi góc khi trải phẳng.
+  [1:44,5] 31,2: chọn nhầm nghiệm — rơi vào đỉnh.
+  [1:47,8] Điều bất ngờ:
+  [1:48,5] tại điểm rẽ, cos β = v₂ : v₁ = 2/5,
+  [1:52,9] y hệt định luật khúc xạ ánh sáng!
+  [1:55,0] Núi to hay nhỏ, B ở đâu: góc rẽ vẫn vậy.
+  [1:58,6] Muốn tự thử? Mở trang mô phỏng 3D trên điện thoại.
+  [2:02,0] Kéo điểm rẽ M: thời gian chạy theo từng chút.
+  [2:04,6] Bấm “Trải phẳng”: núi mở ra thành hình quạt.
+  [2:07,2] Bấm “Đua 3 shipper”: xem ai về trước.
+  [2:10,3] Có cả lời giải từng bước, Casio và các bẫy hay gặp.
+  [2:14,7] Quét mã QR: mở ngay trang này.
+  [2:17,0] Bạn chọn đúng chưa? Bình luận nhé!
+
+Tổng thời lượng: 2:21,9
