@@ -1,0 +1,60 @@
+CÂU 20 · LỜI ĐỌC TỪNG CÂU (đã viết lại chữ cái cho máy đọc: SB → ét bê, MENU → mê nu, x → ích ...)
+Mỗi dòng: [mốc bắt đầu trong video · chỗ trống tối đa] lời đọc. Đặt từng câu đúng mốc là khớp hình.
+
+— ĐOẠN MỞ ĐẦU (cau20-mo-dau), dài 0:29,3 —
+[0:00,2 · 3.3 s] Giao hàng lên lưng núi cát: leo luôn, hay đi vòng?
+[0:03,5 · 0.6 s] Xuất phát!
+[0:04,1 · 4.1 s] Đi nền năm mét một giây, leo cát chỉ hai.
+[0:08,2 · 1.9 s] Leo luôn: ba mốt phẩy hai giây.
+[0:10,0 · 1.6 s] Đi vòng: ba mốt phẩy ba.
+[0:11,6 · 1.2 s] Gần như hòa!
+[0:12,9 · 4.1 s] Nhưng có đường nhanh hơn cả hai!
+[0:17,0 · 2.1 s] Rẽ ở đâu? Hết mấy giây?
+[0:19,0 · 3.9 s] Hai tư phẩy sáu, hai chín phẩy một, hay ba mươi phẩy sáu?
+[0:23,0 · 3.1 s] Quét mã để tự tay chọn đường trên mô phỏng ba đê.
+[0:26,1 · 2.8 s] Lời giải ngay sau đây!
+
+— VIDEO LỜI GIẢI (cau20-loi-giai), dài 2:21,9 —
+[0:01,5 · 1.4 s] Bước một: tính đường sinh.
+[0:02,9 · 3.9 s] Đường sinh bằng căn bốn mươi bình cộng ba mươi bình, bằng năm mươi mét.
+[0:06,7 · 4.1 s] Ét bê bằng hai lăm, đúng nửa đường sinh: bê là trung điểm của ét xê,
+[0:10,8 · 2.2 s] Với xê là điểm đối diện a.
+[0:13,0 · 3.9 s] Bước hai: cắt dọc đường sinh ét a, rồi trải phẳng mặt núi.
+[0:16,9 · 7.1 s] Ta được hình quạt bán kính năm mươi, góc ở tâm ba mươi chia năm mươi nhân ba trăm sáu mươi độ, bằng hai trăm mười sáu độ.
+[0:24,1 · 3.9 s] Xê nằm chính giữa, nên góc a ét xê bằng một trăm lẻ tám độ.
+[0:27,9 · 4.0 s] Đường leo ngắn nhất trên sườn núi chính là đoạn thẳng trên hình quạt.
+[0:31,9 · 3.4 s] Bước ba: gọi gamma là góc em ét bê trên hình quạt.
+[0:35,2 · 4.9 s] Quãng đi bộ là cung a em, bằng năm mươi nhân hiệu ba pi phần năm trừ gamma.
+[0:40,1 · 6.0 s] Quãng leo em bê, theo định lí cô-sin, bằng hai lăm nhân căn của năm trừ bốn cô-sin gamma.
+[0:46,1 · 2.6 s] Bước bốn: thời gian bằng quãng đường chia vận tốc.
+[0:48,7 · 5.4 s] Tê bằng sáu pi trừ mười gamma, cộng hai lăm phần hai căn năm trừ bốn cô-sin gamma.
+[0:54,1 · 3.6 s] Hai đầu mút là hai cách quen thuộc, đều hơn ba mươi mốt giây.
+[0:57,7 · 2.0 s] Ở giữa có một chỗ trũng!
+[0:59,7 · 1.9 s] Bước năm: cho đạo hàm bằng không.
+[1:01,5 · 3.6 s] Bình phương hai vế, được phương trình bậc hai theo cô-sin gamma.
+[1:05,1 · 4.4 s] Hai nghiệm: cô-sin gamma bằng tám cộng trừ ba căn hai mốt, chia hai lăm.
+[1:09,5 · 5.0 s] Bảng biến thiên: gamma xấp xỉ không phẩy năm hai là đáy, nghiệm còn lại là đỉnh.
+[1:14,6 · 3.6 s] Đi bộ sáu mươi tám phẩy năm mét, hết mười ba phẩy bảy giây.
+[1:18,2 · 3.1 s] Leo ba mươi phẩy tám mét, hết mười lăm phẩy bốn giây.
+[1:21,3 · 2.6 s] Tổng cộng xấp xỉ hai mươi chín phẩy một giây.
+[1:23,9 · 1.7 s] Đáp án bê!
+[1:25,6 · 3.1 s] Kiểm tra bằng Casio, nhớ chuyển sang ra-đi-an.
+[1:28,7 · 2.1 s] Mê nu tám, nhập hàm tê theo ích.
+[1:30,8 · 3.1 s] Cho ích từ không đến một phẩy tám, bước không phẩy một.
+[1:33,9 · 3.8 s] Nhỏ nhất tại ích bằng không phẩy năm: hai mươi chín phẩy một.
+[1:37,7 · 1.3 s] Cảnh giác ba cái bẫy.
+[1:39,0 · 2.9 s] Hai tư phẩy sáu: đi thẳng xuyên núi, phải đào hầm!
+[1:41,9 · 2.6 s] Ba mươi phẩy sáu: quên đổi góc khi trải phẳng.
+[1:44,5 · 3.3 s] Ba mươi mốt phẩy hai: chọn nhầm nghiệm, rơi vào đỉnh.
+[1:47,8 · 0.8 s] Điều bất ngờ:
+[1:48,5 · 4.3 s] Tại điểm rẽ, cô-sin góc rẽ đúng bằng tỉ số hai vận tốc, hai phần năm,
+[1:52,9 · 2.1 s] Y hệt định luật khúc xạ ánh sáng!
+[1:55,0 · 3.6 s] Núi to hay nhỏ, bê ở đâu, góc rẽ vẫn vậy.
+[1:58,6 · 3.4 s] Muốn tự thử? Mở trang mô phỏng ba đê ngay trên điện thoại.
+[2:02,0 · 2.6 s] Kéo điểm rẽ em: thời gian chạy theo từng chút.
+[2:04,6 · 2.6 s] Bấm trải phẳng: ngọn núi mở ra thành hình quạt.
+[2:07,2 · 3.1 s] Bấm đua: ba shipper cùng xuất phát, xem ai về trước.
+[2:10,3 · 4.4 s] Có cả lời giải từng bước, Casio và các bẫy hay gặp.
+[2:14,7 · 2.3 s] Quét mã kiu a để mở ngay trang này.
+[2:17,0 · 4.5 s] Bạn chọn đúng chưa? Bình luận nhé!
+
