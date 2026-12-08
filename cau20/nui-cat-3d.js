@@ -12,7 +12,7 @@
    Tham số trải k ∈ [0; 1]: k = 0 là ngọn núi, k = 1 là hình quạt 216° nằm sát mặt đất.
    Nửa góc ở đỉnh α đi từ α₀ (sin α₀ = R/l = 0,6) tới 90°: điểm (r, θ) nằm ở góc phương vị θ/sin α,
    cách trục r·sin α, cao (l − r)·cos α (góc phương vị đo từ tia −x). Độ dài trên mặt không đổi khi trải → đường ngắn nhất là đoạn thẳng.
-   Trang mô phỏng gọi thêm addForest(): rừng cây và đàn chim quanh bãi cát (video không dùng, giữ cảnh cũ).
+   addForest(): rừng cây và đàn chim quanh bãi cát (trang mô phỏng và cả hai video đều gọi).
    ===================================================================== */
 import * as THREE from 'three';
 import { Line2 } from 'three/addons/lines/Line2.js';
@@ -799,6 +799,7 @@ export function addForest(world, o = {}) {
   bMesh.visible = motion;                                 // giảm chuyển động: không có chim bay
   group.add(bMesh);
 
+  let kFlat = 0;
   const P0 = new THREE.Vector3(), P1 = new THREE.Vector3(), P2 = new THREE.Vector3(), Vx = new THREE.Vector3(), Vy = new THREE.Vector3(), Vz = new THREE.Vector3(), Ac = new THREE.Vector3();
   function birdPos(b, t, out) {
     if (b.kind === 'co') {
@@ -808,8 +809,9 @@ export function addForest(world, o = {}) {
       return out.set(p[0] + fz / fl * off, p[1] + b.rank * .25 + .4 * Math.sin(t * .9 + b.ph), p[2] - fx / fl * off);
     }
     if (b.kind === 'dieu') {
-      const a = b.w * t + b.ph, cx = -8 + 12 * Math.sin(t * .03), cz = -18 + 10 * Math.cos(t * .025);
-      return out.set(cx + b.R * Math.cos(a), b.h + 3 * Math.sin(t * .21 + b.ph), cz + b.R * Math.sin(a));
+      // núi trải phẳng (k → 1) thì không còn đỉnh để lượn quanh: diều hâu nới vòng ra ngoài bìa rừng, khỏi bay ngang hình quạt
+      const a = b.w * t + b.ph, cx = -8 + 12 * Math.sin(t * .03), cz = -18 + 10 * Math.cos(t * .025), R = b.R + 125 * kFlat * kFlat * (3 - 2 * kFlat);
+      return out.set(cx + R * Math.cos(a), b.h + 3 * Math.sin(t * .21 + b.ph), cz + R * Math.sin(a));
     }
     const cx = 62 + 14 * Math.sin(t * .05), cy = 30 + 3 * Math.sin(t * .13), cz = -58 + 12 * Math.cos(t * .04);
     return out.set(cx + b.A * Math.sin(b.w * t + b.p[0]), cy + b.B * Math.sin(1.3 * b.w * t + b.p[1]), cz + b.A * Math.cos(.9 * b.w * t + b.p[2]));
@@ -829,29 +831,54 @@ export function addForest(world, o = {}) {
 
   /* ---------- cây chắn tầm nhìn tới núi thì tan đi ---------- */
   let lastT = null;
+  // trạng thái máy quay (vị trí + độ trải phẳng k) cho phép thử "cây có chắn không"
+  function camState(x, y, z, k) {
+    const D = Math.hypot(x, z), focus = 36 + 20 * Math.min(1, k * 1.5);
+    return { x, y, z, D, ux: D > 1 ? -x / D : 0, uz: D > 1 ? -z / D : 0, focus, nearEdge: Math.max(1, D - focus * .8) };
+  }
+  // 1 = cây được hiện, 0 = cây đứng chắn giữa máy quay và bãi cát (hoặc sát máy quay) nên phải tan
+  function shows(c, x, z, h, r) {
+    const dx = x - c.x, dz = z - c.z;
+    if (dx * dx + dz * dz < (r + 9) * (r + 9) && c.y < h + 10) return 0;                  // sát camera
+    if (c.D > 1) {
+      const al = dx * c.ux + dz * c.uz;                                                    // khoảng cách dọc hướng nhìn về tâm núi
+      if (al > -r && al < c.D) {
+        const t = Math.max(0, al) / c.D;
+        if (Math.abs(dx * c.uz - dz * c.ux) < c.focus * t + r + 2) {                      // nằm trong "phễu" từ camera tới bãi cát
+          const ray = c.y * (1 - Math.min(1, Math.max(0, al) / c.nearEdge));               // độ cao tia nhìn xuống chân núi tại đó
+          if (h > ray - 1.5) return 0;
+        }
+      }
+    }
+    return 1;
+  }
+  // trang web: đuổi dần theo trạng thái hiện tại (mượt theo thời gian thực)
   function updateFade(cam, k, dt) {
-    const cx = cam.position.x, cy = cam.position.y, cz = cam.position.z, D = Math.hypot(cx, cz);
-    const ux = D > 1 ? -cx / D : 0, uz = D > 1 ? -cz / D : 0;
-    const focus = 36 + 20 * Math.min(1, k * 1.5), nearEdge = Math.max(1, D - focus * .8);
+    const c = camState(cam.position.x, cam.position.y, cam.position.z, k);
     const a = dt > 0 ? 1 - Math.exp(-dt * 8) : 1;
     for (const S of SETS) {
       const { X, Z, H, R, F, n } = S; let ch = false;
       for (let i = 0; i < n; i++) {
-        const dx = X[i] - cx, dz = Z[i] - cz;
-        let tg = 1;
-        if (dx * dx + dz * dz < (R[i] + 9) * (R[i] + 9) && cy < H[i] + 10) tg = 0;          // sát camera
-        else if (D > 1) {
-          const al = dx * ux + dz * uz;                                                    // khoảng cách dọc hướng nhìn về tâm núi
-          if (al > -R[i] && al < D) {
-            const t = Math.max(0, al) / D;
-            if (Math.abs(dx * uz - dz * ux) < focus * t + R[i] + 2) {                     // nằm trong "phễu" từ camera tới bãi cát
-              const ray = cy * (1 - Math.min(1, Math.max(0, al) / nearEdge));                // độ cao tia nhìn xuống chân núi tại đó
-              if (H[i] > ray - 1.5) tg = 0;
-            }
-          }
-        }
-        const f = F[i];
+        const tg = shows(c, X[i], Z[i], H[i], R[i]), f = F[i];
         if (f !== tg) { let nf = f + (tg - f) * a; if (Math.abs(nf - tg) < .01) nf = tg; F[i] = nf; ch = true; }
+      }
+      if (ch) S.attr.needsUpdate = true;
+    }
+  }
+  // video: không nhớ khung trước (các đoạn dựng song song); nhìn cả đường máy quay quanh t:
+  // cây tan dần TRƯỚC lúc bắt đầu chắn và chỉ hiện lại SAU khi hết chắn (min của trung bình quá khứ / tương lai)
+  function fadeWindow(states) {
+    const N = (states.length - 1) >> 1;
+    for (const S of SETS) {
+      const { X, Z, H, R, F, n } = S; let ch = false;
+      for (let i = 0; i < n; i++) {
+        let past = 0, fut = 0;
+        for (let j = 0; j <= 2 * N; j++) {
+          const v = shows(states[j], X[i], Z[i], H[i], R[i]);
+          if (j <= N) past += v; if (j >= N) fut += v;
+        }
+        const m = Math.min(past, fut) / (N + 1), f = m * m * (3 - 2 * m);
+        if (F[i] !== f) { F[i] = f; ch = true; }
       }
       if (ch) S.attr.needsUpdate = true;
     }
@@ -860,10 +887,17 @@ export function addForest(world, o = {}) {
   return {
     group, birds: bMesh, sets: SETS, ms: Math.round(performance.now() - T0),
     count: { cay: SETS.reduce((n, S) => n + S.n, 0), chim: NBd },
-    update(t, cam, k = 0) {
+    // camAt (tuỳ chọn, cho video): s → [x, y, z, k] của máy quay ở giây s; có nó thì độ tan của cây
+    // chỉ phụ thuộc t (cửa sổ ±win giây quanh t), dựng khung nào trước cũng ra y hệt
+    update(t, cam, k = 0, camAt = null, win = .4) {
       const dt = lastT == null ? 0 : Math.min(.1, Math.max(0, t - lastT)); lastT = t;
       uTime.value = motion ? t : 0;
-      if (cam) updateFade(cam, k, dt);
+      if (camAt) {
+        const N = Math.max(1, Math.round(win * 30)), st = [];
+        for (let j = -N; j <= N; j++) st.push(camState(...camAt(t + j * win / N)));
+        fadeWindow(st);
+      } else if (cam) updateFade(cam, k, dt);
+      kFlat = Math.min(1, Math.max(0, k));
       if (motion) updateBirds(t);
     }
   };

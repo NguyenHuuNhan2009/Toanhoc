@@ -66,7 +66,7 @@ export const projects = [
         image: 'cau20/cau20-mo-phong.jpg',
         imageAlt: 'Ảnh xem trước mô phỏng 3D Câu 20: núi cát hình nón giữa bãi trống trong rừng thông lúc hoàng hôn, đàn cò trắng bay, đường đi bộ xanh quanh chân núi từ A đến M và đường leo vàng từ M lên lá cờ B, T = 29,10 giây',
         href: 'cau20/',
-        links: [{ label: 'Xem video', href: 'cau20/cau20-video-day-du.mp4' }],
+        links: [{ label: 'Xem video', href: 'cau20/cau20-video-day-du-v2.mp4' }],
         tags: ['Three.js', 'KaTeX', 'Toán THPT']
     },
     {

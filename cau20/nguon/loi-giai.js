@@ -1,7 +1,7 @@
 /* =====================================================================
    CÂU 20 · SHIPPER LEO NÚI CÁT — VIDEO LỜI GIẢI 9:16
    1080×1920, 30 khung/giây. window.render(t) vẽ đúng khung ở giây t (dựng lại bao nhiêu lần cũng y hệt).
-   Lớp 3D: ../nui-cat-3d.js — núi cát trải phẳng được, dùng chung với trang mô phỏng và đoạn mở đầu.
+   Lớp 3D: ../nui-cat-3d.js — núi cát trải phẳng được, giữa rừng có đàn chim, dùng chung với trang mô phỏng và đoạn mở đầu.
    Lớp 2D: ve2d.js — thẻ công thức (MathJax → ảnh), nhãn, dấu đóng, mã QR.
    Mạch: B1 đường sinh → B2 trải phẳng (quạt 216°, ∠ASC = 108°) → B3 đặt γ, cung AM, đoạn MB
          → B4 hàm T(γ) + đồ thị (hai đầu mút là "leo luôn", "đi vòng") → B5 T′ = 0, bảng biến thiên
@@ -10,7 +10,7 @@
    Mốc lời dẫn: timeline-loi-giai.js (kichban.py sinh ra).
    ===================================================================== */
 import * as THREE from 'three';
-import { createWorld, makeShipper, dev3, devXY, devRT, segRT, arcRT, P_M, GA, G0, G1, NUI, ALPHA0, fatLine, cumLen, alongPts, headPts, timeOf, Tof, bestG } from '../nui-cat-3d.js';
+import { createWorld, addForest, makeShipper, dev3, devXY, devRT, segRT, arcRT, P_M, GA, G0, G1, NUI, ALPHA0, fatLine, cumLen, alongPts, headPts, timeOf, Tof, bestG } from '../nui-cat-3d.js';
 import * as V from './ve2d.js';
 const { W, H, PI, C, SERIF, MONO, TX, cg, clamp, lerp, prog, ease, eOut, eBack, eSine, hash, fmt, xf, txt, tw, rich, rrect, glassCard, pill, appear, mlayout, mdraw, mtext, fcard, dot, stampTxt, chipM, arrowHead, flash, shakeOf, sparkle, brand, drawQR, hexA } = V;
 TX.walk = '5FBFFF'; TX.climb = 'FFC44D';
@@ -84,8 +84,12 @@ const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: true, preserv
 renderer.setPixelRatio(1); renderer.setSize(W, H, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-const WD = createWorld(renderer, { shadow: 2048, puffSize: 4500, sun: [-.82, .4, .42], sunI: 3.1, hemiI: 1.05, fillI: .9 });
+// núi cát giữa bãi trống trong rừng (giống trang mô phỏng): bỏ đống cát xa, đồi chân trời phủ rừng, vùng bóng đổ rộng cho bóng cây
+const WD = createWorld(renderer, { shadow: 2048, shadowSize: 130, puffSize: 4500, sun: [-.72, .5, .48], sunI: 2.7, hemiI: 1.35, fillI: 1.0,
+  piles: [], hillColor: 0x3e4a46, groundLight: 0x5d5a3a });
 const scene = WD.scene;
+// rừng cây và đàn chim; cây chắn tầm nhìn tới núi tự tan (tính theo đường máy quay quanh t, không nhớ khung trước)
+const FOREST = addForest(WD, { hi: true, shadow: true, motion: true });
 const camera = new THREE.PerspectiveCamera(30, W / H, .5, 6000);
 const LMs = [];
 const reg = l => { l.mats.forEach(m => { m.resolution.set(W, H); LMs.push(m); }); scene.add(l.obj); return l; };
@@ -232,6 +236,15 @@ function setCam(v) {
   CAMS.el = el;
 }
 function setCamera(t) { setCam(t < P_DH + 1 ? keyed(CAM_A, t) : t < P_CA + 1 ? keyed(CAM_B, t) : keyed(CAM_C, t)); }
+// vị trí máy quay + độ trải phẳng ở giây s, giữ trong cùng chặng máy quay với t (không nhìn qua chỗ đổi chặng)
+const CAM_SEG = [[CAM_A, -1e9, P_DH + 1], [CAM_B, P_DH + 1, P_CA + 1], [CAM_C, P_CA + 1, 1e9]];
+function camPosFn(t) {
+  const [K, a, b] = CAM_SEG.find(([, a, b]) => t < b);
+  return s => {
+    const u = Math.min(b - 1e-3, Math.max(a, s)), [tx, ty, tz, az, el, d] = keyed(K, u);
+    return [tx + d * Math.cos(el) * Math.sin(az), ty + d * Math.sin(el), tz + d * Math.cos(el) * Math.cos(az), kAt(u)];
+  };
+}
 
 function updateWorld(t) {
   const k = kAt(t), g = gAt(t);
@@ -296,6 +309,7 @@ function updateWorld(t) {
   puffs.update(t, tv => { const tau = tauKQ(tv); return tau > RT.t1 && tau < RT.T ? stateAt(RT, tau).pos : null; }, 16, 1.0);
   puffs.pts.visible = inKQ;
   WD.motes.update(t, camera.position.x * .3, 20, camera.position.z * .3, 110);
+  FOREST.update(t, camera, k, camPosFn(t));
 }
 
 /* =====================================================================
@@ -1231,11 +1245,11 @@ function render(t) {
   const fi = 1 - prog(t, 0, .45); if (fi > 0) { g.fillStyle = `rgba(0,0,0,${fi})`; g.fillRect(0, 0, W, H); }
   const fo = prog(t, T_END - .35, T_END); if (fo > 0) { g.fillStyle = `rgba(0,0,0,${.85 * fo})`; g.fillRect(0, 0, W, H); }
 }
-function makePlate() {                                            // nền mờ cho các cảnh 2D: núi cát lúc hoàng hôn
+function makePlate() {                                            // nền mờ cho các cảnh 2D: núi cát giữa rừng lúc hoàng hôn
   const keep = Object.values(LN).map(l => [l.obj, l.obj.visible]); keep.forEach(([o]) => { o.visible = false; });
   const vis = [ship.root, flag, bRing, mRing, puffs.pts].map(o => [o, o.visible]); vis.forEach(([o]) => { o.visible = false; });
   WD.setUnroll(0); WD.setFlatFade(0); renderer.toneMappingExposure = 1; WD.motes.update(0, 0, 20, 0, 110);
-  setCam(CAM_PLATE); renderer.render(scene, camera);
+  setCam(CAM_PLATE); FOREST.update(0, camera, 0); renderer.render(scene, camera);
   const p = PLATE.getContext('2d');
   p.fillStyle = '#000'; p.fillRect(0, 0, W, H);
   p.filter = 'blur(14px) brightness(.5) saturate(.9)'; p.drawImage(glc, -40, -60, W + 80, H + 120); p.filter = 'none';

@@ -2,7 +2,7 @@
 # python3 sfx.py events-mo-dau.json <thời_lượng_s> mix.wav nhac.wav hieuung.wav
 # Mốc thời gian: events-mo-dau.json (render.js xuất từ mo-dau.js) + timeline-mo-dau.js, nên tiếng khớp hình tuyệt đối.
 # Bộ công cụ tổng hợp âm (lọc, sóng, tiếng tích, bóp, vút…) chép từ cau6/nguon/sfx.py; thêm: còi xuất phát,
-# bước chân tua nhanh, quay chậm, chuông về đích, đồng hồ đếm, gió sa mạc.
+# bước chân tua nhanh, quay chậm, chuông về đích, đồng hồ đếm, gió lùa qua rừng, chim hót.
 import sys, json, wave, os
 import numpy as np
 
@@ -355,12 +355,41 @@ def s_tock(hi):
 
 
 def wind(d, seed):
-    """Gió sa mạc: tiếng xào xạc dày mỏng theo cơn."""
+    """Gió: tiếng xào xạc dày mỏng theo cơn."""
     r = np.random.default_rng(seed); n = int(d * SR); t = np.arange(n) / SR
     base = fftfilt(r.standard_normal(n), lo=180, hi=1400)
     gust = .55 + .45 * np.sin(2 * np.pi * (.07 * t + .3 * np.sin(2 * np.pi * .023 * t)))
     hiss = fftfilt(r.standard_normal(n), lo=2500, hi=7000) * (.3 + .7 * gust ** 3)
     return norm(norm(base) * gust + .35 * norm(hiss))
+
+
+def chim_rung(d, seed):
+    """Chim rừng lúc chiều (stereo): chíp chíp ngắn, huýt trượt nốt, láy rung, xa gần và đổi bên trái phải."""
+    r = np.random.default_rng(seed); n = int(round(d * SR)); out = np.zeros((n, 2))
+    tc = r.uniform(.3, 1.2)
+    while tc < d - .8:
+        kind = r.choice(3, p=[.45, .35, .2]); pan = r.uniform(-.8, .8); g = r.uniform(.3, 1.0)
+        if kind == 0:                                        # chíp chíp: 2–5 tiếng ngắn trượt xuống
+            f0, k, gap, du = r.uniform(3600, 5200), r.integers(2, 6), r.uniform(.09, .15), r.uniform(.035, .06)
+            notes = [(tc + i * gap, du, f0 * r.uniform(.97, 1.03), -.28) for i in range(k)]
+        elif kind == 1:                                      # huýt: 2–3 nốt dài trượt lên / xuống
+            f0, k = r.uniform(2100, 3300), r.integers(2, 4)
+            notes, o = [], tc
+            for i in range(k):
+                du = r.uniform(.12, .22); notes.append((o, du, f0 * r.uniform(.85, 1.25), r.choice([-.3, .35, .5]))); o += du + r.uniform(.05, .12)
+        else:                                                # láy rung: 8–14 nhịp rất nhanh
+            f0, k = r.uniform(4800, 6300), r.integers(8, 15)
+            notes = [(tc + i * .034, .024, f0 * (1 - .012 * i), -.18) for i in range(k)]
+        for t0, du, f, sl in notes:
+            m = int(du * SR); tl = np.arange(m) / SR
+            ph = 2 * np.pi * np.cumsum(f * (1 + sl * tl / du)) / SR
+            x = (np.sin(ph) + .18 * np.sin(2 * ph)) * np.sin(np.pi * tl / du) ** 2 * g
+            i0 = int(t0 * SR); i1 = min(n, i0 + m)
+            if i1 > i0:
+                out[i0:i1, 0] += x[:i1 - i0] * np.sqrt((1 - pan) / 2); out[i0:i1, 1] += x[:i1 - i0] * np.sqrt((1 + pan) / 2)
+        tc += r.uniform(1.1, 3.0)
+    out[:, 0] = fftfilt(out[:, 0], lo=1500, hi=8000); out[:, 1] = fftfilt(out[:, 1], lo=1500, hi=8000)
+    return out / max(np.abs(out).max(), 1e-9)
 
 
 # ---------------------------------------------------------------- sự kiện
@@ -424,10 +453,11 @@ def env(points):
 def addm(buf, t0, x):
     i0 = int(round(t0 * SR)); i1 = min(N, i0 + len(x))
     if i1 > i0: buf[i0:i1] += x[:i1 - i0]
-# gió sa mạc suốt phần ngoài trời
+# gió lùa qua rừng + chim hót xa gần suốt phần ngoài trời
 wd = wind(DUR, 7)
 g_w = env([(0, 0), (.4, .9), (OUT0, .9), (OUT0 + 1.0, .35), (DUR, .35)])
-MUS[:, 0] += .040 * wd * g_w; MUS[:, 1] += .040 * np.roll(wd, 900) * g_w
+MUS[:, 0] += .034 * wd * g_w; MUS[:, 1] += .034 * np.roll(wd, 900) * g_w
+MUS += .05 * chim_rung(DUR, 11) * g_w[:, None]
 # A) câu hỏi mở đầu: nền trầm căng dần tới tiếng còi
 tA = tt(R1 + .4)
 drone = sum(np.sin(2 * np.pi * f * tA + rng.uniform(0, 6.28)) for f in (41.2, 41.45, 61.74, 82.41))

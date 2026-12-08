@@ -19,6 +19,7 @@ _tl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'timeline-lo
 TL = json.loads(_tl[_tl.index('{'):_tl.rindex('}') + 1])
 SC = {s['id']: s for s in TL['scenes']}
 P_KHIT, P_KQ, P_CA, P_BAY, P_BM, P_WEB = (SC[k]['t0'] for k in ('an', 'kq', 'casio', 'bay', 'snell', 'web'))
+P_DH = SC['dh']['t0']
 B0 = SC['dl']['n0']           # nhạc vào cùng câu đầu tiên
 
 # ---------------------------------------------------------------- công cụ
@@ -341,6 +342,35 @@ def s_snip():
     return norm(x)
 
 
+def chim_rung(d, seed):
+    """Chim rừng lúc chiều (stereo): chíp chíp ngắn, huýt trượt nốt, láy rung, xa gần và đổi bên trái phải."""
+    r = np.random.default_rng(seed); n = int(round(d * SR)); out = np.zeros((n, 2))
+    tc = r.uniform(.3, 1.2)
+    while tc < d - .8:
+        kind = r.choice(3, p=[.45, .35, .2]); pan = r.uniform(-.8, .8); g = r.uniform(.3, 1.0)
+        if kind == 0:                                        # chíp chíp: 2–5 tiếng ngắn trượt xuống
+            f0, k, gap, du = r.uniform(3600, 5200), r.integers(2, 6), r.uniform(.09, .15), r.uniform(.035, .06)
+            notes = [(tc + i * gap, du, f0 * r.uniform(.97, 1.03), -.28) for i in range(k)]
+        elif kind == 1:                                      # huýt: 2–3 nốt dài trượt lên / xuống
+            f0, k = r.uniform(2100, 3300), r.integers(2, 4)
+            notes, o = [], tc
+            for i in range(k):
+                du = r.uniform(.12, .22); notes.append((o, du, f0 * r.uniform(.85, 1.25), r.choice([-.3, .35, .5]))); o += du + r.uniform(.05, .12)
+        else:                                                # láy rung: 8–14 nhịp rất nhanh
+            f0, k = r.uniform(4800, 6300), r.integers(8, 15)
+            notes = [(tc + i * .034, .024, f0 * (1 - .012 * i), -.18) for i in range(k)]
+        for t0, du, f, sl in notes:
+            m = int(du * SR); tl = np.arange(m) / SR
+            ph = 2 * np.pi * np.cumsum(f * (1 + sl * tl / du)) / SR
+            x = (np.sin(ph) + .18 * np.sin(2 * ph)) * np.sin(np.pi * tl / du) ** 2 * g
+            i0 = int(t0 * SR); i1 = min(n, i0 + m)
+            if i1 > i0:
+                out[i0:i1, 0] += x[:i1 - i0] * np.sqrt((1 - pan) / 2); out[i0:i1, 1] += x[:i1 - i0] * np.sqrt((1 + pan) / 2)
+        tc += r.uniform(1.1, 3.0)
+    out[:, 0] = fftfilt(out[:, 0], lo=1500, hi=8000); out[:, 1] = fftfilt(out[:, 1], lo=1500, hi=8000)
+    return out / max(np.abs(out).max(), 1e-9)
+
+
 # ---------------------------------------------------------------- sự kiện
 for e in EV:
     t0, ty, d = e['t'], e['type'], e.get('d', .6)
@@ -466,6 +496,10 @@ tC = tt(DUR - OUT0)
 qp = sum(np.sin(2 * np.pi * mtof(m) * dt * tC + rng.uniform(0, 6.28)) for m in (48, 55, 64, 67, 71) for dt in (.997, 1.003))
 qp = norm(fftfilt(qp, hi=1600)) * np.clip(tC / .6, 0, 1) * np.clip((len(tC) / SR - tC) / 1.8, 0, 1)
 put(OUT0, qp, .14, buf=MUS)
+# chim rừng: rõ hơn lúc thấy cảnh rừng 3D (bước 1–4, kết quả, góc rẽ), rất khẽ sau thẻ công thức trên nền mờ
+g_c = env([(0, 0), (.6, 1), (P_DH, 1), (P_DH + .8, .3), (P_KQ, .3), (P_KQ + .8, 1), (P_CA, 1), (P_CA + .8, .3),
+           (P_BM, .3), (P_BM + .8, 1), (P_WEB, 1), (P_WEB + .8, .3), (OUT0, .3), (OUT0 + 1.0, 0), (DUR, 0)])
+MUS += .05 * chim_rung(DUR, 23) * g_c[:, None]
 # lối vào: mở dần từ im lặng
 fi = np.clip(tm / .5, 0, 1)[:, None]
 SFX *= fi; MUS *= fi

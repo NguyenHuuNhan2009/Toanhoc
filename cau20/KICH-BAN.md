@@ -8,10 +8,10 @@
 
 | Sản phẩm | Tệp |
 | --- | --- |
-| **Video đầy đủ 9:16** = mở đầu + lời giải (2:51,2, có hiệu ứng âm thanh + nhạc nền, chưa có giọng đọc) | `cau20-video-day-du.mp4` |
-| Đoạn mở đầu video 9:16 (29,3 s: cuộc đua trên núi cát, câu đố 3 lựa chọn, mã QR “nhá hàng” ở cuối) | `cau20-mo-dau.mp4` |
-| Video lời giải 9:16 (2:21,9: 5 bước, kết quả, Casio, 3 bẫy, góc rẽ β, **giới thiệu trang web**, **mã QR ở cuối**), xem mục 6 | `cau20-loi-giai.mp4` |
-| Trang mô phỏng 3D (mã QR dẫn tới trang này): núi cát giữa rừng (thông, vân sam, cây lá rộng, cỏ ven bìa rừng) có cò trắng, diều hâu, chim sẻ bay; tắt/bật ở lớp hình “Rừng cây & đàn chim”. Đoạn giới thiệu web trong video dùng ảnh chụp trang lúc chưa có rừng | `index.html` → https://nguyenhuunhan2009.github.io/Toanhoc/cau20/ |
+| **Video đầy đủ 9:16** = mở đầu + lời giải (2:51,2, có hiệu ứng âm thanh + nhạc nền, chưa có giọng đọc) | `cau20-video-day-du-v2.mp4` |
+| Đoạn mở đầu video 9:16 (29,3 s: cuộc đua trên núi cát, câu đố 3 lựa chọn, mã QR “nhá hàng” ở cuối) | `cau20-mo-dau-v2.mp4` |
+| Video lời giải 9:16 (2:21,9: 5 bước, kết quả, Casio, 3 bẫy, góc rẽ β, **giới thiệu trang web**, **mã QR ở cuối**), xem mục 6 | `cau20-loi-giai-v2.mp4` |
+| Trang mô phỏng 3D (mã QR dẫn tới trang này): núi cát giữa rừng (thông, vân sam, cây lá rộng, cỏ ven bìa rừng) có cò trắng, diều hâu, chim sẻ bay; tắt/bật ở lớp hình “Rừng cây & đàn chim”. Hai video dùng đúng khu rừng này, đoạn giới thiệu web trong video là ảnh chụp trang có rừng | `index.html` → https://nguyenhuunhan2009.github.io/Toanhoc/cau20/ |
 | Mã QR riêng (đặt vào CapCut, slide, phiếu bài tập…) | `qr-cau20.png` |
 | Lời dẫn cho Vbee (một khối liền mạch) / mốc thời gian / phụ đề, bản đầy đủ | `loi-dan-video-day-du-tts.txt`, `moc-thoi-gian-video-day-du.txt`, `cau20-video-day-du.srt` |
 | … riêng đoạn mở đầu | `loi-dan-mo-dau-tts.txt`, `moc-thoi-gian-mo-dau.txt`, `cau20-mo-dau.srt` |
@@ -88,11 +88,11 @@ Tại điểm rẽ tối ưu, góc β giữa hướng đang đi (tiếp tuyến 
 - **Góc 5 (gộp góc 1)** làm câu mở (0–3 s): ai cũng có sẵn câu trả lời theo cảm tính, và cuộc đua trả lời ngay bằng hình.
 - **Góc 4** làm câu chốt (19–22,4 s): ba bẫy thành ba lựa chọn, kéo người xem bình luận trước khi xem lời giải.
 
-### Bảng phân cảnh đoạn mở đầu (đã dựng thành `cau20-mo-dau.mp4`)
+### Bảng phân cảnh đoạn mở đầu (đã dựng thành `cau20-mo-dau-v2.mp4`)
 
 | Thời gian | Hình | Chữ trên màn hình | Lời dẫn (Vbee) | Âm thanh |
 | --- | --- | --- | --- | --- |
-| 0:00 – 0:03,3 | Sa mạc lúc hoàng hôn, ngọn núi cát hình nón (cát gợn sóng, bóng đổ dài, các đụn cát xa). Anh shipper đứng ở A, cờ đỏ cắm ở B lưng chừng sườn bên kia. Hai đường hiện dần: leo luôn (đỏ cam) và đi vòng (xanh) | **Leo luôn hay đi vòng?** | Giao hàng lên lưng núi cát: leo luôn, hay đi vòng? | Gió sa mạc, nền trầm căng dần |
+| 0:00 – 0:03,3 | Bãi trống giữa rừng lúc hoàng hôn, ngọn núi cát hình nón (cát gợn sóng, rừng thông và cây lá rộng quanh bãi, cò trắng, diều hâu bay). Anh shipper đứng ở A, cờ đỏ cắm ở B lưng chừng sườn bên kia. Hai đường hiện dần: leo luôn (đỏ cam) và đi vòng (xanh) | **Leo luôn hay đi vòng?** | Giao hàng lên lưng núi cát: leo luôn, hay đi vòng? | Gió lùa qua rừng, chim hót xa, nền trầm căng dần |
 | 0:03,3 – 0:12,7 | Còi xuất phát, hai shipper (áo đỏ cam, áo xanh) cùng chạy; tua nhanh, bụi cát bốc lên sau bước leo. Sát vạch đích: huy hiệu **QUAY CHẬM ×0,4**, nhịp tim. Hai đồng hồ đếm thời gian thật | Đi nền 5 m/s · Leo cát 2 m/s · LEO LUÔN **31,2** · ĐI VÒNG **31,3** · dấu **GẦN NHƯ HÒA!** | Xuất phát! Đi nền năm mét một giây, leo cát chỉ hai. Leo luôn: ba mốt phẩy hai giây. Đi vòng: ba mốt phẩy ba. Gần như hòa! | Còi, bước chân tua nhanh, quay chậm, nhịp tim, chuông về đích, đóng dấu; nhịp nhạc 120 BPM |
 | 0:12,7 – 0:18,9 | Tua ngược; đường vàng (đi bộ một đoạn rồi rẽ lên) xuất phát cùng hai “bóng mờ” của cuộc đua trước và về đích trước cả hai. Điểm rẽ M nhấp nháy | **Có đường nhanh hơn!** · ĐƯỜNG VÀNG **??,?** giây · về trước cả hai! · “rẽ lên ở đâu?” | Nhưng có đường nhanh hơn cả hai! Rẽ ở đâu? Hết mấy giây? | Tua băng, còi, kèn chiến thắng, “hmm?” |
 | 0:19 – 0:23 | Ba thẻ bật lần lượt theo lời đọc, đồng hồ tích tắc | **A 24,6 · B 29,1 · C 30,6** | Hai tư phẩy sáu, hai chín phẩy một, hay ba mươi phẩy sáu? | Ba tiếng “pop”, tích tắc |
@@ -147,9 +147,9 @@ Quay 1–2 giây cảnh leo đồi cát hoặc bãi cát (người leo chậm, l
 
 ---
 
-## 6. Video lời giải (đã dựng thành `cau20-loi-giai.mp4`) — giới thiệu web + mã QR ở cuối video
+## 6. Video lời giải (đã dựng thành `cau20-loi-giai-v2.mp4`) — giới thiệu web + mã QR ở cuối video
 
-Cùng phong cách với đoạn mở đầu (núi cát lúc hoàng hôn, chữ ngà, nhấn vàng kim; **đi bộ = xanh trời, leo = vàng** như trang mô phỏng). 1080×1920, 30 khung/giây, 2:21,9. Mọi mốc hình khớp từng câu lời dẫn (nhịp Vbee ≈ 4 âm tiết/giây). Công thức dựng bằng MathJax (chuẩn LaTeX: phân số đứng, căn, chỉ số dưới).
+Cùng phong cách với đoạn mở đầu (núi cát giữa rừng lúc hoàng hôn, chữ ngà, nhấn vàng kim; **đi bộ = xanh trời, leo = vàng** như trang mô phỏng). 1080×1920, 30 khung/giây, 2:21,9. Mọi mốc hình khớp từng câu lời dẫn (nhịp Vbee ≈ 4 âm tiết/giây). Công thức dựng bằng MathJax (chuẩn LaTeX: phân số đứng, căn, chỉ số dưới).
 
 | Thời gian | Cảnh | Hình | Âm thanh |
 | --- | --- | --- | --- |
@@ -168,10 +168,10 @@ Cùng phong cách với đoạn mở đầu (núi cát lúc hoàng hôn, chữ n
 ### Lồng giọng đọc (Vbee) cho video lời giải
 
 1. Dán nguyên `loi-dan-loi-giai-tts.txt` vào Vbee (một khối, tốc độ 1,0), xuất **một** file giọng.
-2. CapCut: đặt `cau20-loi-giai.mp4`, kéo file giọng vào, **đầu giọng ở 0:01,5** (lúc hiện “Bước 1 / 5”). Nếu giọng nhanh hoặc chậm hơn, tách giọng theo đoạn trong `moc-thoi-gian-loi-giai.txt` và kéo từng đoạn về đúng mốc.
+2. CapCut: đặt `cau20-loi-giai-v2.mp4`, kéo file giọng vào, **đầu giọng ở 0:01,5** (lúc hiện “Bước 1 / 5”). Nếu giọng nhanh hoặc chậm hơn, tách giọng theo đoạn trong `moc-thoi-gian-loi-giai.txt` và kéo từng đoạn về đúng mốc.
 3. Phụ đề: Chữ → Nhập phụ đề → `cau20-loi-giai.srt`.
 4. Âm thanh trong video đã chừa chỗ cho giọng (nhạc nền khoảng −30 dB). Muốn tự trộn lại: tắt tiếng gốc, dùng `am-thanh/nhac-nen-loi-giai.m4a` và `am-thanh/hieu-ung-loi-giai.m4a`.
 
-### Bản đầy đủ `cau20-video-day-du.mp4`
+### Bản đầy đủ `cau20-video-day-du-v2.mp4`
 
-Mở đầu (0:00 → 0:29,3, mã QR “nhá hàng”) → tối dần → lời giải (0:29,3 → 2:51,2; **giới thiệu web** 2:27,7 → 2:43,5, **mã QR chốt ở cuối**). Lồng giọng bằng `loi-dan-video-day-du-tts.txt` (đầu giọng ở 0:00,2), mốc ở `moc-thoi-gian-video-day-du.txt`, phụ đề `cau20-video-day-du.srt`. Muốn đăng hai video ngắn thì dùng riêng `cau20-mo-dau.mp4` và `cau20-loi-giai.mp4`.
+Mở đầu (0:00 → 0:29,3, mã QR “nhá hàng”) → tối dần → lời giải (0:29,3 → 2:51,2; **giới thiệu web** 2:27,7 → 2:43,5, **mã QR chốt ở cuối**). Lồng giọng bằng `loi-dan-video-day-du-tts.txt` (đầu giọng ở 0:00,2), mốc ở `moc-thoi-gian-video-day-du.txt`, phụ đề `cau20-video-day-du.srt`. Muốn đăng hai video ngắn thì dùng riêng `cau20-mo-dau-v2.mp4` và `cau20-loi-giai-v2.mp4`.

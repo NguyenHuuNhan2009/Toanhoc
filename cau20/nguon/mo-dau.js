@@ -1,14 +1,14 @@
 /* =====================================================================
    CÂU 20 · SHIPPER LEO NÚI CÁT — ĐOẠN MỞ ĐẦU VIDEO 9:16
    1080×1920, 30 khung/giây. window.render(t) vẽ đúng khung ở giây t (dựng lại bao nhiêu lần cũng y hệt).
-   Lớp 3D (Three.js, ../nui-cat-3d.js — dùng chung với trang mô phỏng): núi cát lúc hoàng hôn, ba shipper.
+   Lớp 3D (Three.js, ../nui-cat-3d.js — dùng chung với trang mô phỏng): núi cát giữa rừng lúc hoàng hôn, đàn chim, ba shipper.
    Lớp 2D (canvas, ve2d.js): tiêu đề, đồng hồ bấm giờ, nhãn, ba lựa chọn, thẻ mã QR.
    Mạch: leo luôn hay đi vòng? → đua: 31,2 s và 31,3 s (gần như hòa) → đường vàng về trước cả hai
          → rẽ ở đâu, hết mấy giây? → 24,6 / 29,1 / 30,6 → QUÉT MÃ QR → (vào lời giải).
    Mốc lời dẫn lấy từ timeline-mo-dau.js (do kichban.py sinh ra).
    ===================================================================== */
 import * as THREE from 'three';
-import { createWorld, makeShipper, dev3, segRT, arcRT, P_B, P_M, GA, G0, NUI, ALPHA0, fatLine, cumLen, alongPts, headPts, camSph, timeOf } from '../nui-cat-3d.js';
+import { createWorld, addForest, makeShipper, dev3, segRT, arcRT, P_B, P_M, GA, G0, NUI, ALPHA0, fatLine, cumLen, alongPts, headPts, camSph, timeOf } from '../nui-cat-3d.js';
 import * as V from './ve2d.js';
 const { W, H, PI, C, FONT, SERIF, MONO, clamp, lerp, prog, ease, eOut, eBack, eSine, hash, fmt, txt, tw, rich, rrect, glassCard, pill, appear, dot, stampTxt, flash, shakeOf, sparkle, brand, credit, drawQR, hexA } = V;
 
@@ -118,8 +118,12 @@ const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: true, preserv
 renderer.setPixelRatio(1); renderer.setSize(W, H, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-const WD = createWorld(renderer, { shadow: 4096, puffSize: 4500 });
+// núi cát giữa bãi trống trong rừng (giống trang mô phỏng): bỏ đống cát xa, đồi chân trời phủ rừng, vùng bóng đổ rộng cho bóng cây
+const WD = createWorld(renderer, { shadow: 4096, shadowSize: 130, puffSize: 4500, sun: [-.72, .5, .48], sunI: 2.7, hemiI: 1.35, fillI: 1.0,
+  piles: [], hillColor: 0x3e4a46, groundLight: 0x5d5a3a });
 const scene = WD.scene;
+// rừng cây và đàn chim; cây chắn tầm nhìn tới núi tự tan (tính theo đường máy quay quanh t, không nhớ khung trước)
+const FOREST = addForest(WD, { hi: true, shadow: true, motion: true });
 const camera = new THREE.PerspectiveCamera(30, W / H, .5, 6000);
 const LMs = [];
 const reg = l => { l.mats.forEach(m => { m.resolution.set(W, H); LMs.push(m); }); scene.add(l.obj); return l; };
@@ -176,6 +180,11 @@ const CAMK = [
   [23.0, 0, 21.5, 0, -.55, .25, 232, 30],
   [29.6, 0, 21.5, 0, -1.05, .27, 228, 30]
 ];
+// vị trí máy quay ở giây s (cho rừng biết cây nào sắp / vừa chắn tầm nhìn)
+function camPosAt(s) {
+  const [tx, ty, tz, az, el, d] = camAt(s);
+  return [tx + d * Math.cos(el) * Math.sin(az), ty + d * Math.sin(el), tz + d * Math.cos(el) * Math.cos(az), 0];
+}
 function camAt(t) {
   const K = CAMK, n = K.length;
   if (t <= K[0][0]) return K[0].slice(1);
@@ -262,6 +271,7 @@ function updateScene(t) {
     R.puffs.pts.visible = va > .2;
   }
   WD.motes.update(t, camera.position.x * .3, 20, camera.position.z * .3, 110);
+  FOREST.update(t, camera, 0, camPosAt);
 }
 
 /* =====================================================================
