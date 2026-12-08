@@ -1,0 +1,61 @@
+# Câu 20 · Shipper lên núi cát — mã dựng video (mở đầu + lời giải)
+
+Hai video 9:16 (1080×1920, 30 khung/giây): **đoạn mở đầu** 29,3 s và **video lời giải** 2:21,9. Hình vẽ bằng **Three.js** (sa mạc lúc hoàng hôn, núi cát hình nón trải phẳng được, các shipper chạy và leo, bụi cát) và **canvas 2D** (chữ, thẻ công thức MathJax, đồ thị T(γ), bảng biến thiên, Casio, ba cái bẫy, mã QR). Mỗi khung tính đúng theo thời điểm `t`, nên dựng lại bao nhiêu lần cũng ra y hệt.
+
+| Tệp | Vai trò |
+| --- | --- |
+| `../nui-cat-3d.js` | **Thế giới 3D dùng chung** cho trang mô phỏng và cả hai video: núi cát (tham số trải phẳng `k`: 0 = núi, 1 = hình quạt 216°), nền cát, bầu trời, đụn cát xa, nhân vật shipper (dáng đứng, đi, leo, mừng), bụi cát, nét dày Line2 có quầng sáng (dùng bộ đệm stencil để quầng không cộng dồn thành màu trắng), và phần toán: `timeOf`, `Tof`, `G0`, `G1`, `bestG`, `dev3` (điểm trên mặt nón ↔ hình quạt). |
+| `mo-dau.html`, `mo-dau.js` | Đoạn mở đầu: câu hỏi “leo luôn hay đi vòng?”, cuộc đua hai shipper (tua nhanh, quay chậm sát vạch đích, gần như hòa), đường vàng nhanh hơn cả hai, ba lựa chọn, thẻ mã QR. `window.render(t)` vẽ khung ở giây `t`. |
+| `loi-giai.html`, `loi-giai.js` | Video lời giải: 5 bước (đường sinh → trải phẳng → đặt γ → hàm T(γ) và đồ thị → đạo hàm, bảng biến thiên), kết quả (shipper chạy đường tối ưu, đồng hồ 29,1 s), Casio, ba bẫy, góc rẽ β (cos β = 2/5, khúc xạ ánh sáng), **đoạn giới thiệu trang web** (ảnh chụp thật trong khung điện thoại) và **mã QR ở cuối**. Máy quay ở `CAM_A`, `CAM_B`, `CAM_C`; tiếng ở cuối tệp (`ev(...)`). |
+| `ve2d.js` | Bộ vẽ 2D dùng chung cho hai video: chữ, thẻ kính, thẻ công thức (MathJax → SVG → ảnh), viên nhãn, dấu đóng, lấp lánh, mã QR, dòng “Nguồn đề: Anh Shiper Toán” (`CREDIT`). |
+| `kichban.py` | Lời dẫn của **cả hai phần** (sửa câu chữ ở đầu tệp) → `timeline-mo-dau.js`, `timeline-loi-giai.js` (mốc từng câu, nhịp ≈ 4 âm tiết/giây) + `../loi-dan-*-tts.txt` (dán vào Vbee), `../moc-thoi-gian-*.txt`, `../cau20-*.srt`, kể cả bản đầy đủ. |
+| `render.js` | Chụp khung bằng Chromium (Playwright, có WebGL; không có GPU thì dùng SwiftShader) và đẩy thẳng vào ffmpeg. `PAGE=loi-giai.html` để dựng video lời giải. |
+| `sfx.py`, `sfx-loi-giai.py` | Tổng hợp hiệu ứng âm thanh + nhạc nền (không có giọng đọc) bằng numpy: còi xuất phát, bước chân tua nhanh, quay chậm, nhịp tim, chuông về đích, tích tắc, gió sa mạc, nhịp 120 BPM (mở đầu); tiếng kéo cắt giấy, nét vẽ, phím Casio, đóng dấu, nhạc 90 BPM đổi mức theo cảnh (lời giải). Mốc lấy từ `events-*.json`. |
+| `chup-web.js` | Chụp **trang mô phỏng thật** (`../index.html`) ở khổ điện thoại 390 px cho đoạn giới thiệu web: đầu trang, kéo điểm rẽ M, bấm “Trải phẳng”, bấm “Đua 3 shipper”, các thẻ lời giải. Ra `web/*.jpg` + `web-data.js` (vị trí ngón tay, giá trị T của từng khung, vùng cuộn). Cần mạng (three.js, KaTeX, phông chữ từ CDN). |
+| `chup-anh.js` | Ảnh xem trước của trang (`../cau20-mo-phong.jpg`, 1280×800) từ chế độ chụp `index.html?anh`. |
+| `qrdata.js`, `taoqr.py` | Ma trận mã QR dẫn tới https://nguyenhuunhan2009.github.io/Toanhoc/cau20/ (mức sửa lỗi H). Đổi địa chỉ: `python3 taoqr.py <địa_chỉ>` (cần `pip install segno`). |
+
+## Dựng lại
+
+```bash
+npm install                       # three 0.160, mathjax 3, phông Be Vietnam Pro, Playfair Display, JetBrains Mono
+# 1) lời dẫn → mốc thời gian, lời dẫn Vbee, phụ đề (cả hai phần)
+python3 kichban.py
+node chup-web.js                  # ảnh màn hình trang mô phỏng cho đoạn giới thiệu web (≈ 4 phút, cần mạng)
+node render.js info events-mo-dau.json
+PAGE=loi-giai.html node render.js info events-loi-giai.json
+# 2) đoạn mở đầu: 879 khung (29,3 s), 4 đoạn song song
+B=(0 220 440 660 879); for i in 1 2 3 4; do node render.js chunk md$i.mp4 ${B[i-1]} ${B[i]} 30 & done; wait
+python3 sfx.py events-mo-dau.json 29.3 mix-md.wav nhac-md.wav sfx-md.wav
+printf "file 'md1.mp4'\nfile 'md2.mp4'\nfile 'md3.mp4'\nfile 'md4.mp4'\n" > list-md.txt
+ffmpeg -f concat -safe 0 -i list-md.txt -c copy main-md.mp4
+ffmpeg -i main-md.mp4 -i mix-md.wav -map 0:v -map 1:a -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p \
+  -c:a aac -b:a 192k -movflags +faststart -t 29.3 ../cau20-mo-dau.mp4
+# 3) video lời giải: 4258 khung (141,93 s); chia theo độ nặng (khung có cảnh 3D chậm hơn nhiều)
+B=(0 762 1524 2563 4258); for i in 1 2 3 4; do PAGE=loi-giai.html node render.js chunk lg$i.mp4 ${B[i-1]} ${B[i]} 30 & done; wait
+python3 sfx-loi-giai.py events-loi-giai.json 141.9333 mix-lg.wav nhac-lg.wav sfx-lg.wav
+printf "file 'lg1.mp4'\nfile 'lg2.mp4'\nfile 'lg3.mp4'\nfile 'lg4.mp4'\n" > list-lg.txt
+ffmpeg -f concat -safe 0 -i list-lg.txt -c copy main-lg.mp4
+ffmpeg -i main-lg.mp4 -i mix-lg.wav -map 0:v -map 1:a -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p \
+  -c:a aac -b:a 192k -movflags +faststart -t 141.9333 ../cau20-loi-giai.mp4
+# 4) bản đầy đủ, nén một lần từ hai bản trung gian (main-*.mp4 + mix-*.wav): mở đầu tối dần 0,3 s cuối rồi nối lời giải
+ffmpeg -i main-md.mp4 -i mix-md.wav -i main-lg.mp4 -i mix-lg.wav -filter_complex \
+  "[0:v]fade=t=out:st=29.0:d=0.3[v0];[1:a]afade=t=out:st=29.0:d=0.3[a0];[v0][a0][2:v][3:a]concat=n=2:v=1:a=1[v][a]" \
+  -map "[v]" -map "[a]" -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart ../cau20-video-day-du.mp4
+# 5) nhạc nền, hiệu ứng tách riêng; ảnh mã QR; ảnh xem trước trang
+for p in "nhac-md nhac-nen" "sfx-md hieu-ung" "nhac-lg nhac-nen-loi-giai" "sfx-lg hieu-ung-loi-giai"; do set -- $p; ffmpeg -i $1.wav -c:a aac -b:a 160k ../am-thanh/$2.m4a; done
+node render.js qrimg ../qr-cau20.png 600
+node chup-anh.js
+```
+
+CRF 23 giữ rõ vân cát mà file vẫn nhẹ (vân cát và máy quay luôn chuyển động nên rất tốn dung lượng; CRF 20 nặng gần gấp đôi). Ảnh bìa `../cau20-poster.jpg` là khung “GẦN NHƯ HÒA!” của đoạn mở đầu: `ffmpeg -ss 12.3 -i main-md.mp4 -frames:v 1 -vf scale=720:1280:flags=lanczos -q:v 3 ../cau20-poster.jpg`.
+
+Xem nhanh vài khung: `node render.js shots anh 2,7.6,17.6,21,25` (mở đầu) hoặc `PAGE=loi-giai.html node render.js shots anh 4,19,30,38,52,58.5,73.5,82,95,104,110,123,138` (ảnh PNG vào `anh/`).
+
+Đổi lời dẫn hoặc nhịp: sửa câu trong `kichban.py` (mỗi câu có mốc mà `mo-dau.js` / `loi-giai.js` bám theo), chạy lại từ bước 1. Thời lượng mới in ra ở `timeline-*.js` (`end`); số khung = thời lượng × 30, chia lại `B=(...)` cho bốn đoạn.
+
+### Đoạn giới thiệu web (1:58,4 → 2:14,2 của video lời giải)
+
+Điện thoại đặt giữa khung hình trên nền núi cát làm mờ. Màn hình là ảnh chụp thật của trang, vẽ đúng tỉ lệ 1:1 (1 px CSS = 1,5 px video), thêm thanh trạng thái, thanh địa chỉ `nguyenhuunhan2009.github.io/Toanhoc/cau20`, vòng tròn ngón tay (chạm, kéo, vuốt cuộn) và chú thích đánh số dưới máy. Mốc từng thao tác ở `WT` trong `loi-giai.js`, bám theo các câu `mo, keo, trai, dua, buoc` của cảnh `web` trong `kichban.py`.
+
+Sửa giao diện trang (`../index.html`) hoặc `../nui-cat-3d.js` thì chạy lại `node chup-web.js` rồi dựng lại; `web/` và `web-data.js` là tệp sinh ra, không đưa vào kho mã.

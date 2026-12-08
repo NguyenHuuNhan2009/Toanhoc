@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Câu 20 · Shipper lên núi cát: leo luôn hay đi vòng? — Mô phỏng Toán 3D</title>
+<meta name="description" content="Mô phỏng 3D tương tác Câu 20: núi cát hình nón cao 40 m, bán kính đáy 30 m. Shipper đi nền 5 m/s rồi leo cát 2 m/s tới B (SB = 25 m). Kéo điểm rẽ M, trải phẳng ngọn núi thành hình quạt, cho ba shipper chạy đua — nhanh nhất ≈ 29,1 giây." />
+<meta name="theme-color" content="#0a0a0b" />
+<meta name="color-scheme" content="dark" />
+<link rel="canonical" href="https://nguyenhuunhan2009.github.io/Toanhoc/cau20/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Câu 20 · Shipper lên núi cát: leo luôn hay đi vòng?" />
+<meta property="og:description" content="Leo luôn 31,22 s, đi vòng 31,35 s — gần như hòa. Tự tay kéo điểm rẽ, trải phẳng núi cát và tìm đường vàng chỉ 29,1 giây." />
+<meta property="og:image" content="https://nguyenhuunhan2009.github.io/Toanhoc/cau20/cau20-mo-phong.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Playfair+Display:ital@1&family=JetBrains+Mono&display=swap" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin />
+<script>
+  // ?anh: chế độ chụp ảnh xem trước (chỉ khung 3D)
+  if (new URLSearchParams(location.search).has('anh')) document.documentElement.classList.add('shot');
+</script>
+<style>
+/* =====================================================================
+   CÂU 20 · SHIPPER LÊN NÚI CÁT — mô phỏng Toán 3D
+   Cùng hệ màu với trang chính (và Câu 6, Câu 10): nền đen ấm, chữ ngà, nhấn vàng kim.
+   Đi bộ trên nền = xanh trời, leo trên cát = vàng (giống video lời giải).
+   ===================================================================== */
+:root {
+  --bg: #0a0a0b; --ink: #ece8e0; --ink-2: #c3bfb7; --ink-3: #908c85;
+  --gold: #d6b97c; --gold-strong: #e6cf9c; --gold-soft: rgba(214, 185, 124, 0.13);
+  --ice: #8fd0ff; --violet: #c7b8ff; --coral: #ff8f7e; --ok: #9fd8b0;
+  --walk: #5fbfff; --climb: #ffc44d; --leo: #ff6f5c; --vong: #45b0ff;
+  --line: rgba(236, 232, 224, 0.09); --line-2: rgba(236, 232, 224, 0.17);
+  --name-gold: linear-gradient(100deg, #bf9a56 0%, #f7e8c3 26%, #d8bb7e 46%, #fff4d6 64%, #c8a768 82%, #f1dcab 100%);
+  --f-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ease: cubic-bezier(0.22, 0.8, 0.18, 1);
+  --gx: clamp(14px, 4vw, 40px);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+  font-family: var(--f-sans); font-size: 15px; line-height: 1.65; font-weight: 400;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip;
+}
+a { color: inherit; }
+main i { font-family: var(--f-serif); font-style: italic; }
+.aura {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 8% -10%, rgba(214, 185, 124, 0.1), transparent 62%),
+    radial-gradient(760px 560px at 106% 12%, rgba(255, 143, 126, 0.06), transparent 60%),
+    radial-gradient(1100px 700px at 50% 118%, rgba(143, 208, 255, 0.05), transparent 60%);
+}
+.top {
+  max-width: 1360px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) var(--gx) 6px;
+}
+.back {
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: 13.5px; color: var(--ink-2);
+  padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.25s, color 0.25s, background 0.25s;
+}
+.back:hover { color: var(--ink); border-color: rgba(214, 185, 124, 0.5); background: var(--gold-soft); }
+.brand { font-weight: 300; letter-spacing: 0.02em; font-size: 15px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.brand em { font-family: var(--f-serif); font-style: italic; color: var(--gold); font-size: 1.1em; }
+.wrap { max-width: 1360px; margin: 0 auto; padding: 0 var(--gx) 40px; }
+.intro { margin: 14px 0 20px; }
+.eyebrow {
+  display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--f-mono); font-size: 11.5px;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3);
+}
+.eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px var(--gold); flex: none; }
+h1 { font-weight: 300; font-size: clamp(32px, 5.4vw, 60px); line-height: 1.08; letter-spacing: -0.012em; margin: 12px 0 12px; text-wrap: balance; }
+h1 em {
+  font-family: var(--f-serif); font-style: italic; font-weight: 400; padding-right: 0.08em;
+  background: var(--name-gold); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.lead { margin: 0; max-width: 70ch; color: var(--ink-2); font-weight: 300; font-size: 16px; }
+.lead b { color: var(--ink); font-weight: 500; }
+.src { margin: 10px 0 0; font-size: 13px; color: var(--ink-3); }
+.src b { color: var(--gold-strong); font-weight: 500; }
+
+/* ---------- bố cục ---------- */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; }
+.stage-col { position: sticky; top: 12px; min-width: 0; }
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+@media (max-width: 1080px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .stage-col { position: static; }
+}
+
+/* ---------- khung 3D ---------- */
+.stage {
+  position: relative; height: min(76vh, 760px); min-height: 440px; border-radius: 22px; overflow: hidden;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, #2a3158 0%, #8e6f8f 55%, #d89a72 100%);
+  box-shadow: 0 50px 100px -40px rgba(0, 0, 0, 0.85), 0 20px 40px -24px rgba(0, 0, 0, 0.6);
+  isolation: isolate;
+}
+@media (max-width: 1080px) { .stage { height: min(66vh, 640px); min-height: 380px; } }
+@media (max-width: 640px) { .stage { height: 64vh; min-height: 360px; border-radius: 18px; } }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+#gl:active { cursor: grabbing; }
+.loading {
+  position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; color: var(--ink);
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; transition: opacity 0.6s;
+  background: rgba(10, 10, 11, 0.55);
+}
+.loading.done { opacity: 0; pointer-events: none; }
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.lb {
+  position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform;
+  font-family: var(--f-serif); font-style: italic; font-size: 19px; line-height: 1; color: var(--ink);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.85);
+}
+.lb sub { font-size: 0.62em; font-style: normal; font-family: var(--f-sans); }
+.lb.val {
+  font-family: var(--f-mono); font-style: normal; font-size: 12px; padding: 4px 8px; border-radius: 8px;
+  background: rgba(12, 12, 14, 0.8); border: 1px solid var(--line-2); text-shadow: none;
+}
+.lb.val i { font-family: var(--f-serif); font-size: 1.18em; }
+.lb.gold { color: var(--gold-strong); } .lb.ice { color: var(--ice); } .lb.coral { color: var(--coral); }
+.lb.walk { color: var(--walk); } .lb.climb { color: var(--climb); }
+.lb.dim { color: var(--ink-3); font-size: 16px; }
+.lb.val.walk { border-color: rgba(95, 191, 255, 0.55); }
+.lb.val.climb { border-color: rgba(255, 196, 77, 0.55); }
+.lb.val.coral { border-color: rgba(255, 143, 126, 0.55); }
+.lb.val.gold { border-color: rgba(214, 185, 124, 0.5); }
+
+.float {
+  position: absolute; z-index: 3; background: rgba(16, 16, 19, 0.74); border: 1px solid var(--line-2); border-radius: 14px;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-size: 12.5px; color: var(--ink-2);
+}
+.legend { top: 10px; left: 10px; max-width: min(310px, 62%); }
+.fhead {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 8px 12px; cursor: pointer;
+  background: none; border: 0; color: var(--ink); font: 500 12.5px/1.2 var(--f-sans); text-align: left;
+}
+.fhead .chev { transition: transform 0.25s; opacity: 0.7; }
+.collapsed .fhead .chev { transform: rotate(-90deg); }
+.float.collapsed .fbody { display: none; }
+.fbody { padding: 0 12px 10px; }
+.leg { display: flex; align-items: center; gap: 9px; margin-top: 6px; line-height: 1.3; }
+.leg i { font-size: 1.08em; color: var(--ink); }
+.sw { width: 18px; height: 0; border-top: 3px solid; flex: none; }
+.sw.dash { border-top-style: dashed; border-top-width: 2px; }
+.sw.dot { width: 10px; height: 10px; border: 0; border-radius: 50%; margin: 0 4px; }
+.hud { top: 10px; right: 10px; padding: 8px 12px; text-align: right; font-family: var(--f-mono); font-size: 13px; line-height: 1.5; color: var(--ink); min-width: 128px; }
+.hud .k { color: var(--ink-3); }
+.hud b { font-weight: 400; color: var(--gold-strong); }
+.hud .w b { color: var(--walk); } .hud .c b { color: var(--climb); }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font: 500 11.5px/1.4 var(--f-sans);
+  letter-spacing: 0.02em; border: 1px solid; white-space: nowrap;
+}
+.pill.ok { color: var(--ok); border-color: rgba(159, 216, 176, 0.45); background: rgba(159, 216, 176, 0.1); }
+.pill.bad { color: var(--coral); border-color: rgba(255, 143, 126, 0.55); background: rgba(255, 143, 126, 0.12); }
+.pill.ice { color: var(--ice); border-color: rgba(143, 208, 255, 0.5); background: rgba(143, 208, 255, 0.1); }
+.pill.mute { color: var(--ink-3); border-color: var(--line-2); background: rgba(255, 255, 255, 0.03); }
+.pill.gold { color: var(--gold-strong); border-color: rgba(214, 185, 124, 0.6); background: rgba(214, 185, 124, 0.14); }
+.hud .pill { margin-top: 4px; }
+@media (max-width: 640px) { .hud { font-size: 12px; min-width: 0; padding: 6px 10px; } .hud .w, .hud .c { display: none; } }
+.views { left: 10px; bottom: 10px; max-width: calc(100% - 150px); }
+.views .fbody { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
+.zoom { right: 10px; bottom: 10px; display: flex; gap: 6px; padding: 6px; }
+.stamp {
+  position: absolute; left: 50%; top: 24%; z-index: 4; pointer-events: none; opacity: 0;
+  transform: translate(-50%, -50%) rotate(-7deg) scale(0.6); transition: opacity 0.2s, transform 0.35s var(--ease);
+  font: 600 clamp(34px, 7vw, 66px)/1 var(--f-sans); letter-spacing: 0.02em; color: #ff6e5e; white-space: nowrap;
+  text-shadow: 0 0 26px rgba(255, 80, 60, 0.55), 0 3px 0 rgba(0, 0, 0, 0.6);
+  -webkit-text-stroke: 1.5px rgba(255, 240, 236, 0.85);
+}
+.stamp.gold { color: #ffcf5c; text-shadow: 0 0 26px rgba(255, 190, 70, 0.6), 0 3px 0 rgba(0, 0, 0, 0.6); -webkit-text-stroke: 1.5px rgba(255, 250, 235, 0.9); }
+.stamp.on { opacity: 1; transform: translate(-50%, -50%) rotate(-7deg) scale(1); }
+.toast {
+  position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); z-index: 4; padding: 7px 14px; border-radius: 999px;
+  background: rgba(16, 16, 19, 0.88); border: 1px solid var(--line-2); font-size: 12.5px; color: var(--ink);
+  opacity: 0; transition: opacity 0.4s; pointer-events: none; white-space: nowrap; max-width: calc(100% - 20px);
+  overflow: hidden; text-overflow: ellipsis;
+}
+@media (max-width: 640px) { .toast { white-space: normal; text-align: center; border-radius: 14px; width: max-content; bottom: 58px; } }
+.toast.on { opacity: 1; }
+.race { left: 50%; top: 10px; transform: translateX(-50%); padding: 9px 12px 8px; min-width: 262px; }
+@media (max-width: 640px) { .race { top: auto; bottom: 50px; min-width: 0; width: calc(100% - 24px); max-width: 300px; padding: 7px 10px 6px; font-size: 12px; } }
+.stage.racing .legend .fbody, .stage.racing .views .fbody { display: none; }
+.stage.racing .toast { display: none; }
+.rrow { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 30px; gap: 8px; align-items: center; line-height: 1.55; }
+.rrow i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.rrow span { color: var(--ink-2); white-space: nowrap; }
+.rrow b { font-family: var(--f-mono); font-weight: 400; color: var(--ink); text-align: right; min-width: 58px; font-variant-numeric: tabular-nums; }
+.rrow em { font: 600 10.5px/1 var(--f-mono); font-style: normal; text-align: center; padding: 3px 0; border-radius: 6px; color: transparent; }
+.rrow.fin b { color: var(--gold-strong); }
+.rrow.fin em { color: #0d0d0f; background: var(--ink-3); }
+.rrow.fin.r1 em { background: var(--climb); }
+.rnote { margin: 5px 0 0; font-size: 12px; color: var(--ink-3); text-align: center; }
+.rnote b { color: var(--gold-strong); font-weight: 500; }
+
+/* ---------- nút & thanh trượt ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 16px;
+  border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.04); color: var(--ink);
+  font: 500 13.5px/1.1 var(--f-sans); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.12s; text-decoration: none; white-space: nowrap;
+}
+.btn:hover { border-color: rgba(214, 185, 124, 0.55); background: var(--gold-soft); }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible, input:focus-visible, .fhead:focus-visible, .opt:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.btn.primary { background: #ece8e0; color: #0d0d0f; border-color: transparent; font-weight: 600; }
+.btn.primary:hover { background: #fffdf8; }
+.btn.sm { min-height: 32px; padding: 6px 11px; font-size: 12.5px; }
+.btn.ico { width: 34px; min-height: 34px; padding: 0; font-size: 16px; }
+.btn.on { border-color: rgba(214, 185, 124, 0.75); background: rgba(214, 185, 124, 0.16); color: var(--gold-strong); }
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn.race-btn { border-color: rgba(255, 196, 77, 0.45); }
+input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; background: transparent; cursor: pointer; margin: 0; --p: 50%; }
+input[type='range']::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--gold) var(--p), rgba(236, 232, 224, 0.14) var(--p));
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: #fbf8f1;
+  border: 2px solid var(--gold); box-shadow: 0 0 0 5px rgba(214, 185, 124, 0.14), 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+input[type='range']::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(236, 232, 224, 0.14); }
+input[type='range']::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--gold); }
+input[type='range']::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%; background: #fbf8f1; border: 2px solid var(--gold);
+  box-shadow: 0 0 0 5px rgba(214, 185, 124, 0.14);
+}
+/* thanh điểm rẽ: trái = đi vòng (xanh), phải = leo luôn (cam) */
+#gIn::-webkit-slider-runnable-track { background: linear-gradient(90deg, rgba(69, 176, 255, 0.85), rgba(255, 196, 77, 0.9) 50%, rgba(255, 111, 92, 0.85)); }
+#gIn::-moz-range-track { background: linear-gradient(90deg, rgba(69, 176, 255, 0.85), rgba(255, 196, 77, 0.9) 50%, rgba(255, 111, 92, 0.85)); }
+#gIn::-moz-range-progress { background: transparent; }
+
+/* ---------- dải điều khiển dưới khung 3D ---------- */
+.dock { margin-top: 12px; padding: 12px 14px; display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); gap: 10px 12px; align-items: center; }
+.dock .phase { grid-column: 1 / -1; margin: -2px 0 0; font-size: 13px; color: var(--ink-2); min-height: 2.8em; }
+.dock .phase b { color: var(--ink); font-weight: 500; }
+.dock .phase .w { color: var(--walk); } .dock .phase .c { color: var(--climb); }
+.pos-wrap { display: grid; gap: 0; min-width: 0; }
+.pos-wrap label { font-size: 11px; font-family: var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+.pos-wrap label b { color: var(--ink); font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 12px; margin-left: 4px; }
+.ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-3); margin-top: -2px; }
+.ends span:first-child { color: var(--vong); } .ends span:last-child { color: var(--leo); }
+.modes { display: inline-flex; padding: 3px; gap: 3px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03); }
+.modes .btn { min-height: 34px; padding: 6px 13px; border-color: transparent; background: transparent; }
+.modes .btn.on { border-color: rgba(214, 185, 124, 0.7); background: rgba(214, 185, 124, 0.16); }
+@media (max-width: 760px) { .dock { grid-template-columns: auto auto auto; } .pos-wrap { grid-column: 1 / -1; } }
+@media (max-width: 430px) { .dock { grid-template-columns: auto 1fr; } .dock .modes { justify-self: end; } .dock .race-btn { grid-column: 1 / -1; } }
+
+/* ---------- thẻ ---------- */
+.card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.014));
+  border: 1px solid var(--line); border-radius: 18px; padding: 16px 16px 15px;
+}
+.kicker { margin: 0 0 8px; font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); }
+.card h2 { margin: 0 0 8px; font-size: 16px; font-weight: 500; letter-spacing: 0.005em; color: var(--ink); }
+.card p { margin: 0.4em 0; color: var(--ink-2); }
+.muted { color: var(--ink-3); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.big { font-family: var(--f-mono); font-size: clamp(36px, 4.2vw, 46px); line-height: 1; letter-spacing: -0.02em; color: var(--gold-strong); }
+.big small { font-size: 0.4em; color: var(--ink-3); letter-spacing: 0; margin-left: 6px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.stat-line { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-family: var(--f-mono); font-size: 12.5px; color: var(--ink-2); }
+.stat-line i { font-family: var(--f-serif); font-size: 1.15em; color: var(--ink); }
+.ctrl { margin-top: 10px; }
+.ctrl .lab { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; color: var(--ink-2); }
+.ctrl .lab b { font-family: var(--f-mono); font-weight: 400; color: var(--ink); white-space: nowrap; }
+.ctrl .lab i { font-family: var(--f-serif); font-size: 1.12em; color: var(--ink); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.note { font-size: 12.5px; color: var(--ink-3); margin-top: 10px !important; }
+#minNote b { color: var(--gold-strong); font-weight: 500; }
+.tbar { position: relative; height: 14px; margin-top: 14px; border-radius: 7px; background: rgba(236, 232, 224, 0.07); }
+.tbar span { position: absolute; top: 0; bottom: 0; transition: width 0.2s var(--ease), left 0.2s var(--ease); }
+.tbar #tbW { left: 0; border-radius: 7px 0 0 7px; background: var(--walk); }
+.tbar #tbC { border-radius: 0 7px 7px 0; background: var(--climb); }
+.tbar #tbMin { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: #fff4d6; box-shadow: 0 0 8px rgba(255, 244, 214, 0.8); }
+.tleg { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-family: var(--f-mono); font-size: 11.5px; color: var(--ink-3); }
+.tleg b { font-weight: 400; } .tleg .w b { color: var(--walk); } .tleg .c b { color: var(--climb); } .tleg .m b { color: #fff4d6; }
+#graph { width: 100%; height: 240px; display: block; border-radius: 12px; background: #0b0b0d; border: 1px solid var(--line); touch-action: none; cursor: crosshair; }
+@media (max-width: 640px) { #graph { height: 220px; } }
+.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+@media (max-width: 380px) { .toggles { grid-template-columns: 1fr; } }
+.tg { display: flex; align-items: center; gap: 9px; padding: 6px 0; font-size: 13px; color: var(--ink-2); cursor: pointer; line-height: 1.3; }
+.tg input { width: 16px; height: 16px; accent-color: var(--gold); flex: none; margin: 0; }
+.wow { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px dashed rgba(214, 185, 124, 0.45); background: rgba(214, 185, 124, 0.06); font-size: 13px; color: var(--ink-2); }
+.wow b { color: var(--gold-strong); font-weight: 500; }
+
+/* ---------- các bước giải ---------- */
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: thin; scroll-snap-type: x proximity; }
+.tabs .btn { flex: none; scroll-snap-align: start; }
+.step-body { margin-top: 10px; }
+.step-body h3 { margin: 0 0 6px; font-size: 18px; font-weight: 400; }
+.step-body h3 em { font-family: var(--f-serif); font-style: italic; color: var(--gold-strong); }
+.step-body b { color: var(--ink); font-weight: 500; }
+.fx { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.025); border: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; }
+.fx .katex-display { margin: 0.15em 0; }
+.katex { font-size: 1.06em; color: var(--ink); }
+.answer { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 6px; padding: 6px 12px; border-radius: 12px; border: 1px solid rgba(214, 185, 124, 0.45); background: var(--gold-soft); color: var(--gold-strong); }
+.casio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; font-family: var(--f-mono); font-size: 12px; margin-top: 8px; }
+@media (max-width: 460px) { .casio { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.casio div { display: flex; justify-content: space-between; padding: 3px 6px; border-radius: 6px; color: var(--ink-2); }
+.casio div.min { background: rgba(214, 185, 124, 0.18); color: var(--gold-strong); }
+.casio div.trap { background: rgba(255, 143, 126, 0.12); color: var(--coral); }
+.bbt { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-family: var(--f-mono); font-size: 12px; table-layout: fixed; }
+.bbt th, .bbt td { border: 1px solid var(--line-2); padding: 4px 2px; text-align: center; color: var(--ink-2); }
+.bbt th { width: 30px; color: var(--ink-3); font-weight: 400; font-family: var(--f-serif); font-style: italic; font-size: 14px; }
+.bbt tr.tv td { height: 54px; }
+.bbt td.hi { vertical-align: top; } .bbt td.lo { vertical-align: bottom; color: var(--gold-strong); } .bbt td.mid { vertical-align: middle; color: var(--ink-3); font-size: 15px; }
+.bbt td.trap { color: var(--coral); }
+
+/* ---------- câu hỏi ---------- */
+.quiz { display: grid; gap: 12px; }
+.q { padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02); }
+.q h3 { margin: 0 0 8px; font-size: 14.5px; font-weight: 500; line-height: 1.45; }
+.q h3 span { font-family: var(--f-mono); color: var(--gold); margin-right: 6px; font-weight: 400; }
+.opts { display: grid; gap: 6px; }
+.opt {
+  text-align: left; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03);
+  color: var(--ink); font: 400 13.5px/1.4 var(--f-sans); cursor: pointer; transition: border-color 0.2s, background 0.2s;
+}
+.opt:hover { border-color: rgba(214, 185, 124, 0.5); }
+.opt.right { border-color: rgba(159, 216, 176, 0.7); background: rgba(159, 216, 176, 0.12); }
+.opt.wrong { border-color: rgba(255, 143, 126, 0.6); background: rgba(255, 143, 126, 0.1); }
+.explain { margin-top: 10px; font-size: 13.5px; color: var(--ink-2); }
+.explain b { color: var(--ink); font-weight: 500; }
+
+/* ---------- video & chân trang ---------- */
+.video-sec { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 22px; align-items: center; }
+@media (max-width: 860px) { .video-sec { grid-template-columns: 1fr; } }
+.video-sec video { width: 100%; max-height: 72vh; aspect-ratio: 9 / 16; object-fit: contain; display: block; margin: 0 auto; border-radius: 16px; background: #000; border: 1px solid var(--line); }
+.video-sec .vbox { max-width: 380px; width: 100%; justify-self: center; }
+.qr-mini { display: flex; gap: 14px; align-items: center; margin-top: 12px; }
+.qr-mini img { width: 96px; height: 96px; border-radius: 12px; background: #f1ede5; padding: 6px; flex: none; }
+.foot { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--ink-3); font-size: 13px; }
+.foot em { font-family: var(--f-serif); color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ---------- chế độ chụp ảnh xem trước ---------- */
+.shot body { overflow: hidden; }
+.shot .top, .shot .intro, .shot .side, .shot .dock, .shot .video-sec, .shot .foot, .shot .legend, .shot .views, .shot .zoom, .shot .loading, .shot .stamp, .shot .toast, .shot .race { display: none !important; }
+.shot .stage { position: fixed; inset: 0; height: 100vh; min-height: 0; border-radius: 0; border: 0; }
+.shot .hud { top: 22px; right: 22px; font-size: 17px; padding: 12px 16px; }
+.shot .lb { font-size: 24px; } .shot .lb.val { font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="aura" aria-hidden="true"></div>
+<header class="top">
+  <a class="back" href="../#projects" aria-label="Về mục Dự án ở trang chính">← Trang chính</a>
+  <a class="brand" href="../">Nguyễn Hữu <em>Nhân</em></a>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p class="eyebrow">Mô phỏng Toán 3D · Câu 20</p>
+    <h1>Shipper lên <em>núi cát</em>: leo luôn hay đi vòng?</h1>
+    <p class="lead">Núi cát hình nón cao <b>40 m</b>, bán kính đáy <b>30 m</b>. Shipper đứng ở <b>A</b> chân núi, cần giao hàng tới <b>B</b> trên đường sinh đối diện, cách đỉnh <b>SB = 25 m</b>. Trên nền phẳng đi được <b>5 m/s</b>, leo cát chỉ <b>2 m/s</b>: đi dọc chân núi tới <b>M</b> rồi leo thẳng lên <b>B</b>. Kéo điểm rẽ <b>M</b>, trải phẳng ngọn núi và cho ba shipper chạy đua để tìm <b>đường nhanh nhất</b>.</p>
+    <p class="src">Nguồn đề: <b>Anh Shiper Toán</b></p>
+  </section>
+
+  <div class="grid">
+    <section class="stage-col" aria-label="Mô phỏng 3D">
+      <div class="stage" id="stage">
+        <canvas id="gl" tabindex="0" aria-label="Khung 3D núi cát: kéo để xoay, chụm hai ngón hoặc lăn chuột để phóng to"></canvas>
+        <div id="labels" aria-hidden="true"></div>
+        <div class="loading" id="loading">Đang dựng núi cát 3D…</div>
+
+        <div class="float legend" id="legend">
+          <button class="fhead" type="button" aria-expanded="true"><span>Chú giải</span><span class="chev">▾</span></button>
+          <div class="fbody">
+            <div class="leg"><span class="sw" style="color:#5fbfff"></span><span>Đi bộ trên nền dọc chân núi · 5 m/s</span></div>
+            <div class="leg"><span class="sw" style="color:#ffc44d"></span><span>Leo thẳng trên sườn cát · 2 m/s</span></div>
+            <div class="leg"><span class="sw dash" style="color:#ece8e0"></span><span>Đường sinh <i>SA</i>, <i>SC</i> (cắt dọc <i>SA</i> để trải phẳng)</span></div>
+            <div class="leg"><span class="sw dot" style="background:#ff6f5c"></span><span>Cờ <i>B</i>: điểm giao hàng, <i>SB</i> = 25 m</span></div>
+            <div class="leg"><span class="sw" style="color:#f1dcab;border-top-width:2px"></span><span>Góc rẽ <i>β</i> tại <i>M</i>, góc <i>γ</i> = ∠<i>MSB</i></span></div>
+            <div class="leg"><span class="sw dot" style="background:#ff6f5c"></span><span class="sw dot" style="background:#45b0ff;margin-left:-6px"></span><span>Đua: leo luôn · đi vòng</span></div>
+          </div>
+        </div>
+
+        <div class="float hud" id="hud" aria-live="off">
+          <div><span class="k">γ</span> = <b id="hudG">—</b></div>
+          <div class="w"><span class="k">AM</span> = <b id="hudW">—</b></div>
+          <div class="c"><span class="k">MB</span> = <b id="hudC">—</b></div>
+          <div><span class="k">T</span> = <b id="hudT">—</b></div>
+          <div><span class="pill gold" id="hudPill">—</span></div>
+        </div>
+
+        <div class="stamp" id="stamp" aria-hidden="true">VỀ NHẤT!</div>
+        <div class="toast" id="toast" role="status"></div>
+
+        <div class="float race" id="race" hidden aria-live="polite">
+          <div class="rrow" id="r_vang"><i style="background:#ffc44d"></i><span>Đường của bạn</span><b>0,0 s</b><em></em></div>
+          <div class="rrow" id="r_leo"><i style="background:#ff6f5c"></i><span>Leo luôn từ A</span><b>0,0 s</b><em></em></div>
+          <div class="rrow" id="r_vong"><i style="background:#45b0ff"></i><span>Đi vòng qua C</span><b>0,0 s</b><em></em></div>
+          <p class="rnote" id="rNote">Chuẩn bị…</p>
+        </div>
+
+        <div class="float views" id="views">
+          <button class="fhead" type="button" aria-expanded="true"><span>Góc nhìn</span><span class="chev">▾</span></button>
+          <div class="fbody">
+            <button class="btn sm" type="button" data-view="3d">3D chuẩn</button>
+            <button class="btn sm" type="button" data-view="front">Chính diện</button>
+            <button class="btn sm" type="button" data-view="top">Từ trên xuống</button>
+            <button class="btn sm" type="button" data-view="b">Cận cảnh M, B</button>
+          </div>
+        </div>
+        <div class="float zoom">
+          <button class="btn ico" type="button" id="zIn" aria-label="Phóng to">+</button>
+          <button class="btn ico" type="button" id="zOut" aria-label="Thu nhỏ">−</button>
+          <button class="btn ico" type="button" id="autoBtn" aria-label="Tự xoay" aria-pressed="false" title="Tự xoay">⟳</button>
+        </div>
+      </div>
+
+      <div class="card dock">
+        <button class="btn primary" type="button" id="playBtn" aria-label="Diễn cảnh tự động">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg><span id="playTxt">Diễn cảnh</span>
+        </button>
+        <div class="modes" role="group" aria-label="Dạng núi">
+          <button class="btn sm on" type="button" id="mNui" aria-pressed="true">Trên núi</button>
+          <button class="btn sm" type="button" id="mPhang" aria-pressed="false">Trải phẳng</button>
+        </div>
+        <button class="btn sm race-btn" type="button" id="raceBtn">🏁 Đua 3 shipper</button>
+        <div class="pos-wrap">
+          <label for="gIn">Điểm rẽ <i>M</i> <b id="gVal">—</b></label>
+          <input type="range" id="gIn" min="0" max="1000" step="1" value="500" aria-describedby="phase" />
+          <div class="ends" aria-hidden="true"><span>← đi vòng (M ≡ C)</span><span>leo luôn (M ≡ A) →</span></div>
+        </div>
+        <p class="phase" id="phase">—</p>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card" id="stepsCard" aria-labelledby="stepsTitle">
+        <p class="kicker" id="stepsTitle">Xem theo từng bước giải</p>
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <div class="step-body" id="stepBody"></div>
+      </section>
+
+      <section class="card" aria-labelledby="tTitle">
+        <p class="kicker" id="tTitle">Thời gian giao hàng</p>
+        <div class="row">
+          <div class="big"><span id="bigT">—</span><small>giây</small></div>
+          <span class="pill gold" id="sidePill">—</span>
+        </div>
+        <div class="stat-line">
+          <span><i>γ</i> = <span id="sG">—</span></span>
+          <span>∠<i>COM</i> = <span id="sPhi">—</span></span>
+          <span>góc rẽ <i>β</i> = <span id="sB">—</span></span>
+        </div>
+        <div class="tbar" aria-hidden="true"><span id="tbW"></span><span id="tbC"></span><span id="tbMin"></span></div>
+        <div class="tleg">
+          <span class="w">Đi nền <b id="tW">—</b></span>
+          <span class="c">Leo cát <b id="tC">—</b></span>
+          <span class="m">│ nhanh nhất <b id="tM">—</b></span>
+        </div>
+        <p class="note" id="minNote">—</p>
+        <div class="btns">
+          <button class="btn sm" type="button" id="goMin">Tới đường nhanh nhất</button>
+          <button class="btn sm" type="button" id="goLeo">Leo luôn từ A</button>
+          <button class="btn sm" type="button" id="goVong">Đi vòng qua C</button>
+          <button class="btn sm" type="button" id="goTrap">Thử γ ≈ 1,80</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="gTitle">
+        <p class="kicker" id="gTitle">Đồ thị thời gian theo điểm rẽ</p>
+        <canvas id="graph" aria-label="Đồ thị thời gian T theo góc γ. Chạm hoặc kéo để đổi điểm rẽ."></canvas>
+        <p class="note">Chạm hoặc kéo trên đồ thị để đổi điểm rẽ. Chấm vàng: nhanh nhất. Hai đầu: đi vòng và leo luôn. Vòng đỏ: cực đại — bẫy.</p>
+      </section>
+
+      <section class="card" aria-labelledby="pTitle">
+        <p class="kicker" id="pTitle">Đổi đề: vận tốc và vị trí B</p>
+        <div class="ctrl">
+          <div class="lab"><span>Vận tốc trên nền <i>v</i><sub>1</sub></span><b id="v1Val">5 m/s</b></div>
+          <input type="range" id="v1In" min="2" max="10" step="0.5" value="5" aria-label="Vận tốc trên nền v1" />
+        </div>
+        <div class="ctrl">
+          <div class="lab"><span>Vận tốc leo cát <i>v</i><sub>2</sub></span><b id="v2Val">2 m/s</b></div>
+          <input type="range" id="v2In" min="0.5" max="5" step="0.1" value="2" aria-label="Vận tốc leo cát v2" />
+        </div>
+        <div class="ctrl">
+          <div class="lab"><span>Điểm giao hàng <i>SB</i></span><b id="dVal">25 m</b></div>
+          <input type="range" id="dIn" min="5" max="50" step="1" value="25" aria-label="Khoảng cách SB" />
+        </div>
+        <div class="wow" id="pWow">—</div>
+        <div class="btns"><button class="btn sm" type="button" id="origBtn">Về số liệu đề bài</button></div>
+      </section>
+
+      <section class="card" aria-labelledby="lTitle">
+        <p class="kicker" id="lTitle">Hiển thị lớp hình</p>
+        <div class="toggles" id="toggles"></div>
+      </section>
+
+      <section class="card" aria-labelledby="qTitle">
+        <p class="kicker" id="qTitle">Kiểm tra nhanh</p>
+        <div class="quiz" id="quiz"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card video-sec" id="video" aria-labelledby="vTitle">
+    <div>
+      <p class="kicker" id="vKicker">Video giải 9:16 · 2:51</p>
+      <h2 id="vTitle" style="font-size:22px;font-weight:300;margin:0 0 8px">Leo luôn hay đi vòng? <em style="font-family:var(--f-serif);color:var(--gold-strong)">Đường vàng</em> nhanh hơn cả hai!</h2>
+      <p>Mở đầu: hai shipper chạy đua lên núi cát — leo luôn 31,2 giây, đi vòng 31,3 giây, gần như hòa — rồi đường vàng vượt lên về nhất. Lời giải: đường sinh, trải phẳng mặt núi thành hình quạt 216°, đặt ẩn <i>γ</i>, hàm thời gian, đạo hàm, bảng biến thiên, bấm Casio, ba cái bẫy và một bất ngờ: góc rẽ tuân theo định luật khúc xạ ánh sáng. Cuối video giới thiệu trang mô phỏng này (quay màn hình thật trên điện thoại) và có mã QR dẫn về đúng đây.</p>
+      <p class="muted">Xem riêng: <a href="cau20-mo-dau.mp4" style="color:var(--gold-strong)" id="lnkMd">đoạn mở đầu (29 s)</a> · <a href="cau20-loi-giai.mp4" style="color:var(--gold-strong)" id="lnkLg">video lời giải (2:22)</a></p>
+      <p class="muted">Đáp án: <span class="mono">T<sub>min</sub> ≈ 29,1047 s</span> → làm tròn <b style="color:var(--gold-strong);font-weight:500">29,1 giây</b>.</p>
+      <div class="qr-mini"><img src="qr-cau20.png" alt="Mã QR dẫn tới trang mô phỏng Câu 20" width="96" height="96" loading="lazy" /><p class="note" style="margin:0!important">Quét mã để mở trang này trên điện thoại.</p></div>
+    </div>
+    <div class="vbox">
+      <video controls playsinline preload="none" poster="cau20-poster.jpg" src="cau20-video-day-du.mp4" aria-label="Video giải Câu 20: mở đầu và lời giải"></video>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>© Nguyễn Hữu <em>Nhân</em> · Think logically. Create beautifully.</span>
+    <a href="../#projects">Xem các dự án khác →</a>
+  </footer>
+</main>
+
+<script>
+  setTimeout(function () {
+    if (window.SIM) return;
+    var l = document.getElementById('loading');
+    if (l) l.textContent = 'Chưa tải được thư viện 3D — kiểm tra mạng rồi tải lại trang';
+  }, 15000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { PI, NUI, GA, timeOf, Tof, bestG, G0, G1, phiOf, alphaOf, dev3, devXY, devRT, segRT, arcRT, cumLen, fatLine, headPts, makeShipper, createWorld } from './nui-cat-3d.js';
+
+/* =====================================================================
+   1. MÔ HÌNH TOÁN (đơn vị mét, giây)
+   Trải phẳng mặt núi thành hình quạt tâm S, bán kính l = 50, góc 216°.
+   B nằm trên SC (θ = 0), A ở mép θ = 3π/5. Điểm rẽ M ở θ = γ trên cung đáy.
+   AM = l(3π/5 − γ) (đi trên nền), MB = √(l² + SB² − 2·l·SB·cos γ) (leo cát).
+   ===================================================================== */
+const L = NUI.L;
+const ORIG = Object.freeze({ d: NUI.d, v1: NUI.v1, v2: NUI.v2 });
+const SHOT = document.documentElement.classList.contains('shot');
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S = {
+  g: 1.2, k: 0, d: ORIG.d, v1: ORIG.v1, v2: ORIG.v2, view: '3d', step: 0, auto: false,
+  lay: { names: true, gens: true, gamma: true, beta: true, axis: false, dust: true }
+};
+const P = () => ({ d: S.d, v1: S.v1, v2: S.v2 });
+const isOrig = () => S.d === ORIG.d && S.v1 === ORIG.v1 && S.v2 === ORIG.v2;
+let gBest = G0;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const sstep = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const $ = s => document.querySelector(s);
+const fmt = (x, k = 2) => Number.isFinite(x) ? x.toFixed(k).replace('.', ',').replace(/^-/, '−') : '—';
+const fs = x => fmt(x, Math.abs(x - Math.round(x)) < 1e-9 ? 0 : 1);
+const deg = g => g * 180 / PI;
+const MBof = (g, d = S.d) => Math.sqrt(L * L + d * d - 2 * L * d * Math.cos(g));
+// góc rẽ β giữa hướng đang đi dọc chân núi và hướng leo MB: cos β = SB·sin γ / MB
+const betaOf = (g, d = S.d) => { const m = MBof(g, d); return m > 1e-9 ? Math.acos(clamp(d * Math.sin(g) / m, -1, 1)) : 0; };
+
+/* =====================================================================
+   2. KHUNG 3D: thế giới dùng chung với video (nui-cat-3d.js)
+   ===================================================================== */
+const stage = $('#stage'), canvas = $('#gl'), labelsEl = $('#labels');
+const isTouch = matchMedia('(pointer: coarse)').matches;
+const weak = isTouch && ((navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 3);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !weak, powerPreference: 'high-performance', preserveDrawingBuffer: SHOT });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = !weak;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const WD = createWorld(renderer, { hiDetail: !weak, shadow: weak ? 0 : 2048, sun: [-0.72, 0.5, 0.48], sunI: 2.7, hemiI: 1.35, fillI: 1.0 });
+const scene = WD.scene;
+const camera = new THREE.PerspectiveCamera(32, 1, 1, 6000);
+const V3 = () => new THREE.Vector3();
+const _a = V3(), _b = V3(), _d = V3(), _e = V3();
+
+/* ---------- đường nét ---------- */
+const lineMats = [];
+function mkLine(col, w, o = {}) { const l = fatLine(col, w, o); lineMats.push(...l.mats); scene.add(l.obj); l.opacity(0); return l; }
+const COL = { walk: 0x5fbfff, climb: 0xffc44d, leo: 0xff5d45, vong: 0x45b0ff, vang: 0xffc44d, ink: 0xf4f0e8, beta: 0xf1dcab };
+const lWalk = mkLine(COL.walk, 5, { glow: 2.6, order: 7 });
+const lClimb = mkLine(COL.climb, 5.5, { glow: 2.6, order: 7 });
+const lSA = mkLine(COL.ink, 1.6, { dash: [1.4, 1], opacity: 0.75, order: 5 });
+const lSA2 = mkLine(COL.ink, 1.6, { dash: [1.4, 1], opacity: 0.75, order: 5 });
+const lSC = mkLine(COL.ink, 1.6, { dash: [1.4, 1], opacity: 0.75, order: 5 });
+const lRim = mkLine(COL.ink, 1.3, { opacity: 0.4, order: 5 });
+const lSM = mkLine(COL.climb, 1.5, { dash: [1, 0.8], opacity: 0.8, order: 6 });
+const lGam = mkLine(COL.climb, 2.8, { order: 9 });
+const lBeta = mkLine(COL.beta, 2.8, { order: 9, depthTest: false });
+const lTan = mkLine(COL.walk, 2.2, { dash: [1, 0.8], order: 9 });
+const lAxis = mkLine(0xcdc8be, 1.6, { dash: [1.2, 0.9], depthTest: false, opacity: 0.9, order: 8 });
+const lRad = mkLine(0xcdc8be, 1.6, { dash: [1.2, 0.9], depthTest: false, opacity: 0.9, order: 8 });
+const lTunnel = mkLine(COL.leo, 2.8, { dash: [1.6, 1], depthTest: false, order: 9 });
+const lRace = { vang: mkLine(COL.vang, 4, { glow: 2.4, order: 8 }), leo: mkLine(COL.leo, 4, { glow: 2.4, order: 8 }), vong: mkLine(COL.vong, 4, { glow: 2.4, order: 8 }) };
+
+/* ---------- mốc: đỉnh S, vòng A, M, B và cờ giao hàng ---------- */
+const glowMat = (color, o = {}) => new THREE.MeshBasicMaterial({ color, toneMapped: false, transparent: true, depthWrite: false, ...o });
+const apexDot = new THREE.Mesh(new THREE.SphereGeometry(0.75, 20, 14), glowMat(0xffd98a)); apexDot.renderOrder = 9; scene.add(apexDot);
+const ringOf = (r0, r1, col, op = 1) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 56), glowMat(col, { side: THREE.DoubleSide, opacity: op })); m.renderOrder = 9; scene.add(m); return m; };
+const mRing = ringOf(1.6, 2.5, COL.climb), aRing = ringOf(1.4, 2.0, 0xf4f0e8, 0.75), bRing = ringOf(1.5, 2.2, 0xff6f5c);
+const Zax = new THREE.Vector3(0, 0, 1), Yup = new THREE.Vector3(0, 1, 0);
+function normalAt(th, k, out) { const al = alphaOf(k), s = Math.sin(al), c = Math.cos(al), ph = th / s; return out.set(-c * Math.cos(ph), s, c * Math.sin(ph)).normalize(); }
+const flag = new THREE.Group(); scene.add(flag);
+const penGeo = new THREE.PlaneGeometry(3.6, 2, 14, 2); penGeo.translate(-1.8, 5.4, 0);
+const penBase = Float32Array.from(penGeo.attributes.position.array);
+{
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 6.6, 10), new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.4, metalness: 0.3 }));
+  pole.position.y = 3.3; pole.castShadow = true; flag.add(pole);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0x6b4a10, roughness: 0.3, metalness: 0.6 }));
+  knob.position.y = 6.75; flag.add(knob);
+  const pen = new THREE.Mesh(penGeo, new THREE.MeshStandardMaterial({ color: 0xff5d45, emissive: 0x4a0f06, roughness: 0.7, side: THREE.DoubleSide }));
+  pen.castShadow = true; flag.add(pen);
+}
+function waveFlag(t) {
+  const p = penGeo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = penBase[3 * i], a = -x / 3.6;
+    p.setZ(i, 0.42 * a * Math.sin(x * 1.7 + t * 5.2)); p.setY(i, penBase[3 * i + 1] - 0.25 * a * a);
+  }
+  p.needsUpdate = true; penGeo.computeVertexNormals();
+}
+
+/* ---------- ba shipper: bạn (vàng) và hai "đối thủ" khi đua ---------- */
+const me = makeShipper({ jacket: 0xf0a33a, ring: COL.vang });
+const ghost = { leo: makeShipper({ jacket: 0xff6f5c, ring: COL.leo }), vong: makeShipper({ jacket: 0x4f9be0, ring: COL.vong }) };
+scene.add(me.root, ghost.leo.root, ghost.vong.root);
+ghost.leo.setOpacity(0); ghost.vong.setOpacity(0);
+const RUN = { vang: { sh: me, lane: 1.5, side: 0 }, leo: { sh: ghost.leo, lane: 1.5, side: -1 }, vong: { sh: ghost.vong, lane: 2.8, side: 1 } };
+const PUFF = { vang: WD.makePuffs(30), leo: WD.makePuffs(30), vong: WD.makePuffs(30) };
+
+/* ---------- hình học đường đi ---------- */
+// điểm trên chân núi (r = l) ở góc θ của hình quạt, đẩy ra ngoài 'off' mét (đường mòn trên nền)
+function walkPt(th, k, lift, off, out = V3()) {
+  dev3(L, th, k, lift, out);
+  if (off) { const ph = th / Math.sin(alphaOf(k)); out.x -= Math.cos(ph) * off; out.z += Math.sin(ph) * off; }
+  return out;
+}
+function routeOf(g, p = P()) { const tm = timeOf(g, p); return { g, ...tm, PM: devXY(L, g), PB: [p.d, 0], v1: p.v1, v2: p.v2, len: tm.walk + tm.climb }; }
+const sAt = (rt, tau) => tau <= 0 ? 0 : tau < rt.t1 ? rt.v1 * tau : Math.min(rt.len, rt.walk + rt.v2 * (tau - rt.t1));
+// vị trí chân của người đi được s mét trên đường rt
+function posAt(rt, s, k, lane, out = V3()) {
+  const off = lane * (1 - k);
+  if (s < rt.walk) return walkPt(GA - s / L, k, 0, off, out);
+  const sc = s - rt.walk, u = rt.climb > 1e-9 ? clamp(sc / rt.climb) : 1;
+  const [r, th] = devRT(lerp(rt.PM[0], rt.PB[0], u), lerp(rt.PM[1], rt.PB[1], u));
+  dev3(r, th, k, 0.5, out);
+  if (off && sc < 3) { walkPt(rt.g, k, 0, off, _d).lerp(out, sstep(0, 3, sc)); out.copy(_d); }
+  return out;
+}
+function routeLines(g, k, d) {
+  const w = GA - g > 1e-4 ? arcRT(L, GA, g, Math.max(2, Math.ceil(110 * (GA - g) / GA) + 1)).map(([, th]) => walkPt(th, k, 0.3, 0.25 * (1 - k), V3())) : null;
+  const c = segRT(devXY(L, g), [d, 0], 90).map(([r, th]) => dev3(r, th, k, 0.32, V3()));
+  return { w, c, cw: w ? cumLen(w) : null, cc: cumLen(c) };
+}
+const last = a => a[a.length - 1];
+
+let geoKey = '', RL = null;
+const BETA = { M: V3(), T: V3(), W: V3(), U: V3(), N: V3(), b: 0 };
+function rebuild(g, k) {
+  const key = g.toFixed(5) + '|' + k.toFixed(4) + '|' + S.d;
+  if (key === geoKey) return; geoKey = key;
+  RL = routeLines(g, k, S.d);
+  if (RL.w) lWalk.set(RL.w);
+  lClimb.set(RL.c);
+  lSA.set([dev3(0, GA, k, 0.2, V3()), dev3(L, GA, k, 0.2, V3())]);
+  lSA2.set([dev3(0, -GA, k, 0.2, V3()), dev3(L, -GA, k, 0.2, V3())]);
+  lSC.set([dev3(0, 0, k, 0.2, V3()), dev3(L, 0, k, 0.2, V3())]);
+  lSM.set([dev3(0, g, k, 0.25, V3()), dev3(L, g, k, 0.25, V3())]);
+  lRim.set(arcRT(L, -GA, GA, 240).map(([, th]) => dev3(L, th, k, 0.12, V3())));
+  lGam.set(arcRT(9, 0, Math.max(g, 1e-3), 40).map(([r, th]) => dev3(r, th, k, 0.45, V3())));
+  lAxis.set([dev3(0, 0, k, 0, V3()), V3()]);
+  lRad.set([V3().set(0, 0.05, 0), walkPt(0, k, 0.05, 0, V3())]);
+  lTunnel.set([walkPt(GA, 0, 0, 0, V3()), dev3(S.d, 0, 0, 0, V3())]);
+  // góc rẽ β tại M: giữa hướng đi tiếp dọc chân núi (T) và hướng leo về B (U) — cùng nằm trên mặt tiếp xúc tại M
+  const M = walkPt(g, k, 0, 0, BETA.M);
+  BETA.T.copy(walkPt(g - 1e-4, k, 0, 0, _a)).sub(M).normalize();     // dây cung rất ngắn ≈ tiếp tuyến (dây 0,01 rad làm lệch 0,3°)
+  const PM = devXY(L, g), dx = S.d - PM[0], dy = -PM[1], ln = Math.hypot(dx, dy) || 1;
+  const [r, th] = devRT(PM[0] + dx / ln * 0.02, PM[1] + dy / ln * 0.02);
+  BETA.U.copy(dev3(r, th, k, 0, _b)).sub(M).normalize();
+  BETA.b = Math.acos(clamp(BETA.T.dot(BETA.U), -1, 1));
+  BETA.W.copy(BETA.U).addScaledVector(BETA.T, -BETA.T.dot(BETA.U)).normalize();
+  normalAt(g, k, BETA.N);
+  const R = 6.5, pts = [];
+  for (let i = 0; i <= 32; i++) { const f = BETA.b * i / 32; pts.push(M.clone().addScaledVector(BETA.T, R * Math.cos(f)).addScaledVector(BETA.W, R * Math.sin(f)).addScaledVector(BETA.N, 0.35)); }
+  lBeta.set(pts);
+  lTan.set([M.clone().addScaledVector(BETA.N, 0.3), M.clone().addScaledVector(BETA.T, 11).addScaledVector(BETA.N, 0.3)]);
+}
+
+/* ---------- nhãn HTML ---------- */
+const LB = {};
+function mkLabel(id, cls, html) { const e = document.createElement('div'); e.className = 'lb ' + cls; e.innerHTML = html; labelsEl.appendChild(e); LB[id] = { e, p: V3(), on: false, dx: 0, dy: 0 }; }
+mkLabel('S', 'gold', 'S'); mkLabel('O', 'dim', 'O'); mkLabel('A', '', 'A'); mkLabel('A2', 'dim', 'A′'); mkLabel('C', '', 'C');
+mkLabel('B', 'coral', 'B'); mkLabel('M', 'gold', 'M'); mkLabel('vG', 'gold', 'γ');
+mkLabel('vAM', 'val walk', ''); mkLabel('vMB', 'val climb', ''); mkLabel('vBeta', 'val gold', '');
+mkLabel('vh', 'val', '<i>h</i> = 40'); mkLabel('vR', 'val', '<i>R</i> = 30'); mkLabel('vl', 'val', '<i>l</i> = 50'); mkLabel('vSB', 'val coral', '');
+function setText(id, html) { const o = LB[id]; if (o.html !== html) { o.html = html; o.e.innerHTML = html; o.w = 0; } }
+function setLb(id, on, p, dx = 0, dy = 0) { const o = LB[id]; o.on = on; if (on) o.p.copy(p); o.dx = dx; o.dy = dy; }
+const tmpV = V3();
+function placeLabels() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  for (const k in LB) {
+    const o = LB[k];
+    if (!o.on || !S.lay.names) { if (o.vis !== false) { o.e.style.display = 'none'; o.vis = false; } continue; }
+    tmpV.copy(o.p).project(camera);
+    if (tmpV.z > 1) { o.e.style.display = 'none'; o.vis = false; continue; }
+    if (o.vis !== true) { o.e.style.display = ''; o.vis = true; o.w = 0; }
+    if (!o.w) o.w = o.e.offsetWidth || 20;                 // bề rộng nhãn: giữ nhãn trọn trong khung
+    const m = o.w / 2 + 6, x = clamp((tmpV.x * 0.5 + 0.5) * w + o.dx, m, Math.max(m, w - m)), y = (-tmpV.y * 0.5 + 0.5) * h + o.dy;
+    o.e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+  }
+}
+
+/* =====================================================================
+   3. CAMERA & GÓC NHÌN
+   ===================================================================== */
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false;
+controls.minDistance = 30; controls.maxDistance = 420; controls.maxPolarAngle = PI / 2 - 0.03;
+controls.autoRotateSpeed = 0.6;
+const TANH = Math.tan(16 * PI / 180);
+const aspect = () => stage.clientWidth / Math.max(1, stage.clientHeight);
+const fitD = (hw, hh) => Math.max(hh / TANH, hw / (TANH * aspect()));
+// khoảng cách camera: đủ chứa cả núi (và nhãn) theo bề ngang khung — khung điện thoại hẹp thì lùi xa hơn
+const VIEWS = {
+  '3d': () => ({ tx: -3, ty: 13, tz: 3, az: -0.42, el: 0.3, d: Math.max(165, fitD(46, 0)) }),
+  front: () => ({ tx: 0, ty: 17, tz: 0, az: 0, el: 0.07, d: Math.max(172, fitD(44, 0)) }),
+  top: () => S.k > 0.5 ? { tx: -17, ty: 0, tz: 0, az: 0, el: 1.53, d: fitD(42, 64) } : { tx: 0, ty: 0, tz: 0, az: 0, el: 1.53, d: fitD(42, 44) },
+  b: () => S.k > 0.5 ? { tx: -32, ty: 0, tz: 13, az: -0.3, el: 1.1, d: Math.max(105, fitD(30, 0)) } : { tx: -15, ty: 10, tz: 12, az: -0.62, el: 0.3, d: Math.max(86, fitD(26, 0)) }
+};
+let camTw = null;
+function sph() { const t = controls.target, o = camera.position.clone().sub(t), d = o.length(); return { tx: t.x, ty: t.y, tz: t.z, az: Math.atan2(o.x, o.z), el: Math.asin(clamp(o.y / d, -1, 1)), d }; }
+function applySph(s) {
+  controls.target.set(s.tx, s.ty, s.tz);
+  camera.position.set(s.tx + s.d * Math.cos(s.el) * Math.sin(s.az), s.ty + s.d * Math.sin(s.el), s.tz + s.d * Math.cos(s.el) * Math.cos(s.az));
+  camera.lookAt(controls.target);
+}
+function setView(v, instant = false) {
+  S.view = v;
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  const to = VIEWS[v]();
+  if (instant || REDUCED) { applySph(to); camTw = null; return; }
+  const from = sph(); let daz = to.az - from.az; daz = Math.atan2(Math.sin(daz), Math.cos(daz));
+  camTw = { from, to: { ...to, az: from.az + daz }, t: 0, dur: 1.35 };
+}
+function zoom(f) { const o = camera.position.clone().sub(controls.target).multiplyScalar(f); const d = clamp(o.length(), controls.minDistance, controls.maxDistance); camera.position.copy(controls.target).add(o.setLength(d)); }
+
+/* =====================================================================
+   4. TRẠNG THÁI (làm mượt), DIỄN CẢNH VÀ CUỘC ĐUA
+   ===================================================================== */
+const cur = { g: S.g, k: 0, pulse: 0 };
+let kTw = null, demo = null, race = null;
+let toastT = 0, stampT = 0;
+function toast(msg, ms = 2600) { const e = $('#toast'); e.innerHTML = msg; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms); }
+function stamp(text, cls = '', ms = 2200) { const e = $('#stamp'); clearTimeout(stampT); if (!text) { e.classList.remove('on'); return; } e.textContent = text; e.className = 'stamp on ' + cls; stampT = setTimeout(() => e.classList.remove('on'), ms); }
+
+function setG(g, instant = false) { S.g = clamp(g, 0, GA); if (instant) cur.g = S.g; syncGSlider(); }
+function syncGSlider() { const v = S.g / GA * 1000, el = $('#gIn'); el.value = v; }
+function setK(k, instant = false) {
+  k = k ? 1 : 0; const was = S.k; S.k = k; syncModes();
+  if (instant || REDUCED) { cur.k = k; kTw = null; }
+  else if (Math.abs(k - cur.k) > 1e-6) kTw = { from: cur.k, to: k, t: 0, dur: 1.9 };
+  if (was !== k) setView(k ? 'top' : (S.view === 'top' ? '3d' : S.view), instant);
+}
+function syncModes() {
+  $('#mNui').classList.toggle('on', !S.k); $('#mNui').setAttribute('aria-pressed', !S.k);
+  $('#mPhang').classList.toggle('on', !!S.k); $('#mPhang').setAttribute('aria-pressed', !!S.k);
+}
+function stopDemo() { if (!demo) return; demo = null; $('#playTxt').textContent = 'Diễn cảnh'; }
+function startDemo() { stopDemo(); endRace(); demo = { t: 0, i: 0 }; $('#playTxt').textContent = 'Dừng'; }
+const DEMO = [
+  [0, () => { setK(0); setView('3d'); setG(GA); const r = routeOf(GA); toast(`Leo luôn từ A: ${fmt(r.climb)} m cát, hết <b>${fmt(r.T)} s</b>`, 2600); }],
+  [2.9, () => { setG(0); const r = routeOf(0); toast(`Đi vòng tới C rồi leo: ${fmt(r.walk)} m nền + ${fs(r.climb)} m cát = <b>${fmt(r.T)} s</b>`, 2800); }],
+  [6.0, () => { setG(1.15); toast('Rẽ lên ở giữa thì sao? Sườn núi cong — khó thấy đường ngắn nhất…', 2400); }],
+  [8.6, () => { setK(1); toast('Trải phẳng mặt núi: hình quạt 216°, đường leo thành đoạn thẳng MB', 3100); }],
+  [12.0, () => { setG(gBest); cur.pulse = 1; const r = routeOf(gBest); toast(`Điểm rẽ tốt nhất: γ ≈ ${fmt(deg(gBest))}°, T ≈ <b>${fmt(r.T)} s</b>`, 3000); }],
+  [15.4, () => { setK(0); setView('3d'); }],
+  [16.9, () => startRace(true)]
+];
+
+const RACE_SPD = 5, RACE_WAIT = 0.9, KEYS = ['vang', 'leo', 'vong'];
+const ramp = x => x <= 0 ? 0 : x < 0.5 ? x * x : x - 0.25;
+function startRace(fromDemo = false) {
+  if (!fromDemo) stopDemo();
+  stamp('');
+  cur.g = S.g;
+  const p = P();
+  race = { c: 0, demo: fromDemo, fixed: null, rt: { vang: routeOf(S.g, p), leo: routeOf(GA, p), vong: routeOf(0, p) }, doneC: null, said: false, hist: { vang: [], leo: [], vong: [] } };
+  race.order = [...KEYS].sort((a, b) => race.rt[a].T - race.rt[b].T || KEYS.indexOf(a) - KEYS.indexOf(b));
+  race.tMax = Math.max(...KEYS.map(k => race.rt[k].T));
+  $('#race').hidden = false; $('#rNote').innerHTML = 'Chuẩn bị…'; stage.classList.add('racing');
+  KEYS.forEach(k => { const e = $('#r_' + k); e.className = 'rrow'; e.querySelector('em').textContent = ''; });
+  if (!fromDemo && S.k) setK(0);
+}
+function endRace() {
+  if (!race) return;
+  race = null; $('#race').hidden = true; stamp(''); stage.classList.remove('racing');
+  for (const k of ['leo', 'vong']) { RUN[k].sh.setOpacity(0); lRace[k].opacity(0); }
+  lRace.vang.opacity(0);
+}
+const raceTau = () => race.fixed ?? RACE_SPD * ramp(race.c - RACE_WAIT);
+function raceAt(tau) { if (!race) startRace(); race.fixed = tau; race.c = RACE_WAIT + 0.25 + tau / RACE_SPD; if (tau >= race.tMax) race.doneC = race.c - 1; }
+
+/* =====================================================================
+   5. GIAO DIỆN: các bước, nút, thanh trượt, lớp hình, câu hỏi
+   ===================================================================== */
+const K = (tex, dm = true) => window.katex ? window.katex.renderToString(tex, { displayMode: dm, throwOnError: false }) : `<code>${tex}</code>`;
+const k = tex => K(tex, false);
+const CASIO = [[0, 31.3496], [0.1, 30.4738], [0.2, 29.8383], [0.3, 29.4203], [0.4, 29.1879], [0.5, 29.1061], [0.6, 29.1411], [0.7, 29.2629], [0.8, 29.4455], [0.9, 29.6673], [1.0, 29.9104], [1.1, 30.1599], [1.2, 30.4032], [1.3, 30.6299], [1.4, 30.8307], [1.5, 30.998], [1.6, 31.125], [1.7, 31.2056], [1.8, 31.2346]];
+const STEPS = [
+  { t: 'Bước 1 · Đường sinh', go: () => { orig(); setK(0); setG(G0); setView('front'); },
+    html: () => `<h3>Núi cát là <em>hình nón</em></h3>
+      <p>Đỉnh ${k('S')}, tâm đáy ${k('O')}, chiều cao ${k('h = SO = 40')}, bán kính đáy ${k('R = OA = 30')}. Tam giác ${k('SOA')} vuông tại ${k('O')}:</p>
+      <div class="fx">${K('l = SA = \\sqrt{h^2 + R^2} = \\sqrt{40^2 + 30^2} = 50\\ \\text{m}')}</div>
+      <p>${k('C')} đối xứng ${k('A')} qua ${k('O')}; ${k('B')} nằm trên đường sinh ${k('SC')} với ${k('SB = 25 = \\tfrac{l}{2}')}: ${k('B')} là <b>trung điểm</b> của ${k('SC')}.</p>` },
+  { t: 'Bước 2 · Trải phẳng', go: () => { orig(); setK(1); setG(G0); },
+    html: () => `<h3>Cắt dọc <em>SA</em> rồi trải phẳng</h3>
+      <p>Mặt xung quanh trải ra thành hình quạt tâm ${k('S')}, bán kính ${k('l = 50')}, độ dài cung bằng chu vi đáy ${k('2\\pi R = 60\\pi')}:</p>
+      <div class="fx">${K("\\widehat{ASA'} = \\dfrac{2\\pi R}{l} = \\dfrac{60\\pi}{50} = \\dfrac{6\\pi}{5}\\quad (216^\\circ)")}</div>
+      <p>${k('A')} tách thành hai mép ${k('A')} và ${k("A'")}; ${k('SC')} là trục đối xứng nên ${k('\\widehat{ASC} = \\dfrac{3\\pi}{5}')} ${k('(108^\\circ)')}. Trải phẳng không làm đổi độ dài, nên <b>đường leo ngắn nhất trên sườn núi là một đoạn thẳng</b> trên hình quạt.</p>` },
+  { t: 'Bước 3 · Đặt ẩn', go: () => { orig(); setK(1); setG(0.9); },
+    html: () => `<h3>Đặt <em>γ = ∠MSB</em></h3>
+      <p>Shipper đi trên nền dọc chân núi từ ${k('A')} tới ${k('M')}, rồi leo thẳng ${k('M \\to B')}. Trên hình quạt ${k('M')} nằm trên cung ${k('AC')}, đặt ${k('\\gamma = \\widehat{MSB} \\in \\left[0;\\ \\tfrac{3\\pi}{5}\\right]')}:</p>
+      <div class="fx">${K('AM = l\\left(\\dfrac{3\\pi}{5} - \\gamma\\right) = 50\\left(\\dfrac{3\\pi}{5} - \\gamma\\right)')}</div>
+      <div class="fx">${K('MB = \\sqrt{50^2 + 25^2 - 2\\cdot 50\\cdot 25\\cos\\gamma} = 25\\sqrt{5 - 4\\cos\\gamma}')}</div>
+      <p class="muted">Quãng đi bộ trên nền chạy sát chân núi, dài đúng bằng cung ${k('AM')} của hình quạt; ${k('MB')} tính bằng định lí côsin trong tam giác ${k('SMB')}.</p>` },
+  { t: 'Bước 4 · Hàm T', go: () => { orig(); setK(0); setG(1.2); setView('3d'); },
+    html: () => `<h3>Thời gian là <em>hàm một biến</em></h3>
+      <div class="fx">${K('T(\\gamma) = \\dfrac{AM}{5} + \\dfrac{MB}{2} = 6\\pi - 10\\gamma + \\dfrac{25}{2}\\sqrt{5 - 4\\cos\\gamma}')}</div>
+      <p>Hai đầu mút là hai cách quen thuộc: ${k('T(0) = 6\\pi + \\tfrac{25}{2} \\approx 31{,}35')} s (<b style="color:var(--vong)">đi vòng</b> tới ${k('C')} rồi leo) và ${k('T\\!\\left(\\tfrac{3\\pi}{5}\\right) = \\tfrac{25}{2}\\sqrt{4+\\sqrt5} \\approx 31{,}22')} s (<b style="color:var(--leo)">leo luôn</b> từ ${k('A')}). Kéo thanh điểm rẽ hoặc chạm đồ thị: ở giữa có một chỗ trũng.</p>` },
+  { t: 'Bước 5 · Đạo hàm', go: () => { orig(); setK(0); setG(G0); setView('3d'); },
+    html: () => `<h3>Đạo hàm và <em>bảng biến thiên</em></h3>
+      <div class="fx">${K("T'(\\gamma) = -10 + \\dfrac{25\\sin\\gamma}{\\sqrt{5 - 4\\cos\\gamma}}")}</div>
+      <p>${k("T'(\\gamma) = 0 \\iff 5\\sin\\gamma = 2\\sqrt{5 - 4\\cos\\gamma}")}, bình phương (${k('\\sin\\gamma \\ge 0')}): ${k('25\\cos^2\\gamma - 16\\cos\\gamma - 5 = 0')}</p>
+      <div class="fx">${K('\\cos\\gamma = \\dfrac{8 \\pm 3\\sqrt{21}}{25} \\;\\Rightarrow\\; \\gamma_0 \\approx 0{,}5158,\\quad \\gamma_1 \\approx 1{,}8028')}</div>
+      <table class="bbt" aria-label="Bảng biến thiên của T">
+        <tr><th>γ</th><td>0</td><td></td><td>γ<sub>0</sub></td><td></td><td>γ<sub>1</sub></td><td></td><td>3π/5</td></tr>
+        <tr><th>T′</th><td></td><td>−</td><td>0</td><td>+</td><td>0</td><td>−</td><td></td></tr>
+        <tr class="tv"><th>T</th><td class="hi">31,35</td><td class="mid">↘</td><td class="lo">29,10</td><td class="mid">↗</td><td class="hi trap">31,23</td><td class="mid">↘</td><td class="lo" style="color:var(--ink-2)">31,22</td></tr>
+      </table>
+      <p>${k('\\gamma_0')} là <b>cực tiểu</b> (đáy), ${k('\\gamma_1')} là <b>cực đại</b> (đỉnh). So với hai mút: nhỏ nhất là ${k('T(\\gamma_0)')}.</p>` },
+  { t: 'Kết quả', go: () => { orig(); setK(0); setG(G0); setView('b'); cur.pulse = 1; },
+    html: () => `<h3>Nhanh nhất: <em>≈ 29,1 giây</em></h3>
+      <div class="fx">${K('T_{\\min} = T(\\gamma_0) \\approx 29{,}1047\\ \\text{s},\\qquad \\cos\\gamma_0 = \\dfrac{8+3\\sqrt{21}}{25}')}</div>
+      <div class="answer"><span>Làm tròn hàng phần chục:</span><b style="font-size:20px;font-weight:500">29,1 s</b></div>
+      <p>Đi bộ ${k('AM \\approx 68{,}46')} m (13,69 s) tới ${k('M')} — trên đáy cách ${k('C')} một góc ${k('\\widehat{COM} = \\tfrac{l}{R}\\gamma_0 \\approx 49{,}25^\\circ')} — rồi leo ${k('MB \\approx 30{,}83')} m (15,41 s).</p>` },
+  { t: 'Casio', go: () => { orig(); setK(0); setG(0.5); setView('3d'); },
+    html: () => `<h3>Kiểm tra bằng <em>Casio</em> (chế độ Bảng)</h3>
+      <p>Chuyển sang <b>Radian</b>, MENU 8 → ${k('f(x) = 6\\pi - 10x + \\tfrac{25}{2}\\sqrt{5 - 4\\cos x}')}, Bắt đầu 0, Kết thúc 1,8, Bước 0,1:</p>
+      <div class="casio">${CASIO.map(([x, v]) => `<div class="${x === 0.5 ? 'min' : x === 1.8 ? 'trap' : ''}"><span>${fmt(x, 1)}</span><span>${fmt(v, 4)}</span></div>`).join('')}</div>
+      <p class="note">Nhỏ nhất trong bảng ở ${k('x = 0{,}5')}. Thu hẹp 0,4 → 0,6, bước 0,02: nhỏ nhất ${k('\\approx 29{,}1047')} tại ${k('x \\approx 0{,}52')}. Ô đỏ ${k('x = 1{,}8')} sát điểm <b>cực đại</b> — đừng lấy nhầm.</p>` },
+  { t: 'Bẫy', go: () => { orig(); setK(0); setG(G0); setView('front'); },
+    html: () => `<h3>3 cái bẫy <em>hay gặp</em></h3>
+      <p><b style="color:var(--coral)">24,6 s — đào hầm xuyên núi.</b> Lấy đoạn thẳng trong không gian ${k('AB = \\sqrt{45^2 + 20^2} \\approx 49{,}24')} m (nét đứt đỏ) rồi chia 2. Shipper phải đi <i>trên</i> mặt núi.</p>
+      <p><b style="color:var(--coral)">30,6 s — quên đổi góc.</b> Dùng luôn góc ở đáy ${k('\\varphi = \\widehat{COM}')} làm góc ở đỉnh hình quạt. Phải đổi: ${k('\\gamma = \\tfrac{R}{l}\\,\\varphi = 0{,}6\\,\\varphi')}.</p>
+      <p><b style="color:var(--coral)">31,2 s — chọn nhầm nghiệm.</b> ${k('\\gamma_1 \\approx 1{,}80')} cũng làm ${k("T' = 0")} nhưng là <b>cực đại</b> (${k('T \\approx 31{,}23')}); còn leo luôn hết ${k('31{,}22')} s.</p>` },
+  { t: 'Bất ngờ', go: () => { orig(); setK(1); setG(G0); S.lay.beta = true; syncToggles(); },
+    html: () => `<h3>Định luật <em>khúc xạ</em> trên núi cát</h3>
+      <p>Ở điểm rẽ tốt nhất, góc ${k('\\beta')} giữa hướng đang đi (dọc chân núi) và hướng leo ${k('MB')} thỏa:</p>
+      <div class="fx">${K('\\cos\\beta = \\dfrac{SB\\cdot\\sin\\gamma}{MB} = \\dfrac{v_2}{v_1} = \\dfrac{2}{5} \\;\\Rightarrow\\; \\beta \\approx 66{,}4^\\circ')}</div>
+      <p>Giống tia sáng đi từ môi trường nhanh sang môi trường chậm (định luật Snell): chính phương trình ${k("T' = 0")} nói vậy. Kéo ${k('SB')} ở thẻ <b>Đổi đề</b>: điểm rẽ dời đi nhưng ${k('\\beta')} <b>giữ nguyên</b> — miễn là điểm rẽ còn nằm giữa cung ${k('AC')}.</p>` }
+];
+const tabs = $('#tabs'), stepBody = $('#stepBody');
+STEPS.forEach((s, i) => {
+  const b = document.createElement('button'); b.className = 'btn sm'; b.type = 'button'; b.textContent = s.t; b.setAttribute('role', 'tab');
+  b.onclick = () => { stopDemo(); endRace(); showStep(i, true); }; tabs.appendChild(b);
+});
+function showStep(i, go) {
+  S.step = i; [...tabs.children].forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', j === i); });
+  stepBody.innerHTML = STEPS[i].html();
+  if (go) { S.lay.axis = i === 0; syncToggles(); STEPS[i].go(); }
+}
+function orig() { if (!isOrig()) { S.d = ORIG.d; S.v1 = ORIG.v1; S.v2 = ORIG.v2; $('#dIn').value = S.d; $('#v1In').value = S.v1; $('#v2In').value = S.v2; paramsChanged(false); } }
+
+$('#playBtn').onclick = () => demo ? stopDemo() : startDemo();
+$('#mNui').onclick = () => { stopDemo(); setK(0); };
+$('#mPhang').onclick = () => { stopDemo(); setK(1); };
+$('#raceBtn').onclick = () => startRace(false);
+$('#gIn').addEventListener('input', e => { stopDemo(); endRace(); S.g = GA * e.target.value / 1000; });
+$('#goMin').onclick = () => { stopDemo(); endRace(); setG(gBest); cur.pulse = 1; };
+$('#goLeo').onclick = () => { stopDemo(); endRace(); setG(GA); };
+$('#goVong').onclick = () => { stopDemo(); endRace(); setG(0); };
+$('#goTrap').onclick = () => { stopDemo(); endRace(); orig(); setG(G1); stamp('CỰC ĐẠI!', '', 1900); toast(`γ ≈ 1,80 cũng làm T′ = 0 nhưng là <b>cực đại</b>: T ≈ ${fmt(Tof(G1))} s`, 3200); };
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { stopDemo(); setView(b.dataset.view); });
+$('#zIn').onclick = () => zoom(0.85); $('#zOut').onclick = () => zoom(1.18);
+$('#autoBtn').onclick = () => { S.auto = !S.auto; controls.autoRotate = S.auto; $('#autoBtn').classList.toggle('on', S.auto); $('#autoBtn').setAttribute('aria-pressed', S.auto); };
+document.querySelectorAll('.float .fhead').forEach(b => b.onclick = () => { const f = b.parentElement; f.classList.toggle('collapsed'); b.setAttribute('aria-expanded', !f.classList.contains('collapsed')); });
+if (matchMedia('(max-width: 640px)').matches) ['#legend', '#views'].forEach(s => { $(s).classList.add('collapsed'); $(s + ' .fhead').setAttribute('aria-expanded', 'false'); });
+canvas.addEventListener('pointerdown', () => { camTw = null; });
+
+/* ---------- đổi đề ---------- */
+function paramsChanged(follow = true) {
+  S.v1 = +$('#v1In').value; S.v2 = +$('#v2In').value; S.d = +$('#dIn').value;
+  $('#v1Val').textContent = fs(S.v1) + ' m/s'; $('#v2Val').textContent = fs(S.v2) + ' m/s'; $('#dVal').textContent = S.d + ' m';
+  for (const el of [$('#v1In'), $('#v2In'), $('#dIn')]) el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
+  gBest = isOrig() ? G0 : bestG(P());
+  if (follow) setG(gBest);
+  gCache = null; graphDirty = true; lastUI = ''; geoKey = '';
+  setText('vSB', `<i>SB</i> = ${S.d}`);
+  const p = P(), tb = timeOf(gBest, p), inner = gBest > 1e-3 && gBest < GA - 1e-3, b = betaOf(gBest);
+  const head = `Với ${k('v_1 = ' + fs(S.v1).replace(',', '{,}'))}, ${k('v_2 = ' + fs(S.v2).replace(',', '{,}'))}, ${k('SB = ' + S.d)}: `;
+  let html;
+  if (inner) html = head + `rẽ ở ${k('\\gamma \\approx ' + fmt(deg(gBest)).replace(',', '{,}') + '^\\circ')}, nhanh nhất <b>${fmt(tb.T)} s</b>. Góc rẽ ${k('\\beta \\approx ' + fmt(deg(b), 1).replace(',', '{,}') + '^\\circ')} và ${k('\\cos\\beta = \\tfrac{v_2}{v_1} = ' + fmt(S.v2 / S.v1, 3).replace(',', '{,}'))}. Kéo <b>SB</b> (giữ hai vận tốc): điểm rẽ dời đi nhưng <b>β không đổi</b>!`;
+  else if (S.d / L < S.v2 / S.v1) html = head + `<b>leo luôn từ A</b> là nhanh nhất (<b>${fmt(tb.T)} s</b>): vì ${k('\\tfrac{SB}{l} < \\tfrac{v_2}{v_1}')} nên ${k("T'(\\gamma) < 0")} trên cả đoạn — không có điểm rẽ nào lợi hơn.`;
+  else html = head + `<b>leo luôn từ A</b> vẫn nhanh nhất (<b>${fmt(tb.T)} s</b>): điểm rẽ ở giữa có, nhưng chậm hơn.`;
+  $('#pWow').innerHTML = html;
+}
+for (const id of ['#v1In', '#v2In', '#dIn']) $(id).addEventListener('input', () => { stopDemo(); endRace(); paramsChanged(true); });
+$('#origBtn').onclick = () => { stopDemo(); endRace(); $('#v1In').value = ORIG.v1; $('#v2In').value = ORIG.v2; $('#dIn').value = ORIG.d; paramsChanged(true); };
+
+/* ---------- lớp hình ---------- */
+const TOG = [['names', 'Tên điểm & số đo'], ['gens', 'Đường sinh & mép đáy'], ['gamma', 'Góc γ = ∠MSB'], ['beta', 'Góc rẽ β tại M'], ['axis', 'Trục SO, bán kính OC'], ['dust', 'Bụi cát & nắng']];
+for (const [id, name] of TOG) {
+  const l = document.createElement('label'); l.className = 'tg';
+  l.innerHTML = `<input type="checkbox" data-lay="${id}" ${S.lay[id] ? 'checked' : ''}/> <span>${name}</span>`;
+  l.querySelector('input').onchange = e => { S.lay[id] = e.target.checked; };
+  $('#toggles').appendChild(l);
+}
+function syncToggles() { document.querySelectorAll('[data-lay]').forEach(i => { i.checked = !!S.lay[i.dataset.lay]; }); }
+
+/* ---------- câu hỏi ---------- */
+const QUIZ = [
+  { q: 'Trải phẳng mặt xung quanh núi cát được hình quạt có góc ở tâm bao nhiêu?', o: ['108°', '180°', '216°', '270°'], a: 2, e: 'Góc = 2πR/l = 60π/50 = 6π/5 = <b>216°</b>. Góc ASC chỉ bằng một nửa: 108°.' },
+  { q: 'Trên hình quạt, quãng leo nhanh nhất từ M tới B là đường nào?', o: ['Cung tròn tâm S', 'Đoạn thẳng MB', 'Leo theo đường sinh SM rồi đi ngang', 'Đường xoắn ốc quanh núi'], a: 1, e: 'Trải phẳng không đổi độ dài, mà trên mặt phẳng đường ngắn nhất là <b>đoạn thẳng</b> — nên leo theo đoạn MB của hình quạt.' },
+  { q: 'Ở đường nhanh nhất, góc rẽ β giữa hướng đi dọc chân núi và hướng leo thỏa mãn điều gì?', o: ['cos β = 2/5', 'sin β = 2/5', 'tan β = 5/2', 'β = 90°'], a: 0, e: 'T′ = 0 ⇔ SB·sinγ/MB = v₂/v₁, mà vế trái chính là cos β. Vậy <b>cos β = 2/5</b>, β ≈ 66,4° — như định luật khúc xạ ánh sáng.' },
+  { q: 'Bạn giải T′ = 0 được γ ≈ 1,80 rồi tính T ≈ 31,23 s. Sai ở đâu?', o: ['Không sai', 'γ ≈ 1,80 là cực đại, không phải cực tiểu', 'Phải đổi γ ra độ trước khi thay vào', 'Phải làm tròn γ = 2'], a: 1, e: 'Phương trình có hai nghiệm; bảng biến thiên cho thấy γ₁ ≈ 1,80 là <b>cực đại</b>. Đáp án đúng là T(γ₀) ≈ <b>29,1 s</b>.' }
+];
+QUIZ.forEach((Q, i) => {
+  const d = document.createElement('div'); d.className = 'q';
+  d.innerHTML = `<h3><span>${i + 1}.</span>${Q.q}</h3><div class="opts">${Q.o.map((o, j) => `<button class="opt" type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="explain" hidden></p>`;
+  d.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const j = +b.dataset.j; d.querySelectorAll('.opt').forEach(x => x.classList.remove('right', 'wrong'));
+    b.classList.add(j === Q.a ? 'right' : 'wrong'); d.querySelectorAll('.opt')[Q.a].classList.add('right');
+    const ex = d.querySelector('.explain'); ex.hidden = false; ex.innerHTML = (j === Q.a ? '✓ Chính xác. ' : '✗ Chưa đúng. ') + Q.e;
+  });
+  $('#quiz').appendChild(d);
+});
+
+/* ---------- đồ thị T(γ) ---------- */
+const gcv = $('#graph'), gx = gcv.getContext('2d');
+let graphDirty = true, gDrag = false, gCache = null;
+function gData() {
+  const key = [S.d, S.v1, S.v2].join('|');
+  if (gCache && gCache.key === key) return gCache;
+  const p = P(), N = 300, pts = [];
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i <= N; i++) { const g = GA * i / N, T = Tof(g, p); pts.push([g, T]); lo = Math.min(lo, T); hi = Math.max(hi, T); }
+  let gMax = null;                                       // cực đại bên trong (nếu có)
+  for (let i = 1; i < N; i++) if (pts[i][1] > pts[i - 1][1] && pts[i][1] >= pts[i + 1][1]) {
+    let a = pts[i - 1][0], b = pts[i + 1][0];
+    for (let j = 0; j < 60; j++) { const m1 = a + (b - a) / 3, m2 = b - (b - a) / 3; if (Tof(m1, p) > Tof(m2, p)) b = m2; else a = m1; }
+    gMax = (a + b) / 2;
+  }
+  const pad = (hi - lo) * 0.13 + 0.05;
+  return gCache = { key, pts, lo: lo - pad * 1.3, hi: hi + pad, gMax };
+}
+function gMap() {
+  const W = gcv.clientWidth, H = gcv.clientHeight, pl = 44, pr = 16, pt = 18, pb = 30, D = gData();
+  return { W, H, pl, pr, pt, pb, D, X: g => pl + g / GA * (W - pl - pr), Y: T => pt + (1 - (T - D.lo) / (D.hi - D.lo)) * (H - pt - pb), G: x => clamp((x - pl) / (W - pl - pr)) * GA };
+}
+function drawGraph() {
+  const dpr = Math.min(2, devicePixelRatio || 1), W = gcv.clientWidth, H = gcv.clientHeight;
+  if (gcv.width !== Math.round(W * dpr) || gcv.height !== Math.round(H * dpr)) { gcv.width = Math.round(W * dpr); gcv.height = Math.round(H * dpr); }
+  gx.setTransform(dpr, 0, 0, dpr, 0, 0); gx.clearRect(0, 0, W, H);
+  const m = gMap(), D = m.D, p = P();
+  gx.font = '11px "JetBrains Mono", monospace'; gx.fillStyle = '#908c85'; gx.strokeStyle = 'rgba(236,232,224,.07)'; gx.lineWidth = 1;
+  const span = D.hi - D.lo, step = span > 8 ? 2 : span > 4 ? 1 : 0.5;
+  for (let v = Math.ceil(D.lo / step) * step; v < D.hi; v += step) { const y = m.Y(v); gx.beginPath(); gx.moveTo(m.pl, y); gx.lineTo(W - m.pr, y); gx.stroke(); gx.textAlign = 'right'; gx.fillText(fmt(v, step < 1 ? 1 : 0), m.pl - 6, y + 4); }
+  for (const dg of [0, 30, 60, 90, 108]) { const x = m.X(dg * PI / 180); gx.beginPath(); gx.moveTo(x, m.pt); gx.lineTo(x, H - m.pb); gx.stroke(); gx.textAlign = dg === 108 ? 'right' : dg ? 'center' : 'left'; gx.fillText(dg + '°', x + (dg === 108 ? 4 : dg ? 0 : -4), H - m.pb + 16); }
+  gx.fillStyle = '#c3bfb7'; gx.textAlign = 'left'; gx.fillText('T (s)', m.pl + 4, m.pt - 5); gx.textAlign = 'right'; gx.fillText('γ', W - m.pr + 10, H - 4);
+  // đường cong: đi vòng (xanh) → leo luôn (cam)
+  gx.beginPath(); D.pts.forEach(([g, T], i) => { const x = m.X(g), y = m.Y(T); i ? gx.lineTo(x, y) : gx.moveTo(x, y); });
+  const gr = gx.createLinearGradient(m.pl, 0, W - m.pr, 0); gr.addColorStop(0, '#45b0ff'); gr.addColorStop(0.5, '#ffc44d'); gr.addColorStop(1, '#ff6f5c');
+  gx.strokeStyle = gr; gx.lineWidth = 2.6; gx.stroke();
+  gx.font = '11.5px "JetBrains Mono", monospace';
+  // hai mút
+  const T0 = Tof(0, p), TA = Tof(GA, p);
+  gx.fillStyle = '#45b0ff'; gx.beginPath(); gx.arc(m.X(0), m.Y(T0), 4, 0, 7); gx.fill();
+  gx.textAlign = 'left'; gx.fillText('đi vòng ' + fmt(T0), m.X(0) + 9, m.Y(T0) - 7);
+  gx.fillStyle = '#ff6f5c'; gx.beginPath(); gx.arc(m.X(GA), m.Y(TA), 4, 0, 7); gx.fill();
+  gx.textAlign = 'right'; gx.fillText('leo luôn ' + fmt(TA), m.X(GA) - 4, m.Y(TA) + (D.gMax != null && Math.abs(m.Y(TA) - m.Y(Tof(D.gMax, p))) < 30 ? 30 : 16));
+  // cực đại (bẫy)
+  if (D.gMax != null) {
+    const xm = m.X(D.gMax), ym = m.Y(Tof(D.gMax, p));
+    gx.strokeStyle = '#ff6f5c'; gx.lineWidth = 2; gx.beginPath(); gx.arc(xm, ym, 6.5, 0, 7); gx.stroke();
+    gx.fillStyle = '#ff8f7e'; gx.textAlign = 'right'; gx.fillText('cực đại ' + fmt(Tof(D.gMax, p)), xm - 4, ym + 16);
+  }
+  // nhanh nhất
+  const xb = m.X(gBest), yb = m.Y(Tof(gBest, p));
+  gx.setLineDash([4, 4]); gx.strokeStyle = 'rgba(255,196,77,.6)'; gx.lineWidth = 1;
+  gx.beginPath(); gx.moveTo(xb, yb); gx.lineTo(xb, H - m.pb); gx.moveTo(xb, yb); gx.lineTo(m.pl, yb); gx.stroke(); gx.setLineDash([]);
+  gx.fillStyle = '#ffc44d'; gx.beginPath(); gx.arc(xb, yb, 5.5, 0, 7); gx.fill();
+  gx.textAlign = 'left'; gx.fillText((isOrig() ? '29,10' : fmt(Tof(gBest, p))) + ' s', xb + 8, yb + 19);
+  // điểm đang chọn
+  const x = m.X(cur.g), y = m.Y(Tof(cur.g, p));
+  gx.fillStyle = '#fbf8f1'; gx.strokeStyle = '#0b0b0d'; gx.lineWidth = 2; gx.beginPath(); gx.arc(x, y, 6, 0, 7); gx.fill(); gx.stroke();
+}
+function gPick(e) { const r = gcv.getBoundingClientRect(), m = gMap(); stopDemo(); endRace(); setG(m.G(e.clientX - r.left)); }
+gcv.addEventListener('pointerdown', e => { gDrag = true; gcv.setPointerCapture(e.pointerId); gPick(e); });
+gcv.addEventListener('pointermove', e => { if (gDrag) gPick(e); });
+gcv.addEventListener('pointerup', () => { gDrag = false; });
+
+/* ---------- số liệu ---------- */
+let lastUI = '';
+function pillOf(g) {
+  if (Math.abs(g - gBest) < 0.006) return ['gold', 'Nhanh nhất!'];
+  if (GA - g < 0.004) return ['bad', 'Leo luôn'];
+  if (g < 0.004) return ['ice', 'Đi vòng'];
+  if (isOrig() && Math.abs(g - G1) < 0.012) return ['bad', 'Cực đại!'];
+  return ['mute', 'chậm hơn ' + fmt(Tof(g, P()) - Tof(gBest, P())) + ' s'];
+}
+function syncUI() {
+  const g = cur.g, p = P(), tm = timeOf(g, p), tb = timeOf(gBest, p);
+  const sig = [g.toFixed(4), S.d, S.v1, S.v2].join('|');
+  if (sig === lastUI) return; lastUI = sig;
+  const walkOn = GA - g > 1e-3, b = betaOf(g);
+  $('#gVal').textContent = `γ = ${fmt(deg(g), 1)}°`;
+  $('#gIn').style.setProperty('--p', (g / GA * 100) + '%');
+  $('#hudG').textContent = fmt(deg(g)) + '°'; $('#hudW').textContent = fmt(tm.walk) + ' m'; $('#hudC').textContent = fmt(tm.climb) + ' m'; $('#hudT').textContent = fmt(tm.T) + ' s';
+  $('#bigT').textContent = fmt(tm.T);
+  $('#sG').textContent = fmt(deg(g)) + '°'; $('#sPhi').textContent = fmt(deg(phiOf(g))) + '°'; $('#sB').textContent = walkOn ? fmt(deg(b), 1) + '°' : '—';
+  const [cls, txt] = pillOf(g);
+  for (const e of [$('#hudPill'), $('#sidePill')]) { e.className = 'pill ' + cls; e.textContent = txt; }
+  const sc = Math.max(Tof(0, p), Tof(GA, p), tm.T) * 1.06;
+  $('#tbW').style.width = (tm.t1 / sc * 100) + '%'; $('#tbC').style.left = (tm.t1 / sc * 100) + '%'; $('#tbC').style.width = (tm.t2 / sc * 100) + '%';
+  $('#tbMin').style.left = (tb.T / sc * 100) + '%';
+  $('#tW').textContent = `${fmt(tm.walk)} m · ${fmt(tm.t1)} s`; $('#tC').textContent = `${fmt(tm.climb)} m · ${fmt(tm.t2)} s`; $('#tM').textContent = fmt(tb.T) + ' s';
+  $('#minNote').innerHTML = isOrig()
+    ? `Nhanh nhất: rẽ ở <b>γ₀ ≈ 29,55°</b> (cos γ₀ = (8 + 3√21)/25), đi 68,46 m + leo 30,83 m, <b>T ≈ 29,10 s → 29,1 s</b>.`
+    : `Nhanh nhất: rẽ ở <b>γ ≈ ${fmt(deg(gBest))}°</b>, đi ${fmt(tb.walk)} m + leo ${fmt(tb.climb)} m, <b>T ≈ ${fmt(tb.T)} s</b>.`;
+  let ph;
+  if (!walkOn) ph = `<b class="c">Leo luôn</b> từ A: ${fmt(tm.climb)} m cát, hết <b>${fmt(tm.T)} s</b>.`;
+  else ph = `Đi nền <b class="w">${fmt(tm.walk)} m</b> (${fmt(tm.t1)} s) tới M, rồi leo <b class="c">${fmt(tm.climb)} m</b> cát (${fmt(tm.t2)} s): tổng <b>${fmt(tm.T)} s</b>.` + (g < 1e-3 ? ' Đây là <b>đi vòng</b> nửa chân núi tới C.' : '');
+  ph += Math.abs(g - gBest) < 0.006 ? ' <b>Đây là đường nhanh nhất!</b>' : ` Chậm hơn đường nhanh nhất <b>${fmt(tm.T - tb.T)} s</b>.`;
+  $('#phase').innerHTML = ph;
+  graphDirty = true;
+}
+
+/* =====================================================================
+   6. VÒNG LẶP
+   ===================================================================== */
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, weak ? 1.5 : 2));
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  const pr = renderer.getPixelRatio();
+  for (const m of lineMats) m.resolution.set(w * pr, h * pr);
+  for (const k of KEYS) PUFF[k].pts.material.uniforms.uSize.value = 3.6 * h * pr;
+  graphDirty = true;
+}
+new ResizeObserver(resize).observe(stage);
+let visible = true;
+new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
+const clock = new THREE.Clock();
+let now = 0;
+const _p = V3(), _q = V3(), _h1 = V3(), _h2 = V3();
+
+// đặt một người chạy theo đường rt ở thời gian đua τ
+function placeRunner(key, rt, tau, k, alpha) {
+  const R = RUN[key], sh = R.sh, s = sAt(rt, tau), done = tau >= rt.T, climbing = tau > rt.t1 && !done;
+  posAt(rt, s, k, R.lane, _p);
+  posAt(rt, Math.min(rt.len, s + 0.7), k, R.lane, _h1); posAt(rt, Math.max(0, s - 0.7), k, R.lane, _h2);
+  _q.subVectors(_h1, _h2).setY(0); if (_q.lengthSq() < 1e-8) _q.set(-1, 0, 0); _q.normalize();
+  // tới gần B thì đứng lệch nhau một chút cho khỏi chồng lên nhau
+  const side = R.side * 1.4 * sstep(0.8, 1, s / rt.len) * (s > rt.walk ? 1 : 0);
+  if (side) _p.add(_e.set(-_q.z, 0, _q.x).multiplyScalar(side));
+  sh.root.position.copy(_p);
+  let head = Math.atan2(_q.x, _q.z);
+  if (done) { const cx = camera.position.x - _p.x, cz = camera.position.z - _p.z; head = Math.atan2(cx, cz); }
+  sh.root.rotation.y = head;
+  if (tau <= 0) sh.pose(0, 'stand');
+  else if (done) sh.pose(now * 3, 'cheer', clamp((tau - rt.T) * 1.5));
+  else if (climbing) sh.pose(s * 2.6, 'climb', 1);
+  else sh.pose(s * 1.3, 'walk', 1);
+  sh.setOpacity(alpha);
+  sh.halo.material.opacity = 0.65 * alpha;
+  return climbing;
+}
+function trailOf(rt, tau, k) {
+  const L2 = routeLines(rt.g, k, rt.PB[0]), s = sAt(rt, tau);
+  if (s <= 0) return null;
+  if (L2.w && s < rt.walk) return headPts(L2.w, L2.cw, s / rt.walk * last(L2.cw));
+  const c = headPts(L2.c, L2.cc, clamp((s - rt.walk) / Math.max(1e-9, rt.climb)) * last(L2.cc));
+  return L2.w ? L2.w.concat(c) : c;
+}
+
+let HOLD = false;                                       // chụp ảnh cho video: dừng thời gian, chỉ tua bằng SIM.seek
+function frame() {
+  requestAnimationFrame(frame);
+  let dt = Math.min(clock.getDelta(), 0.05);
+  if (HOLD) { now += 1 / 30; dt = 0; } else now += dt;
+  if (demo) { demo.t += dt; while (demo && demo.i < DEMO.length && demo.t >= DEMO[demo.i][0]) DEMO[demo.i++][1](); }
+  if (race && race.fixed == null) race.c += dt;
+  if (!visible && !SHOT) return;
+  const kk = 1 - Math.exp(-dt * (REDUCED ? 60 : 5.5));
+  cur.g += (S.g - cur.g) * kk; if (Math.abs(S.g - cur.g) < 1e-5) cur.g = S.g;
+  if (kTw) { kTw.t += dt / kTw.dur; cur.k = lerp(kTw.from, kTw.to, ease(clamp(kTw.t))); if (kTw.t >= 1) { cur.k = kTw.to; kTw = null; } }
+  cur.pulse = Math.max(0, cur.pulse - dt * 0.45);
+  const k = cur.k, g = race ? race.rt.vang.g : cur.g, d = S.d;
+  WD.setUnroll(k); WD.setFlatFade(k);
+  rebuild(g, k);
+  const flat = sstep(0.05, 0.6, k), mount = 1 - sstep(0, 0.12, k);
+
+  // đường đi của bạn (mờ đi khi đang đua để nhìn rõ ba vệt đua)
+  const dim = race ? 0.22 : 1, walkOn = GA - g > 1e-3;
+  lWalk.opacity(walkOn ? dim : 0); lClimb.opacity(dim);
+  const pw = 5 + 3 * Math.sin(cur.pulse * PI * 6) * cur.pulse;
+  lWalk.width(pw); lClimb.width(pw + 0.5);
+  for (const l of [lSA, lSC]) l.opacity(S.lay.gens ? 1 : 0);
+  lSA2.opacity(S.lay.gens ? flat : 0); lRim.opacity(S.lay.gens ? 1 : 0);
+  const gamOn = S.lay.gamma && g > 0.01;
+  lSM.opacity(gamOn ? 1 : 0); lGam.opacity(gamOn ? 1 : 0);
+  const betaOn = S.lay.beta && walkOn && g > 0.003 && !race;
+  lBeta.opacity(betaOn ? 1 : 0); lTan.opacity(betaOn ? 1 : 0);
+  lAxis.opacity(S.lay.axis ? mount : 0); lRad.opacity(S.lay.axis ? mount : 0);
+  lTunnel.opacity(S.step === 7 && !race ? mount : 0);
+
+  // mốc
+  dev3(0, 0, k, 0.3, apexDot.position);
+  walkPt(g, k, 0.08, 0, mRing.position); mRing.quaternion.setFromUnitVectors(Zax, Yup);
+  mRing.scale.setScalar(1 + 0.12 * Math.sin(now * 4) + 0.6 * cur.pulse); mRing.material.opacity = walkOn ? 0.85 : 0;
+  walkPt(GA, k, 0.08, 0, aRing.position); aRing.quaternion.setFromUnitVectors(Zax, Yup);
+  dev3(d, 0, k, 0, flag.position);
+  dev3(d, 0, k, 0.12, bRing.position); bRing.quaternion.setFromUnitVectors(Zax, normalAt(0, k, _a));
+  bRing.scale.setScalar(1 + 0.15 * Math.sin(now * 4)); bRing.material.opacity = 0.55 + 0.3 * Math.sin(now * 4);
+  waveFlag(now);
+
+  // người chạy
+  const dust = S.lay.dust && !REDUCED;
+  if (race) {
+    const tau = raceTau(), a = sstep(0, 0.4, race.c);
+    for (const key of KEYS) {
+      const rt = race.rt[key], climbing = placeRunner(key, rt, tau, k, key === 'vang' ? 1 : a);
+      const tr = trailOf(rt, tau, k);
+      if (tr && tr.length >= 2) lRace[key].set(tr).opacity(a); else lRace[key].opacity(0);
+      const H = race.hist[key]; H.push({ t: now, p: climbing ? RUN[key].sh.root.position.clone() : null }); while (H.length && now - H[0].t > 3) H.shift();
+      const e = $('#r_' + key), fin = tau >= rt.T;
+      e.querySelector('b').textContent = fmt(Math.min(tau, rt.T), 1) + ' s';
+      if (fin && !e.classList.contains('fin')) { const r = race.order.indexOf(key) + 1; e.classList.add('fin', 'r' + r); e.querySelector('em').textContent = '#' + r; }
+    }
+    if (tau > 0 && race.doneC == null) $('#rNote').innerHTML = `Xuất phát! · tua nhanh ×${RACE_SPD}`;
+    if (tau >= race.tMax && race.doneC == null) race.doneC = race.c;
+    if (race.doneC != null && !race.said && race.c - race.doneC > 0.4) {
+      race.said = true;
+      const o = race.order, rv = race.rt.vang, first = o[0] === 'vang' && rv.T < Math.min(race.rt.leo.T, race.rt.vong.T) - 0.005;
+      const other = Math.min(race.rt.leo.T, race.rt.vong.T);
+      $('#rNote').innerHTML = first ? `Đường của bạn <b>về nhất</b>, nhanh hơn ${fmt(other - rv.T)} s!`
+        : Math.abs(rv.g - gBest) < 0.006 ? 'Đường của bạn về nhất!' : `Đường của bạn về thứ ${o.indexOf('vang') + 1} — thử kéo M tới γ ≈ ${fmt(deg(gBest), 1)}°`;
+      if (first) stamp('VỀ NHẤT!', 'gold', race.fixed == null ? 2400 : 60000);
+    }
+    if (race.demo && race.doneC != null && race.c - race.doneC > 3.2) stopDemo();
+  } else {
+    const rt = routeOf(g);
+    placeRunner('vang', rt, 0, k, 1);
+    for (const key of ['leo', 'vong']) RUN[key].sh.setOpacity(0);
+  }
+  for (const key of KEYS) {
+    const H = race ? race.hist[key] : null;
+    PUFF[key].pts.visible = dust && !!race;
+    if (race && dust) PUFF[key].update(now, t0 => { for (let i = H.length - 1; i >= 0; i--) if (H[i].t <= t0) return H[i].p; return null; }, 16, 1.0);
+  }
+  WD.motes.pts.visible = dust;
+  if (dust) WD.motes.update(now, 0, 20, 0, 90);
+
+  // nhãn
+  const lab = !race || race.doneC != null;
+  setLb('S', true, apexDot.position, 0, -18);
+  setLb('O', S.lay.axis && mount > 0.5, _a.set(0, 0, 0), -12, 14);
+  setLb('A', true, walkPt(GA, k, 0, 3.2, _a), 10, 10);
+  setLb('A2', flat > 0.5, walkPt(-GA, k, 0, 3.2, _a), 10, -6);
+  setLb('C', true, walkPt(0, k, 0, 3.4, _a), -8, 6);
+  setLb('B', true, _a.copy(flag.position).add(_b.set(0, 7.4, 0)), -14, -6);
+  setLb('M', walkOn, walkPt(g, k, 0, 3.6, _a), 0, 14);
+  setLb('vG', gamOn, dev3(12.5, g / 2, k, 0.6, _a), 0, 0);
+  const midW = (GA + g) / 2;
+  setLb('vAM', walkOn && lab && GA - g > 0.12, walkPt(midW, k, 0.3, lerp(7, -6, flat), _a), 0, 8);
+  const PM = devXY(L, g), mx = (PM[0] + d) / 2, my = PM[1] / 2;
+  let nx = PM[1], ny = d - PM[0]; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+  if (nx * mx + ny * my > 0) { nx = -nx; ny = -ny; }                 // lệch về phía S (khác phía góc β)
+  const mid = devRT(lerp(PM[0], d, 0.66) + nx * 7, lerp(PM[1], 0, 0.66) + ny * 7);
+  setLb('vMB', lab, dev3(Math.min(mid[0], 49), mid[1], k, 2.2, _a), 0, 0);
+  setLb('vBeta', betaOn && lab, _a.copy(BETA.M).addScaledVector(BETA.T, 9 * Math.cos(BETA.b / 2)).addScaledVector(BETA.W, 9 * Math.sin(BETA.b / 2)).addScaledVector(BETA.N, 0.6), 0, 0);
+  setLb('vh', S.lay.axis && mount > 0.5, _a.set(0, 20, 0), -34, 0);
+  setLb('vR', S.lay.axis && mount > 0.5, _a.set(-15, 0, 0), 0, 16);
+  setLb('vl', S.lay.axis && mount > 0.5, dev3(L / 2, GA, k, 1, _a), 38, 0);
+  setLb('vSB', S.lay.axis && mount > 0.5, dev3(d / 2, 0, k, 1, _a), -46, 0);
+  const tm = timeOf(g, P());
+  setText('vAM', `<i>AM</i> ≈ ${fmt(tm.walk)} m`); setText('vMB', `<i>MB</i> ≈ ${fmt(tm.climb)} m`);
+  setText('vBeta', `<i>β</i> ≈ ${fmt(deg(BETA.b), 1)}°`);
+
+  // camera
+  if (camTw) {
+    camTw.t += dt / camTw.dur; const e = ease(clamp(camTw.t)), f = camTw.from, t = camTw.to;
+    applySph({ tx: lerp(f.tx, t.tx, e), ty: lerp(f.ty, t.ty, e), tz: lerp(f.tz, t.tz, e), az: lerp(f.az, t.az, e), el: lerp(f.el, t.el, e), d: lerp(f.d, t.d, e) });
+    if (camTw.t >= 1) camTw = null;
+  } else controls.update();
+  syncUI();
+  if (graphDirty) { graphDirty = false; drawGraph(); }
+  renderer.render(scene, camera);
+  placeLabels();
+}
+
+/* ---------- khởi động ---------- */
+paramsChanged(false);
+setG(SHOT ? G0 : 1.2, true); syncModes(); syncToggles();
+resize(); setView('3d', true);
+if (SHOT) applySph({ tx: -6, ty: 13, tz: 6, az: -0.42, el: 0.27, d: 128 });
+const startStep = () => { paramsChanged(false); lastUI = ''; showStep(0, false); if (!SHOT) setTimeout(() => { if (!demo && !race && !REDUCED) startDemo(); }, 700); };
+if (window.katex) startStep(); else window.addEventListener('load', startStep);
+$('#loading').classList.add('done');
+window.SIM = {
+  S, cur, setG, setK, setView, startDemo, stopDemo, startRace, endRace, raceAt, paramsChanged,
+  GA, G0, G1, gBest: () => gBest, race: () => race,
+  steady: () => Math.abs(cur.g - S.g) < 1e-6 && !kTw && !camTw && Math.abs(cur.k - S.k) < 1e-6,
+  hold: v => { HOLD = !!v; }, seek: u => { if (kTw) kTw.t = u; if (camTw) camTw.t = u; }
+};
+frame();
+</script>
+</body>
+</html>

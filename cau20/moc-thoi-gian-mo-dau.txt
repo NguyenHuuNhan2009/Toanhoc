@@ -1,0 +1,34 @@
+CÂU 20 · ĐOẠN MỞ ĐẦU (cau20-mo-dau.mp4) — mốc đặt lời dẫn (nhịp đọc Vbee ~4 âm tiết/giây)
+Các đoạn đọc nối liền nhau, chỉ nghỉ khoảng 0,4 giây giữa hai đoạn (đoạn có cuộc đua thì nghỉ lâu hơn, đã ghi mốc).
+Cách đơn giản nhất: dán cả file lời dẫn vào Vbee thành MỘT file giọng, đặt đầu giọng đúng mốc của đoạn đầu tiên.
+Nếu giọng nhanh/chậm hơn một chút, tách và kéo từng câu trong CapCut cho khớp mốc bên dưới.
+
+[0:00,2 → 0:03,1] HỎI NHANH · Leo luôn hay đi vòng?
+Giao hàng lên lưng núi cát: leo luôn, hay đi vòng?
+
+[0:03,5 → 0:12,5] CUỘC ĐUA · Hai cách quen thuộc
+Xuất phát! Đi nền năm mét một giây, leo cát chỉ hai. Leo luôn: ba mốt phẩy hai giây. Đi vòng: ba mốt phẩy ba. Gần như hòa!
+
+[0:12,9 → 0:18,6] NHƯNG… · Có đường nhanh hơn!
+Nhưng có đường nhanh hơn cả hai! Rẽ ở đâu? Hết mấy giây?
+
+[0:19,0 → 0:22,4] BẠN CHỌN? · Đường vàng hết mấy giây?
+Hai tư phẩy sáu, hai chín phẩy một, hay ba mươi phẩy sáu?
+
+[0:23,0 → 0:27,4] Kết · mã QR mô phỏng 3D
+Quét mã để tự tay chọn đường trên mô phỏng ba đê. Lời giải ngay sau đây!
+
+Mốc từng câu:
+  [0:00,2] Giao hàng lên lưng núi cát: leo luôn, hay đi vòng?
+  [0:03,5] Xuất phát!
+  [0:04,1] Đi nền: 5 m/s. Leo cát: chỉ 2 m/s.
+  [0:08,2] Leo luôn: 31,2 giây.
+  [0:10,0] Đi vòng: 31,3 giây.
+  [0:11,6] Gần như hòa!
+  [0:12,9] Nhưng có đường nhanh hơn cả hai!
+  [0:17,0] Rẽ lên ở đâu? Hết mấy giây?
+  [0:19,0] 24,6 · 29,1 hay 30,6 giây?
+  [0:23,0] Quét mã để tự tay chọn đường trên mô phỏng 3D.
+  [0:26,1] Lời giải ngay sau đây!
+
+Tổng thời lượng: 0:29,3
