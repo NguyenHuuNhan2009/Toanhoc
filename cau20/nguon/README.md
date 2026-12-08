@@ -60,3 +60,13 @@ Xem nhanh vài khung: `node render.js shots anh 2,7.6,17.6,21,25` (mở đầu) 
 Điện thoại đặt giữa khung hình trên nền núi cát làm mờ. Màn hình là ảnh chụp thật của trang, vẽ đúng tỉ lệ 1:1 (1 px CSS = 1,5 px video), thêm thanh trạng thái, thanh địa chỉ `nguyenhuunhan2009.github.io/Toanhoc/cau20`, vòng tròn ngón tay (chạm, kéo, vuốt cuộn) và chú thích đánh số dưới máy. Mốc từng thao tác ở `WT` trong `loi-giai.js`, bám theo các câu `mo, keo, trai, dua, buoc` của cảnh `web` trong `kichban.py`.
 
 Sửa giao diện trang (`../index.html`) hoặc `../nui-cat-3d.js` thì chạy lại `node chup-web.js` rồi dựng lại; `web/` và `web-data.js` là tệp sinh ra, không đưa vào kho mã.
+
+## Hiệu năng trang mô phỏng
+
+Trang `../index.html` vẽ khoảng 4 760 cây, 31 con chim, bóng đổ và núi cát mỗi khung, nên có mấy lớp tiết kiệm (video không bị ảnh hưởng: khung dựng bằng module mới trùng khung video cũ):
+
+- **Rừng** (`addForest` trong `../nui-cat-3d.js`): cây đứng yên vẽ bằng vật liệu không có `discard` (GPU được bỏ sớm điểm ảnh bị che); cây đang tan chuyển sang một lưới nhỏ riêng có dither. Chỉ cây trong bán kính `shadowR` quanh núi đổ bóng (máy tính 185 m, điện thoại 125 m), cây sâu hơn sẫm đi một chút cho đều màu. Cây sâu và rừng xa chia 8 múi quanh núi, múi ngoài khung máy quay bị bỏ qua cả cụm. Bóng cây không đung đưa nên bản đồ bóng chỉ vẽ lại khi núi trải, shipper di chuyển, đang đua (còn lại ~20 lần/giây cho lá cờ). Máy quay đứng yên thì không tính lại độ tan của cây. `setDetail(f)` giữ `f` phần cây (rải ngẫu nhiên nên rừng thưa đều).
+- **Điện thoại**: vẽ tối đa 1,5× độ phân giải, tán lá và bụi 20 mặt (`detail: 0`), vân mặt đất / cát 512² thay vì 1024².
+- **Tự hạ chất lượng** (`govern` trong trang): đo nhịp khung thật; nếu trong 1,5 s trung vị chậm hơn ~42 khung/giây thì hạ một bậc — 1: bớt độ phân giải · 2: thưa cây còn 60 %, bỏ cỏ · 3: tắt bóng đổ. Thêm `?q=0` … `?q=3` vào địa chỉ để ghim một bậc (không tự hạ, ví dụ `?q=0` luôn đẹp nhất). `SIM.quality()` cho biết bậc hiện tại, `SIM.setQuality(n)` để thử.
+- **Giao diện**: số liệu và đồ thị cập nhật ~22 lần/giây khi đang kéo / diễn tự động; đường nét ghi đè vào bộ đệm sẵn có thay vì tạo hình học mới mỗi khung; nhãn và đồ thị dùng kích thước nhớ sẵn (không ép trình duyệt tính lại bố cục giữa khung); bảng nổi trên khung 3D bỏ làm mờ nền.
+- Thêm `?debug` vào địa chỉ trang để bật kiểm lỗi shader của three.js (mặc định tắt vì bắt CPU chờ GPU biên dịch).

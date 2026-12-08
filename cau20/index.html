@@ -148,8 +148,8 @@ h1 em {
 .lb.val.gold { border-color: rgba(214, 185, 124, 0.5); }
 
 .float {
-  position: absolute; z-index: 3; background: rgba(16, 16, 19, 0.74); border: 1px solid var(--line-2); border-radius: 14px;
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-size: 12.5px; color: var(--ink-2);
+  position: absolute; z-index: 3; background: rgba(16, 16, 19, 0.86); border: 1px solid var(--line-2); border-radius: 14px;
+  font-size: 12.5px; color: var(--ink-2);
 }
 .legend { top: 10px; left: 10px; max-width: min(310px, 62%); }
 .fhead {
@@ -548,7 +548,7 @@ input[type='range']::-moz-range-thumb {
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { PI, NUI, GA, timeOf, Tof, bestG, G0, G1, phiOf, alphaOf, dev3, devXY, devRT, segRT, arcRT, cumLen, fatLine, headPts, makeShipper, createWorld, addForest } from './nui-cat-3d.js';
+import { PI, NUI, GA, timeOf, Tof, bestG, G0, G1, phiOf, alphaOf, dev3, devXY, devRT, segRT, arcRT, cumLen, fatLine, headPts, makeShipper, createWorld, addForest } from './nui-cat-3d.js?v=20261208';   // đổi ?v= mỗi lần sửa module: trình duyệt không lấy bản cũ trong bộ nhớ đệm
 
 /* =====================================================================
    1. MÔ HÌNH TOÁN (đơn vị mét, giây)
@@ -585,18 +585,29 @@ const betaOf = (g, d = S.d) => { const m = MBof(g, d); return m > 1e-9 ? Math.ac
 const stage = $('#stage'), canvas = $('#gl'), labelsEl = $('#labels');
 const isTouch = matchMedia('(pointer: coarse)').matches;
 const weak = isTouch && ((navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 3);
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !weak, powerPreference: 'high-performance', preserveDrawingBuffer: SHOT });
+// Bậc chất lượng: 0 đầy đủ · 1 bớt độ phân giải · 2 thưa cây, bỏ cỏ · 3 tắt bóng đổ. Trang tự hạ bậc khi máy không kịp (xem govern).
+// Độ phân giải tối đa theo bậc: điện thoại không vẽ quá 1,5× (màn 3× mà vẽ đủ thì gấp 4 lần số điểm ảnh, nóng máy, giật).
+// ?q=0…3 trên địa chỉ: giữ cố định một bậc (không tự hạ), ví dụ ?q=0 để luôn đẹp nhất.
+const QDPR = isTouch ? [1.5, 1.25, 1, 1] : [2, 1.5, 1.25, 1];
+const qArg = new URLSearchParams(location.search).get('q'), QPIN = /^[0-3]$/.test(qArg || '') ? +qArg : null;
+const Q = { lv: QPIN ?? (weak ? 1 : 0) };
+// khử răng cưa MSAA chỉ khi vẽ ở độ phân giải thấp; màn ≥ 2× tự đã mịn, MSAA lúc đó tốn gấp bội mà khó thấy khác
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: SHOT || (!weak && Math.min(devicePixelRatio || 1, QDPR[Q.lv]) < 1.75), powerPreference: 'high-performance', preserveDrawingBuffer: SHOT });
+renderer.debug.checkShaderErrors = /[?&]debug\b/.test(location.search);   // kiểm lỗi shader bắt CPU chờ GPU biên dịch xong từng cái
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = !weak;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = SHOT;                  // trang: chỉ vẽ lại bản đồ bóng khi vật đổ bóng đổi chỗ (xem frame)
 // bãi cát giữa rừng: bỏ các đống cát xa, đồi chân trời phủ rừng (xanh sẫm trong sương chiều), vùng bóng đổ rộng hơn cho bóng cây
-const WD = createWorld(renderer, { hiDetail: !weak, shadow: weak ? 0 : 2048, shadowSize: 130, sun: [-0.72, 0.5, 0.48], sunI: 2.7, hemiI: 1.35, fillI: 1.0,
+const WD = createWorld(renderer, { hiDetail: !weak, texSize: isTouch && !SHOT ? 512 : 1024, shadow: weak ? 0 : 2048, shadowSize: 130, sun: [-0.72, 0.5, 0.48], sunI: 2.7, hemiI: 1.35, fillI: 1.0,
   piles: [], hillColor: 0x3e4a46, groundLight: 0x5d5a3a });
 const scene = WD.scene;
 // rừng cây (thông, vân sam, cây lá rộng, bụi, cỏ) và ba đàn chim; cây chắn tầm nhìn tới núi tự tan đi
-const FOREST = addForest(WD, { hi: !weak, shadow: !weak, motion: !REDUCED });
+// điện thoại: tán lá / bụi 20 mặt thay vì 80 (nhỏ trên màn hình, khó thấy khác) — bớt gần một nửa số tam giác của rừng
+// chỉ cây trong bán kính shadowR quanh núi đổ bóng (điện thoại hẹp hơn: lượt vẽ bóng tốn ngang lượt vẽ chính)
+const FOREST = addForest(WD, { hi: !weak, shadow: !weak, motion: !REDUCED, detail: isTouch && !SHOT ? 0 : 1, shadowR: isTouch && !SHOT ? 125 : 185 });
 const camera = new THREE.PerspectiveCamera(32, 1, 1, 6000);
 const V3 = () => new THREE.Vector3();
 const _a = V3(), _b = V3(), _d = V3(), _e = V3();
@@ -720,11 +731,11 @@ mkLabel('S', 'gold', 'S'); mkLabel('O', 'dim', 'O'); mkLabel('A', '', 'A'); mkLa
 mkLabel('B', 'coral', 'B'); mkLabel('M', 'gold', 'M'); mkLabel('vG', 'gold', 'γ');
 mkLabel('vAM', 'val walk', ''); mkLabel('vMB', 'val climb', ''); mkLabel('vBeta', 'val gold', '');
 mkLabel('vh', 'val', '<i>h</i> = 40'); mkLabel('vR', 'val', '<i>R</i> = 30'); mkLabel('vl', 'val', '<i>l</i> = 50'); mkLabel('vSB', 'val coral', '');
-function setText(id, html) { const o = LB[id]; if (o.html !== html) { o.html = html; o.e.innerHTML = html; o.w = 0; } }
+function setText(id, html) { const o = LB[id]; if (o.html !== html) { if (!o.html || o.html.length !== html.length) o.w = 0; o.html = html; o.e.innerHTML = html; } }
 function setLb(id, on, p, dx = 0, dy = 0) { const o = LB[id]; o.on = on; if (on) o.p.copy(p); o.dx = dx; o.dy = dy; }
 const tmpV = V3();
 function placeLabels() {
-  const w = stage.clientWidth, h = stage.clientHeight;
+  const w = stageW, h = stageH;
   for (const k in LB) {
     const o = LB[k];
     if (!o.on || !S.lay.names) { if (o.vis !== false) { o.e.style.display = 'none'; o.vis = false; } continue; }
@@ -964,7 +975,12 @@ QUIZ.forEach((Q, i) => {
 
 /* ---------- đồ thị T(γ) ---------- */
 const gcv = $('#graph'), gx = gcv.getContext('2d');
+// kích thước đồ thị nhớ sẵn (đọc clientWidth ngay sau khi vừa đổi chữ trên trang bắt trình duyệt tính lại bố cục);
+// đồ thị khuất khỏi màn hình thì khỏi vẽ, hiện lại thì vẽ ngay
+let gW = 0, gH = 0, graphVis = true;
 let graphDirty = true, gDrag = false, gCache = null;
+new ResizeObserver(es => { const r = es[0].contentRect; gW = r.width; gH = r.height; graphDirty = true; }).observe(gcv);
+new IntersectionObserver(es => { graphVis = es[0].isIntersecting; if (graphVis) graphDirty = true; }).observe(gcv);
 function gData() {
   const key = [S.d, S.v1, S.v2].join('|');
   if (gCache && gCache.key === key) return gCache;
@@ -981,11 +997,11 @@ function gData() {
   return gCache = { key, pts, lo: lo - pad * 1.3, hi: hi + pad, gMax };
 }
 function gMap() {
-  const W = gcv.clientWidth, H = gcv.clientHeight, pl = 44, pr = 16, pt = 18, pb = 30, D = gData();
+  const W = gW || gcv.clientWidth, H = gH || gcv.clientHeight, pl = 44, pr = 16, pt = 18, pb = 30, D = gData();
   return { W, H, pl, pr, pt, pb, D, X: g => pl + g / GA * (W - pl - pr), Y: T => pt + (1 - (T - D.lo) / (D.hi - D.lo)) * (H - pt - pb), G: x => clamp((x - pl) / (W - pl - pr)) * GA };
 }
 function drawGraph() {
-  const dpr = Math.min(2, devicePixelRatio || 1), W = gcv.clientWidth, H = gcv.clientHeight;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = gW || gcv.clientWidth, H = gH || gcv.clientHeight;
   if (gcv.width !== Math.round(W * dpr) || gcv.height !== Math.round(H * dpr)) { gcv.width = Math.round(W * dpr); gcv.height = Math.round(H * dpr); }
   gx.setTransform(dpr, 0, 0, dpr, 0, 0); gx.clearRect(0, 0, W, H);
   const m = gMap(), D = m.D, p = P();
@@ -1027,7 +1043,7 @@ gcv.addEventListener('pointermove', e => { if (gDrag) gPick(e); });
 gcv.addEventListener('pointerup', () => { gDrag = false; });
 
 /* ---------- số liệu ---------- */
-let lastUI = '';
+let lastUI = '', uiT = 0;
 function pillOf(g) {
   if (Math.abs(g - gBest) < 0.006) return ['gold', 'Nhanh nhất!'];
   if (GA - g < 0.004) return ['bad', 'Leo luôn'];
@@ -1038,7 +1054,10 @@ function pillOf(g) {
 function syncUI() {
   const g = cur.g, p = P(), tm = timeOf(g, p), tb = timeOf(gBest, p);
   const sig = [g.toFixed(4), S.d, S.v1, S.v2].join('|');
-  if (sig === lastUI) return; lastUI = sig;
+  if (sig === lastUI) return;
+  const tn = performance.now();
+  if (lastUI && tn - uiT < 45) return;                 // số đang chạy: khung sau sẽ ghi số mới nhất (khi dừng vẫn ra đúng số cuối)
+  uiT = tn; lastUI = sig;
   const walkOn = GA - g > 1e-3, b = betaOf(g);
   $('#gVal').textContent = `γ = ${fmt(deg(g), 1)}°`;
   $('#gIn').style.setProperty('--p', (g / GA * 100) + '%');
@@ -1065,9 +1084,10 @@ function syncUI() {
 /* =====================================================================
    6. VÒNG LẶP
    ===================================================================== */
+let stageW = 1, stageH = 1;
 function resize() {
-  const w = stage.clientWidth, h = stage.clientHeight;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, weak ? 1.5 : 2));
+  const w = stage.clientWidth, h = stage.clientHeight; stageW = w; stageH = h;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, SHOT ? 2 : QDPR[Q.lv]));
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   const pr = renderer.getPixelRatio();
   for (const m of lineMats) m.resolution.set(w * pr, h * pr);
@@ -1103,7 +1123,8 @@ function placeRunner(key, rt, tau, k, alpha) {
   return climbing;
 }
 function trailOf(rt, tau, k) {
-  const L2 = routeLines(rt.g, k, rt.PB[0]), s = sAt(rt, tau);
+  if (rt.lk !== k) { rt.lk = k; rt.L2 = routeLines(rt.g, k, rt.PB[0]); }
+  const L2 = rt.L2, s = sAt(rt, tau);
   if (s <= 0) return null;
   if (L2.w && s < rt.walk) return headPts(L2.w, L2.cw, s / rt.walk * last(L2.cw));
   const c = headPts(L2.c, L2.cc, clamp((s - rt.walk) / Math.max(1e-9, rt.climb)) * last(L2.cc));
@@ -1111,13 +1132,47 @@ function trailOf(rt, tau, k) {
 }
 
 let HOLD = false;                                       // chụp ảnh cho video: dừng thời gian, chỉ tua bằng SIM.seek
+
+/* ---------- chất lượng hình tự điều chỉnh ---------- */
+// Đo nhịp khung thật; nếu trong 1,5 s trung vị chậm hơn ~42 khung/giây thì hạ một bậc (QDPR, Q ở phần 2).
+const GOV = { iv: [], sum: 0, until: 0 }, SHADOW0 = WD.sun.castShadow;
+if (Q.lv >= 2) FOREST.setDetail(0.6);                   // bậc ghim sẵn bằng ?q=
+if (Q.lv >= 3) WD.sun.castShadow = false;
+function setQuality(lv) {
+  lv = Math.max(0, Math.min(3, lv | 0)); if (lv === Q.lv) return;
+  Q.lv = lv; GOV.until = performance.now() / 1000 + 2.5; GOV.iv = []; GOV.sum = 0;
+  resize();
+  FOREST.setDetail(lv >= 2 ? 0.6 : 1);
+  const sh = SHADOW0 && lv < 3;                         // ánh sáng đổi → three tự biên dịch lại vật liệu (một lần)
+  if (WD.sun.castShadow !== sh) WD.sun.castShadow = sh;
+  shadowDirty = true;
+}
+function govern(raw) {
+  const t = performance.now() / 1000;
+  if (!GOV.until) GOV.until = t + 3;                    // mấy giây đầu còn tải phông, KaTeX, biên dịch shader: chưa đo
+  if (SHOT || HOLD || QPIN != null || t < GOV.until) return;
+  if (raw > 1) { GOV.iv = []; GOV.sum = 0; return; }    // vừa quay lại tab / treo lâu: đo lại từ đầu
+  GOV.iv.push(Math.min(raw, 0.25)); GOV.sum += raw;     // vài khung khựng (biên dịch shader) không kéo lệch trung vị
+  if (GOV.sum < 1.5) return;
+  const iv = GOV.iv.sort((a, b) => a - b), med = iv[iv.length >> 1];
+  GOV.iv = []; GOV.sum = 0;
+  if (med <= 1 / 42 || Q.lv >= 3) return;
+  const dpr = devicePixelRatio || 1;                   // màn 1× thì bậc 1 (chỉ bớt độ phân giải) không đổi gì: nhảy thẳng bậc 2
+  setQuality(Q.lv === 0 && Math.min(dpr, QDPR[1]) >= Math.min(dpr, QDPR[0]) ? 2 : Q.lv + 1);
+}
+// bóng đổ: rừng, núi, cờ, shipper. Cây đứng yên nên chỉ vẽ lại khi núi trải (k), M đổi (shipper đi), đang đua,
+// bật/tắt rừng, đổi bậc chất lượng; còn lại ~20 lần/giây cho lá cờ phấp phới.
+let shadowDirty = true, shKey = '', shN = 0;
+
 function frame() {
   requestAnimationFrame(frame);
-  let dt = Math.min(clock.getDelta(), 0.05);
+  const raw = clock.getDelta();
+  let dt = Math.min(raw, 0.05);
   if (HOLD) { now += 1 / 30; dt = 0; } else now += dt;
   if (demo) { demo.t += dt; while (demo && demo.i < DEMO.length && demo.t >= DEMO[demo.i][0]) DEMO[demo.i++][1](); }
   if (race && race.fixed == null) race.c += dt;
   if (!visible && !SHOT) return;
+  govern(raw);
   const kk = 1 - Math.exp(-dt * (REDUCED ? 60 : 5.5));
   cur.g += (S.g - cur.g) * kk; if (Math.abs(S.g - cur.g) < 1e-5) cur.g = S.g;
   if (kTw) { kTw.t += dt / kTw.dur; cur.k = lerp(kTw.from, kTw.to, ease(clamp(kTw.t))); if (kTw.t >= 1) { cur.k = kTw.to; kTw = null; } }
@@ -1223,7 +1278,11 @@ function frame() {
   FOREST.group.visible = S.lay.forest;
   if (S.lay.forest) FOREST.update(now, camera, k);
   syncUI();
-  if (graphDirty) { graphDirty = false; drawGraph(); }
+  if (graphDirty && graphVis) { graphDirty = false; drawGraph(); }
+  if (!renderer.shadowMap.autoUpdate) {
+    const key = k.toFixed(5) + '|' + g.toFixed(5) + '|' + S.d + '|' + S.lay.forest + '|' + !!race;
+    if (shadowDirty || race || key !== shKey || ++shN % 3 === 0) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; shKey = key; }
+  }
   renderer.render(scene, camera);
   placeLabels();
 }
@@ -1241,7 +1300,9 @@ window.SIM = {
   GA, G0, G1, gBest: () => gBest, race: () => race,
   steady: () => Math.abs(cur.g - S.g) < 1e-6 && !kTw && !camTw && Math.abs(cur.k - S.k) < 1e-6,
   hold: v => { HOLD = !!v; }, seek: u => { if (kTw) kTw.t = u; if (camTw) camTw.t = u; },
-  forest: FOREST, camera, look: s => { camTw = null; applySph(s); }
+  forest: FOREST, camera, renderer, scene, look: s => { camTw = null; applySph(s); },
+  quality: () => ({ lv: Q.lv, dpr: renderer.getPixelRatio(), msaa: renderer.getContext().getContextAttributes().antialias, shadow: renderer.shadowMap.enabled && WD.sun.castShadow }),
+  setQuality
 };
 frame();
 </script>

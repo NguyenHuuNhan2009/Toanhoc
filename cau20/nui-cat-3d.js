@@ -77,25 +77,28 @@ function canvasOf(w, h) { const c = document.createElement('canvas'); c.width = 
 // nhiễu giá trị lặp liền mép (lưới n×n)
 function tileNoise(n, rnd) {
   const g = new Float32Array(n * n); for (let i = 0; i < g.length; i++) g[i] = rnd();
-  return (u, v) => {
+  return (u, v) => {                               // gọi hàng triệu lần khi vẽ vân: không tạo hàm / mảng con bên trong
     const x = u * n, y = v * n, x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
     const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-    const at = (i, j) => g[((j % n + n) % n) * n + ((i % n + n) % n)];
-    const a = at(x0, y0), b = at(x0 + 1, y0), c = at(x0, y0 + 1), d = at(x0 + 1, y0 + 1);
+    const i0 = (x0 % n + n) % n, j0 = ((y0 % n + n) % n) * n, i1 = i0 + 1 === n ? 0 : i0 + 1, j1 = j0 + n === n * n ? 0 : j0 + n;
+    const a = g[j0 + i0], b = g[j0 + i1], c = g[j1 + i0], d = g[j1 + i1];
     return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
   };
 }
 function heightToTextures(size, Hf, colorAt, strength, aniso) {
   const cc = canvasOf(size, size), nc = canvasOf(size, size);
   const ci = cc.getContext('2d').createImageData(size, size), ni = nc.getContext('2d').createImageData(size, size);
-  const at = (x, y) => Hf[((y + size) % size) * size + ((x + size) % size)];
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const i = (y * size + x) * 4, h = at(x, y);
-    const [r, g, b] = colorAt(h, x, y);
-    ci.data[i] = r; ci.data[i + 1] = g; ci.data[i + 2] = b; ci.data[i + 3] = 255;
-    const dx = (at(x + 1, y) - at(x - 1, y)) * strength, dy = (at(x, y + 1) - at(x, y - 1)) * strength;
-    const l = Math.hypot(dx, dy, 1);
-    ni.data[i] = (-dx / l * .5 + .5) * 255; ni.data[i + 1] = (dy / l * .5 + .5) * 255; ni.data[i + 2] = (1 / l * .5 + .5) * 255; ni.data[i + 3] = 255;
+  const cd = ci.data, nd = ni.data, rgb = [0, 0, 0], m = size - 1;
+  for (let y = 0; y < size; y++) {
+    const row = y * size, up = (y === m ? 0 : y + 1) * size, dn = (y === 0 ? m : y - 1) * size;
+    for (let x = 0; x < size; x++) {
+      const i = (row + x) * 4;
+      colorAt(Hf[row + x], x, y, rgb);                // màu ghi vào rgb (không tạo mảng mới cho từng điểm ảnh)
+      cd[i] = rgb[0]; cd[i + 1] = rgb[1]; cd[i + 2] = rgb[2]; cd[i + 3] = 255;
+      const dx = (Hf[row + (x === m ? 0 : x + 1)] - Hf[row + (x === 0 ? m : x - 1)]) * strength, dy = (Hf[up + x] - Hf[dn + x]) * strength;
+      const l = Math.sqrt(dx * dx + dy * dy + 1);
+      nd[i] = (-dx / l * .5 + .5) * 255; nd[i + 1] = (dy / l * .5 + .5) * 255; nd[i + 2] = (1 / l * .5 + .5) * 255; nd[i + 3] = 255;
+    }
   }
   cc.getContext('2d').putImageData(ci, 0, 0); nc.getContext('2d').putImageData(ni, 0, 0);
   const map = new THREE.CanvasTexture(cc), nor = new THREE.CanvasTexture(nc);
@@ -117,11 +120,11 @@ function sandTextures(size, aniso, seed = 7) {
     Hf[i] = .55 * ripS + .35 * n2(u, v) + streak + .05 * grain;
     Gr[i] = grain + .6 * (n3(u, v) - .5);
   }
-  return heightToTextures(size, Hf, (h, x, y) => {
+  return heightToTextures(size, Hf, (h, x, y, o) => {
     const g = Gr[y * size + x], k = Math.min(1, Math.max(0, h));
     let r = 196 + 40 * k + 14 * g, gg = 150 + 34 * k + 11 * g, b = 98 + 26 * k + 9 * g;
     if (g > .44) { r += 26; gg += 22; b += 18; } else if (g < -.46) { r -= 38; gg -= 34; b -= 26; }
-    return [r, gg, b];
+    o[0] = r; o[1] = gg; o[2] = b;
   }, 2.6, aniso);
 }
 // nền đất phẳng: đất nện, sỏi nhỏ, vết nứt mảnh
@@ -144,9 +147,9 @@ function groundTextures(size, aniso, seed = 3) {
       Hf[py * size + px] += .6 * Math.sqrt(1 - dd);
     }
   }
-  return heightToTextures(size, Hf, (h, x, y) => {
+  return heightToTextures(size, Hf, (h, x, y, o) => {
     const b = Cf[y * size + x], k = Math.min(1.4, Math.max(-.4, h));
-    return [104 + 22 * b + 30 * k, 86 + 18 * b + 25 * k, 70 + 14 * b + 20 * k];
+    o[0] = 104 + 22 * b + 30 * k; o[1] = 86 + 18 * b + 25 * k; o[2] = 70 + 14 * b + 20 * k;
   }, 3.2, aniso);
 }
 function radialTex(stops) {
@@ -175,13 +178,39 @@ export function fatLine(color, width, o = {}) {
   const core = new Line2(new LineGeometry(), mk(width, o.opacity ?? 1, false));
   const glow = o.glow ? new Line2(new LineGeometry(), mk(width * o.glow, .22, true)) : null;
   for (const l of [glow, core]) if (l) { l.frustumCulled = false; l.renderOrder = (o.order ?? 6) - (l === glow ? .01 : 0); grp.add(l); }
+  // Nét và quầng dùng chung một hình học; đổi điểm thì ghi đè vào bộ đệm sẵn có (đường đổi mỗi khung khi kéo γ, khi đua),
+  // chỉ cấp bộ đệm mới khi số đoạn vượt sức chứa — không tạo / huỷ bộ đệm GPU liên tục.
+  const fill = (pts, seg) => {
+    let g = core.geometry, st = g.attributes.instanceStart;
+    if (!st || st.data.count < seg) {
+      const cap = Math.max(8, Math.ceil(seg * 1.25));
+      g.dispose(); g = new LineGeometry();
+      const ib = new THREE.InstancedInterleavedBuffer(new Float32Array(cap * 6), 6, 1).setUsage(THREE.DynamicDrawUsage);
+      g.setAttribute('instanceStart', new THREE.InterleavedBufferAttribute(ib, 3, 0));
+      g.setAttribute('instanceEnd', new THREE.InterleavedBufferAttribute(ib, 3, 3));
+      if (o.dash) {
+        const db = new THREE.InstancedInterleavedBuffer(new Float32Array(cap * 2), 2, 1).setUsage(THREE.DynamicDrawUsage);
+        g.setAttribute('instanceDistanceStart', new THREE.InterleavedBufferAttribute(db, 1, 0));
+        g.setAttribute('instanceDistanceEnd', new THREE.InterleavedBufferAttribute(db, 1, 1));
+      }
+      core.geometry = g; if (glow) glow.geometry = g; st = g.attributes.instanceStart;
+    }
+    const A = st.data.array, D = o.dash ? g.attributes.instanceDistanceStart.data : null;
+    let d = 0;
+    for (let i = 0; i < seg; i++) {
+      const p = pts[i], q = pts[i + 1], j = 6 * i;
+      A[j] = p.x; A[j + 1] = p.y; A[j + 2] = p.z; A[j + 3] = q.x; A[j + 4] = q.y; A[j + 5] = q.z;
+      if (D) { D.array[2 * i] = d; d += p.distanceTo(q); D.array[2 * i + 1] = d; }   // như computeLineDistances
+    }
+    st.data.needsUpdate = true; if (D) D.needsUpdate = true;
+    g.instanceCount = seg;
+  };
   const api = {
     obj: grp, mats, n: 0,
     set(pts) {                                      // pts: mảng THREE.Vector3 (≥ 2 điểm)
       if (!pts || pts.length < 2) { grp.visible = false; return api; }
       grp.visible = true;
-      const a = new Float32Array(pts.length * 3); pts.forEach((p, i) => { a[3 * i] = p.x; a[3 * i + 1] = p.y; a[3 * i + 2] = p.z; });
-      for (const l of [core, glow]) if (l) { l.geometry.dispose(); const g = new LineGeometry(); g.setPositions(a); l.geometry = g; if (o.dash) l.computeLineDistances(); }
+      fill(pts, pts.length - 1);
       api.n = pts.length; return api;
     },
     opacity(a) { core.material.opacity = (o.opacity ?? 1) * a; if (glow) glow.material.opacity = .22 * a; grp.visible = a > .003 && api.n > 1; return api; },
@@ -324,13 +353,14 @@ export function createWorld(renderer, o = {}) {
   const fill = new THREE.DirectionalLight(o.fillColor ?? 0xb9c8ff, o.fillI ?? .8); fill.position.set(120, 60, 90); scene.add(fill);
 
   // mặt đất
-  const gt = groundTextures(hi ? 1024 : 512, aniso);
+  const tex = o.texSize ?? (hi ? 1024 : 512);              // cạnh ảnh vân sinh bằng JS lúc tải trang (1024² ≈ 4 lần 512²)
+  const gt = groundTextures(tex, aniso);
   gt.map.repeat.set(110, 110); gt.nor.repeat.set(110, 110);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(2200, 2200), new THREE.MeshStandardMaterial({ map: gt.map, normalMap: gt.nor, normalScale: new THREE.Vector2(.9, .9), roughness: .96, metalness: 0, color: 0xffffff }));
   ground.rotation.x = -PI / 2; ground.receiveShadow = true; scene.add(ground);
 
   // vân cát dùng chung (bản sao đổi số lần lặp)
-  const st = sandTextures(hi ? 1024 : 512, aniso);
+  const st = sandTextures(tex, aniso);
   const sandMat = (rx, ry, extra = {}) => {
     const map = st.map.clone(), nor = st.nor.clone(); map.needsUpdate = nor.needsUpdate = true;
     map.repeat.set(rx, ry); nor.repeat.set(rx, ry);
@@ -358,6 +388,7 @@ export function createWorld(renderer, o = {}) {
   const tmp = new THREE.Vector3();
   function setUnroll(k) {
     k = Math.min(1, Math.max(0, k)); if (Math.abs(k - kNow) < 1e-6) return; kNow = k;
+    mountBack.visible = k > 1e-5;                      // núi còn khép kín: mặt trong không bao giờ lộ ra, khỏi vẽ
     const al = alphaOf(k), s = Math.sin(al), c = Math.cos(al);
     for (let i = 0; i <= NR; i++) {
       const r = NUI.L * i / NR;                        // dùng r mịn hơn gần chân núi? giữ đều cho đơn giản
@@ -529,7 +560,7 @@ const BARK = 0x5b3f2c;
 // thông (tall = false) và vân sam (tall = true): các tầng nón xếp chồng
 function pineTree(seed, tall) {
   const r = mulberry(seed), parts = [];
-  const th = tall ? 4.4 : 3.8, tg = new THREE.CylinderGeometry(tall ? .22 : .28, tall ? .36 : .44, th, 6); tg.translate(0, th / 2, 0);
+  const th = tall ? 4.4 : 3.8, tg = new THREE.CylinderGeometry(tall ? .22 : .28, tall ? .36 : .44, th, 6, 1, true); tg.translate(0, th / 2, 0);
   parts.push({ geo: tg, color: COLR(BARK), vary: .08, seed });
   const tiers = tall ? [[2.9, 5.0, 2.4], [2.55, 4.6, 5.0], [2.15, 4.2, 7.5], [1.75, 3.8, 9.8], [1.3, 3.4, 11.9], [.8, 3.0, 13.8]]
     : [[3.7, 5.4, 2.6], [3.0, 4.8, 5.1], [2.25, 4.2, 7.4], [1.45, 3.6, 9.5]];
@@ -570,8 +601,8 @@ function bushGeo(seed, detail) {
 }
 // cây xa: một chóp nón + gốc (rẻ, vẽ hàng nghìn cây)
 function farTree() {
-  const tg = new THREE.CylinderGeometry(.3, .45, 2.4, 5); tg.translate(0, 1.2, 0);
-  const cg = new THREE.ConeGeometry(3.4, 12.5, 6, 1); cg.translate(0, 1.6 + 6.25, 0);
+  const tg = new THREE.CylinderGeometry(.3, .45, 2.4, 5, 1, true); tg.translate(0, 1.2, 0);
+  const cg = new THREE.ConeGeometry(3.4, 12.5, 6, 1, true); cg.translate(0, 1.6 + 6.25, 0);
   return { geo: bakeParts([{ geo: tg, color: COLR(0x4a3628) }, { geo: cg, color: COLR(0x2a4a35), vary: .1, top: .22 }]), H: 14.1, R: 3.4 };
 }
 // khóm cỏ: 5 lá mảnh, gốc sẫm ngọn vàng; pháp tuyến hướng lên để sáng như mặt đất
@@ -632,21 +663,25 @@ export function addForest(world, o = {}) {
   }
 
   /* ---------- vật liệu ---------- */
+  // Cây đứng yên (không tan) vẽ bằng vật liệu KHÔNG có discard: GPU được loại sớm điểm ảnh bị che (early-z / HSR),
+  // rừng dày nhìn xiên chồng nhiều lớp nên đỡ rất nhiều. Cây đang tan chuyển sang một lưới nhỏ riêng (vật liệu có dither).
   const U = { uTime, uSway: { value: .0011 }, uSwayY0: { value: 2.5 } };
   const treeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0 });
   treeMat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + SWAY_PARS + '\nattribute float aFade;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>' + SWAY_VERT + '\n  if (aFade < .996) transformed = vec3(0.0);');   // cây đang tan: dồn về một điểm, lưới tan vẽ thay
+  };
+  treeMat.customProgramCacheKey = () => 'cay-rung';
+  const fadeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0 });
+  fadeMat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + SWAY_PARS + '\nattribute float aFade; varying float vFade;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade = aFade;' + SWAY_VERT);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFade;').replace('void main() {', FADE_FRAG);
   };
-  treeMat.customProgramCacheKey = () => 'cay-rung';
-  const depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-  depthMat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, U);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + SWAY_PARS).replace('#include <begin_vertex>', '#include <begin_vertex>' + SWAY_VERT);
-  };
-  depthMat.customProgramCacheKey = () => 'cay-rung-bong';
+  fadeMat.customProgramCacheKey = () => 'cay-rung-tan';
+  // bóng cây vẽ bằng vật liệu độ sâu mặc định (không đung đưa): bóng đứng yên nên trang không phải vẽ lại bản đồ bóng mỗi khung
 
   /* ---------- rải cây: bìa rừng gồ ghề, cụm dày cụm thưa, cây không chồng gốc ---------- */
   const rEdge = th => 72 + 6 * Math.sin(3 * th + 1) + 4 * Math.sin(5 * th + 2.2) + 2.5 * Math.sin(9 * th + .5);
@@ -668,7 +703,7 @@ export function addForest(world, o = {}) {
   const ring = (r0, r1) => { const r = Math.sqrt(r0 * r0 + rnd() * (r1 * r1 - r0 * r0)), th = rnd() * 2 * PI; return [r * Math.cos(th), r * Math.sin(th), r, th]; };
   const sst = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 
-  const detail = hi ? 1 : 0;
+  const detail = o.detail ?? (hi ? 1 : 0);
   const KINDS = {
     pine0: pineTree(3, false), pine1: pineTree(8, false), spruce: pineTree(5, true),
     leaf0: leafTree(4, detail), leaf1: leafTree(9, detail), bush: bushGeo(6, detail), far: farTree()
@@ -706,33 +741,67 @@ export function addForest(world, o = {}) {
   }
 
   /* ---------- tạo InstancedMesh cho từng loại cây ---------- */
+  // Chỉ cây gần bãi (r < SR) đổ bóng: bóng cây sâu trong rừng chỉ rơi lên tán cây khác, gần như không thấy, mà lượt vẽ
+  // bản đồ bóng thì tốn ngang lượt vẽ chính. Cây sâu hơn sẫm đi một chút để rừng vẫn đều màu như khi có bóng.
+  // Cây sâu và rừng xa chia thành 8 múi quanh núi, mỗi múi một lưới có mặt cầu bao: múi nằm sau lưng / ngoài khung
+  // máy quay bị bỏ qua cả cụm (thường chỉ 2–4 múi lọt khung), GPU đỡ hơn nửa số đỉnh phải tính.
+  // Mỗi nhóm có hai lưới: cây đứng yên (mesh) và cây đang tan (fm, chỉ chứa những cây đang mờ dần).
+  const SR = o.shadowR ?? 125, SECT = 8;
+  const bySector = arr => { const B = Array.from({ length: SECT }, () => []); for (const t of arr) B[Math.floor((Math.atan2(t.z, t.x) / (2 * PI) + .5) * SECT) % SECT].push(t); return B; };
   const SETS = [], _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
+  const dyn = a => a.setUsage(THREE.DynamicDrawUsage);
   for (const [kind, list] of Object.entries(lists)) {
     if (!list.length) continue;
-    const def = KINDS[kind], n = list.length, geo = def.geo;
-    const F = new Float32Array(n).fill(1), attr = new THREE.InstancedBufferAttribute(F, 1);
-    attr.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aFade', attr);
-    const mesh = new THREE.InstancedMesh(geo, treeMat, n);
-    const X = new Float32Array(n), Z = new Float32Array(n), H = new Float32Array(n), R = new Float32Array(n);
-    list.forEach(([x, z, s, rot, tx, tz], i) => {
-      _e.set(tx, rot, tz); _q.setFromEuler(_e); _m.compose(_v.set(x, -.05, z), _q, _s.setScalar(s)); mesh.setMatrixAt(i, _m);
-      // màu từng cây: đậm nhạt khác nhau; vài cây lá rộng ngả vàng cam như cuối thu
-      const b = .82 + rnd() * .36;
-      if (kind.startsWith('leaf') && rnd() < .1) _c.setRGB(1.55 * b, 1.02 * b, .55 * b);
-      else if (kind === 'far') _c.setRGB(b * (.92 + rnd() * .1), b, b * (.95 + rnd() * .15));
-      else _c.setRGB(b * (.94 + rnd() * .14), b, b * (.9 + rnd() * .16));
-      mesh.setColorAt(i, _c);
-      X[i] = x; Z[i] = z; H[i] = def.H * s; R[i] = def.R * s;
+    const def = KINDS[kind];
+    // màu từng cây: đậm nhạt khác nhau; vài cây lá rộng ngả vàng cam như cuối thu (giữ đúng thứ tự gọi rnd như bản cũ)
+    const items = list.map(([x, z, s, rot, tx, tz]) => {
+      const b = .82 + rnd() * .36; let r, g, bl;
+      if (kind.startsWith('leaf') && rnd() < .1) { r = 1.55 * b; g = 1.02 * b; bl = .55 * b; }
+      else if (kind === 'far') { r = b * (.92 + rnd() * .1); g = b; bl = b * (.95 + rnd() * .15); }
+      else { r = b * (.94 + rnd() * .14); g = b; bl = b * (.9 + rnd() * .16); }
+      return { x, z, s, rot, tx, tz, r, g, bl, d: Math.hypot(x, z) };
     });
-    mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    mesh.frustumCulled = false;
-    mesh.castShadow = shadow && kind !== 'far'; mesh.receiveShadow = shadow;
-    mesh.customDepthMaterial = depthMat;
-    group.add(mesh);
-    SETS.push({ kind, mesh, attr, F, X, Z, H, R, n });
+    // [cây, đổ bóng?, cắt theo khung nhìn?] — cây gần cần đủ cả cụm cho bản đồ bóng nên để một lưới
+    const near = kind === 'far' ? [] : [[items.filter(t => t.d < SR), true, false]];
+    const parts = near.concat(bySector(kind === 'far' ? items : items.filter(t => t.d >= SR)).map(a => [a, false, true]));
+    for (const [arr, cast, cull] of parts) {
+      const n = arr.length; if (!n) continue;
+      const geoOf = fa => { const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) g.setAttribute(k, def.geo.attributes[k]); g.setAttribute('aFade', fa); return g; };
+      const F = new Float32Array(n).fill(1), attr = dyn(new THREE.InstancedBufferAttribute(F, 1));
+      const fF = new Float32Array(n), fAttr = dyn(new THREE.InstancedBufferAttribute(fF, 1));
+      const mesh = new THREE.InstancedMesh(geoOf(attr), treeMat, n), fm = new THREE.InstancedMesh(geoOf(fAttr), fadeMat, n);
+      const X = new Float32Array(n), Z = new Float32Array(n), H = new Float32Array(n), R = new Float32Array(n);
+      arr.forEach((t, i) => {
+        _e.set(t.tx, t.rot, t.tz); _q.setFromEuler(_e); _m.compose(_v.set(t.x, -.05, t.z), _q, _s.setScalar(t.s)); mesh.setMatrixAt(i, _m);
+        const dk = kind === 'far' ? 1 : 1 - .16 * sst(SR - 15, SR + 45, t.d);
+        mesh.setColorAt(i, _c.setRGB(t.r * dk, t.g * dk, t.bl * dk));
+        X[i] = t.x; Z[i] = t.z; H[i] = def.H * t.s; R[i] = def.R * t.s;
+      });
+      fm.setColorAt(0, _c.setRGB(1, 1, 1)); dyn(fm.instanceMatrix); dyn(fm.instanceColor);
+      fm.count = 0; fm.visible = false;
+      mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+      for (const m of [mesh, fm]) { m.frustumCulled = false; m.receiveShadow = shadow && kind !== 'far'; group.add(m); }
+      mesh.castShadow = shadow && cast;
+      if (cull) { mesh.frustumCulled = true; mesh.computeBoundingSphere(); mesh.boundingSphere.radius += 1.5; }   // + biên cho tán đung đưa
+      SETS.push({ kind, cast, mesh, fm, attr, F, fAttr, fF, X, Z, H, R, n, cnt: n });
+    }
+  }
+  // chép những cây đang tan (0 < độ hiện < 1) sang lưới tan; cây đứng yên tự ẩn trong lưới chính (xem treeMat)
+  function syncFade(S) {
+    const { F, fF, fm, cnt } = S, M = S.mesh.instanceMatrix.array, C = S.mesh.instanceColor.array, fM = fm.instanceMatrix.array, fC = fm.instanceColor.array;
+    let m = 0;
+    for (let i = 0; i < cnt; i++) {
+      const f = F[i]; if (f >= .996 || f <= .004) continue;
+      for (let j = 0; j < 16; j++) fM[16 * m + j] = M[16 * i + j];
+      fC[3 * m] = C[3 * i]; fC[3 * m + 1] = C[3 * i + 1]; fC[3 * m + 2] = C[3 * i + 2];
+      fF[m++] = f;
+    }
+    fm.count = m; fm.visible = m > 0;
+    if (m) for (const [a, k] of [[fm.instanceMatrix, 16], [fm.instanceColor, 3], [S.fAttr, 1]]) { if (a.addUpdateRange) a.addUpdateRange(0, m * k); a.needsUpdate = true; }
   }
 
   /* ---------- cỏ ven bìa rừng (chỉ máy mạnh) ---------- */
+  let tuftMesh = null;
   if (hi) {
     const UG = { uTime, uSway: { value: .13 }, uSwayY0: { value: 0 } };
     const gMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: THREE.DoubleSide });
@@ -747,7 +816,7 @@ export function addForest(world, o = {}) {
       if (rnd() > .25 + .75 * (1 - Math.abs(r - re) / 45)) continue;
       tufts.push([x, z, .7 + rnd() * .8, rnd() * 2 * PI]);
     }
-    const tm = new THREE.InstancedMesh(tuftGeo(12), gMat, tufts.length);
+    const tm = tuftMesh = new THREE.InstancedMesh(tuftGeo(12), gMat, tufts.length);
     tufts.forEach(([x, z, s, rot], i) => { _q.setFromAxisAngle(_v.set(0, 1, 0), rot); _m.compose(_v.set(x, 0, z), _q, _s.set(s, s * (.8 + rnd() * .5), s)); tm.setMatrixAt(i, _m); });
     tm.instanceMatrix.needsUpdate = true; tm.frustumCulled = false; tm.receiveShadow = shadow;
     group.add(tm);
@@ -852,17 +921,22 @@ export function addForest(world, o = {}) {
     }
     return 1;
   }
-  // trang web: đuổi dần theo trạng thái hiện tại (mượt theo thời gian thực)
+  // trang web: đuổi dần theo trạng thái hiện tại (mượt theo thời gian thực);
+  // máy quay đứng yên và không còn cây nào đang tan dở thì khỏi duyệt lại hàng nghìn cây
+  const lastC = { x: NaN, y: 0, z: 0, k: 0 }; let settling = true;
   function updateFade(cam, k, dt) {
-    const c = camState(cam.position.x, cam.position.y, cam.position.z, k);
+    const p = cam.position;
+    if (!settling && Math.abs(p.x - lastC.x) < 1e-3 && Math.abs(p.y - lastC.y) < 1e-3 && Math.abs(p.z - lastC.z) < 1e-3 && Math.abs(k - lastC.k) < 1e-4) return;
+    lastC.x = p.x; lastC.y = p.y; lastC.z = p.z; lastC.k = k; settling = false;
+    const c = camState(p.x, p.y, p.z, k);
     const a = dt > 0 ? 1 - Math.exp(-dt * 8) : 1;
     for (const S of SETS) {
-      const { X, Z, H, R, F, n } = S; let ch = false;
-      for (let i = 0; i < n; i++) {
+      const { X, Z, H, R, F, cnt } = S; let ch = false;
+      for (let i = 0; i < cnt; i++) {
         const tg = shows(c, X[i], Z[i], H[i], R[i]), f = F[i];
-        if (f !== tg) { let nf = f + (tg - f) * a; if (Math.abs(nf - tg) < .01) nf = tg; F[i] = nf; ch = true; }
+        if (f !== tg) { let nf = f + (tg - f) * a; if (Math.abs(nf - tg) < .01) nf = tg; else settling = true; F[i] = nf; ch = true; }
       }
-      if (ch) S.attr.needsUpdate = true;
+      if (ch) { S.attr.needsUpdate = true; syncFade(S); }
     }
   }
   // video: không nhớ khung trước (các đoạn dựng song song); nhìn cả đường máy quay quanh t:
@@ -870,8 +944,8 @@ export function addForest(world, o = {}) {
   function fadeWindow(states) {
     const N = (states.length - 1) >> 1;
     for (const S of SETS) {
-      const { X, Z, H, R, F, n } = S; let ch = false;
-      for (let i = 0; i < n; i++) {
+      const { X, Z, H, R, F, cnt } = S; let ch = false;
+      for (let i = 0; i < cnt; i++) {
         let past = 0, fut = 0;
         for (let j = 0; j <= 2 * N; j++) {
           const v = shows(states[j], X[i], Z[i], H[i], R[i]);
@@ -880,13 +954,20 @@ export function addForest(world, o = {}) {
         const m = Math.min(past, fut) / (N + 1), f = m * m * (3 - 2 * m);
         if (F[i] !== f) { F[i] = f; ch = true; }
       }
-      if (ch) S.attr.needsUpdate = true;
+      if (ch) { S.attr.needsUpdate = true; syncFade(S); }
     }
   }
 
   return {
     group, birds: bMesh, sets: SETS, ms: Math.round(performance.now() - T0),
     count: { cay: SETS.reduce((n, S) => n + S.n, 0), chim: NBd },
+    // giảm mật độ cây (máy yếu): giữ f phần cây đầu mỗi nhóm — cây đã rải ngẫu nhiên nên rừng thưa đều; f < 0,8 thì bỏ cỏ
+    setDetail(f) {
+      f = Math.min(1, Math.max(.1, f));
+      for (const S of SETS) { S.cnt = Math.max(1, Math.round(S.n * f)); S.mesh.count = S.cnt; syncFade(S); }
+      if (tuftMesh) tuftMesh.visible = f >= .8;
+      settling = true;
+    },
     // camAt (tuỳ chọn, cho video): s → [x, y, z, k] của máy quay ở giây s; có nó thì độ tan của cây
     // chỉ phụ thuộc t (cửa sổ ±win giây quanh t), dựng khung nào trước cũng ra y hệt
     update(t, cam, k = 0, camAt = null, win = .4) {
