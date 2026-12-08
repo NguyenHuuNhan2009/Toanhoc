@@ -62,9 +62,9 @@ export const projects = [
     {
         title: 'Câu 20 — Shipper lên núi cát',
         kind: 'Mô phỏng Toán học 3D',
-        description: 'Leo luôn hay đi vòng? Kéo điểm rẽ M, trải phẳng núi cát hình nón thành hình quạt 216° và cho 3 shipper đua để tìm đường nhanh nhất lên B — ≈ 29,1 giây. Kèm đồ thị T(γ), Casio, ba cái bẫy và video giải 9:16 có mã QR.',
+        description: 'Leo luôn hay đi vòng? Núi cát giữa rừng, có đàn chim bay: kéo điểm rẽ M, trải phẳng núi hình nón thành hình quạt 216° và cho 3 shipper đua để tìm đường nhanh nhất lên B — ≈ 29,1 giây. Kèm đồ thị T(γ), Casio, ba cái bẫy và video giải 9:16 có mã QR.',
         image: 'cau20/cau20-mo-phong.jpg',
-        imageAlt: 'Ảnh xem trước mô phỏng 3D Câu 20: núi cát hình nón lúc hoàng hôn, đường đi bộ xanh quanh chân núi từ A đến M và đường leo vàng từ M lên lá cờ B, T = 29,10 giây',
+        imageAlt: 'Ảnh xem trước mô phỏng 3D Câu 20: núi cát hình nón giữa bãi trống trong rừng thông lúc hoàng hôn, đàn cò trắng bay, đường đi bộ xanh quanh chân núi từ A đến M và đường leo vàng từ M lên lá cờ B, T = 29,10 giây',
         href: 'cau20/',
         links: [{ label: 'Xem video', href: 'cau20/cau20-video-day-du.mp4' }],
         tags: ['Three.js', 'KaTeX', 'Toán THPT']

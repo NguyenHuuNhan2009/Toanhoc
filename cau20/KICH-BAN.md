@@ -11,7 +11,7 @@
 | **Video đầy đủ 9:16** = mở đầu + lời giải (2:51,2, có hiệu ứng âm thanh + nhạc nền, chưa có giọng đọc) | `cau20-video-day-du.mp4` |
 | Đoạn mở đầu video 9:16 (29,3 s: cuộc đua trên núi cát, câu đố 3 lựa chọn, mã QR “nhá hàng” ở cuối) | `cau20-mo-dau.mp4` |
 | Video lời giải 9:16 (2:21,9: 5 bước, kết quả, Casio, 3 bẫy, góc rẽ β, **giới thiệu trang web**, **mã QR ở cuối**), xem mục 6 | `cau20-loi-giai.mp4` |
-| Trang mô phỏng 3D (mã QR dẫn tới trang này) | `index.html` → https://nguyenhuunhan2009.github.io/Toanhoc/cau20/ |
+| Trang mô phỏng 3D (mã QR dẫn tới trang này): núi cát giữa rừng (thông, vân sam, cây lá rộng, cỏ ven bìa rừng) có cò trắng, diều hâu, chim sẻ bay; tắt/bật ở lớp hình “Rừng cây & đàn chim”. Đoạn giới thiệu web trong video dùng ảnh chụp trang lúc chưa có rừng | `index.html` → https://nguyenhuunhan2009.github.io/Toanhoc/cau20/ |
 | Mã QR riêng (đặt vào CapCut, slide, phiếu bài tập…) | `qr-cau20.png` |
 | Lời dẫn cho Vbee (một khối liền mạch) / mốc thời gian / phụ đề, bản đầy đủ | `loi-dan-video-day-du-tts.txt`, `moc-thoi-gian-video-day-du.txt`, `cau20-video-day-du.srt` |
 | … riêng đoạn mở đầu | `loi-dan-mo-dau-tts.txt`, `moc-thoi-gian-mo-dau.txt`, `cau20-mo-dau.srt` |

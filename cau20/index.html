@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Câu 20 · Shipper lên núi cát: leo luôn hay đi vòng? — Mô phỏng Toán 3D</title>
-<meta name="description" content="Mô phỏng 3D tương tác Câu 20: núi cát hình nón cao 40 m, bán kính đáy 30 m. Shipper đi nền 5 m/s rồi leo cát 2 m/s tới B (SB = 25 m). Kéo điểm rẽ M, trải phẳng ngọn núi thành hình quạt, cho ba shipper chạy đua — nhanh nhất ≈ 29,1 giây." />
+<meta name="description" content="Mô phỏng 3D tương tác Câu 20: núi cát hình nón cao 40 m, bán kính đáy 30 m, giữa một khu rừng có đàn chim bay. Shipper đi nền 5 m/s rồi leo cát 2 m/s tới B (SB = 25 m). Kéo điểm rẽ M, trải phẳng ngọn núi thành hình quạt, cho ba shipper chạy đua — nhanh nhất ≈ 29,1 giây." />
 <meta name="theme-color" content="#0a0a0b" />
 <meta name="color-scheme" content="dark" />
 <link rel="canonical" href="https://nguyenhuunhan2009.github.io/Toanhoc/cau20/" />
@@ -548,7 +548,7 @@ input[type='range']::-moz-range-thumb {
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { PI, NUI, GA, timeOf, Tof, bestG, G0, G1, phiOf, alphaOf, dev3, devXY, devRT, segRT, arcRT, cumLen, fatLine, headPts, makeShipper, createWorld } from './nui-cat-3d.js';
+import { PI, NUI, GA, timeOf, Tof, bestG, G0, G1, phiOf, alphaOf, dev3, devXY, devRT, segRT, arcRT, cumLen, fatLine, headPts, makeShipper, createWorld, addForest } from './nui-cat-3d.js';
 
 /* =====================================================================
    1. MÔ HÌNH TOÁN (đơn vị mét, giây)
@@ -562,7 +562,7 @@ const SHOT = document.documentElement.classList.contains('shot');
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S = {
   g: 1.2, k: 0, d: ORIG.d, v1: ORIG.v1, v2: ORIG.v2, view: '3d', step: 0, auto: false,
-  lay: { names: true, gens: true, gamma: true, beta: true, axis: false, dust: true }
+  lay: { names: true, gens: true, gamma: true, beta: true, axis: false, dust: true, forest: true }
 };
 const P = () => ({ d: S.d, v1: S.v1, v2: S.v2 });
 const isOrig = () => S.d === ORIG.d && S.v1 === ORIG.v1 && S.v2 === ORIG.v2;
@@ -591,8 +591,12 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = !weak;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-const WD = createWorld(renderer, { hiDetail: !weak, shadow: weak ? 0 : 2048, sun: [-0.72, 0.5, 0.48], sunI: 2.7, hemiI: 1.35, fillI: 1.0 });
+// bãi cát giữa rừng: bỏ các đống cát xa, đồi chân trời phủ rừng (xanh sẫm trong sương chiều), vùng bóng đổ rộng hơn cho bóng cây
+const WD = createWorld(renderer, { hiDetail: !weak, shadow: weak ? 0 : 2048, shadowSize: 130, sun: [-0.72, 0.5, 0.48], sunI: 2.7, hemiI: 1.35, fillI: 1.0,
+  piles: [], hillColor: 0x3e4a46, groundLight: 0x5d5a3a });
 const scene = WD.scene;
+// rừng cây (thông, vân sam, cây lá rộng, bụi, cỏ) và ba đàn chim; cây chắn tầm nhìn tới núi tự tan đi
+const FOREST = addForest(WD, { hi: !weak, shadow: !weak, motion: !REDUCED });
 const camera = new THREE.PerspectiveCamera(32, 1, 1, 6000);
 const V3 = () => new THREE.Vector3();
 const _a = V3(), _b = V3(), _d = V3(), _e = V3();
@@ -931,7 +935,7 @@ for (const id of ['#v1In', '#v2In', '#dIn']) $(id).addEventListener('input', () 
 $('#origBtn').onclick = () => { stopDemo(); endRace(); $('#v1In').value = ORIG.v1; $('#v2In').value = ORIG.v2; $('#dIn').value = ORIG.d; paramsChanged(true); };
 
 /* ---------- lớp hình ---------- */
-const TOG = [['names', 'Tên điểm & số đo'], ['gens', 'Đường sinh & mép đáy'], ['gamma', 'Góc γ = ∠MSB'], ['beta', 'Góc rẽ β tại M'], ['axis', 'Trục SO, bán kính OC'], ['dust', 'Bụi cát & nắng']];
+const TOG = [['names', 'Tên điểm & số đo'], ['gens', 'Đường sinh & mép đáy'], ['gamma', 'Góc γ = ∠MSB'], ['beta', 'Góc rẽ β tại M'], ['axis', 'Trục SO, bán kính OC'], ['dust', 'Bụi cát & nắng'], ['forest', 'Rừng cây & đàn chim']];
 for (const [id, name] of TOG) {
   const l = document.createElement('label'); l.className = 'tg';
   l.innerHTML = `<input type="checkbox" data-lay="${id}" ${S.lay[id] ? 'checked' : ''}/> <span>${name}</span>`;
@@ -1216,6 +1220,8 @@ function frame() {
     applySph({ tx: lerp(f.tx, t.tx, e), ty: lerp(f.ty, t.ty, e), tz: lerp(f.tz, t.tz, e), az: lerp(f.az, t.az, e), el: lerp(f.el, t.el, e), d: lerp(f.d, t.d, e) });
     if (camTw.t >= 1) camTw = null;
   } else controls.update();
+  FOREST.group.visible = S.lay.forest;
+  if (S.lay.forest) FOREST.update(now, camera, k);
   syncUI();
   if (graphDirty) { graphDirty = false; drawGraph(); }
   renderer.render(scene, camera);
@@ -1234,7 +1240,8 @@ window.SIM = {
   S, cur, setG, setK, setView, startDemo, stopDemo, startRace, endRace, raceAt, paramsChanged,
   GA, G0, G1, gBest: () => gBest, race: () => race,
   steady: () => Math.abs(cur.g - S.g) < 1e-6 && !kTw && !camTw && Math.abs(cur.k - S.k) < 1e-6,
-  hold: v => { HOLD = !!v; }, seek: u => { if (kTw) kTw.t = u; if (camTw) camTw.t = u; }
+  hold: v => { HOLD = !!v; }, seek: u => { if (kTw) kTw.t = u; if (camTw) camTw.t = u; },
+  forest: FOREST, camera, look: s => { camTw = null; applySph(s); }
 };
 frame();
 </script>
