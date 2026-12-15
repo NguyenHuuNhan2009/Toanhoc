@@ -24,6 +24,7 @@ cau6/                      Mô phỏng 3D Câu 6 (cốc parabol & chiếc nón n
 cau20/                     Mô phỏng 3D Câu 20 (shipper lên núi cát: đi vòng chân núi rồi leo, trải phẳng hình nón) và video giải 9:16 (mở đầu cuộc đua, lời giải có giới thiệu trang web, mã QR cuối video), kịch bản KICH-BAN.md, lời dẫn Vbee, phụ đề, nhạc nền + hiệu ứng tách riêng, mã dựng video
 cau2/                      Mô phỏng 3D Câu 2 và video
 siliconcore/               SiliconCore Lab: trang khám phá vi mạch bán dẫn tương tác (một file HTML: Tailwind CDN + SVG/Canvas), ảnh xem trước
+ky-yeu-12a3/               Thanh Xuân Của Chúng Ta — kỷ yếu lớp 12A3 (một file HTML: Tailwind CDN + Three.js, dữ liệu Supabase), ảnh xem trước
 sw.js, manifest.webmanifest  Cài trang như ứng dụng (PWA)
 ```
 
