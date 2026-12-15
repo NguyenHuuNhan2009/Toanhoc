@@ -79,6 +79,15 @@ export const projects = [
         tags: ['SVG', 'Canvas', 'Tailwind CSS']
     },
     {
+        title: 'Thanh Xuân Của Chúng Ta — Kỷ yếu 12A3',
+        kind: 'Trang kỷ yếu lớp tương tác',
+        description: 'Kỷ yếu 12A3 (2024–2027): đếm ngược, bản đồ sao 3D cho 45 bạn và thầy chủ nhiệm, album ảnh theo từng năm, thước phim, hộp thời gian, lưu bút và bảng vinh danh — kèm nhạc nền và chế độ quản trị.',
+        image: 'ky-yeu-12a3/ky-yeu-12a3-xem-truoc.jpg',
+        imageAlt: 'Ảnh xem trước kỷ yếu 12A3: tiêu đề "Thanh xuân của chúng ta" trên nền trời xanh, cành phượng đỏ và khung ảnh polaroid "Mùa hè chúng ta từng có"',
+        href: 'ky-yeu-12a3/',
+        tags: ['Three.js', 'Tailwind CSS', 'Supabase']
+    },
+    {
         title: 'Phòng Toán học 3D',
         kind: 'Công cụ học Toán trên web',
         description: 'Bề mặt 3D y = |x⁴ − 4x² + m| theo (x, m), đồ thị 2D, giả lập Casio và trắc nghiệm — tất cả chạy ngay trong trình duyệt.',
