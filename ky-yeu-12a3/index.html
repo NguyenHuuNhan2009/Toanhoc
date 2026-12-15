@@ -1057,6 +1057,42 @@
     #skyViewport .tx-sky-tools { background: rgba(20, 30, 52, 0.55); border: 1px solid rgba(255, 255, 255, 0.2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
     #skyViewport .tx-sky-tools button { width: 36px; height: 36px; border-radius: 999px; color: #D9E0EE; transition: background-color 0.2s ease, color 0.2s ease; }
     #skyViewport .tx-sky-tools button:hover { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
+    /* khung bầu trời: viền kính, tối nhẹ ở mép để mắt dồn vào giữa */
+    #skyViewport { isolation: isolate; }
+    #skyViewport::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      border-radius: inherit;
+      background: radial-gradient(130% 95% at 50% 46%, transparent 58%, rgba(10, 16, 32, 0.42) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+    #skyViewport #skyCanvas { z-index: 2; }
+    #skyViewport .tx-sky-actions { top: 1rem; left: 1rem; max-width: calc(100% - 236px); flex-wrap: wrap; }
+    @media (max-width: 639px) {
+      /* điện thoại: nút thao tác thành một dải cuộn ngang ở đáy khung, không đè lên thanh công cụ */
+      #skyViewport .tx-sky-actions {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        max-width: none;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        padding: 0.85rem 2.25rem calc(0.8rem + env(safe-area-inset-bottom, 0px)) 0.8rem;
+        background: linear-gradient(180deg, rgba(14, 21, 40, 0) 0%, rgba(14, 21, 40, 0.5) 58%, rgba(14, 21, 40, 0.62) 100%);
+        -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 30px), transparent 100%);
+        mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 30px), transparent 100%);
+      }
+      #skyViewport .tx-sky-actions::-webkit-scrollbar { display: none; }
+      #skyViewport .tx-sky-actions .tx-sky-btn { flex: 0 0 auto; min-height: 40px; padding: 0.45rem 0.85rem; }
+      #skyViewport #rollCallBanner { top: 3.9rem; bottom: auto; max-width: calc(100% - 1.5rem); }
+      #skyViewport #rollCallLabel { overflow: hidden; text-overflow: ellipsis; }
+    }
     #starHoverCard, #rollCallBanner { background: rgba(255, 253, 247, 0.94); border-color: rgba(52, 70, 90, 0.12); color: #34465A; }
     #starHoverCard #hcName, #rollCallBanner #rollCallLabel { color: #34465A; }
     #starHoverCard #hcSub { color: #66758A; }
@@ -1586,6 +1622,18 @@
       transform: rotate(-0.6deg);
     }
     .tx-welcome .tx-tape { top: -12px; left: 50%; margin-left: -54px; transform: rotate(2deg); }
+    /* Điện thoại: trình phát nhạc và thẻ mời trượt xuống nhường chỗ cho hàng nút lọc */
+    .tx-player, #welcomePassChip {
+      transition: transform 0.45s cubic-bezier(0.22, 0.8, 0.24, 1), opacity 0.3s ease, visibility 0s linear 0s;
+    }
+    .tx-player.is-tucked, #welcomePassChip.is-tucked {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.7, 1), opacity 0.25s ease, visibility 0s linear 0.4s;
+    }
+    .tx-player.is-tucked { transform: translateY(calc(100% + 28px)); }
+    #welcomePassChip.is-tucked { transform: translateY(calc(100% + 100px)) rotate(-0.6deg); }
     .tx-toast {
       padding: 0.75rem 1.15rem;
       border-radius: 999px;
@@ -2269,7 +2317,7 @@ window.APP_CONFIG = window.APP_CONFIG || {
 
       <div id="skyPanel" class="relative space-y-3" data-tx-reveal>
         <div id="skyViewport" class="relative rounded-[30px] overflow-hidden" style="background: radial-gradient(ellipse at 50% 38%, #3A4F78 0%, #263759 48%, #1A2742 100%);">
-          <canvas id="skyWebGL" class="w-full h-[490px] sm:h-[610px] block cursor-grab active:cursor-grabbing touch-none"></canvas>
+          <canvas id="skyWebGL" class="w-full h-[520px] sm:h-[620px] block cursor-grab active:cursor-grabbing touch-none"></canvas>
           <canvas id="skyCanvas" class="pointer-events-none absolute inset-0 w-full h-full block"></canvas>
 
           <div id="starHoverCard" class="hidden pointer-events-none absolute z-20 flex items-center gap-3 px-3.5 py-2.5 rounded-2xl border shadow-xl">
@@ -2283,7 +2331,7 @@ window.APP_CONFIG = window.APP_CONFIG || {
             </div>
           </div>
 
-          <div class="absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-wrap items-center gap-1.5 z-10 max-w-[72%]">
+          <div class="tx-sky-actions absolute z-10 flex items-center gap-1.5">
             <button id="toggleLabelsBtn" type="button" class="tx-sky-btn inline-flex">
               <i data-lucide="tag" class="w-3.5 h-3.5"></i>
               <span id="toggleLabelsText">Đang hiện tên</span>
@@ -5109,6 +5157,641 @@ window.APP_CONFIG = window.APP_CONFIG || {
       return parts.length >= 2 ? parts.slice(-2).join(' ') : fullName;
     }
 
+    /* ================================================================
+       BẦU TRỜI SAO 3D · "NGÂN HÀ THANH XUÂN"
+       Vẽ lại phần hình ảnh: vòm tinh vân, dải ngân hà xoắn ốc, ngôi sao
+       trung tâm của thầy, đường chòm sao có dòng sáng, cánh phượng bay.
+       Giữ nguyên dữ liệu, vị trí sao, cách chọn sao và mọi nút điều khiển.
+       ================================================================ */
+    const TX_SKY = (() => {
+      const mm = q => { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; } };
+      const small = Math.min(window.screen ? (screen.width || 1024) : 1024, window.screen ? (screen.height || 768) : 768) < 700;
+      return { lite: mm('(pointer: coarse)') || small, reduce: mm('(prefers-reduced-motion: reduce)') };
+    })();
+
+    const TX_DIR_VS = `
+      varying vec3 vDir;
+      void main() {
+        vDir = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`;
+
+    // Tinh vân vẽ một lần vào cube map (nhẹ cho máy yếu)
+    const TX_NEBULA_FS = `
+      varying vec3 vDir;
+      float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+      float noise(vec3 x) {
+        vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mix(hash(i), hash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+                   mix(mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+      }
+      float fbm(vec3 p) {
+        float a = 0.5; float s = 0.0;
+        for (int i = 0; i < 6; i++) { s += a * noise(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; }
+        return s;
+      }
+      void main() {
+        vec3 d = normalize(vDir);
+        vec3 deep = vec3(0.070, 0.102, 0.190);
+        vec3 mid = vec3(0.137, 0.192, 0.318);
+        vec3 lift = vec3(0.235, 0.306, 0.462);
+        float g = 0.5 + 0.5 * dot(d, normalize(vec3(-0.30, 0.35, -0.88)));
+        vec3 col = mix(deep, mid, smoothstep(0.05, 0.75, g));
+        col = mix(col, lift, smoothstep(0.60, 1.0, g) * 0.62);
+        // dải ngân hà
+        vec3 bn = normalize(vec3(0.34, 1.0, 0.22));
+        float bd = dot(d, bn);
+        float band = exp(-bd * bd / 0.05);
+        float dust = fbm(d * 3.1 + 11.0);
+        float lanes = fbm(d * 6.0 + 3.0);
+        float bandL = band * (0.30 + 0.9 * dust) * (1.0 - 0.62 * smoothstep(0.46, 0.70, lanes) * smoothstep(0.25, 0.9, band));
+        col += mix(vec3(0.99, 0.89, 0.74), vec3(0.74, 0.85, 0.99), smoothstep(0.35, 0.68, dust)) * bandL * 0.26;
+        // mây tinh vân hồng phấn · xanh trời · nắng
+        float n1 = fbm(d * 2.0 + vec3(5.2, 1.3, 7.7));
+        float n2 = fbm(d * 2.4 + vec3(9.1, 4.4, 2.2));
+        float n3 = fbm(d * 3.6 + vec3(2.5, 8.8, 6.1));
+        float rose = smoothstep(0.48, 0.80, n1);
+        float skyc = smoothstep(0.50, 0.82, n2);
+        col += vec3(0.95, 0.60, 0.68) * rose * 0.23;
+        col += vec3(0.55, 0.74, 0.98) * skyc * 0.19;
+        col += vec3(0.99, 0.86, 0.62) * rose * skyc * 0.20;
+        col += vec3(0.66, 0.90, 0.80) * smoothstep(0.58, 0.86, n3) * 0.06;
+        gl_FragColor = vec4(col, 1.0);
+      }`;
+
+    // Vòm trời mỗi khung hình: tinh vân + bụi sao lấp lánh
+    const TX_DOME_FS = `
+      uniform samplerCube uNeb;
+      uniform float uTime;
+      uniform float uTw;
+      varying vec3 vDir;
+      float h13(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+      vec3 h33(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+      float starCell(vec3 d, float scale, float keep, float rad) {
+        vec3 q = d * scale;
+        vec3 c = floor(q);
+        float r = h13(c);
+        if (r > keep) return 0.0;
+        vec3 o = 0.15 + 0.7 * h33(c + 7.0);
+        float dist = length(q - c - o);
+        float tw = 1.0 - uTw * 0.5 + uTw * 0.5 * sin(uTime * (0.6 + 2.2 * h13(c + 3.0)) + r * 60.0);
+        return smoothstep(rad, 0.0, dist) * tw;
+      }
+      void main() {
+        vec3 d = normalize(vDir);
+        vec3 col = textureCube(uNeb, d).rgb;
+        float s = starCell(d, 150.0, 0.26, 0.17) * 0.75 + starCell(d, 72.0, 0.12, 0.13) * 1.15;
+        col += vec3(0.96, 0.97, 1.0) * s;
+        col += (h13(vec3(gl_FragCoord.xy, 1.0)) - 0.5) / 150.0;
+        gl_FragColor = vec4(col, 1.0);
+      }`;
+
+    // Dải ngân hà xoắn ốc: quay vi sai (lõi nhanh hơn rìa) ngay trong shader
+    const TX_GALAXY_VS = `
+      attribute vec3 aColor;
+      attribute float aSize;
+      attribute float aSeed;
+      uniform float uTime;
+      uniform float uSpin;
+      uniform float uPR;
+      uniform float uTw;
+      varying vec3 vColor;
+      varying float vA;
+      void main() {
+        float r = position.x;
+        float ang = position.y + uSpin * (3.2 / (r * 0.09 + 1.0));
+        vec3 p = vec3(cos(ang) * r, position.z, sin(ang) * r);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        vA = (1.0 - uTw * 0.45 + uTw * 0.45 * sin(uTime * (0.6 + aSeed * 2.4) + aSeed * 40.0)) * smoothstep(3.0, 9.0, r) * (1.0 - 0.45 * smoothstep(26.0, 44.0, r));
+        vColor = aColor;
+        gl_PointSize = clamp(aSize * uPR * 130.0 / max(1.0, -mv.z), 1.0, 48.0);
+      }`;
+    const TX_POINT_FS = `
+      uniform float uOpacity;
+      varying vec3 vColor;
+      varying float vA;
+      void main() {
+        vec2 c = gl_PointCoord - 0.5;
+        float d = dot(c, c) * 4.0;
+        float a = exp(-d * 4.5) * (1.0 - smoothstep(0.65, 1.0, d));
+        gl_FragColor = vec4(vColor, a * vA * uOpacity);
+      }`;
+
+    // Sao nền xa: kích thước theo điểm ảnh, lấp lánh nhẹ
+    const TX_BGSTAR_VS = `
+      attribute vec3 aColor;
+      attribute float aSize;
+      attribute float aSeed;
+      uniform float uTime;
+      uniform float uPR;
+      uniform float uTw;
+      varying vec3 vColor;
+      varying float vA;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mv;
+        vA = 1.0 - uTw * 0.6 + uTw * 0.6 * (0.5 + 0.5 * sin(uTime * (0.8 + aSeed * 2.0) + aSeed * 50.0));
+        vColor = aColor;
+        gl_PointSize = clamp(aSize * uPR, 1.0, 18.0);
+      }`;
+    const TX_BGSTAR_FS = `
+      uniform float uOpacity;
+      varying vec3 vColor;
+      varying float vA;
+      void main() {
+        float d = length(gl_PointCoord - 0.5) * 2.0;
+        float halo = 1.0 - smoothstep(0.0, 1.0, d);
+        float a = halo * halo * halo * 0.75 + (1.0 - smoothstep(0.0, 0.32, d)) * 0.7;
+        gl_FragColor = vec4(mix(vColor, vec3(1.0), 0.35 * (1.0 - smoothstep(0.0, 0.3, d))), a * vA * uOpacity);
+      }`;
+
+    // Ngôi sao trung tâm của thầy: lõi trắng, quầng vàng nắng, 4 tia dài và 4 tia chéo ngắn lấp lánh
+    const TX_SUN_VS = `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`;
+    const TX_SUN_FS = `
+      uniform float uTime;
+      uniform float uRot;
+      uniform float uIntro;
+      uniform float uGrow;
+      varying vec2 vUv;
+      float txSpike(vec2 q, float len, float wid) {
+        float ax = abs(q.x);
+        float w = wid * (1.0 - 0.7 * smoothstep(0.0, len, ax));
+        float line = exp(-(q.y * q.y) / (w * w));
+        return line * exp(-ax / (len * 0.34));
+      }
+      void main() {
+        vec2 p = vUv * 2.0 - 1.0;
+        float r = length(p);
+        if (r > 1.0) discard;
+        float c = cos(uRot);
+        float s = sin(uRot);
+        vec2 q = vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+        vec2 d = vec2(q.x + q.y, q.y - q.x) * 0.70710678;
+        float g = max(uGrow, 0.02);
+        float l1 = 0.92 * g * (1.0 + 0.06 * sin(uTime * 1.5));
+        float l2 = 0.46 * g * (1.0 + 0.12 * sin(uTime * 2.1 + 1.3));
+        float spikes = txSpike(q, l1, 0.024) + txSpike(q.yx, l1, 0.024)
+                     + 0.5 * (txSpike(d, l2, 0.017) + txSpike(d.yx, l2, 0.017));
+        float core = exp(-r * r * 320.0);
+        float inner = exp(-r * r * 40.0) * (0.92 + 0.08 * sin(uTime * 1.3));
+        float halo = exp(-r * 5.0);
+        float aura = exp(-r * r * 7.0);
+        vec3 col = vec3(1.0, 0.995, 0.97) * core
+                 + vec3(1.0, 0.93, 0.78) * inner * 0.6
+                 + vec3(0.98, 0.86, 0.62) * halo * 0.3
+                 + vec3(0.96, 0.88, 0.70) * aura * 0.1
+                 + vec3(1.0, 0.96, 0.88) * spikes * 0.78;
+        col *= smoothstep(1.0, 0.78, r) * uIntro;
+        gl_FragColor = vec4(col, 1.0);
+      }`;
+
+    // Dải sáng mềm (đường chòm sao, tia điểm danh, sao băng): nở theo điểm ảnh màn hình
+    const TX_RIBBON_VS = `
+      attribute vec3 aOther;
+      attribute float aSide;
+      attribute float aT;
+      attribute float aSeq;
+      attribute float aSeqW;
+      uniform vec2 uRes;
+      uniform float uWidth;
+      uniform float uTaper;
+      varying float vSide;
+      varying float vT;
+      varying float vSeq;
+      varying float vSeqW;
+      void main() {
+        vec4 vs = modelViewMatrix * vec4(position, 1.0);
+        vec4 vo = modelViewMatrix * vec4(aOther, 1.0);
+        float nz = -0.8;
+        float nc = -0.85;
+        if (vs.z > nz && vo.z < nc) { vs = mix(vo, vs, (nc - vo.z) / (vs.z - vo.z)); }
+        if (vo.z > nz && vs.z < nc) { vo = mix(vs, vo, (nc - vs.z) / (vo.z - vs.z)); }
+        vec4 cs = projectionMatrix * vs;
+        vec4 co = projectionMatrix * vo;
+        vec2 ss = cs.xy / cs.w * uRes * 0.5;
+        vec2 so = co.xy / co.w * uRes * 0.5;
+        vec2 d = aT < 0.5 ? so - ss : ss - so;
+        float L = length(d);
+        d = L > 0.0001 ? d / L : vec2(1.0, 0.0);
+        vec2 n = vec2(-d.y, d.x);
+        float w = uWidth * mix(1.0, 0.12 + 0.88 * aT, uTaper);
+        cs.xy += n * aSide * w * cs.w / uRes;
+        if (vs.z > nz) cs = vec4(0.0, 0.0, 2.0, 1.0);
+        gl_Position = cs;
+        vSide = aSide;
+        vT = aT;
+        vSeq = aSeq;
+        vSeqW = aSeqW;
+      }`;
+    const TX_RIBBON_FS = `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      uniform float uTime;
+      uniform float uDraw;
+      uniform float uFlow;
+      uniform float uSpeed;
+      uniform float uMode;
+      varying float vSide;
+      varying float vT;
+      varying float vSeq;
+      varying float vSeqW;
+      void main() {
+        float local = clamp((uDraw * (1.0 + vSeqW) - vSeq) / max(vSeqW, 0.001), 0.0, 1.0);
+        if (vT > local) discard;
+        float e = 1.0 - abs(vSide);
+        float core = smoothstep(0.5, 1.0, e);
+        float glow = e * e * 0.5;
+        float ph = fract(uTime * uSpeed + vSeq * 3.17);
+        float q1 = (vT - ph) * 7.0;
+        float q2 = (vT - fract(ph + 0.5)) * 7.0;
+        float two = (uMode > 0.5 && uMode < 1.5) ? 1.0 : 0.0;
+        float pulse = (exp(-q1 * q1) + two * exp(-q2 * q2)) * uFlow;
+        float a = (core * 0.9 + glow) * (0.55 + pulse);
+        vec3 col = mix(uColor, vec3(1.0, 0.98, 0.94), clamp(pulse * 0.55, 0.0, 1.0));
+        if (uMode > 1.5) {
+          a = (core * 1.25 + glow * 1.4) * pow(vT, 1.45) * 1.45;
+          col = mix(uColor, vec3(1.0), vT * vT * 0.75);
+        }
+        gl_FragColor = vec4(col, a * uOpacity);
+      }`;
+
+    function txSmooth(a, b, x) {
+      const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+      return t * t * (3 - 2 * t);
+    }
+
+    function txGauss() {
+      let u = 0;
+      let v = 0;
+      while (!u) u = Math.random();
+      while (!v) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+
+    function txSparkleTexture(size) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const g = c.getContext('2d');
+      const h = size / 2;
+      const rg = g.createRadialGradient(h, h, 0, h, h, h * 0.5);
+      rg.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      rg.addColorStop(0.12, 'rgba(255, 255, 255, 0.85)');
+      rg.addColorStop(0.36, 'rgba(255, 255, 255, 0.2)');
+      rg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      g.fillStyle = rg;
+      g.fillRect(0, 0, size, size);
+      const ray = (ang, len, wid, alpha) => {
+        g.save();
+        g.translate(h, h);
+        g.rotate(ang);
+        const lg = g.createLinearGradient(0, 0, len, 0);
+        lg.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+        lg.addColorStop(0.3, `rgba(255, 255, 255, ${(alpha * 0.5).toFixed(3)})`);
+        lg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        g.fillStyle = lg;
+        g.beginPath();
+        g.moveTo(0, -wid);
+        g.quadraticCurveTo(len * 0.22, -wid * 0.3, len, 0);
+        g.quadraticCurveTo(len * 0.22, wid * 0.3, 0, wid);
+        g.closePath();
+        g.fill();
+        g.restore();
+      };
+      for (let i = 0; i < 4; i++) ray(i * Math.PI / 2, h * 0.9, size * 0.024, 0.95);
+      for (let i = 0; i < 4; i++) ray(Math.PI / 4 + i * Math.PI / 2, h * 0.42, size * 0.015, 0.5);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function txRingTexture(size) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const g = c.getContext('2d');
+      const h = size / 2;
+      g.strokeStyle = 'rgba(255, 238, 196, 0.95)';
+      g.lineWidth = size * 0.02;
+      g.beginPath();
+      g.arc(h, h, h * 0.66, 0, Math.PI * 2);
+      g.stroke();
+      g.fillStyle = 'rgba(255, 238, 196, 0.85)';
+      for (let i = 0; i < 40; i++) {
+        const a = (i / 40) * Math.PI * 2;
+        const big = i % 10 === 0;
+        g.beginPath();
+        g.arc(h + Math.cos(a) * h * 0.84, h + Math.sin(a) * h * 0.84, size * (big ? 0.018 : 0.008), 0, Math.PI * 2);
+        g.fill();
+      }
+      g.lineWidth = size * 0.012;
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + Math.PI / 4;
+        g.beginPath();
+        g.moveTo(h + Math.cos(a) * h * 0.56, h + Math.sin(a) * h * 0.56);
+        g.lineTo(h + Math.cos(a) * h * 0.74, h + Math.sin(a) * h * 0.74);
+        g.stroke();
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    function txPetalTexture(size, flag) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const g = c.getContext('2d');
+      g.translate(size / 2, size * 0.93);
+      const L = size * 0.8;
+      const W = size * 0.36;
+      const path = new Path2D();
+      path.moveTo(0, 0);
+      path.bezierCurveTo(-W * 0.16, -L * 0.24, -W * 1.05, -L * 0.52, -W * 0.84, -L * 0.85);
+      path.bezierCurveTo(-W * 0.62, -L * 1.08, -W * 0.22, -L * 1.1, 0, -L * 1.05);
+      path.bezierCurveTo(W * 0.2, -L * 1.1, W * 0.62, -L * 1.08, W * 0.86, -L * 0.83);
+      path.bezierCurveTo(W * 1.05, -L * 0.5, W * 0.16, -L * 0.22, 0, 0);
+      const lg = g.createLinearGradient(0, 0, 0, -L);
+      if (flag) {
+        lg.addColorStop(0, 'rgb(246, 214, 160)');
+        lg.addColorStop(0.3, 'rgb(250, 196, 190)');
+        lg.addColorStop(1, 'rgb(244, 170, 168)');
+      } else {
+        lg.addColorStop(0, 'rgb(244, 200, 126)');
+        lg.addColorStop(0.24, 'rgb(242, 140, 112)');
+        lg.addColorStop(1, 'rgb(236, 106, 92)');
+      }
+      g.fillStyle = lg;
+      g.fill(path);
+      g.save();
+      g.clip(path);
+      g.strokeStyle = flag ? 'rgba(255, 236, 230, 0.45)' : 'rgba(255, 226, 206, 0.38)';
+      g.lineWidth = size * 0.011;
+      for (let i = -3; i <= 3; i++) {
+        g.beginPath();
+        g.moveTo(0, -L * 0.05);
+        g.quadraticCurveTo(i * W * 0.12, -L * 0.5, i * W * 0.27, -L * 0.96);
+        g.stroke();
+      }
+      const shine = g.createRadialGradient(-W * 0.25, -L * 0.7, 0, -W * 0.25, -L * 0.7, L * 0.5);
+      shine.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
+      shine.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      g.fillStyle = shine;
+      g.fillRect(-size, -size, size * 2, size * 2);
+      g.restore();
+      return new THREE.CanvasTexture(c);
+    }
+
+    function txBuildDome(renderer) {
+      const size = TX_SKY.lite ? 256 : 512;
+      const rt = new THREE.WebGLCubeRenderTarget(size, {
+        format: THREE.RGBAFormat,
+        generateMipmaps: false,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter
+      });
+      const nebScene = new THREE.Scene();
+      const nebGeo = new THREE.SphereGeometry(5, 64, 48);
+      const nebMat = new THREE.ShaderMaterial({
+        vertexShader: TX_DIR_VS,
+        fragmentShader: TX_NEBULA_FS,
+        side: THREE.BackSide,
+        depthWrite: false
+      });
+      nebScene.add(new THREE.Mesh(nebGeo, nebMat));
+      const cubeCam = new THREE.CubeCamera(0.1, 20, rt);
+      cubeCam.update(renderer, nebScene);
+      nebGeo.dispose();
+      nebMat.dispose();
+      const mat = new THREE.ShaderMaterial({
+        uniforms: { uNeb: { value: rt.texture }, uTime: { value: 0 }, uTw: { value: 1 } },
+        vertexShader: TX_DIR_VS,
+        fragmentShader: TX_DOME_FS,
+        side: THREE.BackSide,
+        depthWrite: false,
+        depthTest: false
+      });
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(200, 48, 32), mat);
+      dome.frustumCulled = false;
+      dome.renderOrder = -10;
+      return dome;
+    }
+
+    function txBuildBgStars() {
+      const n = TX_SKY.lite ? 240 : 380;
+      const pos = new Float32Array(n * 3);
+      const col = new Float32Array(n * 3);
+      const size = new Float32Array(n);
+      const seed = new Float32Array(n);
+      const tints = [[1, 0.98, 0.94], [1, 0.98, 0.94], [0.86, 0.93, 1], [1, 0.9, 0.92], [1, 0.94, 0.8]];
+      for (let i = 0; i < n; i++) {
+        const r = 120 + Math.random() * 55;
+        const th = Math.random() * Math.PI * 2;
+        const ph = Math.acos(2 * Math.random() - 1);
+        pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+        pos[i * 3 + 1] = r * Math.cos(ph);
+        pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+        const t = tints[i % tints.length];
+        col.set(t, i * 3);
+        size[i] = 1.6 + Math.pow(Math.random(), 3) * 3.4;
+        seed[i] = Math.random();
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+      geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+      geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+      const mat = new THREE.ShaderMaterial({
+        uniforms: { uTime: { value: 0 }, uPR: { value: 1 }, uTw: { value: 1 }, uOpacity: { value: 0.9 } },
+        vertexShader: TX_BGSTAR_VS,
+        fragmentShader: TX_BGSTAR_FS,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      const pts = new THREE.Points(geo, mat);
+      pts.frustumCulled = false;
+      return pts;
+    }
+
+    function txBuildGalaxy() {
+      const n = TX_SKY.lite ? 2600 : 5600;
+      const pos = new Float32Array(n * 3);
+      const col = new Float32Array(n * 3);
+      const size = new Float32Array(n);
+      const seed = new Float32Array(n);
+      const P = {
+        gold: [1.0, 0.9, 0.7], cream: [1.0, 0.97, 0.92], rose: [0.97, 0.7, 0.78],
+        peach: [1.0, 0.82, 0.66], sky: [0.7, 0.83, 1.0], mint: [0.74, 0.92, 0.84]
+      };
+      const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+      for (let i = 0; i < n; i++) {
+        let r;
+        let th;
+        let y;
+        let c;
+        if (i < n * 0.08) {
+          r = Math.abs(txGauss()) * 5.5 + 4.5;
+          th = Math.random() * Math.PI * 2;
+          y = txGauss() * 1.3 * Math.max(0.25, 1 - r / 16);
+          c = mix(P.gold, P.peach, Math.random());
+        } else {
+          const t = Math.pow(Math.random(), 0.85);
+          r = 5 + t * 37 + txGauss() * 1.1;
+          th = (i % 2) * Math.PI + r * 0.16 + txGauss() * 0.22 * (0.55 + t * 0.9);
+          y = txGauss() * (0.35 + (1 - t) * 1.1);
+          const k = Math.random();
+          if (t < 0.3) c = mix(P.peach, P.rose, k);
+          else if (t < 0.65) c = k < 0.5 ? mix(P.rose, P.sky, k * 2) : P.sky;
+          else c = k < 0.55 ? mix(P.sky, P.mint, k / 0.55) : P.cream;
+        }
+        pos[i * 3] = Math.max(0.5, r);
+        pos[i * 3 + 1] = th;
+        pos[i * 3 + 2] = y;
+        col.set(c, i * 3);
+        size[i] = 0.55 + Math.pow(Math.random(), 4) * 2.4;
+        seed[i] = Math.random();
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+      geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+      geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+      const base = TX_SKY.lite ? 0.6 : 0.5;
+      const mat = new THREE.ShaderMaterial({
+        uniforms: { uTime: { value: 0 }, uSpin: { value: 0 }, uPR: { value: 1 }, uTw: { value: 1 }, uOpacity: { value: 0 } },
+        vertexShader: TX_GALAXY_VS,
+        fragmentShader: TX_POINT_FS,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      const points = new THREE.Points(geo, mat);
+      points.frustumCulled = false;
+      points.rotation.set(0.42, 0, -0.16);
+      return { points, count: n, base };
+    }
+
+    function txBuildSun() {
+      const mat = new THREE.ShaderMaterial({
+        uniforms: { uTime: { value: 0 }, uRot: { value: 0 }, uIntro: { value: 0 }, uGrow: { value: 0 } },
+        vertexShader: TX_SUN_VS,
+        fragmentShader: TX_SUN_FS,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      const sun = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+      sun.scale.set(26, 26, 1);
+      sun.frustumCulled = false;
+      const heartMat = new THREE.SpriteMaterial({ map: sky.gl.glowTex, color: 0xfff6dc, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+      const heart = new THREE.Sprite(heartMat);
+      heart.scale.set(3.4, 3.4, 1);
+      return { sun, heart };
+    }
+
+    function txRibbonGeometry(segments) {
+      const n = segments.length;
+      const pos = new Float32Array(n * 12);
+      const oth = new Float32Array(n * 12);
+      const side = new Float32Array(n * 4);
+      const tt = new Float32Array(n * 4);
+      const seq = new Float32Array(n * 4);
+      const seqW = new Float32Array(n * 4);
+      const idx = [];
+      segments.forEach((s, i) => {
+        const v = i * 4;
+        const ends = [[s.a, s.b, 0], [s.a, s.b, 0], [s.b, s.a, 1], [s.b, s.a, 1]];
+        ends.forEach(([p, o, t], k) => {
+          pos[(v + k) * 3] = p.x; pos[(v + k) * 3 + 1] = p.y; pos[(v + k) * 3 + 2] = p.z;
+          oth[(v + k) * 3] = o.x; oth[(v + k) * 3 + 1] = o.y; oth[(v + k) * 3 + 2] = o.z;
+          side[v + k] = k % 2 === 0 ? -1 : 1;
+          tt[v + k] = t;
+          seq[v + k] = s.seq;
+          seqW[v + k] = s.seqW;
+        });
+        idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
+      });
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setAttribute('aOther', new THREE.BufferAttribute(oth, 3));
+      g.setAttribute('aSide', new THREE.BufferAttribute(side, 1));
+      g.setAttribute('aT', new THREE.BufferAttribute(tt, 1));
+      g.setAttribute('aSeq', new THREE.BufferAttribute(seq, 1));
+      g.setAttribute('aSeqW', new THREE.BufferAttribute(seqW, 1));
+      g.setIndex(idx);
+      return g;
+    }
+
+    function txSetRibbonEnds(geo, a, b) {
+      const P = geo.attributes.position;
+      const O = geo.attributes.aOther;
+      P.setXYZ(0, a.x, a.y, a.z); P.setXYZ(1, a.x, a.y, a.z); P.setXYZ(2, b.x, b.y, b.z); P.setXYZ(3, b.x, b.y, b.z);
+      O.setXYZ(0, b.x, b.y, b.z); O.setXYZ(1, b.x, b.y, b.z); O.setXYZ(2, a.x, a.y, a.z); O.setXYZ(3, a.x, a.y, a.z);
+      P.needsUpdate = true;
+      O.needsUpdate = true;
+    }
+
+    function txRibbonMaterial(rgb, widthPx, mode) {
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uColor: { value: new THREE.Color(rgb[0], rgb[1], rgb[2]) },
+          uOpacity: { value: 1 },
+          uTime: { value: 0 },
+          uDraw: { value: 1 },
+          uFlow: { value: mode === 0 ? 0.5 : 1 },
+          uSpeed: { value: mode === 1 ? 0.9 : 0.2 },
+          uMode: { value: mode },
+          uRes: { value: new THREE.Vector2(1, 1) },
+          uWidth: { value: widthPx },
+          uTaper: { value: mode === 2 ? 1 : 0 }
+        },
+        vertexShader: TX_RIBBON_VS,
+        fragmentShader: TX_RIBBON_FS,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide
+      });
+      mat.userData.w = widthPx;
+      return mat;
+    }
+
+    function txSyncRibbon(mat, canvas, pr, tSec) {
+      const u = mat.uniforms;
+      u.uRes.value.set(canvas.width || 1, canvas.height || 1);
+      u.uWidth.value = mat.userData.w * pr;
+      u.uTime.value = tSec;
+      u.uOpacity.value = mat.opacity;
+    }
+
+    function txRespawnPetal(p, anywhere) {
+      const ang = Math.random() * Math.PI * 2;
+      const rad = 10 + Math.random() * 34;
+      p.sp.position.set(Math.cos(ang) * rad, anywhere ? (Math.random() - 0.5) * 50 : 26 + Math.random() * 8, Math.sin(ang) * rad);
+    }
+
+    function txMakePetals(group, count) {
+      const texA = txPetalTexture(128, false);
+      const texB = txPetalTexture(128, true);
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        const flag = i % 5 === 4;
+        const mat = new THREE.SpriteMaterial({ map: flag ? texB : texA, transparent: true, opacity: 0, depthWrite: false });
+        mat.rotation = Math.random() * Math.PI * 2;
+        const sp = new THREE.Sprite(mat);
+        const s = 0.9 + Math.random() * 0.7;
+        sp.scale.set(s, s, 1);
+        const p = { sp, mat, s, phase: Math.random() * 6.283, spin: (Math.random() - 0.5) * 0.8, fall: 0.9 + Math.random() * 0.9, sway: 0.6 + Math.random() * 0.8 };
+        txRespawnPetal(p, true);
+        group.add(sp);
+        list.push(p);
+      }
+      return list;
+    }
+
     function initThreeSky() {
       const glCanvas = document.getElementById('skyWebGL');
       const labelCanvas = document.getElementById('skyCanvas');
@@ -5145,135 +5828,29 @@ window.APP_CONFIG = window.APP_CONFIG || {
           [0.68, 'rgba(255, 255, 255, 0.08)'],
           [1, 'rgba(255, 255, 255, 0)']
         ]);
-        const starSparkleTex = createStarSparkleTexture(192, false);
-        const gvcnFlareTex = createStarSparkleTexture(256, true);
-        const gvcnAuraTex = createSoftGlowTexture(256, [
-          [0, 'rgba(255, 240, 190, 0.42)'],
-          [0.28, 'rgba(246, 200, 108, 0.22)'],
-          [0.62, 'rgba(228, 166, 70, 0.06)'],
-          [1, 'rgba(228, 166, 70, 0)']
-        ]);
-        const gvcnBloomTex = createSoftGlowTexture(256, [
-          [0, 'rgba(255, 255, 255, 1)'],
-          [0.18, 'rgba(255, 246, 218, 0.92)'],
-          [0.42, 'rgba(255, 224, 144, 0.52)'],
-          [0.72, 'rgba(245, 192, 92, 0.14)'],
-          [1, 'rgba(245, 192, 92, 0)']
-        ]);
-        const ringTex = createRingTexture(128);
+        const starSparkleTex = txSparkleTexture(192);
+        const ringTex = txRingTexture(192);
 
-        const bgCount = 520;
-        const bgPos = new Float32Array(bgCount * 3);
-        const bgCol = new Float32Array(bgCount * 3);
-        const cTmp = new THREE.Color();
-        for (let i = 0; i < bgCount; i++) {
-          const r = 95 + Math.random() * 68;
-          const theta = Math.random() * Math.PI * 2;
-          const phi = Math.acos(2 * Math.random() - 1);
-          bgPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-          bgPos[i * 3 + 1] = r * Math.cos(phi);
-          bgPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-          cTmp.setHSL(0.58 + (Math.random() - 0.5) * 0.14, 0.35, 0.8 + Math.random() * 0.18);
-          bgCol[i * 3] = cTmp.r;
-          bgCol[i * 3 + 1] = cTmp.g;
-          bgCol[i * 3 + 2] = cTmp.b;
+        let dome = null;
+        try {
+          dome = txBuildDome(renderer);
+          scene.add(dome);
+        } catch (e) {
+          dome = null;
         }
-        const bgGeo = new THREE.BufferGeometry();
-        bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
-        bgGeo.setAttribute('color', new THREE.BufferAttribute(bgCol, 3));
-        const bgMat = new THREE.PointsMaterial({
-          size: 0.95,
-          map: glowTex,
-          vertexColors: true,
-          transparent: true,
-          opacity: 0.62,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending
-        });
-        scene.add(new THREE.Points(bgGeo, bgMat));
 
-        const dustCount = 950;
-        const dustPos = new Float32Array(dustCount * 3);
-        const dustCol = new Float32Array(dustCount * 3);
-        const arms = 3;
-        for (let i = 0; i < dustCount; i++) {
-          const t = Math.pow(Math.random(), 0.78);
-          const rad = 6 + t * 44;
-          const armAngle = ((i % arms) / arms) * Math.PI * 2;
-          const spinAngle = rad * 0.11;
-          const scatter = (Math.random() - 0.5) * (1.8 + rad * 0.14);
-          const ang = armAngle + spinAngle + scatter * 0.08;
-          dustPos[i * 3] = Math.cos(ang) * rad + (Math.random() - 0.5) * 2.2;
-          dustPos[i * 3 + 1] = (Math.random() - 0.5) * (1.2 + (1 - t) * 2.2);
-          dustPos[i * 3 + 2] = Math.sin(ang) * rad + (Math.random() - 0.5) * 2.2;
-          if (t < 0.34) {
-            cTmp.setHSL(0.11 + Math.random() * 0.04, 0.7, 0.7);
-          } else {
-            cTmp.setHSL(0.61 + Math.random() * 0.12, 0.62, 0.66);
-          }
-          dustCol[i * 3] = cTmp.r;
-          dustCol[i * 3 + 1] = cTmp.g;
-          dustCol[i * 3 + 2] = cTmp.b;
-        }
-        const dustGeo = new THREE.BufferGeometry();
-        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-        dustGeo.setAttribute('color', new THREE.BufferAttribute(dustCol, 3));
-        const dustMat = new THREE.PointsMaterial({
-          size: 1.35,
-          map: glowTex,
-          vertexColors: true,
-          transparent: true,
-          opacity: 0.16,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending
-        });
-        const dustPoints = new THREE.Points(dustGeo, dustMat);
-        dustPoints.rotation.x = 0.22;
-        dustPoints.rotation.z = -0.14;
-        galaxyGroup.add(dustPoints);
+        const bgPoints = txBuildBgStars();
+        scene.add(bgPoints);
 
+        const galaxy = txBuildGalaxy();
+        galaxyGroup.add(galaxy.points);
+
+        sky.gl.glowTex = glowTex;
         const gvcnGroup = new THREE.Group();
-        const gvcnAura = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: gvcnAuraTex,
-          transparent: true,
-          opacity: 0.95,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending
-        }));
-        gvcnAura.scale.set(27, 27, 1);
-        gvcnGroup.add(gvcnAura);
-
-        const gvcnBloom = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: gvcnBloomTex,
-          transparent: true,
-          opacity: 0.98,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending
-        }));
-        gvcnBloom.scale.set(13.5, 13.5, 1);
-        gvcnGroup.add(gvcnBloom);
-
-        const gvcnFlare = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: gvcnFlareTex,
-          color: 0xfff0c8,
-          transparent: true,
-          opacity: 0.88,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending
-        }));
-        gvcnFlare.scale.set(18.5, 18.5, 1);
-        gvcnGroup.add(gvcnFlare);
-
-        const gvcnHeart = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: glowTex,
-          color: 0xfffef8,
-          transparent: true,
-          opacity: 1,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending
-        }));
-        gvcnHeart.scale.set(5.4, 5.4, 1);
-        gvcnGroup.add(gvcnHeart);
+        const sunParts = txBuildSun();
+        const sun = sunParts.sun;
+        gvcnGroup.add(sun);
+        gvcnGroup.add(sunParts.heart);
         galaxyGroup.add(gvcnGroup);
 
         const starsGroup = new THREE.Group();
@@ -5281,19 +5858,17 @@ window.APP_CONFIG = window.APP_CONFIG || {
         galaxyGroup.add(linesGroup);
         galaxyGroup.add(starsGroup);
 
-        const beamGeo = new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(0, 0, 0),
-          new THREE.Vector3(0, 0, 0)
-        ]);
-        const beamMat = new THREE.LineBasicMaterial({
-          color: 0xffdf96,
-          transparent: true,
-          opacity: 0,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
-        });
-        const beamLine = new THREE.Line(beamGeo, beamMat);
+        const beamGeo = txRibbonGeometry([{ a: new THREE.Vector3(0, 0, 0), b: new THREE.Vector3(0, 0.01, 0), seq: 0, seqW: 1 }]);
+        const beamMat = txRibbonMaterial([1.0, 0.86, 0.58], 4.5, 1);
+        beamMat.opacity = 0;
+        beamMat.uniforms.uOpacity.value = 0;
+        const beamLine = new THREE.Mesh(beamGeo, beamMat);
+        beamLine.frustumCulled = false;
         galaxyGroup.add(beamLine);
+
+        const petalGroup = new THREE.Group();
+        galaxyGroup.add(petalGroup);
+        const petals = txMakePetals(petalGroup, TX_SKY.lite ? 10 : 16);
 
         sky.gl.enabled = true;
         sky.gl.renderer = renderer;
@@ -5303,16 +5878,30 @@ window.APP_CONFIG = window.APP_CONFIG || {
         sky.gl.starsGroup = starsGroup;
         sky.gl.linesGroup = linesGroup;
         sky.gl.gvcnGroup = gvcnGroup;
-        sky.gl.gvcnUniforms = null;
+        sky.gl.gvcnUniforms = sun.material.uniforms;
         sky.gl.coronaUniforms = null;
-        sky.gl.gvcnFlare = gvcnFlare;
-        sky.gl.dustPoints = dustPoints;
+        sky.gl.gvcnFlare = null;
+        sky.gl.sun = sun;
+        sky.gl.heart = sunParts.heart;
+        sky.gl.dome = dome;
+        sky.gl.bgPoints = bgPoints;
+        sky.gl.dustPoints = galaxy.points;
+        sky.gl.dustCount = galaxy.count;
+        sky.gl.dustBase = galaxy.base;
+        sky.gl.petals = petals;
         sky.gl.beamLine = beamLine;
         sky.gl.beamMat = beamMat;
         sky.gl.glowTex = glowTex;
         sky.gl.starSparkleTex = starSparkleTex;
         sky.gl.ringTex = ringTex;
         sky.gl.ghostEntries = [];
+        sky.gl.intro = null;
+        sky.gl.lowPower = false;
+        sky.gl.perf = null;
+        if (TX_SKY.reduce) {
+          sky.autoSpin = false;
+          syncSpinButtonUI();
+        }
         rebuildSky3D(true);
       } catch (err) {
         sky.gl.enabled = false;
@@ -5331,21 +5920,28 @@ window.APP_CONFIG = window.APP_CONFIG || {
       if (!force && sig === sky.gl.signature) return;
       sky.gl.signature = sig;
 
-      while (sky.gl.starsGroup.children.length) {
-        sky.gl.starsGroup.remove(sky.gl.starsGroup.children[0]);
-      }
-      while (sky.gl.linesGroup.children.length) {
-        sky.gl.linesGroup.remove(sky.gl.linesGroup.children[0]);
-      }
+      const clearGroup = grp => {
+        while (grp.children.length) {
+          const o = grp.children[0];
+          grp.remove(o);
+          o.traverse(x => {
+            if (x.isMesh && x.geometry) x.geometry.dispose();
+            if (x.material) x.material.dispose();
+          });
+        }
+      };
+      clearGroup(sky.gl.starsGroup);
+      clearGroup(sky.gl.linesGroup);
       sky.gl.starEntries.clear();
       sky.gl.lineEntries = [];
       sky.gl.ghostEntries = [];
 
       const scale = getWorldScale();
+      const consList = state.constellations.filter(c => !(c.type === 'gvcn' || c.id === 'gvcn-center'));
+      const totalStars = Math.max(1, state.members.filter(m => !m.isTeacher && m.id !== 'm_gvcn').length);
       let starCounter = 0;
 
-      state.constellations.forEach(cons => {
-        if (cons.type === 'gvcn' || cons.id === 'gvcn-center') return;
+      consList.forEach((cons, consIdx) => {
         const layout = getConstellationLayout(cons.id);
         const members = state.members
           .filter(m => m.constellationId === cons.id && !m.isTeacher && m.id !== 'm_gvcn')
@@ -5355,60 +5951,33 @@ window.APP_CONFIG = window.APP_CONFIG || {
           const coord = layout.memberCoords.get(m.id);
           if (!coord) return;
           const pos = new THREE.Vector3(coord.nx * scale, coord.ny * scale, coord.nz * scale);
-          const starColorStr = getMemberStarColor(m);
-          const color = new THREE.Color(starColorStr);
+          const color = new THREE.Color(getMemberStarColor(m));
 
           const group = new THREE.Group();
           group.position.copy(pos);
 
-          const haloMat = new THREE.SpriteMaterial({
-            map: sky.gl.glowTex,
-            color: color,
-            transparent: true,
-            opacity: 0.78,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending
-          });
+          const haloMat = new THREE.SpriteMaterial({ map: sky.gl.glowTex, color: color, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending });
           const halo = new THREE.Sprite(haloMat);
-          halo.scale.set(5.8, 5.8, 1);
+          halo.scale.set(5.2, 5.2, 1);
           group.add(halo);
 
-          const sparkleMat = new THREE.SpriteMaterial({
-            map: sky.gl.starSparkleTex,
-            color: color.clone().lerp(new THREE.Color(0xffffff), 0.32),
-            transparent: true,
-            opacity: 0.96,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending
-          });
+          const sparkleMat = new THREE.SpriteMaterial({ map: sky.gl.starSparkleTex, color: color.clone().lerp(new THREE.Color(0xffffff), 0.38), transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending });
           const sparkle = new THREE.Sprite(sparkleMat);
-          sparkle.scale.set(4.5, 4.5, 1);
+          sparkle.scale.set(5.0, 5.0, 1);
           group.add(sparkle);
 
-          const coreMat = new THREE.SpriteMaterial({
-            map: sky.gl.glowTex,
-            color: 0xffffff,
-            transparent: true,
-            opacity: 0.98,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending
-          });
+          const coreMat = new THREE.SpriteMaterial({ map: sky.gl.glowTex, color: 0xffffff, transparent: true, opacity: 0.98, depthWrite: false, blending: THREE.AdditiveBlending });
           const core = new THREE.Sprite(coreMat);
-          core.scale.set(1.75, 1.75, 1);
+          core.scale.set(1.6, 1.6, 1);
           group.add(core);
 
-          const meRingMat = new THREE.SpriteMaterial({
-            map: sky.gl.ringTex,
-            transparent: true,
-            opacity: 0,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending
-          });
+          const meRingMat = new THREE.SpriteMaterial({ map: sky.gl.ringTex, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
           const meRing = new THREE.Sprite(meRingMat);
           meRing.scale.set(4.0, 4.0, 1);
           group.add(meRing);
 
           sky.gl.starsGroup.add(group);
+          const order = starCounter++;
           sky.gl.starEntries.set(m.id, {
             member: m,
             group,
@@ -5420,49 +5989,48 @@ window.APP_CONFIG = window.APP_CONFIG || {
             haloMat,
             meRing,
             meRingMat,
-            phase: starCounter++ * 0.73,
-            basePos: pos
+            phase: order * 0.73,
+            basePos: pos,
+            introAt: 0.12 + 0.5 * (order / totalStars),
+            spin0: Math.random() * Math.PI,
+            spinRate: (order % 2 ? 1 : -1) * (0.05 + Math.random() * 0.07),
+            ripple: -10
           });
         });
 
         layout.ghostNodes.forEach((pt, gIdx) => {
-          const gMat = new THREE.SpriteMaterial({
-            map: sky.gl.glowTex,
-            color: 0xeef6ff,
-            transparent: true,
-            opacity: 0.42,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending
-          });
+          const gMat = new THREE.SpriteMaterial({ map: sky.gl.glowTex, color: 0xeef6ff, transparent: true, opacity: 0.36, depthWrite: false, blending: THREE.AdditiveBlending });
           const gSprite = new THREE.Sprite(gMat);
           gSprite.position.set(pt.nx * scale, pt.ny * scale, pt.nz * scale);
-          gSprite.scale.set(1.65, 1.65, 1);
+          gSprite.scale.set(1.45, 1.45, 1);
           sky.gl.starsGroup.add(gSprite);
           sky.gl.ghostEntries.push({ cons, sprite: gSprite, mat: gMat, phase: gIdx * 1.1 });
         });
 
         if (layout.edges.length > 0) {
-          const segPts = [];
-          layout.edges.forEach(([i, j]) => {
+          const segs = [];
+          const valid = layout.edges.filter(([i, j]) => layout.nodes[i] && layout.nodes[j]);
+          valid.forEach(([i, j], k) => {
             const p1 = layout.nodes[i];
             const p2 = layout.nodes[j];
-            if (!p1 || !p2) return;
-            segPts.push(new THREE.Vector3(p1.nx * scale, p1.ny * scale, p1.nz * scale));
-            segPts.push(new THREE.Vector3(p2.nx * scale, p2.ny * scale, p2.nz * scale));
-          });
-          if (segPts.length >= 2) {
-            const geo = new THREE.BufferGeometry().setFromPoints(segPts);
-            const isSpecial = cons.type === 'special';
-            const mat = new THREE.LineBasicMaterial({
-              color: isSpecial ? 0xf6d486 : 0xb4d8ff,
-              transparent: true,
-              opacity: isSpecial ? 0.66 : 0.36,
-              depthWrite: false,
-              blending: THREE.AdditiveBlending
+            segs.push({
+              a: new THREE.Vector3(p1.nx * scale, p1.ny * scale, p1.nz * scale),
+              b: new THREE.Vector3(p2.nx * scale, p2.ny * scale, p2.nz * scale),
+              seq: k / valid.length,
+              seqW: 1 / valid.length
             });
-            const line = new THREE.LineSegments(geo, mat);
+          });
+          if (segs.length) {
+            const isSpecial = cons.type === 'special';
+            const mat = txRibbonMaterial(isSpecial ? [0.98, 0.86, 0.56] : [0.74, 0.85, 1.0], isSpecial ? 3.2 : 2.6, 0);
+            const base = isSpecial ? 0.8 : 0.52;
+            mat.opacity = base;
+            const line = new THREE.Mesh(txRibbonGeometry(segs), mat);
+            line.frustumCulled = false;
             sky.gl.linesGroup.add(line);
-            sky.gl.lineEntries.push({ cons, line, mat, baseOpacity: isSpecial ? 0.66 : 0.36 });
+            const n = Math.max(1, consList.length - 1);
+            const start = 0.24 + 0.3 * (consIdx / n);
+            sky.gl.lineEntries.push({ cons, line, mat, baseOpacity: base, drawFrom: start, drawTo: start + 0.42 });
           }
         }
       });
@@ -5480,25 +6048,42 @@ window.APP_CONFIG = window.APP_CONFIG || {
           -(0.45 + Math.random() * 0.35),
           (Math.random() - 0.5) * 0.25
         ).normalize();
-        const len = 7 + Math.random() * 7;
-        const geo = new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(0, 0, 0),
-          dir.clone().multiplyScalar(-len)
-        ]);
-        const mat = new THREE.LineBasicMaterial({
-          color: i % 3 === 0 ? 0xffebb8 : 0xd6ecff,
+        const len = 13 + Math.random() * 12;
+        const warm = i % 3 === 0;
+        const geo = txRibbonGeometry([{ a: dir.clone().multiplyScalar(-len), b: new THREE.Vector3(0, 0, 0), seq: 0, seqW: 1 }]);
+        const mat = txRibbonMaterial(warm ? [1.0, 0.88, 0.7] : [0.84, 0.92, 1.0], 4.8, 2);
+        mat.opacity = 0;
+        mat.uniforms.uOpacity.value = 0;
+        const line = new THREE.Mesh(geo, mat);
+        line.frustumCulled = false;
+        line.position.set(startX, startY, startZ);
+        const head = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: sky.gl.glowTex,
+          color: warm ? 0xfff0d2 : 0xeaf4ff,
           transparent: true,
           opacity: 0,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
-        });
-        const line = new THREE.Line(geo, mat);
-        line.position.set(startX, startY, startZ);
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        }));
+        head.scale.set(3.4, 3.4, 1);
+        line.add(head);
+        const spark = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: sky.gl.starSparkleTex || sky.gl.glowTex,
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        }));
+        spark.scale.set(2.6, 2.6, 1);
+        head.add(spark);
+        head.userData.spark = spark;
         sky.gl.scene.add(line);
         sky.gl.meteors.push({
           line,
           mat,
           geo,
+          head,
           dir,
           speed: 62 + Math.random() * 38,
           delay: i * 0.28 + Math.random() * 0.2,
@@ -5506,6 +6091,278 @@ window.APP_CONFIG = window.APP_CONFIG || {
           life: 1.15 + Math.random() * 0.55
         });
       }
+    }
+
+    function txSkyFrameGL(tSec, dt, visible, visibleSet, isFiltered) {
+      const G = sky.gl;
+      const R = TX_SKY.reduce;
+      rebuildSky3D(false);
+
+      // Mở màn: camera bay từ xa vào, sao lần lượt sáng, chòm sao tự nối nét
+      if (!G.intro) G.intro = { p: R ? 1 : 0 };
+      if (G.intro.p < 1) G.intro.p = Math.min(1, G.intro.p + dt / 3.6);
+      const ip = G.intro.p;
+      const fly = Math.pow(1 - ip, 3);
+      const dist = (60 / sky.zoom) * (1 + 1.3 * fly);
+      const ry = sky.rotY + 1.1 * fly;
+      const rx = sky.rotX + 0.42 * fly;
+      G.camera.position.set(
+        dist * Math.cos(rx) * Math.sin(ry),
+        dist * Math.sin(rx),
+        dist * Math.cos(rx) * Math.cos(ry)
+      );
+      G.camera.lookAt(0, 0, 0);
+      G.camera.updateMatrixWorld();
+
+      const tw = R ? 0.25 : 1;
+      const pr = G.renderer.getPixelRatio();
+      const canvas = G.renderer.domElement;
+
+      if (G.dome) {
+        G.dome.position.copy(G.camera.position);
+        G.dome.material.uniforms.uTime.value = tSec;
+        G.dome.material.uniforms.uTw.value = tw;
+      }
+      if (G.bgPoints) {
+        const u = G.bgPoints.material.uniforms;
+        u.uTime.value = tSec;
+        u.uPR.value = pr;
+        u.uTw.value = tw;
+      }
+      if (G.dustPoints && G.dustPoints.material.uniforms) {
+        const u = G.dustPoints.material.uniforms;
+        u.uTime.value = tSec;
+        u.uPR.value = pr;
+        u.uTw.value = tw;
+        if (!R) u.uSpin.value += dt * 0.05;
+        u.uOpacity.value = G.dustBase * txSmooth(0, 0.7, ip);
+      }
+
+      // Khi lọc một chòm sao không có GVCN, ngôi sao trung tâm thu nhỏ và dịu đi để chòm sao được lọc nổi bật
+      const teacherShown = !isFiltered || visible.some(m => m.isTeacher || m.id === 'm_gvcn' || m.constellationId === 'gvcn-center');
+      const sunGoal = teacherShown ? 1 : 0;
+      G.sunFocus = G.sunFocus == null ? sunGoal : G.sunFocus + (sunGoal - G.sunFocus) * Math.min(1, dt * 3.5);
+      const sunA = 0.28 + 0.72 * G.sunFocus;
+      const sunS = 0.62 + 0.38 * G.sunFocus;
+
+      if (G.gvcnGroup) {
+        const gvcnHovered = sky.hoveredMember && (sky.hoveredMember.isTeacher || sky.hoveredMember.id === 'm_gvcn');
+        const targetSc = sunS * (gvcnHovered ? 1.15 : (1 + 0.035 * tw * Math.sin(tSec * 1.3)));
+        const sc = G.gvcnGroup.scale.x + (targetSc - G.gvcnGroup.scale.x) * 0.12;
+        G.gvcnGroup.scale.set(sc, sc, sc);
+      }
+      if (G.sun) {
+        G.sun.quaternion.copy(G.camera.quaternion);
+        const u = G.sun.material.uniforms;
+        u.uTime.value = R ? 0 : tSec;
+        u.uRot.value = R ? 0 : 0.06 * Math.sin(tSec * 0.25);
+        u.uIntro.value = txSmooth(0, 0.45, ip) * sunA;
+        u.uGrow.value = txSmooth(0.05, 0.6, ip);
+      }
+      if (G.heart) {
+        G.heart.material.opacity = 0.95 * txSmooth(0.0, 0.4, ip) * sunA;
+        const hs = 3.4 * (1 + 0.06 * tw * Math.sin(tSec * 1.7));
+        G.heart.scale.set(hs, hs, 1);
+      }
+
+      if (G.rollCallActive && G.rollCallList.length) {
+        G.rollCallElapsed += dt;
+        if (G.rollCallElapsed >= 0.62) {
+          G.rollCallElapsed = 0;
+          G.rollCallIndex++;
+          if (G.rollCallIndex >= G.rollCallList.length) {
+            stopRollCall();
+            spawnMeteorWave(10);
+            showToast('Đã điểm danh đủ 45 ngôi sao của 12A3.');
+          } else {
+            const cur = G.rollCallList[G.rollCallIndex];
+            G.rollCallMemberId = cur.id;
+            updateRollCallBanner(cur, G.rollCallIndex, G.rollCallList.length);
+          }
+        }
+      }
+      const rollId = G.rollCallActive ? G.rollCallMemberId : null;
+      if (rollId && rollId !== G.lastRollId) {
+        const e = G.starEntries.get(rollId);
+        if (e) e.ripple = tSec;
+      }
+      G.lastRollId = rollId;
+
+      const hov = sky.hoveredMember;
+      const focusCons = hov && !(hov.isTeacher || hov.id === 'm_gvcn') ? hov.constellationId : null;
+      let activeBeamPos = null;
+      G.starEntries.forEach((entry, id) => {
+        const isVis = visibleSet.has(id);
+        const isMe = state.currentMemberId && id === state.currentMemberId;
+        const isHov = hov && hov.id === id;
+        const isRoll = G.rollCallActive && G.rollCallMemberId === id;
+        const twinkle = 1 - 0.14 * tw + 0.14 * tw * Math.sin(tSec * 2.1 + entry.phase);
+        const appear = txSmooth(entry.introAt, entry.introAt + 0.2, ip);
+        const grow = 0.35 + 0.65 * appear;
+        entry.sparkleMat.rotation = entry.spin0 + (R ? 0 : tSec * entry.spinRate);
+
+        if (!isVis) {
+          entry.coreMat.opacity = 0.10 * appear;
+          entry.sparkleMat.opacity = 0.07 * appear;
+          entry.haloMat.opacity = 0.05 * appear;
+          entry.halo.scale.set(2.4, 2.4, 1);
+          entry.sparkle.scale.set(1.8, 1.8, 1);
+          entry.core.scale.set(0.9, 0.9, 1);
+          entry.meRingMat.opacity = 0;
+          return;
+        }
+
+        const boost = isRoll ? 1.6 : (isHov || isMe ? 1.35 : 1.0);
+        entry.coreMat.opacity = 0.98 * appear;
+        const cSc = 1.4 * boost * (0.94 + 0.06 * twinkle) * grow;
+        entry.core.scale.set(cSc, cSc, 1);
+
+        entry.sparkleMat.opacity = (isRoll ? 1.0 : (isHov || isMe ? 0.98 : 0.9)) * twinkle * appear;
+        const sSc = 5.0 * boost * (0.93 + 0.09 * twinkle) * grow;
+        entry.sparkle.scale.set(sSc, sSc, 1);
+
+        entry.haloMat.opacity = (isRoll ? 0.92 : (isHov || isMe ? 0.82 : 0.66)) * twinkle * appear;
+        const hSc = 5.2 * boost * (0.95 + 0.07 * twinkle) * grow;
+        entry.halo.scale.set(hSc, hSc, 1);
+
+        const rk = (tSec - entry.ripple) / 0.9;
+        if (rk >= 0 && rk < 1) {
+          entry.meRingMat.opacity = (1 - rk) * 0.85;
+          const rSc = 2.4 + rk * 9;
+          entry.meRing.scale.set(rSc, rSc, 1);
+          entry.meRingMat.rotation = rk * 0.6;
+        } else if (isMe) {
+          entry.meRingMat.opacity = 0.62 + 0.25 * Math.sin(tSec * 3.2);
+          const rSc = 4.0 + 0.6 * Math.sin(tSec * 3.2);
+          entry.meRing.scale.set(rSc, rSc, 1);
+          entry.meRingMat.rotation = R ? 0 : tSec * 0.25;
+        } else if (isHov) {
+          entry.meRingMat.opacity = 0.5;
+          entry.meRing.scale.set(4.4, 4.4, 1);
+          entry.meRingMat.rotation = R ? 0 : tSec * 0.3;
+        } else {
+          entry.meRingMat.opacity = 0;
+        }
+        if (isRoll) activeBeamPos = entry.basePos;
+      });
+
+      if (G.ghostEntries) {
+        const ga = txSmooth(0.45, 0.9, ip);
+        G.ghostEntries.forEach(g => {
+          const matches = state.activeConstellationFilter === 'all' ||
+            (state.activeConstellationFilter === 'special' && g.cons.type === 'special') ||
+            state.activeConstellationFilter === g.cons.id;
+          const gt = 1 - 0.18 * tw + 0.18 * tw * Math.sin(tSec * 1.6 + g.phase);
+          g.mat.opacity = (matches ? 0.36 * gt : 0.04) * ga;
+        });
+      }
+
+      if (G.beamLine && G.beamMat) {
+        if (activeBeamPos) {
+          txSetRibbonEnds(G.beamLine.geometry, { x: 0, y: 0, z: 0 }, activeBeamPos);
+          G.beamMat.opacity = 0.9;
+        } else {
+          G.beamMat.opacity = 0;
+        }
+        txSyncRibbon(G.beamMat, canvas, pr, tSec);
+      }
+
+      G.lineEntries.forEach(item => {
+        const matches = state.activeConstellationFilter === 'all' ||
+          (state.activeConstellationFilter === 'special' && item.cons.type === 'special') ||
+          state.activeConstellationFilter === item.cons.id;
+        let op = matches ? item.baseOpacity : 0.04;
+        const u = item.mat.uniforms;
+        if (focusCons && matches) {
+          if (focusCons === item.cons.id) {
+            op = Math.min(1, op * 1.7);
+            u.uFlow.value = 1.1;
+            u.uSpeed.value = 0.42;
+          } else {
+            op *= 0.6;
+            u.uFlow.value = 0.5;
+            u.uSpeed.value = 0.2;
+          }
+        } else {
+          u.uFlow.value = R ? 0.2 : 0.5;
+          u.uSpeed.value = R ? 0.05 : 0.2;
+        }
+        item.mat.opacity = op;
+        u.uDraw.value = R ? 1 : txSmooth(item.drawFrom, item.drawTo, ip);
+        txSyncRibbon(item.mat, canvas, pr, tSec);
+      });
+
+      for (let i = G.meteors.length - 1; i >= 0; i--) {
+        const mt = G.meteors[i];
+        if (mt.delay > 0) {
+          mt.delay -= dt;
+          continue;
+        }
+        mt.age += dt;
+        const p = mt.age / mt.life;
+        if (p >= 1) {
+          G.scene.remove(mt.line);
+          mt.geo.dispose();
+          mt.mat.dispose();
+          if (mt.head) {
+            mt.head.material.dispose();
+            if (mt.head.userData.spark) mt.head.userData.spark.material.dispose();
+          }
+          G.meteors.splice(i, 1);
+          continue;
+        }
+        mt.line.position.addScaledVector(mt.dir, mt.speed * dt);
+        const a = Math.sin(p * Math.PI);
+        mt.mat.opacity = a * 0.95;
+        if (mt.head) {
+          mt.head.material.opacity = a * 0.95;
+          const sp = mt.head.userData.spark;
+          if (sp) {
+            sp.material.opacity = a * 0.85;
+            sp.material.rotation = mt.age * 2.2;
+          }
+        }
+        txSyncRibbon(mt.mat, canvas, pr, tSec);
+      }
+
+      if (G.petals) {
+        const camPos = G.camera.position;
+        const pa = txSmooth(0.35, 0.8, ip) * (R ? 0.6 : 1);
+        G.petals.forEach(p => {
+          if (!R) {
+            p.sp.position.y -= p.fall * dt;
+            p.sp.position.x += Math.sin(tSec * 0.5 + p.phase) * p.sway * dt;
+            p.sp.position.z += Math.cos(tSec * 0.4 + p.phase) * p.sway * 0.6 * dt;
+            p.mat.rotation += p.spin * dt;
+            if (p.sp.position.y < -28) txRespawnPetal(p, false);
+          }
+          const flip = R ? 1 : (0.42 + 0.58 * Math.abs(Math.cos(tSec * 0.9 + p.phase)));
+          p.sp.scale.set(p.s * flip, p.s, 1);
+          const d = p.sp.position.distanceTo(camPos);
+          const y = p.sp.position.y;
+          p.mat.opacity = 0.7 * pa * txSmooth(22, 34, d) * (1 - txSmooth(70, 110, d)) * txSmooth(-28, -22, y) * (1 - txSmooth(22, 28, y));
+        });
+      }
+
+      G.renderer.render(G.scene, G.camera);
+
+      if (!G.perf) G.perf = { n: 0, acc: 0, done: false };
+      if (!G.perf.done && ip >= 1 && !window.__TX_SKY_FULL) {
+        G.perf.n++;
+        G.perf.acc += dt;
+        if (G.perf.n >= 90) {
+          G.perf.done = true;
+          if (G.perf.acc / G.perf.n > 0.034) {
+            G.lowPower = true;
+            if (G.dustPoints) G.dustPoints.geometry.setDrawRange(0, Math.floor(G.dustCount * 0.55));
+            resizeSkyCanvas();
+          }
+        }
+      }
+
+      const posMap = new Map();
+      visible.forEach(m => posMap.set(m.id, getMemberCanvasPos(m)));
+      drawSkyLabelsOverlay(visible, posMap, isFiltered);
     }
 
     function stopRollCall() {
@@ -5584,16 +6441,21 @@ window.APP_CONFIG = window.APP_CONFIG || {
       out.height = h;
       const ctx = out.getContext('2d');
       const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-      bg.addColorStop(0, '#111b3a');
-      bg.addColorStop(0.58, '#070c1d');
-      bg.addColorStop(1, '#03050d');
+      bg.addColorStop(0, '#2A3A5C');
+      bg.addColorStop(0.58, '#1A2742');
+      bg.addColorStop(1, '#111A2E');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
       if (sky.gl.enabled && glCanvas) ctx.drawImage(glCanvas, 0, 0, w, h);
+      const vig = ctx.createRadialGradient(w * 0.5, h * 0.46, Math.min(w, h) * 0.35, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+      vig.addColorStop(0, 'rgba(10, 16, 32, 0)');
+      vig.addColorStop(1, 'rgba(10, 16, 32, 0.42)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
       if (labelCanvas) ctx.drawImage(labelCanvas, 0, 0, w, h);
       ctx.save();
-      ctx.fillStyle = 'rgba(240, 208, 150, 0.78)';
-      ctx.font = `600 ${Math.max(14, Math.round(w * 0.013))}px "Be Vietnam Pro", system-ui, sans-serif`;
+      ctx.fillStyle = 'rgba(255, 246, 228, 0.88)';
+      ctx.font = `italic 500 ${Math.max(15, Math.round(w * 0.014))}px "Fraunces", Georgia, serif`;
       ctx.textAlign = 'right';
       ctx.fillText('Thanh Xuân 12A3 · Ngân Hà 45 Ánh Sao', w - 24, h - 20);
       ctx.restore();
@@ -5637,7 +6499,7 @@ window.APP_CONFIG = window.APP_CONFIG || {
       if (!target) return;
       const rect = target.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = sky.gl.lowPower ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       sky.width = rect.width;
       sky.height = rect.height;
       if (labelCanvas) {
@@ -5650,43 +6512,51 @@ window.APP_CONFIG = window.APP_CONFIG || {
         sky.gl.renderer.setPixelRatio(dpr);
         sky.gl.renderer.setSize(rect.width, rect.height, false);
         sky.gl.camera.aspect = rect.width / rect.height;
+        sky.gl.camera.fov = Math.min(60, Math.max(44, 2 * Math.atan(Math.tan(19 * Math.PI / 180) / Math.max(0.3, rect.width / rect.height)) * 180 / Math.PI));
         sky.gl.camera.updateProjectionMatrix();
       }
     }
 
+    function txRoundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // Nhãn dạng viên thuốc; luôn được giữ trọn trong khung, không bị cắt ở mép
     function drawPillLabel(ctx, text, x, y, bg, border, fg, font, dotColor) {
       ctx.save();
       ctx.font = font;
-      const dotW = dotColor ? 11 : 0;
-      const padX = 8;
-      const h = 20;
+      const dotW = dotColor ? 12 : 0;
+      const padX = 9;
+      const h = 21;
       const textW = ctx.measureText(text).width;
       const w = textW + padX * 2 + dotW;
+      const m = 6;
+      if (sky.width > w + m * 2) x = Math.max(w / 2 + m, Math.min(sky.width - w / 2 - m, x));
+      if (sky.height > h + m * 2) y = Math.max(h / 2 + m, Math.min(sky.height - h / 2 - m, y));
       const rx = x - w / 2;
       const ry = y - h / 2;
-      const r = h / 2;
-      ctx.beginPath();
-      ctx.moveTo(rx + r, ry);
-      ctx.lineTo(rx + w - r, ry);
-      ctx.quadraticCurveTo(rx + w, ry, rx + w, ry + r);
-      ctx.lineTo(rx + w, ry + h - r);
-      ctx.quadraticCurveTo(rx + w, ry + h, rx + w - r, ry + h);
-      ctx.lineTo(rx + r, ry + h);
-      ctx.quadraticCurveTo(rx, ry + h, rx, ry + h - r);
-      ctx.lineTo(rx, ry + r);
-      ctx.quadraticCurveTo(rx, ry, rx + r, ry);
-      ctx.closePath();
+      txRoundRectPath(ctx, rx, ry, w, h, h / 2);
       ctx.fillStyle = bg;
       ctx.fill();
       if (border) {
         ctx.strokeStyle = border;
-        ctx.lineWidth = 0.9;
+        ctx.lineWidth = 1;
         ctx.stroke();
       }
       if (dotColor) {
         ctx.fillStyle = dotColor;
         ctx.beginPath();
-        ctx.arc(rx + padX + 3.5, y, 3.2, 0, Math.PI * 2);
+        ctx.arc(rx + padX + 3.5, y, 3.3, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.fillStyle = fg;
@@ -5697,12 +6567,123 @@ window.APP_CONFIG = window.APP_CONFIG || {
       return { left: rx, right: rx + w, top: ry, bottom: ry + h };
     }
 
+    // Vùng các nút điều khiển nằm đè lên khung sao (toạ độ theo khung). Nhãn tên tránh các vùng này,
+    // và trên điện thoại không xuống dưới thanh nút ở đáy khung.
+    function txLabelArea() {
+      const now = performance.now();
+      const c = txLabelArea.cache;
+      if (c && now - c.t < 500 && c.w === sky.width && c.h === sky.height) return c;
+      const out = { t: now, w: sky.width, h: sky.height, bottom: sky.height - 6, rects: [] };
+      const cv = document.getElementById('skyCanvas');
+      const vp = document.getElementById('skyViewport');
+      if (cv && vp) {
+        const base = cv.getBoundingClientRect();
+        if (base.width > 0) {
+          vp.querySelectorAll('.tx-sky-actions, .tx-sky-tools').forEach(el => {
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            const box = { left: r.left - base.left - 4, right: r.right - base.left + 4, top: r.top - base.top - 3, bottom: r.bottom - base.top + 3 };
+            if (r.width >= base.width * 0.8 && box.bottom >= sky.height - 2) out.bottom = Math.min(out.bottom, box.top - 2);
+            else out.rects.push(box);
+          });
+        }
+      }
+      txLabelArea.cache = out;
+      return out;
+    }
+
+    function txHitsAny(c, list, padX, padY) {
+      return list.some(b => !(c.right < b.left - padX || c.left > b.right + padX || c.bottom < b.top - padY || c.top > b.bottom + padY));
+    }
+
+    // Tính hộp của nhãn sau khi đã kẹp vào trong khung, để kiểm tra chồng lấn đúng vị trí sẽ vẽ
+    function txPillBox(ctx, text, x, y, font, hasDot) {
+      ctx.save();
+      ctx.font = font;
+      const w = ctx.measureText(text).width + 18 + (hasDot ? 12 : 0);
+      ctx.restore();
+      const h = 21;
+      const m = 6;
+      const bottom = txLabelArea().bottom;
+      if (sky.width > w + m * 2) x = Math.max(w / 2 + m, Math.min(sky.width - w / 2 - m, x));
+      if (bottom > h + m * 2) y = Math.max(h / 2 + m, Math.min(bottom - h / 2, y));
+      return { x, y, left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2 };
+    }
+
+    // Kích thước tên chòm sao (chữ nhỏ gọn, trên điện thoại nhỏ hơn một chút)
+    function txAtlasSize(ctx, cons, count) {
+      const small = sky.width < 640;
+      const fName = `italic 500 ${small ? 10.5 : 11.5}px "Fraunces", Georgia, serif`;
+      const fNum = `600 ${small ? 7.5 : 8}px "Be Vietnam Pro", system-ui, sans-serif`;
+      const glyph = cons.type === 'special' ? '★' : '✦';
+      const num = String(count);
+      ctx.save();
+      ctx.font = fNum;
+      const gw = ctx.measureText(glyph).width;
+      const nw = ctx.measureText(num).width;
+      ctx.font = fName;
+      const tw = ctx.measureText(cons.name).width;
+      ctx.restore();
+      const bh = small ? 11.5 : 12.5;
+      const bubble = Math.max(bh, nw + 7);
+      const gap = 4.5;
+      return { fName, fNum, glyph, num, gw, tw, bh, bubble, gap, w: gw + gap + tw + gap + bubble, h: bh + 4 };
+    }
+
+    // Tên chòm sao kiểu bản đồ thiên văn cổ: chữ nghiêng có viền mềm, số thành viên trong vòng nhỏ
+    function txAtlasLabel(ctx, cons, count, x, y) {
+      const special = cons.type === 'special';
+      const z = txAtlasSize(ctx, cons, count);
+      const w = z.w;
+      const m = 8;
+      if (sky.width > w + m * 2) x = Math.max(w / 2 + m, Math.min(sky.width - w / 2 - m, x));
+      y = Math.max(14, Math.min(txLabelArea().bottom - z.h / 2 - 2, y));
+      let cx = x - w / 2;
+      const accent = special ? '#F5D98E' : '#CFE3FA';
+      const ink = special ? '#FCEBC0' : '#FFF6EA';
+      ctx.save();
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(13, 20, 40, 0.78)';
+      ctx.lineWidth = 3;
+      ctx.font = z.fNum;
+      ctx.strokeText(z.glyph, cx, y + 0.5);
+      ctx.fillStyle = accent;
+      ctx.fillText(z.glyph, cx, y + 0.5);
+      cx += z.gw + z.gap;
+      ctx.font = z.fName;
+      ctx.strokeText(cons.name, cx, y);
+      ctx.fillStyle = ink;
+      ctx.fillText(cons.name, cx, y);
+      cx += z.tw + z.gap;
+      txRoundRectPath(ctx, cx, y - z.bh / 2, z.bubble, z.bh, z.bh / 2);
+      ctx.fillStyle = special ? 'rgba(66, 52, 24, 0.72)' : 'rgba(20, 32, 58, 0.72)';
+      ctx.fill();
+      ctx.strokeStyle = special ? 'rgba(245, 217, 142, 0.6)' : 'rgba(207, 227, 250, 0.48)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      ctx.font = z.fNum;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = accent;
+      ctx.fillText(z.num, cx + z.bubble / 2, y + 0.5);
+      ctx.restore();
+      return { left: x - w / 2 - 4, right: x + w / 2 + 4, top: y - z.h / 2, bottom: y + z.h / 2 };
+    }
+
     function drawSkyLabelsOverlay(visible, posMap, isFiltered) {
       if (!sky.ctx) return;
       const ctx = sky.ctx;
       ctx.clearRect(0, 0, sky.width, sky.height);
+      let la = 1;
+      if (sky.gl.enabled && sky.gl.intro) la = txSmooth(0.62, 0.95, sky.gl.intro.p);
+      if (la <= 0.001) return;
+      ctx.save();
+      ctx.globalAlpha = la;
       const showMemberNames = sky.showLabels || isFiltered || sky.zoom >= 1.3;
-      const placedLabels = [];
+      const area = txLabelArea();
+      const hud = area.rects;
+      const placedLabels = hud.slice();
 
       const teacher = visible.find(m => {
         const cons = state.constellations.find(c => c.id === m.constellationId);
@@ -5712,16 +6693,17 @@ window.APP_CONFIG = window.APP_CONFIG || {
         const tp = posMap.get(teacher.id);
         if (tp && !tp.behind && tp.x >= -60 && tp.x <= sky.width + 60 && tp.y >= -30 && tp.y <= sky.height + 30) {
           const sc = Math.max(0.75, Math.min(1.45, tp.scale));
-          drawPillLabel(
+          const box = drawPillLabel(
             ctx,
             '✦ GVCN · Lâm Minh Công',
             tp.x,
-            tp.y + 42 * sc,
-            'rgba(22, 18, 10, 0.74)',
-            'rgba(255, 226, 154, 0.52)',
-            '#ffebb8',
+            tp.y + 60 * sc,
+            'rgba(255, 249, 234, 0.95)',
+            'rgba(255, 255, 255, 0.95)',
+            '#4A3A1E',
             '600 11px "Be Vietnam Pro", system-ui, sans-serif'
           );
+          placedLabels.push(box);
         }
       }
 
@@ -5732,6 +6714,7 @@ window.APP_CONFIG = window.APP_CONFIG || {
         let avgZ = 0;
         let ax = 0;
         let minY = Infinity;
+        let maxY = -Infinity;
         let validCount = 0;
         group.forEach(m => {
           const p = posMap.get(m.id);
@@ -5739,6 +6722,7 @@ window.APP_CONFIG = window.APP_CONFIG || {
           avgZ += p.z;
           ax += p.x;
           if (p.y < minY) minY = p.y;
+          if (p.y > maxY) maxY = p.y;
           validCount++;
         });
         if (!validCount) return;
@@ -5746,26 +6730,31 @@ window.APP_CONFIG = window.APP_CONFIG || {
         ax /= validCount;
         const isFront = isFiltered || avgZ < 0.14;
         if (!isFront) return;
-        const labelY = Math.max(58, Math.min(sky.height - 28, minY - 24));
-        const text = `${cons.type === 'special' ? '★ ' : '✦ '}${cons.name} (${group.length})`;
-        const estW = text.length * 6.5 + 18;
-        const cand = { left: ax - estW / 2, right: ax + estW / 2, top: labelY - 10, bottom: labelY + 10 };
-        const collides = !isFiltered && placedLabels.some(b =>
-          !(cand.right < b.left - 6 || cand.left > b.right + 6 || cand.bottom < b.top - 4 || cand.top > b.bottom + 4)
-        );
+        if (ax < -80 || ax > sky.width + 80) return;
+        const az = txAtlasSize(ctx, cons, group.length);
+        const estW = az.w + 8;
+        const boxAt = (x, y) => ({ left: x - estW / 2, right: x + estW / 2, top: y - az.h / 2, bottom: y + az.h / 2 });
+        // Đặt tên phía trên ngôi sao cao nhất. Nếu vướng nút điều khiển: dời sang bên, xuống dưới hàng nút,
+        // hoặc xuống dưới ngôi sao thấp nhất.
+        const y0 = Math.max(58, Math.min(area.bottom - 24, minY - 22));
+        const spots = [[ax, y0]];
+        hud.forEach(r => {
+          if (r.top > y0 + 12 || r.bottom < y0 - 12) return;
+          spots.push([r.left - 8 - estW / 2, y0], [r.right + 8 + estW / 2, y0], [ax, r.bottom + 12]);
+        });
+        spots.push([ax, Math.max(58, Math.min(area.bottom - 12, maxY + 26))]);
+        const fitX = x => (sky.width > estW + 16 ? Math.max(estW / 2 + 8, Math.min(sky.width - estW / 2 - 8, x)) : x);
+        const fx0 = fitX(ax);
+        const spot = spots
+          .map(([x, y]) => [fitX(x), y])
+          .map(([x, y]) => [x, y, Math.hypot(x - fx0, (y - y0) * 1.4)])
+          .filter(([x, y, d]) => d < 280 && !txHitsAny(boxAt(x, y), hud, 6, 4))
+          .sort((a, b) => a[2] - b[2])[0];
+        if (!spot) return;
+        const cand = boxAt(spot[0], spot[1]);
+        const collides = !isFiltered && txHitsAny(cand, placedLabels, 6, 4);
         if (collides) return;
-        const isSp = cons.type === 'special';
-        const box = drawPillLabel(
-          ctx,
-          text,
-          ax,
-          labelY,
-          isSp ? 'rgba(48, 34, 12, 0.90)' : 'rgba(10, 16, 34, 0.88)',
-          isSp ? 'rgba(246, 212, 134, 0.72)' : 'rgba(176, 208, 255, 0.38)',
-          isSp ? '#fde6b0' : '#eef5ff',
-          '600 10.5px "Be Vietnam Pro", system-ui, sans-serif'
-        );
-        placedLabels.push(box);
+        placedLabels.push(txAtlasLabel(ctx, cons, group.length, spot[0], spot[1]));
       });
 
       const sortedMembers = visible
@@ -5784,19 +6773,18 @@ window.APP_CONFIG = window.APP_CONFIG || {
 
         if (isMe || isRollActive) {
           const text = isMe ? `★ Bạn · ${getShortName(m.name)}` : `✦ ${getShortName(m.name)}`;
-          const lx = p.x;
-          const ly = p.y + 20 * sc;
-          const estW = text.length * 6.6 + 26;
-          placedLabels.push({ left: lx - estW / 2, right: lx + estW / 2, top: ly - 10, bottom: ly + 10 });
+          const font = '700 10.5px "Be Vietnam Pro", system-ui, sans-serif';
+          const box = txPillBox(ctx, text, p.x, p.y + 21 * sc, font, true);
+          placedLabels.push(box);
           labelsToDraw.push({
-            z: p.z,
+            z: -99,
             text,
-            x: lx,
-            y: ly,
-            bg: 'rgba(240, 200, 118, 0.97)',
-            border: 'rgba(255, 248, 224, 0.95)',
-            fg: '#14120e',
-            font: '700 10.5px "Be Vietnam Pro", system-ui, sans-serif',
+            x: box.x,
+            y: box.y,
+            bg: 'rgba(245, 232, 184, 0.97)',
+            border: 'rgba(255, 253, 247, 0.95)',
+            fg: '#2B3A4F',
+            font,
             dotColor: starColor
           });
           return;
@@ -5804,25 +6792,24 @@ window.APP_CONFIG = window.APP_CONFIG || {
 
         const isFront = isFiltered || p.z < 0.14;
         if (showMemberNames && isFront) {
-          const lx = p.x;
-          const ly = p.y + 18 * sc;
           const labelTxt = getShortName(m.name);
-          const estW = labelTxt.length * 6.2 + 24;
-          const cand = { left: lx - estW / 2, right: lx + estW / 2, top: ly - 10, bottom: ly + 10 };
-          const collides = !isFiltered && placedLabels.some(b =>
-            !(cand.right < b.left - 5 || cand.left > b.right + 5 || cand.bottom < b.top - 4 || cand.top > b.bottom + 4)
-          );
-          if (!collides) {
+          const font = '500 10px "Be Vietnam Pro", system-ui, sans-serif';
+          // Khi đang lọc một chòm sao thì tên nào cũng hiện (như bản gốc): nếu vướng, thử đặt nhãn lệch xuống hoặc lên trên ngôi sao
+          const offsets = isFiltered ? [19, 41, -19, 63] : [19];
+          const tries = offsets.map(off => txPillBox(ctx, labelTxt, p.x, p.y + off * sc, font, true));
+          let cand = tries.find(c => !txHitsAny(c, placedLabels, 5, 4)) || null;
+          if (!cand && isFiltered) cand = tries.find(c => !txHitsAny(c, hud, 4, 3)) || null;
+          if (cand) {
             placedLabels.push(cand);
             labelsToDraw.push({
               z: p.z,
               text: labelTxt,
-              x: lx,
-              y: ly,
-              bg: 'rgba(7, 11, 22, 0.88)',
-              border: getMemberStarRgba(m, 0.56),
-              fg: '#f8fafc',
-              font: '500 10px "Be Vietnam Pro", system-ui, sans-serif',
+              x: cand.x,
+              y: cand.y,
+              bg: 'rgba(17, 26, 47, 0.8)',
+              border: getMemberStarRgba(m, 0.55),
+              fg: '#FFF8EE',
+              font,
               dotColor: starColor
             });
           }
@@ -5833,6 +6820,7 @@ window.APP_CONFIG = window.APP_CONFIG || {
       labelsToDraw.forEach(item => {
         drawPillLabel(ctx, item.text, item.x, item.y, item.bg, item.border, item.fg, item.font, item.dotColor);
       });
+      ctx.restore();
     }
 
     function hasAnyOpenModal() {
@@ -5859,139 +6847,7 @@ window.APP_CONFIG = window.APP_CONFIG || {
         const isFiltered = state.activeConstellationFilter !== 'all' || state.searchQuery.trim().length > 0;
 
         if (sky.gl.enabled && sky.gl.renderer && sky.gl.scene && sky.gl.camera) {
-          rebuildSky3D(false);
-
-          const dist = 60 / sky.zoom;
-          sky.gl.camera.position.set(
-            dist * Math.cos(sky.rotX) * Math.sin(sky.rotY),
-            dist * Math.sin(sky.rotX),
-            dist * Math.cos(sky.rotX) * Math.cos(sky.rotY)
-          );
-          sky.gl.camera.lookAt(0, 0, 0);
-          sky.gl.camera.updateMatrixWorld();
-
-          if (sky.gl.gvcnGroup) {
-            const gvcnHovered = sky.hoveredMember && (sky.hoveredMember.isTeacher || sky.hoveredMember.id === 'm_gvcn');
-            const targetSc = gvcnHovered ? 1.15 : (1 + 0.04 * Math.sin(tSec * 1.3));
-            sky.gl.gvcnGroup.scale.lerp(new THREE.Vector3(targetSc, targetSc, targetSc), 0.12);
-          }
-          if (sky.gl.gvcnFlare && sky.gl.gvcnFlare.material) {
-            sky.gl.gvcnFlare.material.rotation = Math.sin(tSec * 0.25) * 0.08;
-          }
-          if (sky.gl.dustPoints) sky.gl.dustPoints.rotation.y += dt * 0.014;
-
-          if (sky.gl.rollCallActive && sky.gl.rollCallList.length) {
-            sky.gl.rollCallElapsed += dt;
-            if (sky.gl.rollCallElapsed >= 0.62) {
-              sky.gl.rollCallElapsed = 0;
-              sky.gl.rollCallIndex++;
-              if (sky.gl.rollCallIndex >= sky.gl.rollCallList.length) {
-                stopRollCall();
-                spawnMeteorWave(10);
-                showToast('Đã điểm danh đủ 45 ngôi sao của 12A3.');
-              } else {
-                const cur = sky.gl.rollCallList[sky.gl.rollCallIndex];
-                sky.gl.rollCallMemberId = cur.id;
-                updateRollCallBanner(cur, sky.gl.rollCallIndex, sky.gl.rollCallList.length);
-              }
-            }
-          }
-
-          let activeBeamPos = null;
-          sky.gl.starEntries.forEach((entry, id) => {
-            const isVis = visibleSet.has(id);
-            const isMe = state.currentMemberId && id === state.currentMemberId;
-            const isHov = sky.hoveredMember && sky.hoveredMember.id === id;
-            const isRoll = sky.gl.rollCallActive && sky.gl.rollCallMemberId === id;
-            const twinkle = 0.86 + 0.14 * Math.sin(tSec * 2.1 + entry.phase);
-
-            if (!isVis) {
-              entry.coreMat.opacity = 0.10;
-              entry.sparkleMat.opacity = 0.08;
-              entry.haloMat.opacity = 0.06;
-              entry.halo.scale.set(2.4, 2.4, 1);
-              entry.sparkle.scale.set(1.8, 1.8, 1);
-              entry.core.scale.set(0.9, 0.9, 1);
-              entry.meRingMat.opacity = 0;
-              return;
-            }
-
-            const boost = isRoll ? 1.65 : (isHov || isMe ? 1.38 : 1.0);
-            entry.coreMat.opacity = 0.98;
-            const cSc = 1.75 * boost * (0.94 + 0.06 * twinkle);
-            entry.core.scale.set(cSc, cSc, 1);
-
-            entry.sparkleMat.opacity = (isRoll ? 1.0 : (isHov || isMe ? 0.98 : 0.92)) * twinkle;
-            const sSc = 4.6 * boost * (0.94 + 0.08 * twinkle);
-            entry.sparkle.scale.set(sSc, sSc, 1);
-
-            entry.haloMat.opacity = (isRoll ? 0.96 : (isHov || isMe ? 0.90 : 0.72)) * twinkle;
-            const hSc = 6.0 * boost * (0.95 + 0.07 * twinkle);
-            entry.halo.scale.set(hSc, hSc, 1);
-
-            if (isMe) {
-              entry.meRingMat.opacity = 0.65 + 0.25 * Math.sin(tSec * 3.2);
-              const rSc = 3.8 + 0.65 * Math.sin(tSec * 3.2);
-              entry.meRing.scale.set(rSc, rSc, 1);
-            } else {
-              entry.meRingMat.opacity = 0;
-            }
-            if (isRoll) activeBeamPos = entry.basePos;
-          });
-
-          if (sky.gl.ghostEntries) {
-            sky.gl.ghostEntries.forEach(g => {
-              const matches = state.activeConstellationFilter === 'all' ||
-                (state.activeConstellationFilter === 'special' && g.cons.type === 'special') ||
-                state.activeConstellationFilter === g.cons.id;
-              const tw = 0.82 + 0.18 * Math.sin(tSec * 1.6 + g.phase);
-              g.mat.opacity = matches ? (0.44 * tw) : 0.04;
-            });
-          }
-
-          if (sky.gl.beamLine && sky.gl.beamMat) {
-            if (activeBeamPos) {
-              const posAttr = sky.gl.beamLine.geometry.attributes.position;
-              posAttr.setXYZ(0, 0, 0, 0);
-              posAttr.setXYZ(1, activeBeamPos.x, activeBeamPos.y, activeBeamPos.z);
-              posAttr.needsUpdate = true;
-              sky.gl.beamMat.opacity = 0.85;
-            } else {
-              sky.gl.beamMat.opacity = 0;
-            }
-          }
-
-          sky.gl.lineEntries.forEach(item => {
-            const matches = state.activeConstellationFilter === 'all' ||
-              (state.activeConstellationFilter === 'special' && item.cons.type === 'special') ||
-              state.activeConstellationFilter === item.cons.id;
-            item.mat.opacity = matches ? item.baseOpacity : 0.04;
-          });
-
-          for (let i = sky.gl.meteors.length - 1; i >= 0; i--) {
-            const mt = sky.gl.meteors[i];
-            if (mt.delay > 0) {
-              mt.delay -= dt;
-              continue;
-            }
-            mt.age += dt;
-            const p = mt.age / mt.life;
-            if (p >= 1) {
-              sky.gl.scene.remove(mt.line);
-              mt.geo.dispose();
-              mt.mat.dispose();
-              sky.gl.meteors.splice(i, 1);
-              continue;
-            }
-            mt.line.position.addScaledVector(mt.dir, mt.speed * dt);
-            mt.mat.opacity = Math.sin(p * Math.PI) * 0.92;
-          }
-
-          sky.gl.renderer.render(sky.gl.scene, sky.gl.camera);
-
-          const posMap = new Map();
-          visible.forEach(m => posMap.set(m.id, getMemberCanvasPos(m)));
-          drawSkyLabelsOverlay(visible, posMap, isFiltered);
+          txSkyFrameGL(tSec, dt, visible, visibleSet, isFiltered);
         } else if (sky.ctx) {
           const ctx = sky.ctx;
           ctx.clearRect(0, 0, sky.width, sky.height);
@@ -8954,6 +9810,59 @@ window.APP_CONFIG = window.APP_CONFIG || {
         document.addEventListener('pointerleave', release);
         window.addEventListener('blur', release);
         window.addEventListener('scroll', release, { passive: true });
+      }
+    
+
+      /* Điện thoại: trình phát nhạc (và thẻ mời thành viên) tự trượt xuống nhường chỗ khi có
+         hàng nút lọc nằm ngay bên dưới; cuộn qua là hiện lại. Nhạc vẫn phát bình thường. */
+      const phone = mq('(max-width: 639px)');
+      const floaters = [document.querySelector('.tx-player'), document.getElementById('welcomePassChip')].filter(Boolean);
+      const avoidSel = '#constellationFilters, #starSearchInput, .tx-sky-actions, #timelineFilters, #galleryTagFilter';
+      if (floaters.length) {
+        const showTimers = new Map();
+        const shiftOf = el => {
+          const t = getComputedStyle(el).transform;
+          if (!t || t === 'none') return [0, 0];
+          const v = t.slice(t.indexOf('(') + 1, -1).split(',').map(parseFloat);
+          if (v.length === 6) return [v[4] || 0, v[5] || 0];
+          if (v.length === 16) return [v[12] || 0, v[13] || 0];
+          return [0, 0];
+        };
+        const setTucked = (el, on) => {
+          const t = showTimers.get(el);
+          if (on) {
+            if (t) { clearTimeout(t); showTimers.delete(el); }
+            el.classList.add('is-tucked');
+          } else if (el.classList.contains('is-tucked') && !t) {
+            showTimers.set(el, setTimeout(() => { showTimers.delete(el); el.classList.remove('is-tucked'); }, 280));
+          }
+        };
+        let raf = 0;
+        const check = () => {
+          raf = 0;
+          const zones = phone.matches
+            ? Array.from(document.querySelectorAll(avoidSel)).map(z => z.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0)
+            : [];
+          floaters.forEach(el => {
+            let kbFocus = false;
+            try { kbFocus = !!el.querySelector(':focus-visible'); } catch (e) { kbFocus = false; }
+            if (!phone.matches || el.classList.contains('hidden') || kbFocus) { setTucked(el, false); return; }
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height) { setTucked(el, false); return; }
+            const [dx, dy] = shiftOf(el);
+            const home = { left: r.left - dx, right: r.right - dx, top: r.top - dy, bottom: r.bottom - dy };
+            const pad = 8;
+            const hit = zones.some(z => z.right > home.left - pad && z.left < home.right + pad && z.bottom > home.top - pad && z.top < home.bottom + pad);
+            setTucked(el, hit);
+          });
+        };
+        const queue = () => { if (!raf) raf = requestAnimationFrame(check); };
+        window.addEventListener('scroll', queue, { passive: true });
+        window.addEventListener('resize', queue);
+        if (phone.addEventListener) phone.addEventListener('change', queue);
+        else if (phone.addListener) phone.addListener(queue);
+        setInterval(queue, 1000);
+        queue();
       }
     })();
   </script>
