@@ -246,12 +246,23 @@ export function orbMark(x, y, s, a, t) {
   g.strokeStyle = r2; g.beginPath(); g.ellipse(0, 0, s * 1.02, s * .3, .62 + .05 * Math.cos(t * .8), 0, 7); g.stroke();
   g.restore();
 }
+// logo cạnh tên: ảnh đại diện tròn (setLogo) có viền vàng mảnh; chưa có ảnh thì dùng vòng vũ trụ
+let LOGO = null;
+export function setLogo(img) { LOGO = img; }
+function logoMark(x, y, r, a) {
+  const g = ctx; g.save(); g.globalAlpha = a;
+  g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 10;
+  g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#0b0b0d'; g.fill(); g.shadowBlur = 0;
+  g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); g.drawImage(LOGO, x - r, y - r, 2 * r, 2 * r); g.restore();
+  g.lineWidth = Math.max(1.5, r * .07); g.strokeStyle = 'rgba(241,220,171,.85)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+  g.restore();
+}
 export function brand(x, y, a, t, sc = 1) {
   if (a <= .01) return;
-  orbMark(x + 26 * sc, y, 24 * sc, a, t);
-  txt('Nguyễn Hữu', x + 68 * sc, y + 1, { size: 36 * sc, w: 300, align: 'left', a, ls: .5 });
+  if (LOGO) logoMark(x + 26 * sc, y, 29 * sc, a); else orbMark(x + 26 * sc, y, 24 * sc, a, t);
+  txt('Nguyễn Hữu', x + 72 * sc, y + 1, { size: 36 * sc, w: 300, align: 'left', a, ls: .5 });
   const w = tw('Nguyễn Hữu ', { size: 36 * sc, w: 300, ls: .5 });
-  txt('Nhân', x + 68 * sc + w, y - 1, { size: 42 * sc, w: 400, it: true, font: SERIF, gold: true, align: 'left', a });
+  txt('Nhân', x + 72 * sc + w, y - 1, { size: 42 * sc, w: 400, it: true, font: SERIF, gold: true, align: 'left', a });
 }
 // nguồn đề bài: góc trên bên phải, hiện suốt video
 export function credit(a, y = 134) {
