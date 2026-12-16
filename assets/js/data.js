@@ -72,9 +72,9 @@ export const projects = [
     {
         title: 'Cây cầu qua sông — Đồ thị hàm bậc ba thành con sông thật',
         kind: 'Mô phỏng Toán học 3D',
-        description: 'Câu 6 sách Skill Toán Thực Tế – Hàm Số và Vecto: hai bờ sông là y = f(x) và y = f(x) + 2. Kéo chân cầu dọc bờ, xoay con sông 180° quanh tâm đối xứng K, xây cầu cho shipper chạy qua — cầu ngắn nhất ≈ 3,32 m. Kèm đồ thị độ dài cầu, Casio, hai cái bẫy (20 m, 3,29 m) và video giải 9:16.',
+        description: 'Câu 6 sách Skill Toán Thực Tế – Hàm Số và Vecto: hai bờ sông là y = f(x) và y = f(x) + 2. Kéo chân cầu dọc bờ, xoay con sông 180° quanh tâm đối xứng K, xây cầu cho shipper chạy qua — cầu ngắn nhất ≈ 3,32 m. Kèm đồ thị độ dài cầu, Casio, ba cái bẫy (20 m, 3,29 m, 3,41 m) và video giải 9:16 mở đầu bằng giới thiệu sách.',
         image: 'cay-cau/cay-cau-mo-phong.jpg',
-        imageAlt: 'Ảnh xem trước mô phỏng 3D cây cầu qua sông: con sông uốn theo đồ thị hàm bậc ba giữa vườn rau và vườn cây ăn trái, cây cầu gỗ vàng kim ngắn nhất đi qua tâm đối xứng K, PQ = 3,32 m',
+        imageAlt: 'Ảnh xem trước mô phỏng 3D cây cầu qua sông: con sông uốn theo đồ thị hàm bậc ba giữa vườn rau và vườn cây ăn trái, cây cầu gỗ ngắn nhất đi qua tâm đối xứng K, anh Shiper chạy xe máy qua cầu, PQ = 3,32 m',
         href: 'cay-cau/',
         links: [{ label: 'Xem video', href: 'cay-cau/cay-cau-video.mp4' }],
         tags: ['Three.js', 'KaTeX', 'Toán THPT']

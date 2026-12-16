@@ -28,5 +28,5 @@ mkdir -p ../am-thanh
 ffmpeg -y -v error -i nhac.wav -c:a aac -b:a 160k ../am-thanh/nhac-nen.m4a
 ffmpeg -y -v error -i hieuung.wav -c:a aac -b:a 160k ../am-thanh/hieu-ung.m4a
 # ảnh bìa: flycam sát mặt sông + "Con sông này chính là ĐỒ THỊ HÀM BẬC BA!"
-ffmpeg -y -v error -ss 2.4 -i main.mp4 -frames:v 1 -vf scale=720:1280:flags=lanczos -q:v 3 ../cay-cau-poster.jpg
+ffmpeg -y -v error -ss 2.0 -i main.mp4 -frames:v 1 -vf scale=720:1280:flags=lanczos -q:v 3 ../cay-cau-poster.jpg
 ls -la ../cay-cau-video.mp4 ../am-thanh/*.m4a ../cay-cau-poster.jpg
