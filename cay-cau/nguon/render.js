@@ -11,7 +11,7 @@ const { spawn } = require('child_process');
   const [mode, out, a3, a4, a5] = process.argv.slice(2);
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-  page.on('console', m => { if (!/GL Driver|GPU stall/.test(m.text())) console.log('PAGE:', m.text()); });
+  page.on('console', m => { if (!/GL Driver|GPU stall/.test(m.text())) console.log('PAGE:', m.text()); if (/INIT ERROR/.test(m.text())) { console.error('Trang lỗi khi khởi động → dừng.'); process.exit(1); } });
   page.on('pageerror', e => console.log('PAGE ERROR:', e.message));
   await page.goto('file://' + path.join(__dirname, process.env.PAGE || 'video.html'));
   await page.waitForFunction(() => window.READY === true, null, { timeout: 600000, polling: 250 });
