@@ -1,0 +1,10 @@
+node_modules
+*.mp4
+*.wav
+*.log
+events*.json
+list*.txt
+anh/
+web/
+web-data.js
+giong/
