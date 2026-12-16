@@ -1338,6 +1338,7 @@ const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.on
   for (const w of ['400', '500', '600', '700']) loads.push(document.fonts.load(`${w} 40px "JetBrains Mono"`, 'CÂU 6 fx-580VN X 3,32 ≈ PQ'));
   await Promise.all(loads);
   PHOTO.img = await loadImg('sach/trang-de.jpg');
+  V.setLogo(await loadImg('sach/logo.png'));                       // ảnh đại diện cạnh tên
   await Promise.all([BOOK.load(), loadWeb()]);
   // lượt "khô" để gom mọi công thức cần dựng, rồi dựng MathJax một lần
   PRE = true;
