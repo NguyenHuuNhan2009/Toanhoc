@@ -76,7 +76,7 @@ export const projects = [
         image: 'cay-cau/cay-cau-mo-phong.jpg',
         imageAlt: 'Ảnh xem trước mô phỏng 3D cây cầu qua sông: con sông uốn theo đồ thị hàm bậc ba giữa vườn rau và vườn cây ăn trái, cây cầu gỗ ngắn nhất đi qua tâm đối xứng K, anh Shiper chạy xe máy qua cầu, PQ = 3,32 m',
         href: 'cay-cau/',
-        links: [{ label: 'Xem video', href: 'cay-cau/cay-cau-video.mp4' }],
+        links: [{ label: 'Xem video', href: 'cay-cau/cay-cau-video-long-tieng.mp4' }],
         tags: ['Three.js', 'KaTeX', 'Toán THPT']
     },
     {

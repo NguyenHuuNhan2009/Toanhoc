@@ -8,7 +8,8 @@
 
 | Sản phẩm | Tệp |
 | --- | --- |
-| **Video 9:16** (1080×1920, 30 khung/giây, 3:09,6; có nhạc nền + hiệu ứng, chưa có giọng đọc) | `cay-cau-video.mp4` |
+| **Video 9:16 có giọng đọc** (giọng Vbee kèm nhạc nền của bạn, hiệu ứng của video; dùng bản này để đăng) | `cay-cau-video-long-tieng.mp4` |
+| Video 9:16 chưa có giọng (1080×1920, 30 khung/giây, 3:09,6; nhạc nền + hiệu ứng) | `cay-cau-video.mp4` |
 | Trang mô phỏng 3D tương tác (cuối video giới thiệu trang này, **không dùng mã QR**: hiện địa chỉ để gõ) | `index.html` → https://nguyenhuunhan2009.github.io/Toanhoc/cay-cau/ |
 | Lời dẫn cho Vbee (một khối liền mạch, chữ Latin đã viết lại theo cách đọc) | `loi-dan-video-tts.txt` |
 | Lời đọc từng câu kèm mốc bắt đầu và chỗ trống (để căn giọng từng câu) | `loi-dan-tung-cau.txt` |

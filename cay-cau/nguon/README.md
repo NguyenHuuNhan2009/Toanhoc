@@ -12,6 +12,7 @@ Một video 9:16 (1080×1920, 30 khung/giây, 3:09,6): **giới thiệu sách �
 | `render.js` | Chụp khung bằng Chromium (Playwright, có WebGL; không có GPU thì dùng SwiftShader) và đẩy thẳng vào ffmpeg. |
 | `chup-web.js` | Chụp **trang mô phỏng thật** (`../index.html?q=0`) ở khổ điện thoại 390 px cho đoạn giới thiệu web: đầu trang, kéo chân cầu P, bấm “Xoay 180°”, bấm “Xây cầu”, cuộn tới lời giải, thẻ Casio và Bẫy. Ra `web/*.jpg` + `web-data.js` (vị trí ngón tay, độ dài cầu của từng khung, vùng cuộn). three.js và KaTeX lấy từ `node_modules` (không cần CDN). |
 | `sfx.py` | Tổng hợp hiệu ứng + nhạc nền (không có giọng đọc) bằng numpy: tiếng sông và chim (chỉ khi có cảnh 3D), mở sách, giấy, bút dạ, nét vẽ, xe máy, ván gỗ, phím Casio, đóng dấu, tiếng chạm, gõ phím; nhạc 92 BPM đổi mức theo cảnh. Mốc lấy từ `events-video.json`. |
+| `chen-giong.py` | Chèn file giọng Vbee đã khớp mốc (dài đúng 3:09,6) vào video, không nén lại hình: `python3 chen-giong.py giong.mp3` → `../cay-cau-video-long-tieng.mp4`. File giọng có sẵn nhạc nền thì nhạc của video chỉ giữ ở đoạn mở đầu rồi tắt dần; hiệu ứng tự nhỏ đi khi có tiếng nói. |
 | `dung-video.sh` | Dựng tất cả: chia khung theo độ nặng (khung có cảnh 3D chậm hơn nhiều), dựng song song, trộn tiếng, nén, tách nhạc / hiệu ứng, ảnh bìa. |
 
 ## Dựng lại
