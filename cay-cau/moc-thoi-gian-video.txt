@@ -1,0 +1,100 @@
+CÂU 6 · BẮC CẦU QUA SÔNG (cay-cau-video.mp4) — mốc đặt lời dẫn (nhịp đọc Vbee ~4 âm tiết/giây)
+Các đoạn đọc nối liền nhau, chỉ nghỉ khoảng 0,4 giây giữa hai đoạn (chỗ có hình chuyển động dài thì nghỉ lâu hơn, đã ghi mốc).
+Cách đơn giản nhất: dán cả file lời dẫn vào Vbee thành MỘT file giọng, đặt đầu giọng đúng mốc của đoạn đầu tiên.
+Nếu giọng nhanh/chậm hơn một chút, tách và kéo từng câu trong CapCut cho khớp mốc bên dưới.
+
+[0:00,6 → 0:06,2] TOÁN THỰC TẾ · Bắc cầu qua sông
+Con sông này chính là đồ thị của một hàm số bậc ba! Bắc cầu chỗ nào thì ngắn nhất?
+
+[0:07,2 → 0:21,1] GIỚI THIỆU SÁCH · Skill Toán Thực Tế
+Bài toán hôm nay lấy từ cuốn xờ kiu Toán Thực Tế, Hàm số và véc tơ, của tác giả Lê Văn Chiến, tức Anh síp pơ Toán, Nhà xuất bản Dân Trí. Sách rèn kỹ năng giải toán thực tế, có lời giải chi tiết. Mình chọn câu sáu: bắc cầu qua sông.
+
+[0:21,8 → 0:42,5] ĐỀ BÀI · Câu 6
+Hai mảnh vườn ét một, ét hai nằm cạnh một con sông, mỗi đơn vị mười mét. Hai bờ là đồ thị y bằng ép ích và y bằng ép ích cộng hai, f bậc ba. Bê a mười là cực đại của bờ trên, a bê song song ô ích. Tính độ dài ngắn nhất của cây cầu nối hai vườn. Vẽ lại đúng tỉ lệ, đồ thị hóa thành một con sông thật!
+
+[0:43,1 → 0:57,3] THỰC TẾ · Hai vườn, một con sông
+Bờ bắc: vườn rau ét một. Bờ nam: vườn cây ét hai. Anh síp pơ cần bắc một cây cầu gỗ qua sông. Bắc thẳng hướng bắc nam thì chỗ nào cũng dài đúng hai mươi mét. Nhưng sông chảy xiên: bắc chéo ngắn hơn nhiều. Ngắn nhất là bao nhiêu?
+
+[0:57,7 → 1:04,7] BẠN CHỌN? · Cầu ngắn nhất dài bao nhiêu?
+Hai mươi mét, ba phẩy hai chín, ba phẩy ba hai, hay ba phẩy bốn mốt mét? Bình luận đáp án của bạn rồi xem lời giải!
+
+[1:05,7 → 1:23,7] BƯỚC 1 · Tìm hàm số f(x)
+Bước một: bờ dưới tiếp xúc ô ích tại ô, cắt ô ích tại ích bằng ba, nên ép ích bằng ca nhân ích bình, nhân ích trừ ba. Đạo hàm bằng không tại ích bằng không và hai; bê bên phải ô nên a bằng hai. Gờ của hai bằng mười, nên ca bằng trừ hai. Vậy ép ích bằng trừ hai ích mũ ba cộng sáu ích bình.
+
+[1:24,1 → 1:37,0] BƯỚC 2 · Tâm đối xứng K
+Bước hai: đạo hàm cấp hai bằng không tại ích bằng một, cho hai điểm uốn i và gi. Trung điểm ca một năm là tâm đối xứng của cả con sông: xoay một trăm tám mươi độ quanh ca, hai bờ đổi chỗ cho nhau, trùng khít!
+
+[1:37,4 → 1:53,9] BƯỚC 3 · Cầu ngắn nhất đi qua K
+Bước ba: cầu ngắn nhất phải vuông góc với cả hai bờ, nên tiếp tuyến tại pê và quy song song: ép phẩy pê bằng ép phẩy quy. Suy ra pê trừ quy, nhân pê cộng quy trừ hai, bằng không. Pê bằng quy là cầu thẳng đứng, hai mươi mét. Còn pê cộng quy bằng hai: trung điểm cây cầu chính là ca!
+
+[1:54,3 → 2:08,1] BƯỚC 4 · Tìm giá trị nhỏ nhất
+Bước bốn: pê quy bằng hai lần ca pê. Gọi pê có hoành độ một cộng tê, thì ca pê bình bằng tê bình cộng bình phương của hai tê mũ ba trừ sáu tê cộng một. Dời chân cầu dọc bờ: độ dài giảm dần, chạm đáy, rồi tăng lại.
+
+[2:08,8 → 2:20,9] BẤM MÁY · Casio chế độ Bảng
+Bấm máy: mê nu tám, nhập hai mươi nhân căn ca pê bình, ra mét. Cho ích từ không phẩy một đến không phẩy hai lăm, bước không phẩy không không năm. Nhỏ nhất tại không phẩy một sáu lăm: xấp xỉ ba phẩy ba hai mét.
+
+[2:21,5 → 2:31,6] KẾT QUẢ · Cây cầu ngắn nhất
+Cây cầu ngắn nhất dài xấp xỉ ba phẩy ba hai mét, vuông góc với cả hai bờ, trung điểm đúng tại ca. Đáp án xê!
+
+[2:32,0 → 2:44,9] CẢNH GIÁC · Ba cái bẫy
+Cảnh giác ba cái bẫy. Hai mươi mét: cầu thẳng đứng, xiên so với dòng sông! Ba phẩy hai chín: coi hai bờ là hai tiếp tuyến song song, bờ thật cong ra xa! Ba phẩy bốn mốt: chân cầu ngay tại điểm uốn, chưa ngắn nhất!
+
+[2:45,6 → 3:01,0] GIỚI THIỆU WEB · Mô phỏng 3D tương tác
+Muốn tự tay bắc cầu? Mở trang mô phỏng ba đê trên điện thoại. Kéo chân cầu pê: độ dài cầu đổi theo từng chút. Bấm xoay một trăm tám mươi độ: thấy ngay tâm ca. Bấm xây cầu: anh síp pơ chạy xe qua sông. Có cả lời giải từng bước, ca si ô và các bẫy.
+
+[3:01,8 → 3:06,6] Kết · địa chỉ trang mô phỏng 3D
+Gõ địa chỉ trên màn hình để mở trang mô phỏng. Bạn chọn đúng chưa? Bình luận nhé!
+
+Mốc từng câu:
+  [0:00,6] Con sông này chính là đồ thị của một hàm số bậc ba!
+  [0:04,4] Bắc cầu chỗ nào thì ngắn nhất?
+  [0:07,2] Bài toán lấy từ cuốn “Skill Toán Thực Tế – Hàm số và Vecto”,
+  [0:11,5] tác giả Lê Văn Chiến (Anh Shiper Toán), NXB Dân Trí.
+  [0:15,6] Rèn kỹ năng giải toán thực tế · lời giải chi tiết.
+  [0:19,0] Hôm nay: Câu 6 — bắc cầu qua sông.
+  [0:21,8] Hai mảnh vườn S₁, S₂ cạnh một con sông (đơn vị 10 m).
+  [0:26,1] Hai bờ sông: y = f(x) và y = f(x) + 2, f là hàm bậc ba.
+  [0:31,0] B(a; 10) là cực đại của y = f(x) + 2, AB ∥ Ox.
+  [0:34,9] Tính độ dài ngắn nhất của cây cầu nối hai vườn.
+  [0:37,7] Vẽ lại đúng tỉ lệ: đồ thị hóa thành một con sông thật!
+  [0:43,1] Bờ bắc: vườn rau S₁ · bờ nam: vườn cây ăn trái S₂.
+  [0:46,4] Anh Shiper cần bắc một cây cầu gỗ qua sông.
+  [0:49,7] Bắc thẳng hướng bắc – nam: chỗ nào cũng dài đúng 20 m.
+  [0:53,7] Sông chảy xiên: bắc chéo ngắn hơn nhiều. Ngắn nhất là bao nhiêu?
+  [0:57,7] A. 20 m · B. 3,29 m · C. 3,32 m · D. 3,41 m?
+  [1:02,2] Bình luận đáp án của bạn rồi xem lời giải!
+  [1:05,7] Bước 1: bờ dưới tiếp xúc Ox tại O, cắt Ox tại x = 3
+  [1:10,1] → f(x) = k·x²(x − 3).
+  [1:13,2] f′(x) = 3kx(x − 2) = 0 ⇔ x = 0, x = 2 → a = 2.
+  [1:17,8] g(2) = −4k + 2 = 10 → k = −2.
+  [1:20,4] f(x) = −2x³ + 6x².
+  [1:24,1] Bước 2: f″(x) = 0 ⇔ x = 1 → điểm uốn I(1; 4), J(1; 6).
+  [1:29,0] Trung điểm K(1; 5) là tâm đối xứng của cả con sông:
+  [1:32,3] xoay 180° quanh K: hai bờ đổi chỗ cho nhau, trùng khít!
+  [1:37,4] Bước 3: cầu ngắn nhất vuông góc với cả hai bờ,
+  [1:40,5] → tiếp tuyến tại P, Q song song: f′(p) = f′(q)
+  [1:44,6] ⇔ (p − q)(p + q − 2) = 0.
+  [1:48,0] p = q: cầu thẳng đứng, 20 m.
+  [1:50,6] p + q = 2: trung điểm cây cầu chính là K!
+  [1:54,3] Bước 4: PQ = 2·KP. Gọi P(1 + t; 4 + 6t − 2t³),
+  [1:58,7] thì KP² = t² + (2t³ − 6t + 1)².
+  [2:03,8] Dời chân cầu P: độ dài giảm dần, chạm đáy, rồi tăng lại.
+  [2:08,8] MENU 8 (Bảng): f(X) = 20√(X² + (2X³ − 6X + 1)²)
+  [2:12,7] Bắt đầu 0,1 · Kết thúc 0,25 · Bước 0,005
+  [2:17,1] Nhỏ nhất tại X = 0,165: ≈ 3,32 m.
+  [2:21,5] Cây cầu ngắn nhất ≈ 3,32 m,
+  [2:24,5] vuông góc với cả hai bờ, trung điểm đúng tại K.
+  [2:27,4] Đáp án C!
+  [2:32,0] Cảnh giác 3 cái bẫy.
+  [2:33,3] 20 m: cầu thẳng đứng — xiên so với dòng sông!
+  [2:36,5] 3,29 m: coi bờ là 2 tiếp tuyến song song — bờ thật cong ra xa!
+  [2:41,5] 3,41 m: chân cầu ngay tại điểm uốn I — chưa phải ngắn nhất!
+  [2:45,6] Muốn tự tay bắc cầu? Mở trang mô phỏng 3D trên điện thoại.
+  [2:49,2] Kéo chân cầu P: độ dài cầu đổi theo từng chút.
+  [2:52,1] Bấm “Xoay 180°”: thấy ngay tâm đối xứng K.
+  [2:54,9] Bấm “Xây cầu”: anh Shiper chạy xe qua sông.
+  [2:57,9] Lời giải từng bước · Casio · Bẫy hay gặp.
+  [3:01,8] Gõ địa chỉ trên màn hình để mở trang mô phỏng.
+  [3:04,7] Bạn chọn đúng chưa? Bình luận nhé!
+
+Tổng thời lượng: 3:09,6

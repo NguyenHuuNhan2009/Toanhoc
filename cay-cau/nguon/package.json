@@ -1,0 +1,15 @@
+{
+  "name": "cay-cau-qua-song",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Câu 6 (Skill Toán Thực Tế · Hàm số và Vectơ) · Cây cầu ngắn nhất qua sông — dựng video 9:16 (Three.js + canvas, chụp khung bằng Playwright) và chụp trang mô phỏng.",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.2.8",
+    "@fontsource/jetbrains-mono": "^5.2.8",
+    "@fontsource/playfair-display": "^5.2.8",
+    "katex": "0.16.11",
+    "mathjax": "^3.2.2",
+    "three": "0.160.0"
+  }
+}

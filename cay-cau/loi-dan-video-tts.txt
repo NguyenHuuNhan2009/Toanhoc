@@ -1,0 +1,27 @@
+Con sông này chính là đồ thị của một hàm số bậc ba! Bắc cầu chỗ nào thì ngắn nhất?
+
+Bài toán hôm nay lấy từ cuốn xờ kiu Toán Thực Tế, Hàm số và véc tơ, của tác giả Lê Văn Chiến, tức Anh síp pơ Toán, Nhà xuất bản Dân Trí. Sách rèn kỹ năng giải toán thực tế, có lời giải chi tiết. Mình chọn câu sáu: bắc cầu qua sông.
+
+Hai mảnh vườn ét một, ét hai nằm cạnh một con sông, mỗi đơn vị mười mét. Hai bờ là đồ thị y bằng ép ích và y bằng ép ích cộng hai, f bậc ba. Bê a mười là cực đại của bờ trên, a bê song song ô ích. Tính độ dài ngắn nhất của cây cầu nối hai vườn. Vẽ lại đúng tỉ lệ, đồ thị hóa thành một con sông thật!
+
+Bờ bắc: vườn rau ét một. Bờ nam: vườn cây ét hai. Anh síp pơ cần bắc một cây cầu gỗ qua sông. Bắc thẳng hướng bắc nam thì chỗ nào cũng dài đúng hai mươi mét. Nhưng sông chảy xiên: bắc chéo ngắn hơn nhiều. Ngắn nhất là bao nhiêu?
+
+Hai mươi mét, ba phẩy hai chín, ba phẩy ba hai, hay ba phẩy bốn mốt mét? Bình luận đáp án của bạn rồi xem lời giải!
+
+Bước một: bờ dưới tiếp xúc ô ích tại ô, cắt ô ích tại ích bằng ba, nên ép ích bằng ca nhân ích bình, nhân ích trừ ba. Đạo hàm bằng không tại ích bằng không và hai; bê bên phải ô nên a bằng hai. Gờ của hai bằng mười, nên ca bằng trừ hai. Vậy ép ích bằng trừ hai ích mũ ba cộng sáu ích bình.
+
+Bước hai: đạo hàm cấp hai bằng không tại ích bằng một, cho hai điểm uốn i và gi. Trung điểm ca một năm là tâm đối xứng của cả con sông: xoay một trăm tám mươi độ quanh ca, hai bờ đổi chỗ cho nhau, trùng khít!
+
+Bước ba: cầu ngắn nhất phải vuông góc với cả hai bờ, nên tiếp tuyến tại pê và quy song song: ép phẩy pê bằng ép phẩy quy. Suy ra pê trừ quy, nhân pê cộng quy trừ hai, bằng không. Pê bằng quy là cầu thẳng đứng, hai mươi mét. Còn pê cộng quy bằng hai: trung điểm cây cầu chính là ca!
+
+Bước bốn: pê quy bằng hai lần ca pê. Gọi pê có hoành độ một cộng tê, thì ca pê bình bằng tê bình cộng bình phương của hai tê mũ ba trừ sáu tê cộng một. Dời chân cầu dọc bờ: độ dài giảm dần, chạm đáy, rồi tăng lại.
+
+Bấm máy: mê nu tám, nhập hai mươi nhân căn ca pê bình, ra mét. Cho ích từ không phẩy một đến không phẩy hai lăm, bước không phẩy không không năm. Nhỏ nhất tại không phẩy một sáu lăm: xấp xỉ ba phẩy ba hai mét.
+
+Cây cầu ngắn nhất dài xấp xỉ ba phẩy ba hai mét, vuông góc với cả hai bờ, trung điểm đúng tại ca. Đáp án xê!
+
+Cảnh giác ba cái bẫy. Hai mươi mét: cầu thẳng đứng, xiên so với dòng sông! Ba phẩy hai chín: coi hai bờ là hai tiếp tuyến song song, bờ thật cong ra xa! Ba phẩy bốn mốt: chân cầu ngay tại điểm uốn, chưa ngắn nhất!
+
+Muốn tự tay bắc cầu? Mở trang mô phỏng ba đê trên điện thoại. Kéo chân cầu pê: độ dài cầu đổi theo từng chút. Bấm xoay một trăm tám mươi độ: thấy ngay tâm ca. Bấm xây cầu: anh síp pơ chạy xe qua sông. Có cả lời giải từng bước, ca si ô và các bẫy.
+
+Gõ địa chỉ trên màn hình để mở trang mô phỏng. Bạn chọn đúng chưa? Bình luận nhé!
