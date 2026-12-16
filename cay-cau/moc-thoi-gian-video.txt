@@ -10,7 +10,7 @@ Con sông này chính là đồ thị của một hàm số bậc ba! Bắc cầ
 Bài toán hôm nay lấy từ cuốn xờ kiu Toán Thực Tế, Hàm số và véc tơ, của tác giả Lê Văn Chiến, tức Anh síp pơ Toán, Nhà xuất bản Dân Trí. Sách rèn kỹ năng giải toán thực tế, có lời giải chi tiết. Mình chọn câu sáu: bắc cầu qua sông.
 
 [0:21,8 → 0:42,5] ĐỀ BÀI · Câu 6
-Hai mảnh vườn ét một, ét hai nằm cạnh một con sông, mỗi đơn vị mười mét. Hai bờ là đồ thị y bằng ép ích và y bằng ép ích cộng hai, f bậc ba. Bê a mười là cực đại của bờ trên, a bê song song ô ích. Tính độ dài ngắn nhất của cây cầu nối hai vườn. Vẽ lại đúng tỉ lệ, đồ thị hóa thành một con sông thật!
+Hai mảnh vườn ét một, ét hai nằm cạnh một con sông, mỗi đơn vị mười mét. Hai bờ là đồ thị y bằng ép ích và y bằng ép ích cộng hai, ép bậc ba. Điểm bê, tọa độ a, mười, là cực đại của bờ trên, a bê song song ô ích. Tính độ dài ngắn nhất của cây cầu nối hai vườn. Vẽ lại đúng tỉ lệ, đồ thị hóa thành một con sông thật!
 
 [0:43,1 → 0:57,3] THỰC TẾ · Hai vườn, một con sông
 Bờ bắc: vườn rau ét một. Bờ nam: vườn cây ét hai. Anh síp pơ cần bắc một cây cầu gỗ qua sông. Bắc thẳng hướng bắc nam thì chỗ nào cũng dài đúng hai mươi mét. Nhưng sông chảy xiên: bắc chéo ngắn hơn nhiều. Ngắn nhất là bao nhiêu?
@@ -22,7 +22,7 @@ Hai mươi mét, ba phẩy hai chín, ba phẩy ba hai, hay ba phẩy bốn mố
 Bước một: bờ dưới tiếp xúc ô ích tại ô, cắt ô ích tại ích bằng ba, nên ép ích bằng ca nhân ích bình, nhân ích trừ ba. Đạo hàm bằng không tại ích bằng không và hai; bê bên phải ô nên a bằng hai. Gờ của hai bằng mười, nên ca bằng trừ hai. Vậy ép ích bằng trừ hai ích mũ ba cộng sáu ích bình.
 
 [1:24,1 → 1:37,0] BƯỚC 2 · Tâm đối xứng K
-Bước hai: đạo hàm cấp hai bằng không tại ích bằng một, cho hai điểm uốn i và gi. Trung điểm ca một năm là tâm đối xứng của cả con sông: xoay một trăm tám mươi độ quanh ca, hai bờ đổi chỗ cho nhau, trùng khít!
+Bước hai: đạo hàm cấp hai bằng không tại ích bằng một, cho hai điểm uốn i và gi. Trung điểm ca, tọa độ một, năm, là tâm đối xứng của cả con sông: xoay một trăm tám mươi độ quanh ca, hai bờ đổi chỗ cho nhau, trùng khít!
 
 [1:37,4 → 1:53,9] BƯỚC 3 · Cầu ngắn nhất đi qua K
 Bước ba: cầu ngắn nhất phải vuông góc với cả hai bờ, nên tiếp tuyến tại pê và quy song song: ép phẩy pê bằng ép phẩy quy. Suy ra pê trừ quy, nhân pê cộng quy trừ hai, bằng không. Pê bằng quy là cầu thẳng đứng, hai mươi mét. Còn pê cộng quy bằng hai: trung điểm cây cầu chính là ca!

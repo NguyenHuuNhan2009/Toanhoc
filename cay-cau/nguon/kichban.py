@@ -106,10 +106,10 @@ VIDEO = dict(start=0.6, extra={'sach': 0.5, 'de': 0.3, 'song': 0.2, 'b1': 0.6, '
 # Lời dán vào máy đọc (Vbee): viết lại chữ cái Latin và từ mượn theo cách đọc của thầy cô (mốc thời gian vẫn tính từ lời gốc)
 SAY = [(r'\bSkill\b', 'xờ kiu'), (r'\bVecto\b', 'véc tơ'), (r'\bShiper\b', 'síp pơ'), (r'\bCasio\b', 'ca si ô'), (r'\bMENU\b', 'mê nu'),
        (r'\bOxy\b', 'ô xi'), (r'\bOx\b', 'ô ích'), (r'\bOy\b', 'ô y'), (r'\bAB\b', 'a bê'), (r'\bPQ\b', 'pê quy'), (r'\bKP\b', 'ca pê'),
-       (r'\bS một\b', 'ét một'), (r'\bS hai\b', 'ét hai'), (r'\bB a mười\b', 'bê a mười'),
+       (r'\bS một\b', 'ét một'), (r'\bS hai\b', 'ét hai'), (r'\bB a mười\b', 'điểm bê, tọa độ a, mười,'), (r'\bK một năm\b', 'ca, tọa độ một, năm,'),
        (r'\bf phẩy\b', 'ép phẩy'), (r'\bf x\b', 'ép ích'), (r'\bf là\b', 'ép là'), (r'\bg của\b', 'gờ của'),
        (r'\bB\b', 'bê'), (r'\bC\b', 'xê'), (r'\bK\b', 'ca'), (r'\bP\b', 'pê'), (r'\bQ\b', 'quy'), (r'\bI\b', 'i'), (r'\bJ\b', 'gi'),
-       (r'\bO\b', 'ô'), (r'\bX\b', 'ích'), (r'\bx\b', 'ích'), (r'\bk\b', 'ca'), (r'\bp\b', 'pê'), (r'\bq\b', 'quy'), (r'\bt\b', 'tê'), (r'\ba\b', 'a')]
+       (r'\bO\b', 'ô'), (r'\bX\b', 'ích'), (r'\bx\b', 'ích'), (r'\bf\b', 'ép'), (r'\bk\b', 'ca'), (r'\bp\b', 'pê'), (r'\bq\b', 'quy'), (r'\bt\b', 'tê'), (r'\ba\b', 'a')]
 def for_tts(s):
     for a, b in SAY: s = re.sub(a, b, s)
     return re.sub(r'(^|[.!?]\s+)([a-zà-ỹ])', lambda m: m.group(1) + m.group(2).upper(), s)
@@ -187,6 +187,19 @@ with open(os.path.join(UP, 'moc-thoi-gian-video.txt'), 'w', encoding='utf-8') as
     for a, b, s in tl['lines']: f.write(f'  [{fmt(a)}] {s}\n')
     f.write(f'\nTổng thời lượng: {fmt(tl["end"])}\n')
 write_srt(os.path.join(UP, 'cay-cau-video.srt'), tl['lines'])
+# từng câu cho Vbee: mốc bắt đầu + chỗ trống tới câu sau (đặt từng câu đúng mốc hình nếu giọng nhanh/chậm khác nhịp)
+chunks = [c for sc in VIDEO['scenes'] for c in sc[3]] + list(VIDEO['outro'])
+assert len(chunks) == len(tl['lines'])
+with open(os.path.join(UP, 'loi-dan-tung-cau.txt'), 'w', encoding='utf-8') as f:
+    f.write('CÂU 6 · BẮC CẦU QUA SÔNG — LỜI ĐỌC TỪNG CÂU cho Vbee (chữ cái đã viết lại theo cách đọc)\n'
+            'Mỗi dòng: [mốc bắt đầu trong video · chỗ trống tới câu sau] lời đọc.\n'
+            'Dùng khi giọng Vbee nhanh/chậm hơn nhịp video: tách giọng theo câu trong CapCut, kéo đầu mỗi câu về đúng mốc.\n\n')
+    cont = False                                          # câu đang nói dở (cụm trước không kết thúc bằng . ! ?) → giữ chữ thường
+    for i, (c, (a, b, shown)) in enumerate(zip(chunks, tl['lines'])):
+        nxt = tl['lines'][i + 1][0] if i + 1 < len(tl['lines']) else tl['end'] - .4
+        say = for_tts(c[1]); say = say[0].lower() + say[1:] if cont else say
+        f.write(f'[{fmt(a)} · {nxt - a:.1f} s] '.replace('.', ',') + say + '\n')
+        cont = not re.search(r'[.!?]\s*$', c[1])
 
 print(f'== video: tổng {fmt(tl["end"])} ({tl["end"]:.4f} s, {round(tl["end"] * FPS)} khung) | âm tiết', sum(syl(p[3]) for p in paras))
 for sc in tl['scenes']:

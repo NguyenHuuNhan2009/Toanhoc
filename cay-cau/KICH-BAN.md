@@ -11,6 +11,7 @@
 | **Video 9:16** (1080×1920, 30 khung/giây, 3:09,6; có nhạc nền + hiệu ứng, chưa có giọng đọc) | `cay-cau-video.mp4` |
 | Trang mô phỏng 3D tương tác (cuối video giới thiệu trang này, **không dùng mã QR**: hiện địa chỉ để gõ) | `index.html` → https://nguyenhuunhan2009.github.io/Toanhoc/cay-cau/ |
 | Lời dẫn cho Vbee (một khối liền mạch, chữ Latin đã viết lại theo cách đọc) | `loi-dan-video-tts.txt` |
+| Lời đọc từng câu kèm mốc bắt đầu và chỗ trống (để căn giọng từng câu) | `loi-dan-tung-cau.txt` |
 | Mốc thời gian từng câu / phụ đề | `moc-thoi-gian-video.txt`, `cay-cau-video.srt` |
 | Nhạc nền và hiệu ứng tách riêng (để tự trộn với giọng đọc) | `am-thanh/nhac-nen.m4a`, `am-thanh/hieu-ung.m4a` |
 | Ảnh bìa video / ảnh xem trước trang | `cay-cau-poster.jpg`, `cay-cau-mo-phong.jpg` |
@@ -97,7 +98,8 @@ Người xem đang xem video **trên chính điện thoại**, không quét đư
 ## 4. Lồng giọng đọc (Vbee)
 
 1. Dán nguyên `loi-dan-video-tts.txt` vào Vbee (một khối, tốc độ 1,0), xuất **một** file giọng.
-2. CapCut: đặt `cay-cau-video.mp4`, kéo file giọng vào, **đầu giọng ở 0:00,6** (lúc hiện chữ “Con sông này chính là…”). Nếu giọng nhanh hoặc chậm hơn, tách giọng theo đoạn trong `moc-thoi-gian-video.txt` (mỗi cảnh một mốc) và kéo từng đoạn về đúng mốc.
+2. CapCut: đặt `cay-cau-video.mp4`, kéo file giọng vào, **đầu giọng ở 0:00,6** (lúc hiện chữ “Con sông này chính là…”). Nếu giọng nhanh hoặc chậm hơn, tách giọng theo đoạn trong `moc-thoi-gian-video.txt` (mỗi cảnh một mốc) và kéo từng đoạn về đúng mốc; muốn khớp từng câu thì dùng `loi-dan-tung-cau.txt` (mốc bắt đầu và chỗ trống của từng câu).
+   Vbee giới hạn số ký tự mỗi lần chuyển thì cắt theo dòng trống: mỗi đoạn là một cảnh, mốc đầu đoạn ở `moc-thoi-gian-video.txt`.
 3. Phụ đề: Chữ → Nhập phụ đề → `cay-cau-video.srt`.
 4. Âm thanh trong video đã chừa chỗ cho giọng. Muốn tự trộn lại: tắt tiếng gốc, dùng `am-thanh/nhac-nen.m4a` và `am-thanh/hieu-ung.m4a`.
 
