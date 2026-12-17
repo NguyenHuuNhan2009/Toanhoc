@@ -80,6 +80,16 @@ export const projects = [
         tags: ['Three.js', 'KaTeX', 'Toán THPT']
     },
     {
+        title: 'Rèm kính ô tô — Từ clip thật vào khoang xe 3D',
+        kind: 'Mô phỏng Toán học 3D',
+        description: 'Đề từ clip TikTok của @hoctoan_ngochuyenlb: kính sau là cung parabol cao 40 cm trên cạnh đáy 120 cm, rèm điện chạy v(t) = 10 − 1,25t rồi dừng êm ở giây thứ 8. Bấm nút rèm trong khoang xe 3D, kéo thời gian, tô phần che và phần hở — che đúng nửa kính sau ≈ 1,65 s. Kèm lời giải tích phân, Casio, ba cái bẫy (1,48 s, 2,34 s, 4 s) và video 9:16 mở đầu từ clip gốc rồi phóng vào mô phỏng.',
+        image: 'rem-kinh/rem-kinh-mo-phong.jpg',
+        imageAlt: 'Ảnh xem trước mô phỏng 3D rèm kính ô tô: nhìn từ ghế sau, ô kính sau hình parabol có trục tọa độ, tấm rèm lưới che phần dưới tô vàng “đã che 1600 cm²”, phần trên tô xanh “còn hở 1600 cm²”, mép rèm h = 14,80 cm, bảng t = 1,65 s',
+        href: 'rem-kinh/',
+        links: [{ label: 'Xem video', href: 'rem-kinh/rem-kinh-video.mp4' }],
+        tags: ['Three.js', 'KaTeX', 'Toán THPT']
+    },
+    {
         title: 'SiliconCore Lab — Vi mạch bán dẫn tương tác',
         kind: 'Trực quan hóa công nghệ bán dẫn',
         description: 'Bản đồ nhân chip SoC có lớp kim loại EDA và bản đồ nhiệt, mô phỏng cắt wafer 300 mm tính yield (Poisson/Murphy) và giá mỗi chip, tiến trình 28 nm → CFET, từ cát đến chip và chiplet — kèm chế độ Tổng quan/Kỹ sư.',

@@ -1,0 +1,23 @@
+Rèm chạy nhanh rồi chậm dần, còn ô kính thì hẹp dần lên đỉnh. Sau bao nhiêu giây thì rèm che đúng một nửa ô kính? Bốn giây ư? Sai xa rồi!
+
+Kính sau có cạnh đáy một trăm hai mươi xăng ti mét, mép trên là cung pa ra bôn có đỉnh cách cạnh đáy bốn mươi xăng ti mét. Rèm kéo từ cạnh đáy lên, mép rèm luôn song song cạnh đáy, với vận tốc vê bằng mười trừ một phẩy hai lăm tê. Đến giây thứ tám, rèm vừa chạm đỉnh kính thì dừng. Hỏi sau bao nhiêu giây rèm che đúng một nửa diện tích kính?
+
+Một phẩy bốn tám, một phẩy sáu lăm, hai phẩy ba tư, hay bốn giây? Bình luận đáp án của bạn rồi xem lời giải!
+
+Bước một: mép rèm luôn song song cạnh đáy, nên chỉ cần biết độ cao hát của mép rèm. Quãng đường là tích phân của vận tốc: hát bằng mười tê trừ không phẩy sáu hai lăm tê bình. Kiểm tra: hát của tám bằng bốn mươi, đúng lúc chạm đỉnh, và vận tốc về không: rèm dừng thật êm.
+
+Bước hai: đặt gốc ô ở giữa cạnh đáy, trục ô y là trục đối xứng. Cung pa ra bôn có phương trình y bằng bốn mươi trừ ích bình chia chín mươi. Tích phân từ âm sáu mươi đến sáu mươi: diện tích kính bằng ba nghìn hai trăm xăng ti mét vuông. Một nửa là một nghìn sáu trăm.
+
+Bước ba, mẹo hay: phần kính còn hở phía trên rèm vẫn là một pa ra bôn con, cùng đỉnh, cao bốn mươi trừ hát. Tích phân lần hai: diện tích còn hở bằng ba nghìn hai trăm nhân, bốn mươi trừ hát chia bốn mươi, mũ ba phần hai. Mà bốn mươi trừ hát bằng không phẩy sáu hai lăm nhân bình phương của tám trừ tê, nên phần còn hở gọn đẹp: ba nghìn hai trăm nhân, một trừ tê phần tám, mũ ba.
+
+Bước bốn: che đúng nửa thì phần còn hở bằng một nghìn sáu trăm, tức là một trừ tê phần tám, mũ ba, bằng một phần hai. Vậy tê bằng tám nhân, một trừ một chia căn bậc ba của hai, xấp xỉ một phẩy sáu lăm giây! Lúc đó mép rèm mới cao mười bốn phẩy tám xăng ti mét, chưa tới bốn mươi phần trăm chiều cao, mà đã che đúng nửa kính.
+
+Bấm máy: mê nu một, nhập mười ích trừ không phẩy sáu hai lăm ích bình, bằng bốn mươi trừ bốn mươi chia căn bậc ba của bốn. Síp can, cho ích bằng không: được một phẩy sáu năm không. Còn nghiệm mười bốn phẩy ba lăm thì loại, vì tê chỉ từ không đến tám.
+
+Vậy sau xấp xỉ một phẩy sáu lăm giây, rèm che đúng một nửa ô kính. Đáp án bê!
+
+Cảnh giác ba cái bẫy. Bốn giây, nửa thời gian: lúc đó rèm đã che tới tám mươi bảy phẩy năm phần trăm! Hai phẩy ba tư, rèm lên nửa chiều cao: nhưng nửa dưới kính rộng hơn, đã che sáu mươi tư phẩy sáu phần trăm. Một phẩy bốn tám, coi rèm chạy đều mười xăng ti mét mỗi giây: rèm chậm dần nên mới che bốn mươi lăm phẩy chín phần trăm.
+
+Muốn tự tay bấm nút rèm? Mở trang mô phỏng ba đê ngay trên điện thoại. Kéo thanh thời gian: rèm lên xuống, phần trăm che đổi theo từng chút. Nhìn thẳng ô kính: phần đã che và phần còn hở được tô màu, kèm số đo. Có cả lời giải từng bước, ca si ô và các bẫy.
+
+Gõ địa chỉ trên màn hình để mở trang mô phỏng. Bạn chọn đúng chưa? Bình luận nhé!
