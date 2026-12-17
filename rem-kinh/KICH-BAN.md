@@ -107,7 +107,7 @@ Người xem đang xem video **trên chính điện thoại**, không quét đư
 4. Âm thanh trong video đã chừa chỗ cho giọng. Muốn tự trộn lại: tắt tiếng gốc, dùng `am-thanh/nhac-nen.m4a` và `am-thanh/hieu-ung.m4a` (tiếng gốc của clip nằm trong `hieu-ung.m4a`).
    Hoặc để máy trộn: một file giọng dài đúng 3:16,0 (13,6 giây đầu im lặng) → `python3 nguon/chen-giong.py giong.mp3` → `rem-kinh-video-long-tieng.mp4`.
 
-**Đã làm: `rem-kinh-video-long-tieng.mp4`** — giọng Vbee dán nguyên khối (3:01) + hai bản nhạc người dùng gửi, bỏ nhạc nền tổng hợp: `python3 nguon/long-tieng.py giong.mp3 nhac-1.mp3 nhac-2.mp3`. Máy tách giọng thành 40 câu theo chỗ ngắt, đặt mỗi câu đúng lúc cảnh của nó hiện (câu dài thì rút chỗ ngắt, đọc nhanh tối đa 12 %; mốc từng câu ghi ở `nguon/long-tieng-moc.txt`). Nhạc 1 vào đúng phách mạnh ở cú “bùm” vào khoang 3D (12,6 s), nhạc 2 nối êm lúc nhạc 1 hết và “drop” đúng lúc vào cảnh Casio (2:08), cuối video nhạc 1 trở lại rồi tắt dần; nhạc tự hạ khi có lời.
+**Đã làm: `rem-kinh-video-long-tieng.mp4`** — giọng Vbee dán nguyên khối (3:01) + hai bản nhạc người dùng gửi, bỏ nhạc nền tổng hợp: `python3 nguon/long-tieng.py giong.mp3 nhac-1.mp3 nhac-2.mp3 --bo=68.16-71.43,142.16-145.43` (`--bo` cắt hai câu quảng cáo “Vbee.vn, giải pháp Text to Speech hàng đầu Việt Nam” mà Vbee miễn phí chèn vào file giọng). Máy tách giọng thành 40 câu theo chỗ ngắt, đặt mỗi câu đúng lúc cảnh của nó hiện (câu dài thì rút chỗ ngắt, đọc nhanh tối đa 12 %; mốc từng câu ghi ở `nguon/long-tieng-moc.txt`). Nhạc 1 vào đúng phách mạnh ở cú “bùm” vào khoang 3D (12,6 s), nhạc 2 nối êm lúc nhạc 1 hết và “drop” đúng lúc vào cảnh Casio (2:08), cuối video nhạc 1 trở lại rồi tắt dần; nhạc tự hạ khi có lời.
 
 ---
 

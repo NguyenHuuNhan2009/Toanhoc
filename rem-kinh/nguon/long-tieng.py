@@ -1,5 +1,7 @@
 # Lồng tiếng video Rèm kính: giọng Vbee (dán nguyên khối loi-dan-video-tts.txt) + hai bản nhạc + hiệu ứng.
-#   python3 long-tieng.py <giọng.mp3> <nhạc-1.mp3> <nhạc-2.mp3> [ra.mp4]
+#   python3 long-tieng.py <giọng.mp3> <nhạc-1.mp3> <nhạc-2.mp3> [ra.mp4] [--bo=a-b,c-d]
+#   --bo: cắt bỏ các đoạn (giây, tính trong file giọng) — vd. câu quảng cáo "Vbee.vn, giải pháp Text to Speech hàng đầu
+#   Việt Nam" mà Vbee bản miễn phí chèn vào giữa bài (file giọng hiện tại: --bo=68.16-71.43,142.16-145.43).
 # - Giọng: tách thành từng câu theo chỗ ngắt (im lặng), khớp 40 câu với phụ đề ../loi-dan-vbee.srt bằng quy hoạch động
 #   (độ dài câu ~ số chữ, cuối câu phải có chỗ ngắt dài), rồi đặt MỖI CÂU ĐÚNG LÚC CẢNH CỦA NÓ HIỆN. Câu dài hơn chỗ trống:
 #   rút ngắn chỗ ngắt trong câu, đọc nhanh lên tối đa 12 % (không đổi cao độ), còn thiếu thì lùi câu sau một chút.
@@ -142,10 +144,16 @@ def lay(dst, x, at, a=0.0, b=None, fi=.02, fo=.02):
     i0 = int(at * SR); i1 = min(len(dst), i0 + n); dst[i0:i1] += y[:i1 - i0]
 
 
-def main(vp, m1p, m2p, out):
+def cut(v, ranges):
+    keep = np.ones(len(v), bool)
+    for a, b in ranges: keep[int(a * SR):int(b * SR)] = False
+    return v[keep]
+
+
+def main(vp, m1p, m2p, out, bo=()):
     sfx = rd(os.path.join(UP, 'am-thanh', 'hieu-ung.m4a')); N = int(round(T_END * SR)); sfx = np.pad(sfx, ((0, max(0, N - len(sfx))), (0, 0)))[:N]
     cues = cues_srt(os.path.join(UP, 'loi-dan-vbee.srt'))
-    v = rd(vp, 1); v /= np.abs(v).max()
+    v = rd(vp, 1); v = cut(v, bo); v /= np.abs(v).max()
     voc, rep = place_voice(v, cues, N)
     late = [(i, t0 - a) for i, a, t0, f, _ in rep if t0 - a > .05]; fast = [(i, f) for i, a, t0, f, _ in rep if f > 1.005]
     m1, m2 = rd(m1p), rd(m2p)
@@ -182,4 +190,6 @@ def main(vp, m1p, m2p, out):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:4], sys.argv[4] if len(sys.argv) > 4 else os.path.join(UP, 'rem-kinh-video-long-tieng.mp4'))
+    ar = [a for a in sys.argv[1:] if not a.startswith('--bo=')]
+    bo = [tuple(map(float, r.split('-'))) for a in sys.argv[1:] if a.startswith('--bo=') for r in a[5:].split(',') if r]
+    main(*ar[:3], ar[3] if len(ar) > 3 else os.path.join(UP, 'rem-kinh-video-long-tieng.mp4'), bo)
