@@ -9,6 +9,7 @@
 #   ../loi-dan-tung-cau.txt      từng câu kèm mốc, để kéo cho khớp trong CapCut
 #   ../moc-thoi-gian-video.txt   mốc đặt từng đoạn lời, từng câu
 #   ../rem-kinh-video.srt        phụ đề (số viết bằng chữ số)
+#   ../loi-dan-vbee.srt          phụ đề LỜI ĐỌC cho chế độ lồng tiếng theo phụ đề của Vbee (mỗi câu một khung giờ)
 import json, math, os, re
 
 RATE = 4.0       # âm tiết/giây (Vbee ~3,9–4,1)
@@ -176,16 +177,19 @@ write_srt(os.path.join(UP, 'rem-kinh-video.srt'), tl['lines'])
 # từng câu cho Vbee: mốc bắt đầu + chỗ trống tới câu sau (đặt từng câu đúng mốc hình nếu giọng nhanh/chậm khác nhịp)
 chunks = [c for sc in VIDEO['scenes'] for c in sc[3]] + list(VIDEO['outro'])
 assert len(chunks) == len(tl['lines'])
+per, cont = [], False                                     # từng câu: (mốc đầu, mốc câu sau, lời đọc)
+for i, (c, (a, b, shown)) in enumerate(zip(chunks, tl['lines'])):
+    nxt = tl['lines'][i + 1][0] if i + 1 < len(tl['lines']) else tl['end'] - .4
+    say = for_tts(c[1]); say = say[0].lower() + say[1:] if cont else say   # câu đang nói dở (cụm trước không hết bằng . ! ?) → chữ thường
+    per.append((a, b, nxt, say))
+    cont = not re.search(r'[.!?]\s*$', c[1])
 with open(os.path.join(UP, 'loi-dan-tung-cau.txt'), 'w', encoding='utf-8') as f:
     f.write('RÈM KÍNH Ô TÔ — LỜI ĐỌC TỪNG CÂU cho Vbee (chữ cái đã viết lại theo cách đọc)\n'
             'Mỗi dòng: [mốc bắt đầu trong video · chỗ trống tới câu sau] lời đọc.\n'
             'Dùng khi giọng Vbee nhanh/chậm hơn nhịp video: tách giọng theo câu trong CapCut, kéo đầu mỗi câu về đúng mốc.\n\n')
-    cont = False                                          # câu đang nói dở (cụm trước không kết thúc bằng . ! ?) → giữ chữ thường
-    for i, (c, (a, b, shown)) in enumerate(zip(chunks, tl['lines'])):
-        nxt = tl['lines'][i + 1][0] if i + 1 < len(tl['lines']) else tl['end'] - .4
-        say = for_tts(c[1]); say = say[0].lower() + say[1:] if cont else say
-        f.write(f'[{fmt(a)} · {nxt - a:.1f} s] '.replace('.', ',') + say + '\n')
-        cont = not re.search(r'[.!?]\s*$', c[1])
+    for a, b, nxt, say in per: f.write(f'[{fmt(a)} · {nxt - a:.1f} s] '.replace('.', ',') + say + '\n')
+# lồng tiếng theo phụ đề (Vbee): mỗi câu đọc trong khung từ mốc của nó tới trước mốc câu sau 0,1 s → giọng rơi đúng mốc hình
+write_srt(os.path.join(UP, 'loi-dan-vbee.srt'), [(a, round(max(b, nxt - .1), 3), say) for a, b, nxt, say in per])
 
 print(f'== video: tổng {fmt(tl["end"])} ({tl["end"]:.4f} s, {round(tl["end"] * FPS)} khung) | âm tiết', sum(syl(p[3]) for p in paras))
 for sc in tl['scenes']:

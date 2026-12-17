@@ -13,6 +13,7 @@
 | Trang mô phỏng 3D tương tác (cuối video giới thiệu trang này, **không dùng mã QR**: hiện địa chỉ để gõ) | `index.html` → https://nguyenhuunhan2009.github.io/Toanhoc/rem-kinh/ |
 | Lời dẫn cho Vbee (một khối liền mạch, chữ Latin đã viết lại theo cách đọc) | `loi-dan-video-tts.txt` |
 | Lời đọc từng câu kèm mốc bắt đầu và chỗ trống (để căn giọng từng câu) | `loi-dan-tung-cau.txt` |
+| Phụ đề **lời đọc** cho Vbee (lồng tiếng theo phụ đề: mỗi câu một khung giờ khớp hình, chữ đã viết lại theo cách đọc) | `loi-dan-vbee.srt` |
 | Mốc thời gian từng câu / phụ đề | `moc-thoi-gian-video.txt`, `rem-kinh-video.srt` |
 | Nhạc nền và hiệu ứng tách riêng (để tự trộn với giọng đọc; tiếng gốc của clip nằm trong phần hiệu ứng) | `am-thanh/nhac-nen.m4a`, `am-thanh/hieu-ung.m4a` |
 | Ảnh bìa video / ảnh xem trước trang | `rem-kinh-poster.jpg`, `rem-kinh-mo-phong.jpg` |
@@ -101,6 +102,8 @@ Người xem đang xem video **trên chính điện thoại**, không quét đư
 2. CapCut: đặt `rem-kinh-video.mp4`, kéo file giọng vào, **đầu giọng ở 0:13,6** (lúc khoang xe 3D hiện chữ “Rèm chạy nhanh rồi chậm dần…”). 11 giây đầu là clip gốc, đã có tiếng gốc: đừng đặt giọng đè lên. Nếu giọng nhanh hoặc chậm hơn, tách giọng theo đoạn trong `moc-thoi-gian-video.txt` (mỗi cảnh một mốc) và kéo từng đoạn về đúng mốc; muốn khớp từng câu thì dùng `loi-dan-tung-cau.txt`.
    Vbee giới hạn số ký tự mỗi lần chuyển thì cắt theo dòng trống: mỗi đoạn là một cảnh, mốc đầu đoạn ở `moc-thoi-gian-video.txt`.
 3. Phụ đề: Chữ → Nhập phụ đề → `rem-kinh-video.srt` (clip gốc đã có phụ đề lời thoại vẽ sẵn trong hình).
+
+**Cách nhanh hơn (nếu Vbee của bạn có lồng tiếng từ file phụ đề .srt):** tải lên `loi-dan-vbee.srt` thay cho bước 1–2. File này có 40 câu, chữ đã viết theo cách đọc (khác `rem-kinh-video.srt` là phụ đề để hiển thị, có ký hiệu toán), mỗi câu nằm trong khung giờ từ mốc của nó tới ngay trước câu sau, nên giọng xuất ra đã khớp hình từ giây 0 (13,6 giây đầu im lặng). Đặt file giọng ở 0:00 trong CapCut, hoặc chạy `python3 nguon/chen-giong.py giong.mp3`.
 4. Âm thanh trong video đã chừa chỗ cho giọng. Muốn tự trộn lại: tắt tiếng gốc, dùng `am-thanh/nhac-nen.m4a` và `am-thanh/hieu-ung.m4a` (tiếng gốc của clip nằm trong `hieu-ung.m4a`).
    Hoặc để máy trộn: một file giọng dài đúng 3:16,0 (13,6 giây đầu im lặng) → `python3 nguon/chen-giong.py giong.mp3` → `rem-kinh-video-long-tieng.mp4`.
 
