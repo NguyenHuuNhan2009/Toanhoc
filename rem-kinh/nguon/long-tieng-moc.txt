@@ -1,0 +1,40 @@
+ 1  hình   13.60  giọng   13.48  ×1.00  Rèm chạy nhanh rồi chậm dần, còn ô kính thì hẹp dần lên đỉnh.
+ 2  hình   17.21  giọng   17.09  ×1.00  Sau bao nhiêu giây thì rèm che đúng một nửa ô kính?
+ 3  hình   20.78  giọng   20.66  ×1.00  Bốn giây ư? Sai xa rồi!
+ 4  hình   23.13  giọng   23.01  ×1.00  Kính sau có cạnh đáy một trăm hai mươi xăng ti mét,
+ 5  hình   26.16  giọng   26.04  ×1.00  mép trên là cung pa ra bôn có đỉnh cách cạnh đáy bốn mươi xăng ti mét.
+ 6  hình   30.49  giọng   30.37  ×1.00  Rèm kéo từ cạnh đáy lên, mép rèm luôn song song cạnh đáy, với vận tốc vê bằng mười trừ một phẩy hai lăm tê.
+ 7  hình   36.88  giọng   36.76  ×1.00  Đến giây thứ tám, rèm vừa chạm đỉnh kính thì dừng.
+ 8  hình   39.73  giọng   39.61  ×1.00  Hỏi sau bao nhiêu giây rèm che đúng một nửa diện tích kính?
+ 9  hình   44.46  giọng   44.34  ×1.03  Một phẩy bốn tám, một phẩy sáu lăm, hai phẩy ba tư, hay bốn giây?
+10  hình   48.38  giọng   48.42  ×1.00  Bình luận đáp án của bạn rồi xem lời giải!
+11  hình   51.85  giọng   51.73  ×1.00  Bước một: mép rèm luôn song song cạnh đáy, nên chỉ cần biết độ cao hát của mép rèm.
+12  hình   56.74  giọng   56.62  ×1.00  Quãng đường là tích phân của vận tốc: hát bằng mười tê trừ không phẩy sáu hai lăm tê bình.
+13  hình   61.84  giọng   61.72  ×1.00  Kiểm tra: hát của tám bằng bốn mươi, đúng lúc chạm đỉnh, và vận tốc về không: rèm dừng thật êm.
+14  hình   68.09  giọng   67.97  ×1.00  Bước hai: đặt gốc ô ở giữa cạnh đáy, trục ô y là trục đối xứng.
+15  hình   72.23  giọng   72.11  ×1.00  Cung pa ra bôn có phương trình y bằng bốn mươi trừ ích bình chia chín mươi.
+16  hình   76.56  giọng   76.44  ×1.00  Tích phân từ âm sáu mươi đến sáu mươi: diện tích kính bằng ba nghìn hai trăm xăng ti mét vuông.
+17  hình   81.91  giọng   81.79  ×1.00  Một nửa là một nghìn sáu trăm.
+18  hình   84.64  giọng   84.52  ×1.12  Bước ba, mẹo hay: phần kính còn hở phía trên rèm vẫn là một pa ra bôn con, cùng đỉnh, cao bốn mươi trừ hát.
+19  hình   91.09  giọng   91.68  ×1.12  Tích phân lần hai: diện tích còn hở bằng ba nghìn hai trăm nhân, bốn mươi trừ hát chia bốn mươi, mũ ba phần hai.
+20  hình   97.51  giọng   98.63  ×1.12  Mà bốn mươi trừ hát bằng không phẩy sáu hai lăm nhân bình phương của tám trừ tê,
+21  hình  102.04  giọng  102.17  ×1.00  nên phần còn hở gọn đẹp: ba nghìn hai trăm nhân, một trừ tê phần tám, mũ ba.
+22  hình  107.61  giọng  107.49  ×1.00  Bước bốn: che đúng nửa thì phần còn hở bằng một nghìn sáu trăm,
+23  hình  111.17  giọng  111.05  ×1.00  tức là một trừ tê phần tám, mũ ba, bằng một phần hai. Vậy tê bằng tám nhân, một trừ một chia căn bậc ba của hai,
+24  hình  118.12  giọng  118.00  ×1.00  xấp xỉ một phẩy sáu lăm giây!
+25  hình  120.55  giọng  120.42  ×1.00  Lúc đó mép rèm mới cao mười bốn phẩy tám xăng ti mét, chưa tới bốn mươi phần trăm chiều cao, mà đã che đúng nửa kính.
+26  hình  128.13  giọng  128.01  ×1.00  Bấm máy: mê nu một, nhập mười ích trừ không phẩy sáu hai lăm ích bình, bằng bốn mươi trừ bốn mươi chia căn bậc ba của bốn.
+27  hình  135.30  giọng  135.18  ×1.01  Síp can, cho ích bằng không: được một phẩy sáu năm không.
+28  hình  138.44  giọng  138.48  ×1.00  Còn nghiệm mười bốn phẩy ba lăm thì loại, vì tê chỉ từ không đến tám.
+29  hình  143.14  giọng  143.02  ×1.00  Vậy sau xấp xỉ một phẩy sáu lăm giây, rèm che đúng một nửa ô kính.
+30  hình  147.25  giọng  147.13  ×1.00  Đáp án bê!
+31  hình  151.28  giọng  151.16  ×1.00  Cảnh giác ba cái bẫy.
+32  hình  152.60  giọng  152.48  ×1.00  Bốn giây, nửa thời gian: lúc đó rèm đã che tới tám mươi bảy phẩy năm phần trăm!
+33  hình  157.64  giọng  157.52  ×1.12  Hai phẩy ba tư, rèm lên nửa chiều cao: nhưng nửa dưới kính rộng hơn, đã che sáu mươi tư phẩy sáu phần trăm.
+34  hình  164.21  giọng  164.26  ×1.12  Một phẩy bốn tám, coi rèm chạy đều mười xăng ti mét mỗi giây: rèm chậm dần nên mới che bốn mươi lăm phẩy chín phần trăm.
+35  hình  171.79  giọng  171.85  ×1.00  Muốn tự tay bấm nút rèm? Mở trang mô phỏng ba đê ngay trên điện thoại.
+36  hình  175.94  giọng  175.82  ×1.00  Kéo thanh thời gian: rèm lên xuống, phần trăm che đổi theo từng chút.
+37  hình  179.58  giọng  179.46  ×1.00  Nhìn thẳng ô kính: phần đã che và phần còn hở được tô màu, kèm số đo.
+38  hình  184.37  giọng  184.25  ×1.00  Có cả lời giải từng bước, ca si ô và các bẫy.
+39  hình  188.28  giọng  188.16  ×1.00  Gõ địa chỉ trên màn hình để mở trang mô phỏng.
+40  hình  191.10  giọng  190.98  ×1.00  Bạn chọn đúng chưa? Bình luận nhé!
