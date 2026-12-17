@@ -14,7 +14,7 @@
    Mốc lời dẫn: timeline-video.js (kichban.py sinh ra). Tiếng: cuối tệp (ev(...)), sfx.py tổng hợp.
    ===================================================================== */
 import * as THREE from 'three';
-import { PI, HGT, S_KINH, yArc, halfW, vOf, hOf, tOfH, areaAbove, fracOf, T_HALF, H_HALF, T_BAY_H, T_BAY_DEU, T_BAY_NUA, T_NGHIEM2, G3, createCar } from '../xe-3d.js';
+import { PI, HGT, S_KINH, yArc, halfW, vOf, hOf, tOfH, areaAbove, fracOf, T_HALF, H_HALF, T_BAY_H, T_BAY_DEU, T_BAY_NUA, T_NGHIEM2, G3, createCar, openPoly, clipConvex } from '../xe-3d.js';
 import * as V from './ve2d.js';
 const { W, H, C, SERIF, MONO, TX, clamp, lerp, prog, ease, eOut, eBack, eSine, hash, fmt, xf, txt, tw, rrect, glassCard, pill, appear, mlayout, mdraw, mtext, fcard, dot, stampTxt, chipM, arrowHead, flash, shakeOf, sparkle, brand, hexA } = V;
 TX.cov = 'FFB648'; TX.unc = '7FD6FF'; TX.trap = 'FF8F7E'; TX.v = 'C7B8FF'; TX.win = 'FFD36B';
@@ -74,6 +74,7 @@ const Q3D = +(new URLSearchParams(location.search).get('q') ?? 3);
 
 /* ---------- máy quay: vị trí, điểm nhìn, góc mở dọc, dịch khung (sy px: dời ống kính, không đổi phối cảnh) ---------- */
 const PO = (pos, tgt, fov, sy = 0) => ({ pos, tgt, fov, sy });
+let OPEN = null;                                                  // đa giác màn hình của phần kính thấy được (tính lại khi máy quay đổi)
 const mixP = (A, B, k) => ({ pos: V3().lerpVectors(A.pos, B.pos, k), tgt: V3().lerpVectors(A.tgt, B.tgt, k), fov: lerp(A.fov, B.fov, k), sy: lerp(A.sy, B.sy, k) });
 const P_IN = PO(G3(6, 17, 64), G3(6, 17, 0), 72);                   // sát ô kính (vừa phóng vào)
 const HOOK_A = PO(V3(-.36, 1.02, .30), G3(-7, 11, 0), 74);         // ghế sau, nhìn chéo về ô kính + nút rèm
@@ -110,6 +111,7 @@ function applyCam(P) {
   camera.fov = P.fov;
   if (Math.abs(P.sy) > .5) camera.setViewOffset(W, H, 0, -P.sy, W, H); else camera.clearViewOffset();
   camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+  OPEN = null;
 }
 
 /* ---------- thời gian của rèm (giây kể từ lúc bấm nút) theo từng cảnh ---------- */
@@ -170,25 +172,61 @@ const PRESSES = [HK.press, HK.run1 - .2, DE.run0 - .2, B1.run0 - .2, KQ.run0 - .
 /* ---------- chiếu điểm 3D lên khung hình ---------- */
 const _pv = V3(), _g = V3();
 function proj(v) { _pv.copy(v).project(camera); return [(_pv.x * .5 + .5) * W, (-_pv.y * .5 + .5) * H]; }
-const NO = 1.9;                                                   // nét toán nằm cách mặt kính 1,9 cm (trước tấm rèm)
+const NO = 1.2;                                                   // nét toán nằm trên mặt phẳng trục thanh rèm (n = 1,2 cm) → đường h đi đúng giữa thanh rèm ở mọi góc nhìn
 const P2 = (x, y, n = NO) => proj(G3(x, y, n, _g));
+// phần kính thấy được: ốp khung che mép kính (xem OPEN_C trong xe-3d.js) — mọi phần tô / viền / mép rèm cắt theo nó
+const openScr = () => OPEN || (OPEN = openPoly((x, y, n) => proj(G3(x, y, n, _g))));
+// cắt đoạn AB theo đa giác lồi Q (Cyrus–Beck); trả về [A', B'] hoặc null
+function clipSeg(A, B, Q) {
+  let ar = 0; for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length]; ar += a[0] * b[1] - b[0] * a[1]; }
+  const sg = ar < 0 ? -1 : 1, dx = B[0] - A[0], dy = B[1] - A[1]; let t0 = 0, t1 = 1;
+  for (let i = 0; i < Q.length; i++) {
+    const a = Q[i], b = Q[(i + 1) % Q.length], ex = b[0] - a[0], ey = b[1] - a[1];
+    if (ex * ex + ey * ey < 1e-12) continue;
+    const fA = sg * (ex * (A[1] - a[1]) - ey * (A[0] - a[0])), fd = sg * (ex * dy - ey * dx);
+    if (Math.abs(fd) < 1e-12) { if (fA < 0) return null; continue; }
+    const tt = -fA / fd; if (fd > 0) t0 = Math.max(t0, tt); else t1 = Math.min(t1, tt);
+    if (t0 > t1) return null;
+  }
+  return [[A[0] + dx * t0, A[1] + dy * t0], [A[0] + dx * t1, A[1] + dy * t1]];
+}
+// viền ô kính trên màn hình, chia ba đoạn: đỉnh → góc phải, đỉnh → góc trái, góc trái → góc phải (cạnh đáy)
+function openParts() {
+  const P = openScr(), n = P.length; if (n < 4) return null;
+  const near = q => { let b = 0, bd = Infinity; P.forEach((p, i) => { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (d < bd) { bd = d; b = i; } }); return b; };
+  const ia = near(P2(0, 41, 3.8)), ir = near(P2(64, 0, 3.8)), il = near(P2(-64, 0, 3.8));
+  const walk = (i0, i1, d) => { const R = [P[i0]]; for (let i = i0, k = 0; i !== i1 && k <= n; k++) { i = (i + d + n) % n; R.push(P[i]); } return R; };
+  let d = 1; for (let i = ia, k = 0; k <= n; k++) { i = (i + 1) % n; if (i === ir) break; if (i === il) { d = -1; break; } }
+  return { right: walk(ia, ir, d), left: walk(ia, il, -d), base: walk(il, ir, -d) };
+}
+// chia đường gấp khúc ở điểm giữa (theo độ dài): [giữa → đầu, giữa → cuối]
+function halves(S) {
+  let tot = 0; const L = [0]; for (let i = 1; i < S.length; i++) { tot += Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]); L.push(tot); }
+  let i = 1; while (i < S.length - 1 && L[i] < tot / 2) i++;
+  const k = (tot / 2 - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]), M = [lerp(S[i - 1][0], S[i][0], k), lerp(S[i - 1][1], S[i][1], k)];
+  return [[M, ...S.slice(0, i).reverse()], [M, ...S.slice(i)]];
+}
 
 /* =====================================================================
    4. NÉT TOÁN TRÊN Ô KÍNH (vẽ 2D)
    ===================================================================== */
 function arcSeg(x0, x1, n) { const P = []; for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); P.push([x, yArc(x)]); } return P; }
-const ARC = arcSeg(-60, 60, 120), WIN_PTS = [[-60, 0], ...arcSeg(60, -60, 120)];
-function covPts(h) { const w = halfW(h); return [[-60, 0], [60, 0], ...arcSeg(60, w, 36), ...arcSeg(-w, -60, 36)]; }
-const uncPts = h => { const w = halfW(h); return arcSeg(w, -w, 80); };
+// vùng tô: dải rộng hơn ô kính (toạ độ đề), cắt theo phần kính thấy được → mép tô trùng mép kính, mép trên trùng thanh rèm
+const WIDE = 80;
+const covPts = h => [[-WIDE, -4], [WIDE, -4], [WIDE, h], [-WIDE, h]];
+const uncPts = h => [[-WIDE, h], [WIDE, h], [WIDE, 50], [-WIDE, 50]];
+const ARC = arcSeg(-60, 60, 120), WIN_PTS = [[-WIDE, -4], [WIDE, -4], [WIDE, 50], [-WIDE, 50]];
+const regScr = pts => clipConvex(pts.map(([x, y]) => P2(x, y)), openScr());
 function pathOf(P2s, close) { const g = ctx; g.beginPath(); P2s.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); if (close) g.closePath(); }
 function fillReg(pts, col, a) {
   if (a <= .005 || pts.length < 3) return;
-  const g = ctx; g.save(); g.globalAlpha = clamp(a); pathOf(pts.map(([x, y]) => P2(x, y)), true); g.fillStyle = col; g.fill(); g.restore();
+  const S = regScr(pts); if (S.length < 3) return;
+  const g = ctx; g.save(); g.globalAlpha = clamp(a); pathOf(S, true); g.fillStyle = col; g.fill(); g.restore();
 }
 // đường gấp khúc (tọa độ đề) vẽ dần tới phần u của độ dài
-function strokeCm(pts, col, w, a, u = 1, o = {}) {
-  if (a <= .005 || u <= 0) return;
-  const S = pts.map(([x, y]) => P2(x, y, o.n ?? NO));
+function strokeCm(pts, col, w, a, u = 1, o = {}) { strokeScr(pts.map(([x, y]) => P2(x, y, o.n ?? NO)), col, w, a, u, o); }
+function strokeScr(S, col, w, a, u = 1, o = {}) {
+  if (a <= .005 || u <= 0 || !S || S.length < 2) return;
   let tot = 0; const L = [0]; for (let i = 1; i < S.length; i++) { tot += Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]); L.push(tot); }
   const lim = tot * clamp(u), g = ctx; g.save(); g.globalAlpha = clamp(a); g.strokeStyle = col; g.lineWidth = w; g.lineJoin = 'round'; g.lineCap = 'round';
   if (o.dash) g.setLineDash(o.dash);
@@ -199,6 +237,24 @@ function strokeCm(pts, col, w, a, u = 1, o = {}) {
     else { const k = (lim - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]); g.lineTo(lerp(S[i - 1][0], S[i][0], k), lerp(S[i - 1][1], S[i][1], k)); break; }
   }
   g.stroke(); g.restore();
+}
+// viền ô kính (đúng mép phần kính thấy được); u < 1: vẽ dần từ đỉnh xuống hai bên
+function strokeOpen(col, w, a, u = 1) {
+  if (a <= .005) return;
+  if (u >= 1) { const P = openScr(); strokeScr([...P, P[0], P[1]], col, w, a); return; }
+  const O = openParts(); if (O) { strokeScr(O.left, col, w, a, u); strokeScr(O.right, col, w, a, u); }
+}
+// cạnh đáy thấy được; u < 1: vẽ dần từ giữa ra hai bên
+function strokeBase(col, w, a, u = 1) {
+  const O = openParts(); if (!O || a <= .005) return;
+  if (u >= 1) { strokeScr(O.base, col, w, a); return; }
+  const [L, R] = halves(O.base); strokeScr(L, col, w, a, u); strokeScr(R, col, w, a, u);
+}
+// đường ngang ở độ cao y (toạ độ đề), cắt theo phần kính thấy được; trả về hai đầu mút trên màn hình
+function levelLine(y, col, w, a, o = {}) {
+  const S = clipSeg(P2(-WIDE, y), P2(WIDE, y), openScr()); if (!S) return null;
+  if (a > .01) strokeScr(S, col, w, a, 1, { glow: false, ...o });
+  return S;
 }
 function seg2(A, B, col, w, a, dash) {
   if (a <= .01) return; const g = ctx; g.save(); g.globalAlpha = clamp(a); g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round';
@@ -256,8 +312,7 @@ function dimHgt(a, u = 1, o = {}) {
 // mép rèm (nét đứt trắng) + nhãn h
 function hLine(h, a, o = {}) {
   if (a <= .01 || h < .25) return;
-  const w = halfW(h) + (o.ext ?? 5);
-  strokeCm([[-w, h], [w, h]], '#ffffff', 3, a, 1, { dash: [12, 9], glow: false });
+  levelLine(h, '#ffffff', 3, a, { dash: [12, 9] });
   if (o.label !== false) { const P = P2(Math.max(14, halfW(h) * .68), h); tag(o.s || `h = ${fmt(h, 2)} cm`, P[0], P[1] - 26, { a, size: o.size || 32, fill: o.col || '#ffffff' }); }
 }
 // dấu song song (hai vạch nghiêng) tại điểm màn hình
@@ -402,10 +457,10 @@ function pressFx(t, a = 1) {                                      // ngón tay c
     const press = prog(t, tp - .08, tp) * (1 - prog(t, tp + .12, tp + .25));
     g.save(); g.globalAlpha = ap;
     g.shadowColor = 'rgba(241,220,171,.7)'; g.shadowBlur = 22;
-    g.fillStyle = `rgba(255,252,245,${.18 + .25 * press})`; g.beginPath(); g.arc(B[0], B[1] - 6, 30 * (1 - .15 * press), 0, 7); g.fill();
+    g.fillStyle = `rgba(255,252,245,${.18 + .25 * press})`; g.beginPath(); g.arc(B[0], B[1], 30 * (1 - .15 * press), 0, 7); g.fill();
     g.shadowBlur = 0; g.lineWidth = 3; g.strokeStyle = `rgba(255,250,240,${.75 + .2 * press})`; g.stroke();
     const q = prog(t, tp, tp + .55);
-    if (q > 0 && q < 1) { g.globalAlpha = ap * (1 - q); g.strokeStyle = C.goldS; g.lineWidth = 4; g.beginPath(); g.arc(B[0], B[1] - 6, lerp(30, 110, eOut(q)), 0, 7); g.stroke(); }
+    if (q > 0 && q < 1) { g.globalAlpha = ap * (1 - q); g.strokeStyle = C.goldS; g.lineWidth = 4; g.beginPath(); g.arc(B[0], B[1], lerp(30, 110, eOut(q)), 0, 7); g.stroke(); }
     g.restore();
   }
 }
@@ -414,7 +469,7 @@ function drawHook(t) {
   // lớp toán trên ô kính (lượt 2: tô phần đã che / còn hở)
   const fa = prog(t, HK.rw1 - .1, HK.rw1 + .4) * (1 - prog(t, P_DE - .3, P_DE + .2));
   fillReg(covPts(h), CCOV, .42 * fa); fillReg(uncPts(h), CUNC, .30 * fa);
-  strokeCm(ARC, CWIN, 4, .9 * fa); strokeCm([[-60, 0], [60, 0]], CWIN, 4, .9 * fa);
+  strokeOpen(CWIN, 4, .9 * fa);
   const ha = prog(t, HK.run0 + .2, HK.run0 + .6) * (1 - prog(t, P_DE - .3, P_DE));
   hLine(h, ha * (t < HK.rw0 || t > HK.rw1 ? 1 : .4), { label: false });
   if (t > HK.run0 && t < HK.rw0 + .1) vArrow(ts, prog(t, HK.run0 + .3, HK.run0 + .7) * (1 - prog(t, HK.rw0 - .2, HK.rw0 + .05)));
@@ -510,10 +565,10 @@ function drawDe(t) {
   const fin = prog(t, P_DE - .1, P_DE + .5), fout = 1 - prog(t, P_CHON - .4, P_CHON + .1), A = fin * fout;
   // nét toán trên ô kính
   const da = ease(prog(t, cD.day + .1, cD.day + .9));
-  strokeCm([[0, 0], [-60, 0]], CWIN, 5, A, da); strokeCm([[0, 0], [60, 0]], CWIN, 5, A, da);
+  strokeBase(CWIN, 5, A, da);
   dimBase(A * prog(t, cD.day + .2, cD.day + .5), prog(t, cD.day + .3, cD.day + 1.2));
   const ca = ease(prog(t, cD.cung + .15, cD.cung + 1.6));
-  strokeCm(ARC.slice(0, 61).reverse(), CWIN, 5, A, ca); strokeCm(ARC.slice(60), CWIN, 5, A, ca);
+  strokeOpen(CWIN, 5, A, ca);
   if (ca > .98) { const Pk = P2(0, 40); dot(Pk[0], Pk[1], CWIN, 9, A * prog(t, cD.cung + 1.5, cD.cung + 1.8), 1); }
   dimHgt(A * prog(t, cD.cung + 1.7, cD.cung + 2.0) * (1 - prog(t, cD.v + .1, cD.v + .5)), prog(t, cD.cung + 1.8, cD.cung + 2.6));
   // rèm chạy: nét mép rèm, mũi tên vận tốc, đồng hồ
@@ -628,7 +683,7 @@ function hDim(h, a, x = -9) {
 }
 function drawB1(t) {
   const ts = simT(t), h = hOf(ts), A = prog(t, P_B1 - .2, P_B1 + .4) * (1 - prog(t, P_B2 - .4, P_B2 + .1));
-  strokeCm(ARC, CWIN, 4, .8 * A); strokeCm([[-60, 0], [60, 0]], CWIN, 4, .8 * A);
+  strokeOpen(CWIN, 4, .8 * A);
   const la = A * prog(t, c1.mep + .2, c1.mep + .6);
   hLine(h, la, { label: false }); hDim(h, la);
   if (ts > .02 && ts < 7.98) vArrow(ts, A * prog(t, c1.mep + .4, c1.mep + .8), { label: 'v' });
@@ -650,7 +705,8 @@ function drawB2(t) {
   const ax = ease(prog(t, c2.truc + .1, c2.truc + 1.2));
   axes2(A, ax); axesLabels(A * prog(t, c2.truc + 1.0, c2.truc + 1.4));
   const oa = ease(prog(t, c2.pt + .1, c2.pt + 1.5));
-  strokeCm([[-60, 0], [60, 0]], CWIN, 5, A * prog(t, P_B2, P_B2 + .5)); strokeCm(ARC, CWIN, 5, A, oa);
+  strokeBase(CWIN, 5, A * prog(t, P_B2, P_B2 + .5));
+  { const O = openParts(); if (O) strokeScr([...O.left.slice().reverse(), ...O.right.slice(1)], CWIN, 5, A, oa); }
   const la = A * prog(t, c2.pt + 1.3, c2.pt + 1.7);
   if (la > .01) {
     const P = P2(31, yArc(31) + 3); mtag('y = 40 - \\dfrac{x^2}{90}', P[0] + 10, P[1] - 30, { a: la, ms: 40, col: CWIN, align: 'left' });
@@ -673,10 +729,10 @@ function drawB2(t) {
 }
 function drawB3(t) {
   const ts = simT(t), h = hOf(ts), A = prog(t, P_B3 - .2, P_B3 + .4) * (1 - prog(t, P_B4 - .4, P_B4 + .1));
-  axes2(A * .55); strokeCm([[-60, 0], [60, 0]], CWIN, 3.5, .6 * A); strokeCm(ARC, CWIN, 3.5, .6 * A);
+  axes2(A * .55); strokeOpen(CWIN, 3.5, .6 * A);
   const ua = A * prog(t, c3.con + .3, c3.con + .8);
   fillReg(uncPts(h), CUNC, .34 * ua);
-  strokeCm(uncPts(h).concat([uncPts(h)[0]]), CUNC, 4.5, ua);
+  { const U = regScr(uncPts(h)); if (U.length > 2) strokeScr([...U, U[0], U[1]], CUNC, 4.5, ua); }
   hLine(h, A * prog(t, c3.con + .2, c3.con + .6), { label: false });
   // chiều cao 40 − h của parabol con
   const da = ua * prog(t, c3.con + 1.4, c3.con + 1.8) * (1 - prog(t, c3.thay + .1, c3.thay + .45));
@@ -710,7 +766,7 @@ function drawB3(t) {
 }
 function drawB4(t) {
   const ts = simT(t), h = hOf(ts), A = prog(t, P_B4 - .2, P_B4 + .4) * (1 - prog(t, P_CA - .4, P_CA + .1));
-  strokeCm([[-60, 0], [60, 0]], CWIN, 3.5, .6 * A); strokeCm(ARC, CWIN, 3.5, .6 * A);
+  strokeOpen(CWIN, 3.5, .6 * A);
   const fa = A * prog(t, c4.pt + .1, c4.pt + .5);
   fillReg(covPts(h), CCOV, .42 * fa); fillReg(uncPts(h), CUNC, .32 * fa);
   hLine(h, A, { s: `h = ${fmt(h, 2)} cm`, col: t > c4.h ? C.goldS : '#ffffff', size: t > c4.h ? 36 : 30 });
@@ -719,7 +775,7 @@ function drawB4(t) {
     vpill('đã che ' + fmt(S_KINH - areaAbove(h), 0) + ' cm²', P[0], P[1], done ? C.ok : CCOV, fa * clamp(h / 6 - .5), { size: 28 });
     vpill('còn hở ' + fmt(areaAbove(h), 0) + ' cm²', Q[0], Q[1], done ? C.ok : CUNC, fa, { size: 28 });
   }
-  if (t > c4.kq + .9) { const P = P2(halfW(h), h); V.sparkle(t, c4.kq + .9, P[0], P[1], 22, .7); }
+  if (t > c4.kq + .9) { const S = levelLine(h, '#fff', 0, 0), P = S ? S[1] : P2(halfW(h), h); V.sparkle(t, c4.kq + .9, P[0], P[1], 22, .7); }
   // so chiều cao: 14,80 / 40 ≈ 37%
   const ha = A * prog(t, c4.h + .2, c4.h + .6);
   if (ha > .01) {
@@ -823,14 +879,14 @@ void KEY_SET; void EQ;
 function drawKQ(t) {
   const ts = simT(t), h = hOf(ts), A = prog(t, P_KQ - .2, P_KQ + .4) * (1 - prog(t, P_BAY - .4, P_BAY + .1));
   fillReg(covPts(h), CCOV, .42 * A); fillReg(uncPts(h), CUNC, .30 * A);
-  strokeCm(ARC, CWIN, 4, .8 * A); strokeCm([[-60, 0], [60, 0]], CWIN, 4, .8 * A);
+  strokeOpen(CWIN, 4, .8 * A);
   hLine(h, A * prog(t, KQ.run0, KQ.run0 + .3), { label: false });
   pressFx(t, A);
   const done = t > KQ.stop;
   if (done) {
     const la = A * prog(t, KQ.stop + .05, KQ.stop + .4), P = P2(0, h * .45), Q = P2(0, h + (HGT - h) * .4);
     vpill('1600 cm²', P[0], P[1], C.ok, la, { size: 30 }); vpill('1600 cm²', Q[0], Q[1], C.ok, la, { size: 30 });
-    const S = P2(halfW(h), h); V.sparkle(t, KQ.stop + .05, S[0], S[1], 26, .8);
+    const E = levelLine(h, '#fff', 0, 0), S = E ? E[1] : P2(halfW(h), h); V.sparkle(t, KQ.stop + .05, S[0], S[1], 26, .8);
   }
   const [a1, dy1, sc1] = appear(t, c6.t + .1, null, .6);
   if (a1 > .01) {
@@ -855,11 +911,11 @@ const TRAPS = [
 ];
 function drawBay(t) {
   const ts = simT(t), h = hOf(ts), A = prog(t, P_BAY - .2, P_BAY + .4) * (1 - prog(t, P_WEB - .4, P_WEB + .1));
-  strokeCm([[-60, 0], [60, 0]], CWIN, 3.5, .6 * A); strokeCm(ARC, CWIN, 3.5, .6 * A);
+  strokeOpen(CWIN, 3.5, .6 * A);
   fillReg(covPts(h), CCOV, .42 * A); fillReg(uncPts(h), CUNC, .30 * A);
   // vạch đúng (14,80 cm) để so
   const ra = A * prog(t, c7.b4 + .5, c7.b4 + 1.0);
-  if (ra > .01) { const w = halfW(H_HALF) + 5; strokeCm([[-w, H_HALF], [w, H_HALF]], C.ok, 3, ra * .9, 1, { dash: [10, 8] }); const P = P2(-halfW(H_HALF) * .6, H_HALF); tag('đúng: 14,80 cm', P[0], P[1] - 22, { a: ra, size: 26, fill: C.ok }); }
+  if (ra > .01) { levelLine(H_HALF, C.ok, 3, ra * .9, { dash: [10, 8] }); const P = P2(-halfW(H_HALF) * .6, H_HALF); tag('đúng: 14,80 cm', P[0], P[1] - 22, { a: ra, size: 26, fill: C.ok }); }
   hLine(h, A, { s: `h = ${fmt(h, 2)} cm`, col: CT, size: 30 });
   const [ka, kdy] = appear(t, c7.b0 + .05, c7.b4 - .1, .5);
   if (ka > .01) { band(1300 + kdy, 160, ka * A, .5); txt('3 cái bẫy hay gặp', W / 2, 1300 + kdy, { size: 70, w: 800, fill: CT, a: ka * A, blur: 26 }); }
@@ -1167,7 +1223,6 @@ const LAYERS = [
 const SHAKES = [[HK.stamp, 14], [c4.kq + .95, 8], ...TRAPS.map(T => [T.t0 + T.stamp, 12])];
 const PLATE = mkCanvas();
 let PRE = false;
-const LAMPS = [];                                                   // đèn đọc sách trên trần: ẩn trong video (trong khung dọc nó lọt ngay cạnh tiêu đề, trông như nét vẽ thừa)
 // cảnh ngoài đường: từ sau cảnh Casio (lúc khung 3D đang ẩn) dời quãng đường đi 59 m
 // để lúc công bố kết quả, ngoài kính là ruộng/cây — không phải mặt tiền nhà sát kính
 const SCN = t => t > P_CA + 1 ? t + 59 / 7 : t;
@@ -1198,7 +1253,7 @@ function render(t) {
       g.drawImage(glc, 0, 0);
       if (zb > .02) for (let j = 1; j <= 3; j++) { g.globalAlpha = A3 * .3 * zb; const s = 1 + .05 * j * zb; g.drawImage(glc, W / 2 - W * s / 2, H / 2 - H * s / 2, W * s, H * s); }
     } else if (bl > .02) { g.filter = `blur(${(14 * bl).toFixed(1)}px) brightness(${(1 - .5 * bl).toFixed(3)})`; g.drawImage(glc, -30 * bl, -50 * bl, W + 60 * bl, H + 100 * bl); }
-    else g.drawImage(glc, sx * .5, sy * .5);
+    else g.drawImage(glc, sx, sy);
     g.restore(); g.filter = 'none';
   }
   for (const [on, ad, fn] of LAYERS) {
@@ -1311,9 +1366,6 @@ window.INFO = { T_END, FPS: 30, frames: Math.round(T_END * 30), OUT0, scenes: TL
   FR.set(CLIP.fr, await loadImg(frameSrc(CLIP.fr)));
   car = await createCar(renderer, { q: Q3D, speed: 7, dapple: .35 });
   car.setResolution(W, H);
-  car.scene.traverse(o => { const ty = o.isMesh && o.geometry ? o.geometry.type : ''; if (o.position.y > 1.2 && o.position.y < 1.3 && (ty === 'CylinderGeometry' || ty === 'CircleGeometry')) LAMPS.push(o); });
-  for (const m of LAMPS) m.visible = false;
-  console.log('đèn trần:', LAMPS.length);
   car.setOverlay({});                                             // nét toán vẽ 2D (chiếu từ 3D) — tắt lớp nét 3D
   await loadWeb();
   // lượt "khô" để gom mọi công thức cần dựng, rồi dựng MathJax một lần
