@@ -1,0 +1,85 @@
+RÈM KÍNH Ô TÔ (rem-kinh-video.mp4) — mốc đặt lời dẫn (nhịp đọc Vbee ~4 âm tiết/giây)
+0:00 → 0:11 là clip gốc (giữ nguyên tiếng gốc), lời dẫn bắt đầu ở mốc đầu tiên bên dưới.
+Các đoạn đọc nối liền nhau, chỉ nghỉ khoảng 0,4 giây giữa hai đoạn (chỗ có hình chuyển động dài thì nghỉ lâu hơn, đã ghi mốc).
+Cách đơn giản nhất: dán cả file lời dẫn vào Vbee thành MỘT file giọng, đặt đầu giọng đúng mốc của đoạn đầu tiên.
+Nếu giọng nhanh/chậm hơn một chút, tách và kéo từng câu trong CapCut cho khớp mốc bên dưới.
+
+[0:13,6 → 0:22,4] TOÁN THỰC TẾ · Rèm kính ô tô
+Rèm chạy nhanh rồi chậm dần, còn ô kính thì hẹp dần lên đỉnh. Sau bao nhiêu giây thì rèm che đúng một nửa ô kính? Bốn giây ư? Sai xa rồi!
+
+[0:23,1 → 0:44,1] ĐỀ BÀI · Rèm kính sau
+Kính sau có cạnh đáy một trăm hai mươi xăng ti mét, mép trên là cung pa ra bôn có đỉnh cách cạnh đáy bốn mươi xăng ti mét. Rèm kéo từ cạnh đáy lên, mép rèm luôn song song cạnh đáy, với vận tốc vê bằng mười trừ một phẩy hai lăm tê. Đến giây thứ tám, rèm vừa chạm đỉnh kính thì dừng. Hỏi sau bao nhiêu giây rèm che đúng một nửa diện tích kính?
+
+[0:44,5 → 0:51,0] BẠN CHỌN? · Che đúng nửa kính sau…
+Một phẩy bốn tám, một phẩy sáu lăm, hai phẩy ba tư, hay bốn giây? Bình luận đáp án của bạn rồi xem lời giải!
+
+[0:51,9 → 1:07,7] BƯỚC 1 · Độ cao mép rèm
+Bước một: mép rèm luôn song song cạnh đáy, nên chỉ cần biết độ cao hát của mép rèm. Quãng đường là tích phân của vận tốc: hát bằng mười tê trừ không phẩy sáu hai lăm tê bình. Kiểm tra: hát của tám bằng bốn mươi, đúng lúc chạm đỉnh, và vận tốc về không: rèm dừng thật êm.
+
+[1:08,1 → 1:24,0] BƯỚC 2 · Diện tích ô kính
+Bước hai: đặt gốc ô ở giữa cạnh đáy, trục ô y là trục đối xứng. Cung pa ra bôn có phương trình y bằng bốn mươi trừ ích bình chia chín mươi. Tích phân từ âm sáu mươi đến sáu mươi: diện tích kính bằng ba nghìn hai trăm xăng ti mét vuông. Một nửa là một nghìn sáu trăm.
+
+[1:24,6 → 1:47,0] BƯỚC 3 · Phần kính còn hở
+Bước ba, mẹo hay: phần kính còn hở phía trên rèm vẫn là một pa ra bôn con, cùng đỉnh, cao bốn mươi trừ hát. Tích phân lần hai: diện tích còn hở bằng ba nghìn hai trăm nhân, bốn mươi trừ hát chia bốn mươi, mũ ba phần hai. Mà bốn mươi trừ hát bằng không phẩy sáu hai lăm nhân bình phương của tám trừ tê, nên phần còn hở gọn đẹp: ba nghìn hai trăm nhân, một trừ tê phần tám, mũ ba.
+
+[1:47,6 → 2:07,4] BƯỚC 4 · Che đúng một nửa
+Bước bốn: che đúng nửa thì phần còn hở bằng một nghìn sáu trăm, tức là một trừ tê phần tám, mũ ba, bằng một phần hai. Vậy tê bằng tám nhân, một trừ một chia căn bậc ba của hai, xấp xỉ một phẩy sáu lăm giây! Lúc đó mép rèm mới cao mười bốn phẩy tám xăng ti mét, chưa tới bốn mươi phần trăm chiều cao, mà đã che đúng nửa kính.
+
+[2:08,1 → 2:22,5] BẤM MÁY · Casio fx-580VN X
+Bấm máy: mê nu một, nhập mười ích trừ không phẩy sáu hai lăm ích bình, bằng bốn mươi trừ bốn mươi chia căn bậc ba của bốn. Síp can, cho ích bằng không: được một phẩy sáu năm không. Còn nghiệm mười bốn phẩy ba lăm thì loại, vì tê chỉ từ không đến tám.
+
+[2:23,1 → 2:30,7] KẾT QUẢ · Che đúng nửa kính
+Vậy sau xấp xỉ một phẩy sáu lăm giây, rèm che đúng một nửa ô kính. Đáp án bê!
+
+[2:31,3 → 2:51,1] CẢNH GIÁC · Ba cái bẫy
+Cảnh giác ba cái bẫy. Bốn giây, nửa thời gian: lúc đó rèm đã che tới tám mươi bảy phẩy năm phần trăm! Hai phẩy ba tư, rèm lên nửa chiều cao: nhưng nửa dưới kính rộng hơn, đã che sáu mươi tư phẩy sáu phần trăm. Một phẩy bốn tám, coi rèm chạy đều mười xăng ti mét mỗi giây: rèm chậm dần nên mới che bốn mươi lăm phẩy chín phần trăm.
+
+[2:51,8 → 3:07,5] GIỚI THIỆU WEB · Mô phỏng 3D tương tác
+Muốn tự tay bấm nút rèm? Mở trang mô phỏng ba đê ngay trên điện thoại. Kéo thanh thời gian: rèm lên xuống, phần trăm che đổi theo từng chút. Nhìn thẳng ô kính: phần đã che và phần còn hở được tô màu, kèm số đo. Có cả lời giải từng bước, ca si ô và các bẫy.
+
+[3:08,3 → 3:13,0] Kết · địa chỉ trang mô phỏng 3D
+Gõ địa chỉ trên màn hình để mở trang mô phỏng. Bạn chọn đúng chưa? Bình luận nhé!
+
+Mốc từng câu:
+  [0:13,6] Rèm chạy nhanh rồi chậm dần, ô kính hẹp dần lên đỉnh.
+  [0:17,2] Sau bao nhiêu giây rèm che ĐÚNG MỘT NỬA ô kính?
+  [0:20,8] 4 giây? Sai xa rồi!
+  [0:23,1] Kính sau: cạnh đáy 120 cm,
+  [0:26,2] mép trên là cung parabol, đỉnh cách cạnh đáy 40 cm.
+  [0:30,5] Rèm kéo từ đáy lên, mép rèm ∥ cạnh đáy: v(t) = 10 − 1,25t (cm/s).
+  [0:36,9] Giây thứ 8: rèm vừa chạm đỉnh kính thì dừng.
+  [0:39,7] Sau bao nhiêu giây rèm che đúng một nửa diện tích kính?
+  [0:44,5] A. 1,48 s · B. 1,65 s · C. 2,34 s · D. 4,00 s?
+  [0:48,4] Bình luận đáp án của bạn rồi xem lời giải!
+  [0:51,9] Bước 1: mép rèm ∥ cạnh đáy → chỉ cần độ cao h(t).
+  [0:56,7] Quãng đường = tích phân vận tốc: h(t) = 10t − 0,625t².
+  [1:01,8] h(8) = 40 cm, v(8) = 0: chạm đỉnh, dừng thật êm.
+  [1:08,1] Bước 2: gốc O giữa cạnh đáy, Oy là trục đối xứng.
+  [1:12,2] Cung parabol: y = 40 − x²/90.
+  [1:16,6] S = ∫ từ −60 đến 60 = 3200 cm².
+  [1:21,9] Một nửa: 1600 cm².
+  [1:24,6] Bước 3: phần còn hở là một parabol con — cùng đỉnh, cao 40 − h.
+  [1:31,1] Tích phân lần 2: S_hở = 3200·((40 − h)/40)^(3/2).
+  [1:37,5] Mà 40 − h = 0,625(8 − t)²
+  [1:42,0] → S_hở(t) = 3200(1 − t/8)³.
+  [1:47,6] Bước 4: che đúng nửa ⇔ S_hở = 1600
+  [1:51,2] ⇔ (1 − t/8)³ = 1/2 ⇔ t = 8(1 − 1/∛2)
+  [1:58,1] t ≈ 1,65 s!
+  [2:00,5] Rèm mới cao 14,80 cm (≈ 37% chiều cao) mà đã che đúng nửa kính.
+  [2:08,1] MENU 1: 10X − 0,625X² = 40 − 40 ÷ ∛4
+  [2:15,3] SHIFT CALC (SOLVE), X = 0 → X = 1,650395…
+  [2:18,4] Nghiệm 14,35 loại vì t ∈ [0; 8].
+  [2:23,1] Sau ≈ 1,65 s, rèm che đúng một nửa ô kính.
+  [2:27,2] Đáp án B!
+  [2:31,3] Cảnh giác 3 cái bẫy.
+  [2:32,6] 4 s — nửa thời gian: đã che tới 87,5%!
+  [2:37,6] 2,34 s — nửa chiều cao: nửa dưới rộng hơn, đã che 64,6%.
+  [2:44,2] 1,48 s — coi rèm chạy đều: mới che 45,9%.
+  [2:51,8] Tự tay bấm nút rèm: mở trang mô phỏng 3D trên điện thoại.
+  [2:55,9] Kéo thanh thời gian: rèm lên xuống, % che đổi theo.
+  [2:59,6] Nhìn thẳng ô kính: phần đã che, phần còn hở tô màu.
+  [3:04,4] Lời giải từng bước · Casio · Bẫy hay gặp.
+  [3:08,3] Gõ địa chỉ trên màn hình để mở trang mô phỏng.
+  [3:11,1] Bạn chọn đúng chưa? Bình luận nhé!
+
+Tổng thời lượng: 3:16,0

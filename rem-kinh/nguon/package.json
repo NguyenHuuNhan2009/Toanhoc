@@ -1,0 +1,15 @@
+{
+  "name": "rem-kinh-o-to",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bài toán rèm che kính ô tô (đề: @hoctoan_ngochuyenlb) — dựng video 9:16 mở đầu bằng video gốc rồi phóng vào mô phỏng 3D (Three.js + canvas, chụp khung bằng Playwright) và chụp trang mô phỏng.",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.2.8",
+    "@fontsource/jetbrains-mono": "^5.2.8",
+    "@fontsource/playfair-display": "^5.2.8",
+    "katex": "0.16.11",
+    "mathjax": "^3.2.2",
+    "three": "0.160.0"
+  }
+}

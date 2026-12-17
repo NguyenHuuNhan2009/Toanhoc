@@ -1,0 +1,13 @@
+node_modules
+*.wav
+*.log
+events*.json
+list*.txt
+anh/
+web/
+web-data.js
+giong/
+khung/
+test/
+p[0-9]*.mp4
+main.mp4

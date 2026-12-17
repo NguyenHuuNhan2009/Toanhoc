@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Rèm kính ô tô: bao nhiêu giây thì che đúng nửa kính? — Mô phỏng Toán 3D</title>
+<meta name="description" content="Mô phỏng 3D tương tác bài toán rèm kính ô tô: kính sau có cạnh đáy 120 cm, mép trên là cung parabol có đỉnh cách đáy 40 cm; rèm điện kéo lên với vận tốc v(t) = 10 − 1,25t (cm/s), đến giây thứ 8 thì chạm đỉnh. Sau bao nhiêu giây rèm che đúng một nửa diện tích kính? Đáp án ≈ 1,65 s — không phải 4 s." />
+<meta name="theme-color" content="#0a0a0b" />
+<meta name="color-scheme" content="dark" />
+<link rel="canonical" href="https://nguyenhuunhan2009.github.io/Toanhoc/rem-kinh/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Rèm kính ô tô: bao nhiêu giây thì che đúng nửa kính?" />
+<meta property="og:description" content="Rèm chạy nhanh rồi chậm dần, ô kính parabol hẹp dần lên đỉnh. Nhiều bạn buột miệng: 4 giây — sai xa! Tích phân hai lần cho đáp án ≈ 1,65 s." />
+<meta property="og:image" content="https://nguyenhuunhan2009.github.io/Toanhoc/rem-kinh/rem-kinh-mo-phong.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;800&family=Playfair+Display:ital@1&family=JetBrains+Mono&display=swap" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin />
+<script>
+  // ?anh: chế độ chụp ảnh xem trước (chỉ khung 3D)
+  if (new URLSearchParams(location.search).has('anh')) document.documentElement.classList.add('shot');
+</script>
+<style>
+/* =====================================================================
+   RÈM KÍNH Ô TÔ · CHE ĐÚNG NỬA KÍNH — mô phỏng Toán 3D
+   Cùng hệ màu với trang chính và các trang Câu 6, Câu 10, Câu 20, cây cầu: nền đen ấm, chữ ngà, nhấn vàng kim.
+   Viền kính vàng, phần rèm đã che cam, phần kính còn hở xanh băng (giống video).
+   ===================================================================== */
+:root {
+  --bg: #0a0a0b; --ink: #ece8e0; --ink-2: #c3bfb7; --ink-3: #908c85;
+  --gold: #d6b97c; --gold-strong: #e6cf9c; --gold-soft: rgba(214, 185, 124, 0.13);
+  --ice: #8fd0ff; --coral: #ff8f7e; --ok: #9fd8b0;
+  --cov: #ffb648; --unc: #7fd6ff; --win: #ffd36b; --trap: #ff8f7e;
+  --line: rgba(236, 232, 224, 0.09); --line-2: rgba(236, 232, 224, 0.17);
+  --name-gold: linear-gradient(100deg, #bf9a56 0%, #f7e8c3 26%, #d8bb7e 46%, #fff4d6 64%, #c8a768 82%, #f1dcab 100%);
+  --f-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ease: cubic-bezier(0.22, 0.8, 0.18, 1);
+  --gx: clamp(14px, 4vw, 40px);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+  font-family: var(--f-sans); font-size: 15px; line-height: 1.65; font-weight: 400;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip;
+}
+a { color: inherit; }
+main i { font-family: var(--f-serif); font-style: italic; }
+.aura {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 8% -10%, rgba(214, 185, 124, 0.1), transparent 62%),
+    radial-gradient(760px 560px at 106% 12%, rgba(180, 140, 255, 0.06), transparent 60%),
+    radial-gradient(1100px 700px at 50% 118%, rgba(255, 182, 72, 0.05), transparent 60%);
+}
+.top {
+  max-width: 1360px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) var(--gx) 6px;
+}
+.back {
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: 13.5px; color: var(--ink-2);
+  padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.25s, color 0.25s, background 0.25s;
+}
+.back:hover { color: var(--ink); border-color: rgba(214, 185, 124, 0.5); background: var(--gold-soft); }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 300; letter-spacing: 0.02em; font-size: 15px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.brand em { font-family: var(--f-serif); font-style: italic; color: var(--gold); font-size: 1.1em; }
+.brand img { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(214, 185, 124, 0.55); box-shadow: 0 0 0 3px rgba(214, 185, 124, 0.1); object-fit: cover; }
+.wrap { max-width: 1360px; margin: 0 auto; padding: 0 var(--gx) 40px; }
+.intro { margin: 14px 0 20px; }
+.eyebrow {
+  display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--f-mono); font-size: 11.5px;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3);
+}
+.eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px var(--gold); flex: none; }
+h1 { font-weight: 300; font-size: clamp(32px, 5.4vw, 60px); line-height: 1.08; letter-spacing: -0.012em; margin: 12px 0 12px; text-wrap: balance; }
+h1 em {
+  font-family: var(--f-serif); font-style: italic; font-weight: 400; padding-right: 0.08em;
+  background: var(--name-gold); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.lead { margin: 0; max-width: 74ch; color: var(--ink-2); font-weight: 300; font-size: 16px; }
+.lead b { color: var(--ink); font-weight: 500; }
+.src { margin: 10px 0 0; font-size: 13px; color: var(--ink-3); }
+.src b { color: var(--gold-strong); font-weight: 500; }
+
+/* ---------- bố cục ---------- */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; }
+.stage-col { position: sticky; top: 12px; min-width: 0; }
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+@media (max-width: 1080px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .stage-col { position: static; }
+}
+
+/* ---------- khung 3D ---------- */
+.stage {
+  position: relative; height: min(76vh, 760px); min-height: 440px; border-radius: 22px; overflow: hidden;
+  border: 1px solid var(--line-2);
+  background: radial-gradient(120% 90% at 70% 30%, #6b5644 0%, #2c221b 55%, #120e0c 100%);
+  box-shadow: 0 50px 100px -40px rgba(0, 0, 0, 0.85), 0 20px 40px -24px rgba(0, 0, 0, 0.6);
+  isolation: isolate;
+}
+@media (max-width: 1080px) { .stage { height: min(66vh, 640px); min-height: 380px; } }
+@media (max-width: 640px) { .stage { height: 64vh; min-height: 360px; border-radius: 18px; } }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+#gl:active { cursor: grabbing; }
+.loading {
+  position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; color: var(--ink); text-align: center; padding: 20px;
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; transition: opacity 0.6s;
+  background: rgba(10, 10, 11, 0.55);
+}
+.loading.done { opacity: 0; pointer-events: none; }
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.lb {
+  position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform;
+  font-family: var(--f-serif); font-style: italic; font-size: 19px; line-height: 1; color: var(--ink);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.85);
+}
+.lb sup { font-size: 0.62em; font-style: normal; font-family: var(--f-sans); }
+.lb.val {
+  font-family: var(--f-mono); font-style: normal; font-size: 12px; padding: 4px 8px; border-radius: 8px;
+  background: rgba(12, 12, 14, 0.8); border: 1px solid var(--line-2); text-shadow: none;
+}
+.lb.val i { font-family: var(--f-serif); font-size: 1.18em; }
+.lb.gold { color: var(--gold-strong); } .lb.dim { color: var(--ink-3); font-size: 16px; }
+.lb.win { color: var(--win); }
+.lb.val.gold { border-color: rgba(214, 185, 124, 0.5); }
+.lb.val.cov { color: #ffd8a0; border-color: rgba(255, 182, 72, 0.6); background: rgba(40, 24, 6, 0.78); }
+.lb.val.unc { color: #c6efff; border-color: rgba(127, 214, 255, 0.55); background: rgba(6, 26, 40, 0.74); }
+.lb.val.hl { color: #fff; border-color: rgba(255, 255, 255, 0.55); }
+.lb.btnl { font-family: var(--f-sans); font-style: normal; font-size: 12px; padding: 4px 9px; border-radius: 999px; color: #ffd18a;
+  background: rgba(20, 14, 6, 0.78); border: 1px solid rgba(255, 196, 77, 0.55); text-shadow: none; }
+
+.float {
+  position: absolute; z-index: 3; background: rgba(16, 16, 19, 0.86); border: 1px solid var(--line-2); border-radius: 14px;
+  font-size: 12.5px; color: var(--ink-2);
+}
+.legend { top: 10px; left: 10px; max-width: min(320px, 62%); }
+.fhead {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 8px 12px; cursor: pointer;
+  background: none; border: 0; color: var(--ink); font: 500 12.5px/1.2 var(--f-sans); text-align: left;
+}
+.fhead .chev { transition: transform 0.25s; opacity: 0.7; }
+.collapsed .fhead .chev { transform: rotate(-90deg); }
+.float.collapsed .fbody { display: none; }
+.fbody { padding: 0 12px 10px; }
+.leg { display: flex; align-items: center; gap: 9px; margin-top: 6px; line-height: 1.3; }
+.leg i { font-size: 1.08em; color: var(--ink); }
+.sw { width: 18px; height: 0; border-top: 3px solid; flex: none; }
+.sw.dash { border-top-style: dashed; border-top-width: 2px; }
+.sw.box { height: 11px; border: 1px solid; border-radius: 3px; }
+.sw.dot { width: 10px; height: 10px; border: 0; border-radius: 50%; margin: 0 4px; }
+.hud { top: 10px; right: 10px; padding: 8px 12px; text-align: right; font-family: var(--f-mono); font-size: 13px; line-height: 1.5; color: var(--ink); min-width: 142px; }
+.hud .k { color: var(--ink-3); }
+.hud b { font-weight: 400; color: var(--gold-strong); }
+.hud .hh b { color: #fff; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font: 500 11.5px/1.4 var(--f-sans);
+  letter-spacing: 0.02em; border: 1px solid; white-space: nowrap;
+}
+.pill.ok { color: var(--ok); border-color: rgba(159, 216, 176, 0.45); background: rgba(159, 216, 176, 0.1); }
+.pill.bad { color: var(--coral); border-color: rgba(255, 143, 126, 0.55); background: rgba(255, 143, 126, 0.12); }
+.pill.cov { color: #ffd8a0; border-color: rgba(255, 182, 72, 0.55); background: rgba(255, 182, 72, 0.12); }
+.pill.unc { color: #c6efff; border-color: rgba(127, 214, 255, 0.5); background: rgba(127, 214, 255, 0.1); }
+.pill.gold { color: var(--gold-strong); border-color: rgba(214, 185, 124, 0.6); background: rgba(214, 185, 124, 0.14); }
+.hud .pill { margin-top: 4px; }
+@media (max-width: 640px) { .hud { font-size: 12px; min-width: 0; padding: 6px 10px; } .hud .vv { display: none; } }
+.views { left: 10px; bottom: 10px; max-width: calc(100% - 150px); }
+.views .fbody { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
+.zoom { right: 10px; bottom: 10px; display: flex; gap: 6px; padding: 6px; }
+.stamp {
+  position: absolute; left: 50%; top: 24%; z-index: 4; pointer-events: none; opacity: 0;
+  transform: translate(-50%, -50%) rotate(-7deg) scale(0.6); transition: opacity 0.2s, transform 0.35s var(--ease);
+  font: 600 clamp(30px, 6.4vw, 62px)/1 var(--f-sans); letter-spacing: 0.02em; color: #ff6e5e; white-space: nowrap;
+  text-shadow: 0 0 26px rgba(255, 80, 60, 0.55), 0 3px 0 rgba(0, 0, 0, 0.6);
+  -webkit-text-stroke: 1.5px rgba(255, 240, 236, 0.85);
+}
+.stamp.gold { color: #ffcf5c; text-shadow: 0 0 26px rgba(255, 190, 70, 0.6), 0 3px 0 rgba(0, 0, 0, 0.6); -webkit-text-stroke: 1.5px rgba(255, 250, 235, 0.9); }
+.stamp.on { opacity: 1; transform: translate(-50%, -50%) rotate(-7deg) scale(1); }
+.toast {
+  position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); z-index: 4; padding: 7px 14px; border-radius: 999px;
+  background: rgba(16, 16, 19, 0.9); border: 1px solid var(--line-2); font-size: 12.5px; color: var(--ink);
+  opacity: 0; transition: opacity 0.4s; pointer-events: none; white-space: nowrap; max-width: calc(100% - 20px);
+  overflow: hidden; text-overflow: ellipsis;
+}
+.toast b { color: var(--gold-strong); font-weight: 500; }
+@media (max-width: 760px) { .toast { white-space: normal; text-align: center; border-radius: 14px; width: max-content; bottom: 58px; } }
+.toast.on { opacity: 1; }
+.hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 4; pointer-events: none;
+  font-size: 12.5px; color: var(--ink); background: rgba(10, 10, 11, 0.62); border: 1px solid var(--line-2); border-radius: 999px;
+  padding: 6px 14px; white-space: nowrap; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: opacity 0.5s var(--ease); }
+.hint.off { opacity: 0; }
+.hint b { color: #ffd18a; font-weight: 500; }
+@media (max-width: 640px) { .hint { bottom: 56px; } }
+
+/* ---------- nút & thanh trượt ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 16px;
+  border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.04); color: var(--ink);
+  font: 500 13.5px/1.1 var(--f-sans); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.12s; text-decoration: none; white-space: nowrap;
+}
+.btn:hover { border-color: rgba(214, 185, 124, 0.55); background: var(--gold-soft); }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible, input:focus-visible, .fhead:focus-visible, .opt:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.btn.primary { background: #ece8e0; color: #0d0d0f; border-color: transparent; font-weight: 600; }
+.btn.primary:hover { background: #fffdf8; }
+.btn.sm { min-height: 32px; padding: 6px 11px; font-size: 12.5px; }
+.btn.ico { width: 34px; min-height: 34px; padding: 0; font-size: 16px; }
+.btn.on { border-color: rgba(214, 185, 124, 0.75); background: rgba(214, 185, 124, 0.16); color: var(--gold-strong); }
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn.trap { border-color: rgba(255, 143, 126, 0.4); }
+.btn.gold { border-color: rgba(255, 196, 77, 0.55); color: #ffe0a3; }
+input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; background: transparent; cursor: pointer; margin: 0; --p: 0%; }
+input[type='range']::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--cov) var(--p), rgba(236, 232, 224, 0.14) var(--p));
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: #fbf8f1;
+  border: 2px solid var(--cov); box-shadow: 0 0 0 5px rgba(255, 182, 72, 0.14), 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+input[type='range']::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(236, 232, 224, 0.14); }
+input[type='range']::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--cov); }
+input[type='range']::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%; background: #fbf8f1; border: 2px solid var(--cov);
+  box-shadow: 0 0 0 5px rgba(255, 182, 72, 0.14);
+}
+
+/* ---------- dải điều khiển dưới khung 3D ---------- */
+.dock { margin-top: 12px; padding: 12px 14px; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 10px 12px; align-items: center; }
+.dock #demoBtn { justify-self: end; }
+.dock .phase { grid-column: 1 / -1; margin: -2px 0 0; font-size: 13px; color: var(--ink-2); min-height: 2.8em; }
+.dock .phase b { color: var(--ink); font-weight: 500; }
+.dock .phase .ok { color: var(--ok); } .dock .phase .cov { color: var(--cov); } .dock .phase .trap { color: var(--trap); }
+.pos-wrap { display: grid; gap: 0; min-width: 0; grid-column: 1 / -1; }
+.pos-wrap label { font-size: 11px; font-family: var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+.pos-wrap label b { color: var(--ink); font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 12px; margin-left: 4px; }
+.slide { position: relative; }
+.marks { position: relative; height: 15px; margin: -3px 10px 0; font-size: 10.5px; font-family: var(--f-mono); color: var(--ink-3); }
+.marks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; line-height: 1.2; }
+.marks span::before { content: ''; display: block; width: 1px; height: 4px; margin: 0 auto 1px; background: currentColor; }
+.marks .m-half { color: var(--gold-strong); } .marks .m-trap { color: rgba(255, 143, 126, 0.85); }
+@media (max-width: 560px) { .marks .m-h20 { display: none; } }
+.ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-3); margin-top: 1px; }
+.modes { display: inline-flex; padding: 3px; gap: 3px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03); }
+.modes .btn { min-height: 34px; padding: 6px 11px; border-color: transparent; background: transparent; font-family: var(--f-mono); font-size: 12px; }
+.modes .btn.on { border-color: rgba(214, 185, 124, 0.7); background: rgba(214, 185, 124, 0.16); }
+@media (max-width: 460px) { .dock { grid-template-columns: auto 1fr; } .dock .modes { justify-self: end; } .dock #demoBtn { grid-column: 1 / -1; justify-self: stretch; } }
+
+/* ---------- thẻ ---------- */
+.card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.014));
+  border: 1px solid var(--line); border-radius: 18px; padding: 16px 16px 15px;
+}
+.kicker { margin: 0 0 8px; font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); }
+.card h2 { margin: 0 0 8px; font-size: 16px; font-weight: 500; letter-spacing: 0.005em; color: var(--ink); }
+.card p { margin: 0.4em 0; color: var(--ink-2); }
+.muted { color: var(--ink-3); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.big { font-family: var(--f-mono); font-size: clamp(36px, 4.2vw, 46px); line-height: 1; letter-spacing: -0.02em; color: var(--cov); }
+.big small { font-size: 0.36em; color: var(--ink-3); letter-spacing: 0; margin-left: 6px; font-family: var(--f-sans); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.stat-line { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-family: var(--f-mono); font-size: 12.5px; color: var(--ink-2); }
+.stat-line i { font-family: var(--f-serif); font-size: 1.15em; color: var(--ink); }
+.stat-line .c { color: #ffd8a0; } .stat-line .u { color: #c6efff; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.note { font-size: 12.5px; color: var(--ink-3); margin-top: 10px !important; }
+.note b { color: var(--gold-strong); font-weight: 500; }
+.cbar { position: relative; height: 14px; border-radius: 7px; margin: 14px 0 6px; overflow: hidden; background: rgba(127, 214, 255, 0.28); }
+.cbar #cbCov { position: absolute; top: 0; bottom: 0; left: 0; background: linear-gradient(90deg, #ff9d2e, #ffc879); }
+.cbar #cbHalf { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #fff4d6; box-shadow: 0 0 8px rgba(255, 244, 214, 0.9); }
+.cleg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink-3); }
+.cleg .c { color: #ffd8a0; } .cleg .u { color: #c6efff; } .cleg .m { color: #fff4d6; }
+#graph { width: 100%; height: 250px; display: block; border-radius: 12px; background: #0b0b0d; border: 1px solid var(--line); touch-action: none; cursor: crosshair; }
+@media (max-width: 640px) { #graph { height: 230px; } }
+.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+@media (max-width: 380px) { .toggles { grid-template-columns: 1fr; } }
+.tg { display: flex; align-items: center; gap: 9px; padding: 6px 0; font-size: 13px; color: var(--ink-2); cursor: pointer; line-height: 1.3; }
+.tg input { width: 16px; height: 16px; accent-color: var(--gold); flex: none; margin: 0; }
+
+/* ---------- các bước giải ---------- */
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: thin; scroll-snap-type: x proximity; }
+.tabs .btn { flex: none; scroll-snap-align: start; }
+.step-body { margin-top: 10px; }
+.step-body h3 { margin: 0 0 6px; font-size: 18px; font-weight: 400; }
+.step-body h3 em { font-family: var(--f-serif); font-style: italic; color: var(--gold-strong); }
+.step-body b { color: var(--ink); font-weight: 500; }
+.fx { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.025); border: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; }
+.fx .katex-display { margin: 0.15em 0; }
+.katex { font-size: 1.06em; color: var(--ink); }
+.answer { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 6px; padding: 6px 12px; border-radius: 12px; border: 1px solid rgba(214, 185, 124, 0.45); background: var(--gold-soft); color: var(--gold-strong); }
+.casio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; font-family: var(--f-mono); font-size: 12px; margin-top: 8px; }
+.casio div { display: flex; justify-content: space-between; padding: 3px 6px; border-radius: 6px; color: var(--ink-2); }
+.casio div.min { background: rgba(214, 185, 124, 0.18); color: var(--gold-strong); }
+.casio div.near { background: rgba(255, 196, 77, 0.07); }
+.keys { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+.keys kbd { font: 500 11.5px/1 var(--f-mono); padding: 5px 7px; border-radius: 6px; border: 1px solid var(--line-2); border-bottom-width: 2px; background: rgba(255, 255, 255, 0.04); color: var(--ink); }
+.keys kbd.s { color: #ffd18a; border-color: rgba(255, 196, 77, 0.45); }
+
+/* ---------- câu hỏi ---------- */
+.quiz { display: grid; gap: 12px; }
+.q { padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02); }
+.q h3 { margin: 0 0 8px; font-size: 14.5px; font-weight: 500; line-height: 1.45; }
+.q h3 span { font-family: var(--f-mono); color: var(--gold); margin-right: 6px; font-weight: 400; }
+.opts { display: grid; gap: 6px; }
+.opt {
+  text-align: left; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03);
+  color: var(--ink); font: 400 13.5px/1.4 var(--f-sans); cursor: pointer; transition: border-color 0.2s, background 0.2s;
+}
+.opt:hover { border-color: rgba(214, 185, 124, 0.5); }
+.opt.right { border-color: rgba(159, 216, 176, 0.7); background: rgba(159, 216, 176, 0.12); }
+.opt.wrong { border-color: rgba(255, 143, 126, 0.6); background: rgba(255, 143, 126, 0.1); }
+.explain { margin-top: 10px; font-size: 13.5px; color: var(--ink-2); }
+.explain b { color: var(--ink); font-weight: 500; }
+
+/* ---------- video & chân trang ---------- */
+.video-sec { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 22px; align-items: center; }
+@media (max-width: 860px) { .video-sec { grid-template-columns: 1fr; } }
+.video-sec video { width: 100%; max-height: 72vh; aspect-ratio: 9 / 16; object-fit: contain; display: block; margin: 0 auto; border-radius: 16px; background: #000; border: 1px solid var(--line); }
+.video-sec .vbox { max-width: 380px; width: 100%; justify-self: center; }
+.credit { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+.credit img { width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(214, 185, 124, 0.5); flex: none; }
+.credit p { margin: 0 !important; font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+.credit p b { color: var(--ink-2); font-weight: 500; }
+.foot { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--ink-3); font-size: 13px; }
+.foot em { font-family: var(--f-serif); color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ---------- chế độ chụp ảnh xem trước ---------- */
+.shot body { overflow: hidden; }
+.shot .top, .shot .intro, .shot .side, .shot .dock, .shot .video-sec, .shot .foot, .shot .legend, .shot .views, .shot .zoom, .shot .loading, .shot .stamp, .shot .toast, .shot .hint { display: none !important; }
+.shot .stage { position: fixed; inset: 0; height: 100vh; min-height: 0; border-radius: 0; border: 0; }
+.shot .hud { top: 22px; right: 22px; font-size: 17px; padding: 12px 16px; }
+.shot .lb { font-size: 24px; } .shot .lb.val { font-size: 15px; } .shot .lb.btnl { font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="aura" aria-hidden="true"></div>
+<header class="top">
+  <a class="back" href="../#projects" aria-label="Về mục Dự án ở trang chính">← Trang chính</a>
+  <a class="brand" href="../"><img src="logo.png" alt="" width="34" height="34" />Nguyễn Hữu <em>Nhân</em></a>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p class="eyebrow">Mô phỏng Toán 3D · Tích phân · Bài toán thực tế</p>
+    <h1>Rèm kính ô tô: <em>bao nhiêu giây thì che đúng nửa kính?</em></h1>
+    <p class="lead">Kính sau của xe có <b>cạnh đáy 120 cm</b>, mép trên là <b>cung parabol</b> có đỉnh cách cạnh đáy <b>40 cm</b>. Bấm nút, rèm điện kéo từ cạnh đáy lên — mép rèm luôn song song với cạnh đáy — với vận tốc <b>v(t) = 10 − 1,25t</b> (cm/s); đến <b>giây thứ 8</b> rèm vừa chạm đỉnh kính thì dừng. Sau bao nhiêu giây rèm che <b>đúng một nửa</b> diện tích kính? Ngồi vào ghế sau, bấm nút rèm và tự kiểm chứng.</p>
+    <p class="src">Nguồn đề / video gốc: <b>@hoctoan_ngochuyenlb</b> (TikTok) · Lời giải và mô phỏng: Nguyễn Hữu Nhân</p>
+  </section>
+
+  <div class="grid">
+    <section class="stage-col" aria-label="Mô phỏng 3D">
+      <div class="stage" id="stage">
+        <canvas id="gl" tabindex="0" aria-label="Khoang xe 3D: ô kính sau hình parabol và tấm rèm điện. Kéo để nhìn quanh, chạm nút rèm trên cửa để bấm."></canvas>
+        <div id="labels" aria-hidden="true"></div>
+        <div class="loading" id="loading">Đang dựng khoang xe…</div>
+
+        <div class="float legend" id="legend">
+          <button class="fhead" type="button" aria-expanded="true"><span>Chú thích</span><span class="chev">▾</span></button>
+          <div class="fbody">
+            <div class="leg"><span class="sw" style="color:var(--win)"></span><span>Viền ô kính: đáy 120 cm, đỉnh parabol cao 40 cm</span></div>
+            <div class="leg"><span class="sw dash" style="color:#fff"></span><span>Mép rèm ở độ cao <i>h</i>(<i>t</i>)</span></div>
+            <div class="leg"><span class="sw box" style="color:var(--cov);background:rgba(255,182,72,.42)"></span><span>Phần rèm đã che</span></div>
+            <div class="leg"><span class="sw box" style="color:var(--unc);background:rgba(127,214,255,.32)"></span><span>Phần kính còn hở (một “parabol con”)</span></div>
+            <div class="leg"><span class="sw dot" style="background:#ffc44d;box-shadow:0 0 8px #ffc44d"></span><span>Nút rèm trên cửa — chạm để bấm</span></div>
+          </div>
+        </div>
+
+        <div class="float hud" id="hud" aria-live="off">
+          <div><span class="k">t</span> = <b id="hudT">—</b></div>
+          <div class="vv"><span class="k">v</span> = <b id="hudV">—</b></div>
+          <div class="hh"><span class="k">h</span> = <b id="hudH">—</b></div>
+          <div><span class="pill cov" id="hudPill">—</span></div>
+        </div>
+
+        <div class="stamp" id="stamp" aria-hidden="true">ĐÚNG MỘT NỬA!</div>
+        <div class="toast" id="toast" role="status"></div>
+        <div class="hint" id="hint">Kéo để nhìn quanh khoang xe · chạm <b>nút rèm</b> trên cửa</div>
+
+        <div class="float views" id="views">
+          <button class="fhead" type="button" aria-expanded="true"><span>Góc nhìn</span><span class="chev">▾</span></button>
+          <div class="fbody">
+            <button class="btn sm" type="button" data-view="ghe">Ghế sau</button>
+            <button class="btn sm" type="button" data-view="thang">Nhìn thẳng kính</button>
+            <button class="btn sm" type="button" data-view="can">Cận cảnh rèm</button>
+            <button class="btn sm" type="button" data-view="khoang">Toàn khoang</button>
+            <button class="btn sm" type="button" data-view="nut">Nút rèm</button>
+          </div>
+        </div>
+        <div class="float zoom">
+          <button class="btn ico" type="button" id="zIn" aria-label="Phóng to">+</button>
+          <button class="btn ico" type="button" id="zOut" aria-label="Thu nhỏ">−</button>
+          <button class="btn ico" type="button" id="zReset" aria-label="Về góc nhìn ban đầu" title="Về góc nhìn ban đầu">↺</button>
+        </div>
+      </div>
+
+      <div class="card dock">
+        <button class="btn primary" type="button" id="playBtn" aria-label="Bấm nút rèm: kéo rèm lên">
+          <svg id="playIco" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg><span id="playTxt">Bấm nút rèm</span>
+        </button>
+        <div class="modes" role="group" aria-label="Tốc độ phát">
+          <button class="btn on" type="button" data-rate="1" aria-pressed="true">×1</button>
+          <button class="btn" type="button" data-rate="0.5" aria-pressed="false">×0,5</button>
+          <button class="btn" type="button" data-rate="0.25" aria-pressed="false">×0,25</button>
+        </div>
+        <button class="btn sm gold" type="button" id="demoBtn">🎬 Diễn cảnh</button>
+        <div class="pos-wrap">
+          <label for="tIn">Thời gian kể từ lúc bấm nút <b id="tVal">—</b></label>
+          <div class="slide">
+            <input type="range" id="tIn" min="0" max="800" step="1" value="0" aria-describedby="phase" />
+            <div class="marks" aria-hidden="true">
+              <span class="m-half" style="left:20.63%">1,65</span>
+              <span class="m-trap m-h20" style="left:29.29%">2,34</span>
+              <span class="m-trap" style="left:50%">4</span>
+            </div>
+          </div>
+          <div class="ends" aria-hidden="true"><span>0 s · rèm ở cạnh đáy</span><span>8 s · chạm đỉnh kính</span></div>
+        </div>
+        <p class="phase" id="phase">—</p>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card" id="stepsCard" aria-labelledby="stepsTitle">
+        <p class="kicker" id="stepsTitle">Xem theo từng bước giải</p>
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <div class="step-body" id="stepBody"></div>
+      </section>
+
+      <section class="card" aria-labelledby="cTitle">
+        <p class="kicker" id="cTitle">Rèm đã che</p>
+        <div class="row">
+          <div class="big"><span id="bigP">—</span><small>% diện tích kính</small></div>
+          <span class="pill cov" id="sidePill">—</span>
+        </div>
+        <div class="stat-line">
+          <span><i>h</i> = <span id="sH">—</span></span>
+          <span><i>v</i> = <span id="sV">—</span></span>
+          <span class="c">đã che <span id="sCov">—</span></span>
+          <span class="u">còn hở <span id="sUnc">—</span></span>
+        </div>
+        <div class="cbar" aria-hidden="true"><span id="cbCov"></span><span id="cbHalf"></span></div>
+        <div class="cleg"><span class="c">■ đã che</span><span class="u">■ còn hở</span><span class="m">│ một nửa = 1600 cm²</span></div>
+        <p class="note" id="covNote">—</p>
+        <div class="btns">
+          <button class="btn sm" type="button" id="goHalf">Tới đúng nửa kính (1,65 s)</button>
+          <button class="btn sm trap" type="button" id="goT4">Bẫy: nửa thời gian 4 s</button>
+          <button class="btn sm trap" type="button" id="goH20">Bẫy: nửa chiều cao 2,34 s</button>
+          <button class="btn sm trap" type="button" id="goDeu">Bẫy: chạy đều 1,48 s</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="gTitle">
+        <p class="kicker" id="gTitle">Phần trăm kính bị che theo thời gian</p>
+        <canvas id="graph" aria-label="Đồ thị phần trăm diện tích kính đã che theo thời gian t. Chạm hoặc kéo để đổi thời điểm."></canvas>
+        <p class="note">Chạm hoặc kéo trên đồ thị để đổi thời điểm. Đường cam: diện tích đã che; nét đứt trắng: chiều cao mép rèm <i>h</i>/40; nét chấm đỏ: “che đều theo thời gian” — lối nghĩ dẫn tới bẫy 4 s. Đường cam luôn ở trên cùng: phần dưới ô kính rộng nhất, lại được rèm quét qua lúc còn chạy nhanh.</p>
+      </section>
+
+      <section class="card" aria-labelledby="layTitle">
+        <p class="kicker" id="layTitle">Hiển thị lớp hình</p>
+        <div class="toggles" id="toggles"></div>
+      </section>
+
+      <section class="card" aria-labelledby="qTitle">
+        <p class="kicker" id="qTitle">Kiểm tra nhanh</p>
+        <div class="quiz" id="quiz"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card video-sec" id="video" aria-labelledby="vTitle">
+    <div>
+      <p class="kicker">Video giải 9:16</p>
+      <h2 id="vTitle" style="font-size:22px;font-weight:300;margin:0 0 8px">Mở đầu từ clip gốc, rồi <em style="font-family:var(--f-serif);color:var(--gold-strong)">phóng thẳng vào khoang xe 3D</em></h2>
+      <p>Video bắt đầu bằng đoạn clip gốc: mẹ nhờ bé Bon bấm nút rèm, cô giáo chỉ cho các bạn thấy rèm chạy nhanh rồi chậm dần. Khung hình dừng lại, máy quay lao vào ô kính sau — và mọi thứ hóa thành khoang xe 3D như thật: ghế da kem, ốp gỗ óc chó, đèn viền tím, nắng chiều xuyên qua rèm lưới, đồng lúa trôi ngoài cửa. Lời giải 4 bước: tích phân vận tốc ra độ cao, tích phân diện tích ô kính parabol, phần kính còn hở là một “parabol con”, rồi giải (1 − t/8)³ = 1/2. Thêm cách bấm Casio và ba cái bẫy 4 s, 2,34 s, 1,48 s. Cuối video giới thiệu trang mô phỏng này.</p>
+      <p class="muted">Đáp án: <span class="mono">t = 8(1 − 1/∛2) ≈ 1,6504 s</span> → làm tròn <b style="color:var(--gold-strong);font-weight:500">1,65 s</b>.</p>
+      <div class="credit"><img src="logo.png" alt="Logo Nguyễn Hữu Nhân" width="46" height="46" loading="lazy" /><p>Lời giải, mô phỏng và video: <b>Nguyễn Hữu Nhân</b><br />Nguồn đề / video gốc: <b>@hoctoan_ngochuyenlb</b> (TikTok)</p></div>
+    </div>
+    <div class="vbox">
+      <video controls playsinline preload="none" poster="rem-kinh-poster.jpg" src="rem-kinh-video.mp4" aria-label="Video giải bài toán rèm kính ô tô"></video>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>© Nguyễn Hữu <em>Nhân</em> · Think logically. Create beautifully.</span>
+    <a href="../#projects">Xem các dự án khác →</a>
+  </footer>
+</main>
+
+<script>
+  setTimeout(function () {
+    if (window.SIM) return;
+    var l = document.getElementById('loading');
+    if (l && !l.dataset.err) l.textContent = 'Chưa tải được thư viện 3D — kiểm tra mạng rồi tải lại trang';
+  }, 20000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { PI, D2R, HGT, S_KINH, T_STOP, yArc, halfW, vOf, hOf, areaAbove, fracOf, T_HALF, H_HALF, T_BAY_H, T_BAY_DEU, T_BAY_NUA, G3, createCar } from './xe-3d.js?v=20261216';   // đổi ?v= mỗi lần sửa module
+
+/* =====================================================================
+   1. MÔ HÌNH TOÁN (cm, giây)
+   Mép rèm h(t) = 10t − 0,625t² (t ∈ [0; 8]); kính S = 3200 cm²; phần còn hở 3200(1 − t/8)³.
+   Che đúng nửa: t = 8(1 − 1/∛2) ≈ 1,6504 s, mép rèm cao ≈ 14,80 cm.
+   ===================================================================== */
+const SHOT = document.documentElement.classList.contains('shot');
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S = { t: 0, view: 'ghe', step: 0, rate: 1, playing: false, stopAt: T_STOP, rateNow: 1,
+  lay: { math: true, fill: true, dims: true, grid: false, names: true, beams: true, outside: true, drive: true, ambient: true } };
+const cur = { t: 0, pressT: 9, lit: 0.3, moving: 0 };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const $ = s => document.querySelector(s);
+const fmt = (x, k = 2) => Number.isFinite(x) ? x.toFixed(k).replace('.', ',').replace(/^-/, '−') : '—';
+const covOf = t => fracOf(t) * 100;                 // % diện tích đã che
+const COV_DEU = covOf(T_BAY_DEU), COV_H = covOf(T_BAY_H), COV_4 = covOf(T_BAY_NUA);
+
+/* =====================================================================
+   2. KHUNG 3D: khoang xe dùng chung với video (xe-3d.js)
+   ===================================================================== */
+const stage = $('#stage'), canvas = $('#gl'), labelsEl = $('#labels');
+const isTouch = matchMedia('(pointer: coarse)').matches;
+const weak = isTouch && ((navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 3);
+// Bậc chất lượng: 0 đầy đủ · 1 bớt độ phân giải · 2 bớt nữa · 3 tắt bóng đổ. Trang tự hạ bậc khi máy không kịp.
+// ?q=0…3 trên địa chỉ: giữ cố định một bậc.
+const QDPR = isTouch ? [1.5, 1.25, 1, 1] : [2, 1.5, 1.25, 1];
+const qArg = new URLSearchParams(location.search).get('q'), QPIN = /^[0-3]$/.test(qArg || '') ? +qArg : null;
+const Q = { lv: QPIN ?? (weak ? 1 : 0) };
+// độ chi tiết khi dựng (ảnh nền, số lát tia nắng, bản đồ bóng): 3 cao nhất
+const BUILD_Q = SHOT ? 3 : weak ? 1 : 2;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: SHOT || (!weak && Math.min(devicePixelRatio || 1, QDPR[Q.lv]) < 1.75), powerPreference: 'high-performance', preserveDrawingBuffer: SHOT });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = SHOT;                  // trang: chỉ vẽ lại bản đồ bóng khi tấm rèm di chuyển
+const camera = new THREE.PerspectiveCamera(50, 1, 0.02, 6000);
+const V3 = () => new THREE.Vector3();
+const _a = V3(), _b = V3(), tmpV = V3();
+
+/* ---------- nhãn HTML ---------- */
+const LB = {};
+function mkLabel(id, cls, html) { const e = document.createElement('div'); e.className = 'lb ' + cls; e.innerHTML = html; labelsEl.appendChild(e); LB[id] = { e, p: V3(), on: false, dx: 0, dy: 0, html }; }
+mkLabel('O', 'dim', 'O'); mkLabel('x', 'dim', 'x'); mkLabel('y', 'dim', 'y');
+mkLabel('apex', 'gold', '(0; 40)'); mkLabel('L', 'dim', '−60'); mkLabel('R', 'dim', '60');
+mkLabel('curve', 'win', '<i>y</i> = 40 − <i>x</i><sup>2</sup>/90');
+mkLabel('base', 'val', '120 cm'); mkLabel('hgt', 'val', '40 cm');
+mkLabel('h', 'val hl', ''); mkLabel('cov', 'val cov', ''); mkLabel('unc', 'val unc', '');
+mkLabel('btn', 'btnl', 'Nút rèm');
+function setText(id, html) { const o = LB[id]; if (o.html !== html) { if (!o.html || o.html.length !== html.length) o.w = 0; o.html = html; o.e.innerHTML = html; } }
+function setLb(id, on, p, dx = 0, dy = 0) { const o = LB[id]; o.on = !!on; if (on) o.p.copy(p); o.dx = dx; o.dy = dy; }
+function placeLabels() {
+  const w = stageW, h = stageH;
+  for (const k in LB) {
+    const o = LB[k];
+    if (!o.on || !S.lay.names) { if (o.vis !== false) { o.e.style.display = 'none'; o.vis = false; } continue; }
+    tmpV.copy(o.p).project(camera);
+    if (tmpV.z > 1 || Math.abs(tmpV.x) > 1.2 || Math.abs(tmpV.y) > 1.2) { if (o.vis !== false) { o.e.style.display = 'none'; o.vis = false; } continue; }
+    if (o.vis !== true) { o.e.style.display = ''; o.vis = true; o.w = 0; }
+    if (!o.w) o.w = o.e.offsetWidth || 20;
+    const m = o.w / 2 + 6, x = clamp((tmpV.x * 0.5 + 0.5) * w + o.dx, m, Math.max(m, w - m)), y = clamp((-tmpV.y * 0.5 + 0.5) * h + o.dy, 12, h - 12);
+    o.e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+  }
+}
+
+/* =====================================================================
+   3. CAMERA: ngồi một chỗ, kéo để nhìn quanh (không xuyên qua ghế, cửa)
+   ===================================================================== */
+const look = { pos: V3(), yaw: 0, pitch: 0, fov: 50 }, lookT = { yaw: 0, pitch: 0, fov: 50 };
+let camTw = null, userMoved = false, car = null;
+const aspect = () => stage.clientWidth / Math.max(1, stage.clientHeight);
+function poseToLook(p) { const d = _a.subVectors(p.tgt, p.pos).normalize(); return { pos: p.pos.clone(), yaw: Math.atan2(d.x, d.z), pitch: Math.asin(clamp(d.y, -1, 1)), fov: p.fov }; }
+function applyLook(L) {
+  camera.position.copy(L.pos);
+  if (Math.abs(camera.fov - L.fov) > 1e-4) { camera.fov = L.fov; camera.updateProjectionMatrix(); }
+  const cp = Math.cos(L.pitch); _b.set(cp * Math.sin(L.yaw), Math.sin(L.pitch), cp * Math.cos(L.yaw)).add(L.pos); camera.lookAt(_b);
+}
+function setView(v, instant = false) {
+  S.view = v; userMoved = false;
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  if (!car) return;
+  const to = poseToLook(car.viewPose(v, aspect(), hOf(v === 'can' ? S.t : cur.t)));
+  lookT.yaw = to.yaw; lookT.pitch = to.pitch; lookT.fov = to.fov;
+  if (instant || REDUCED) { look.pos.copy(to.pos); look.yaw = to.yaw; look.pitch = to.pitch; look.fov = to.fov; camTw = null; return; }
+  const from = { pos: look.pos.clone(), yaw: look.yaw, pitch: look.pitch, fov: look.fov };
+  let dy = to.yaw - from.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+  camTw = { from, to: { ...to, yaw: from.yaw + dy }, t: 0, dur: 1.4 };
+  lookT.yaw = from.yaw + dy;
+}
+function zoom(k) { camTw = null; userMoved = true; lookT.fov = clamp(lookT.fov * k, 16, 100); }
+
+/* =====================================================================
+   4. TRẠNG THÁI: bấm nút, chạy rèm, diễn cảnh
+   ===================================================================== */
+let demo = null, HOLD = false, toastT = 0, stampT = 0, arrive = null, hintOn = true;
+function toast(msg, ms = 3000) { const e = $('#toast'); e.innerHTML = msg; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms); }
+function stamp(text, cls = '', ms = 2200) { const e = $('#stamp'); clearTimeout(stampT); if (!text) { e.classList.remove('on'); return; } e.textContent = text; e.className = 'stamp on ' + cls; stampT = setTimeout(() => e.classList.remove('on'), ms); }
+function hintOff() { if (!SHOT && hintOn) { hintOn = false; $('#hint').classList.add('off'); } }
+// đặt thời điểm t: rèm trượt tới (instant = nhảy ngay); fn chạy khi rèm tới nơi
+function setT(t, instant = false, fn = null) {
+  S.playing = false; S.t = clamp(t, 0, T_STOP); if (instant) cur.t = S.t;
+  arrive = fn; syncSlider(); syncPlay();
+}
+function pressButton() { cur.pressT = 0; }
+function play(to = T_STOP, rate = S.rate) {
+  if (S.t >= to - 1e-4) { if (to < T_STOP) return; S.t = 0; cur.t = 0; }
+  if (Math.abs(cur.t - S.t) > 1e-3) S.t = cur.t;      // đang trượt dở: chạy tiếp từ chỗ rèm đang ở
+  S.playing = true; S.stopAt = to; S.rateNow = rate; arrive = null; pressButton(); syncPlay();
+}
+function stop() { if (!S.playing) return; S.playing = false; pressButton(); syncPlay(); }
+function togglePlay() { hintOff(); stopDemo(); if (S.playing) stop(); else play(T_STOP); }
+function onArrive(t) {
+  if (Math.abs(t - T_HALF) < 0.004) { stamp('ĐÚNG MỘT NỬA!', 'gold', 2400); toast('Rèm cao mới <b>14,80 cm</b> mà đã che đúng <b>1600 / 3200 cm²</b>', 3600); }
+  else if (t >= T_STOP - 1e-4) toast('Giây thứ 8: <b>v = 0</b>, rèm chạm đỉnh kính và dừng thật êm', 3200);
+}
+function stopDemo() {
+  if (!demo) return; const keep = demo.lay; demo = null; $('#demoBtn').textContent = '🎬 Diễn cảnh';
+  if (keep) { S.lay.fill = keep.fill; S.lay.math = keep.math; syncToggles(); }
+}
+function startDemo() { stopDemo(); demo = { t: 0, i: 0, lay: { fill: S.lay.fill, math: S.lay.math } }; $('#demoBtn').textContent = '■ Dừng diễn cảnh'; hintOff(); }
+// kịch bản diễn cảnh: [giây, việc]. Tốc độ ×0,5 cho dễ thấy rèm chậm dần.
+const DEMO = [
+  [0, () => { setView('ghe'); setT(0, true); S.lay.fill = false; S.lay.math = true; syncToggles(); toast('Ngồi ghế sau, nắng chiều chói qua ô kính…', 2400); }],
+  [1.6, () => { setView('nut'); }],
+  [2.8, () => { play(T_HALF, 0.5); toast('Bấm nút: rèm chạy <b>10 cm/s</b> rồi chậm dần', 2600); }],
+  [3.6, () => { setView('ghe'); }],
+  [6.3, () => { S.lay.fill = true; syncToggles(); }],
+  [6.4, () => { stamp('ĐÚNG MỘT NỬA!', 'gold', 2600); toast('t ≈ <b>1,65 s</b>: rèm mới cao 14,80 cm mà đã che đúng nửa kính', 3600); }],
+  [8.4, () => { setView('thang'); }],
+  [10.6, () => { play(T_BAY_NUA, 0.5); toast('Còn “nửa thời gian” 4 giây thì sao?', 2600); }],
+  [15.4, () => { stamp('87,5% ≠ 50%', '', 2600); toast('Giây thứ 4 rèm đã che <b>87,5%</b> kính — sai xa!', 3400); }],
+  [18.2, () => { setView('can'); play(T_STOP, 1); }],
+  [22.4, () => { toast('Giây thứ 8: <b>v = 0</b>, rèm chạm đỉnh và dừng êm', 2600); }],
+  [24.6, () => { setView('ghe'); setT(T_HALF); }],
+  [26.6, () => { demo.lay = null; stopDemo(); }]
+];
+
+/* =====================================================================
+   5. GIAO DIỆN: các bước, nút, thanh trượt, lớp hình, câu hỏi
+   ===================================================================== */
+const K = (tex, dm = true) => window.katex ? window.katex.renderToString(tex, { displayMode: dm, throwOnError: false, strict: 'ignore' }) : `<code>${tex}</code>`;
+const k = tex => K(tex, false);
+const CASIO = []; for (let i = 0; i <= 10; i++) { const x = 1.6 + i / 100; CASIO.push([x, S_KINH * Math.pow(1 - x / 8, 3)]); }
+const STEPS = [
+  { t: 'Bước 1 · Độ cao rèm', go: () => { setView('ghe'); setT(0, true); play(T_STOP, S.rate); },
+    html: () => `<h3>Từ vận tốc ra <em>độ cao mép rèm</em></h3>
+      <p>Mép rèm luôn song song với cạnh đáy, nên vị trí tấm rèm chỉ cần một con số: độ cao ${k('h(t)')} (cm) của mép rèm sau ${k('t')} giây. Quãng đường là tích phân của vận tốc:</p>
+      <div class="fx">${K('h(t) = \\int_0^t \\big(10 - 1{,}25s\\big)\\,ds = 10t - 0{,}625t^2')}</div>
+      <p>Kiểm tra: ${k('h(8) = 80 - 40 = 40')} cm — đúng lúc rèm chạm đỉnh kính, và ${k('v(8) = 0')}: rèm <b>dừng thật êm</b>. Lúc đầu rèm chạy 10 cm/s, càng lên càng chậm — y như trong clip.</p>
+      <p class="muted">Chọn tốc độ ×0,25 rồi bấm nút rèm để thấy rõ rèm chậm dần.</p>` },
+  { t: 'Bước 2 · Diện tích kính', go: () => { setView('thang'); setT(0); S.lay.math = true; S.lay.dims = true; S.lay.grid = true; syncToggles(); },
+    html: () => `<h3>Đặt hệ trục, tính <em>diện tích ô kính</em></h3>
+      <p>Gốc ${k('O')} ở trung điểm cạnh đáy, ${k('Ox')} dọc cạnh đáy, ${k('Oy')} là trục đối xứng. Cung parabol có đỉnh ${k('(0;\\,40)')} và đi qua ${k('(\\pm 60;\\,0)')}:</p>
+      <div class="fx">${K('y = 40 - \\dfrac{x^2}{90},\\qquad -60 \\le x \\le 60')}</div>
+      <div class="fx">${K('S = \\int_{-60}^{60}\\Big(40 - \\dfrac{x^2}{90}\\Big)dx = 3200\\ \\text{cm}^2')}</div>
+      <p>Khớp với công thức quen thuộc ${k('S = \\tfrac23\\cdot\\text{đáy}\\cdot\\text{cao} = \\tfrac23\\cdot 120\\cdot 40')}. Một nửa kính là <b>1600 cm²</b>.</p>` },
+  { t: 'Bước 3 · Phần còn hở', go: () => { setView('thang'); setT(2.8); S.lay.math = true; S.lay.fill = true; syncToggles(); },
+    html: () => `<h3>Phần kính còn hở là một <em>parabol con</em></h3>
+      <p>Khi mép rèm ở độ cao ${k('h')}, phần kính phía trên rèm (màu xanh) vẫn là một hình parabol: cùng đỉnh ${k('(0;\\,40)')}, cao ${k('40 - h')}, nửa bề ngang ${k('a = \\sqrt{90(40 - h)}')}. Tích phân lần thứ hai:</p>
+      <div class="fx">${K('\\begin{aligned} S_{\\text{hở}} &= \\int_{-a}^{a}\\Big(40 - h - \\dfrac{x^2}{90}\\Big)dx\\\\ &= \\dfrac43\\,a\\,(40 - h) = 3200\\Big(\\dfrac{40 - h}{40}\\Big)^{3/2} \\end{aligned}')}</div>
+      <p>Mà ${k('40 - h(t) = 40 - 10t + 0{,}625t^2 = 0{,}625\\,(8 - t)^2')}, nên</p>
+      <div class="fx">${K('\\begin{aligned} \\dfrac{40 - h}{40} &= \\Big(1 - \\dfrac t8\\Big)^2\\\\ \\Rightarrow\\; S_{\\text{hở}}(t) &= 3200\\Big(1 - \\dfrac t8\\Big)^3 \\end{aligned}')}</div>` },
+  { t: 'Bước 4 · Che đúng nửa', go: () => { setView('thang'); S.lay.fill = true; syncToggles(); setT(T_HALF, false, () => onArrive(T_HALF)); },
+    html: () => `<h3>Che đúng nửa ⇔ <em>còn hở 1600 cm²</em></h3>
+      <div class="fx">${K('\\begin{aligned} 3200\\Big(1 - \\dfrac t8\\Big)^3 &= 1600\\\\ \\iff \\Big(1 - \\dfrac t8\\Big)^3 &= \\dfrac12\\\\ \\iff t &= 8\\Big(1 - \\dfrac{1}{\\sqrt[3]{2}}\\Big) \\end{aligned}')}</div>
+      <div class="fx">${K('\\begin{gathered} t \\approx 1{,}6504\\ \\text{s}\\\\ h = 40 - \\dfrac{40}{\\sqrt[3]{4}} \\approx 14{,}80\\ \\text{cm} \\end{gathered}')}</div>
+      <p>Mép rèm mới lên <b>14,80 cm — chưa tới 37% chiều cao</b> mà đã che đúng nửa kính: phần dưới ô kính rộng nhất, lại được rèm quét qua lúc còn chạy nhanh.</p>` },
+  { t: 'Kết quả', go: () => { setView('ghe'); S.lay.fill = true; syncToggles(); setT(T_HALF, false, () => onArrive(T_HALF)); },
+    html: () => `<h3>Rèm che đúng nửa kính sau <em>≈ 1,65 giây</em></h3>
+      <div class="answer"><span>Làm tròn hàng phần trăm:</span><b style="font-size:20px;font-weight:500">t ≈ 1,65 s</b></div>
+      <p>Lúc đó ${k('v \\approx 7{,}94')} cm/s, ${k('h \\approx 14{,}80')} cm, phần đã che bằng phần còn hở bằng <b>1600 cm²</b>. Không phải 4 s (một nửa thời gian): đến giây thứ 4 rèm đã che tới <b>87,5%</b> kính.</p>
+      <p class="muted">Đúng như cô giáo nói: bài này phải dùng tích phân hai lần — một lần cho quãng đường của rèm, một lần cho diện tích.</p>` },
+  { t: 'Casio', go: () => { setView('can'); S.lay.fill = true; syncToggles(); setT(T_HALF); },
+    html: () => `<h3>Bấm máy <em>Casio fx-580VN X</em></h3>
+      <p><b>Cách 1 · SOLVE.</b> Nhập phương trình “mép rèm ở độ cao 14,80 cm”:</p>
+      <div class="keys"><kbd>MENU</kbd><kbd>1</kbd><kbd>10</kbd><kbd>X</kbd><kbd>−</kbd><kbd>0,625</kbd><kbd>X²</kbd><kbd class="s">ALPHA CALC (=)</kbd><kbd>40</kbd><kbd>−</kbd><kbd>40</kbd><kbd>÷</kbd><kbd>∛4</kbd><kbd class="s">SHIFT CALC</kbd><kbd>0</kbd><kbd>=</kbd></div>
+      <div class="fx">${K('\\begin{gathered} 10X - 0{,}625X^2 = 40 - 40 \\div \\sqrt[3]{4}\\\\ \\Rightarrow\\; X = 1{,}650395792 \\end{gathered}')}</div>
+      <p>Cho máy dò từ ${k('X = 10')} thì ra ${k('X \\approx 14{,}35')} — <b>loại</b>, vì ${k('t \\in [0;\\,8]')}.</p>
+      <p><b>Cách 2 · Bảng (MENU 8).</b> ${k('f(X) = 3200(1 - X \\div 8)^3')} là phần kính còn hở; bắt đầu 1,6 · kết thúc 1,7 · bước 0,01:</p>
+      <div class="casio">${CASIO.map(([x, v]) => `<div class="${Math.abs(x - 1.65) < 1e-6 ? 'min' : Math.abs(x - 1.66) < 1e-6 ? 'near' : ''}"><span>${fmt(x, 2)}</span><span>${fmt(v, 1)}</span></div>`).join('')}</div>
+      <p class="note">${k('f')} đi qua 1600 giữa ${k('X = 1{,}65')} (1600,3) và ${k('X = 1{,}66')} (1592,8), sát 1,65 hơn hẳn → <b>t ≈ 1,65 s</b>.</p>` },
+  { t: 'Bẫy', go: () => { setView('thang'); S.lay.fill = true; syncToggles(); setT(T_BAY_NUA, false, () => stamp('87,5% ≠ 50%', '', 2200)); },
+    html: () => `<h3>Ba cái bẫy <em>hay gặp</em></h3>
+      <p><b style="color:var(--trap)">4 s — “nửa thời gian”.</b> Rèm chậm dần và ô kính hẹp dần lên đỉnh, nên phần che không tăng đều theo thời gian: đến giây thứ 4 đã che ${k('1 - \\big(1 - \\tfrac48\\big)^3 = 87{,}5\\%')}.</p>
+      <p><b style="color:var(--trap)">2,34 s — “rèm lên nửa chiều cao”.</b> ${k('h = 20 \\Rightarrow t = 8 - 4\\sqrt2 \\approx 2{,}34')} s, nhưng nửa dưới ô kính rộng hơn nửa trên: lúc đó đã che ${k('1 - \\big(\\tfrac12\\big)^{3/2} \\approx 64{,}6\\%')}.</p>
+      <p><b style="color:var(--trap)">1,48 s — “coi rèm chạy đều 10 cm/s”.</b> ${k('14{,}80 \\div 10 = 1{,}48')} s; thật ra rèm chậm dần nên lúc đó mới che ${k('\\approx 45{,}9\\%')}.</p>
+      <p class="muted">Ba đáp án nhiễu A (1,48), C (2,34), D (4,00) đều từ ba lối nghĩ này. Đáp án đúng: <b>B · 1,65 s</b>.</p>` }
+];
+const tabs = $('#tabs'), stepBody = $('#stepBody');
+STEPS.forEach((s, i) => {
+  const b = document.createElement('button'); b.className = 'btn sm'; b.type = 'button'; b.textContent = s.t; b.setAttribute('role', 'tab');
+  b.onclick = () => { stopDemo(); hintOff(); showStep(i, true); }; tabs.appendChild(b);
+});
+function showStep(i, go) {
+  S.step = i; [...tabs.children].forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', j === i); });
+  stepBody.innerHTML = STEPS[i].html();
+  if (go) { if (i !== 1) { S.lay.grid = false; syncToggles(); } STEPS[i].go(); }
+}
+
+const tIn = $('#tIn');
+function syncSlider() { const v = Math.round(S.t * 100); if (+tIn.value !== v) tIn.value = v; tIn.style.setProperty('--p', (S.t / T_STOP * 100).toFixed(2) + '%'); }
+function syncPlay() {
+  const on = S.playing;
+  $('#playTxt').textContent = on ? 'Dừng rèm' : S.t >= T_STOP - 1e-4 ? 'Hạ rèm & bấm lại' : 'Bấm nút rèm';
+  $('#playIco').innerHTML = on ? '<path d="M4 3h3v10H4zM9 3h3v10H9z"/>' : '<path d="M4 2.5v11l9-5.5z"/>';
+}
+$('#playBtn').onclick = togglePlay;
+$('#demoBtn').onclick = () => demo ? stopDemo() : startDemo();
+tIn.addEventListener('input', e => { stopDemo(); hintOff(); S.playing = false; arrive = null; S.t = e.target.value / 100; syncSlider(); syncPlay(); });
+tIn.addEventListener('change', () => { if (Math.abs(S.t - T_HALF) < 0.02) setT(T_HALF, false, () => onArrive(T_HALF)); });
+document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => {
+  S.rate = +b.dataset.rate; if (S.playing) S.rateNow = S.rate;
+  document.querySelectorAll('[data-rate]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+});
+$('#goHalf').onclick = () => { stopDemo(); S.lay.fill = true; syncToggles(); setT(T_HALF, false, () => onArrive(T_HALF)); };
+$('#goT4').onclick = () => { stopDemo(); S.lay.fill = true; syncToggles(); setT(T_BAY_NUA, false, () => { stamp('87,5% ≠ 50%', '', 2000); toast('Nửa thời gian (4 s): rèm cao 30 cm, đã che <b>87,5%</b> kính — quá nửa xa!', 3800); }); };
+$('#goH20').onclick = () => { stopDemo(); S.lay.fill = true; syncToggles(); setT(T_BAY_H, false, () => { stamp('64,6% ≠ 50%', '', 2000); toast('Rèm lên nửa chiều cao (20 cm) lúc 2,34 s: đã che <b>64,6%</b> — nửa dưới ô kính rộng hơn', 3800); }); };
+$('#goDeu').onclick = () => { stopDemo(); S.lay.fill = true; syncToggles(); setT(T_BAY_DEU, false, () => { stamp('45,9% ≠ 50%', '', 2000); toast('Coi rèm chạy đều: 14,80 ÷ 10 = 1,48 s — nhưng rèm chậm dần, mới che <b>45,9%</b>', 3800); }); };
+// điện thoại: chọn xong góc nhìn thì thu gọn bảng lại cho khỏi che khung 3D
+const NARROW = matchMedia('(max-width: 640px)');
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+  stopDemo(); setView(b.dataset.view);
+  if (NARROW.matches && b.closest('#views')) { $('#views').classList.add('collapsed'); $('#views .fhead').setAttribute('aria-expanded', 'false'); }
+});
+$('#zIn').onclick = () => zoom(0.86); $('#zOut').onclick = () => zoom(1.16); $('#zReset').onclick = () => setView(S.view);
+document.querySelectorAll('.float .fhead').forEach(b => b.onclick = () => { const fl = b.parentElement; fl.classList.toggle('collapsed'); b.setAttribute('aria-expanded', !fl.classList.contains('collapsed')); });
+if (matchMedia('(max-width: 640px)').matches) ['#legend', '#views'].forEach(s => { $(s).classList.add('collapsed'); $(s + ' .fhead').setAttribute('aria-expanded', 'false'); });
+canvas.addEventListener('keydown', e => {
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); stopDemo(); setT(S.t + (e.key === 'ArrowRight' ? 0.05 : -0.05)); }
+});
+
+/* ---------- kéo nhìn quanh, chụm hai ngón để phóng; chạm nút rèm trên cửa ---------- */
+const ptrs = new Map(); let pinch0 = 0, fov0 = 50;
+function btnScreen() {
+  if (!car) return null; car.anchor('btn', tmpV).project(camera); if (tmpV.z > 1) return null;
+  const r = canvas.getBoundingClientRect(); return { x: (tmpV.x * 0.5 + 0.5) * r.width + r.left, y: (-tmpV.y * 0.5 + 0.5) * r.height + r.top };
+}
+const nearBtn = e => { const p = btnScreen(); return p && Math.hypot(e.clientX - p.x, e.clientY - p.y) < (isTouch ? 30 : 20); };
+canvas.addEventListener('pointerdown', e => {
+  if (nearBtn(e)) { e.preventDefault(); togglePlay(); return; }
+  canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  camTw = null; userMoved = true; hintOff();
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); fov0 = lookT.fov; }
+});
+canvas.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId);
+  if (!p) { if (e.pointerType === 'mouse') canvas.style.cursor = nearBtn(e) ? 'pointer' : ''; return; }
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 1) {
+    const kk = look.fov * D2R / Math.max(1, stageH);
+    lookT.yaw += dx * kk; lookT.pitch = clamp(lookT.pitch + dy * kk, -1.3, 1.3);
+  } else if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch0 > 0) lookT.fov = clamp(fov0 * pinch0 / Math.max(20, d), 16, 100);
+  }
+});
+const endPtr = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; };
+canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('wheel', e => { e.preventDefault(); camTw = null; userMoved = true; lookT.fov = clamp(lookT.fov * Math.exp(e.deltaY * 0.0011), 16, 100); }, { passive: false });
+
+/* ---------- lớp hình ---------- */
+const LAYS = [['math', 'Viền kính, hệ trục Oxy, mép rèm'], ['fill', 'Tô phần đã che / còn hở'], ['dims', 'Số đo 120 cm, 40 cm'], ['grid', 'Lưới ô 10 cm'],
+  ['names', 'Tên điểm và số đo'], ['beams', 'Tia nắng xuyên qua kính'], ['outside', 'Đồng quê ngoài cửa'], ['drive', 'Xe đang chạy'], ['ambient', 'Đèn viền tím trong khoang']];
+LAYS.forEach(([key, txt]) => {
+  const l = document.createElement('label'); l.className = 'tg';
+  l.innerHTML = `<input type="checkbox" data-lay="${key}" /><span>${txt}</span>`;
+  l.querySelector('input').onchange = e => { S.lay[key] = e.target.checked; applyLayers(); };
+  $('#toggles').appendChild(l);
+});
+function syncToggles() { document.querySelectorAll('[data-lay]').forEach(i => { i.checked = !!S.lay[i.dataset.lay]; }); applyLayers(); }
+function applyLayers() {
+  if (!car) return;
+  car.layers.beams(S.lay.beams); car.layers.outside(S.lay.outside); car.layers.ambient(S.lay.ambient);
+  car.setSpeed(S.lay.drive ? 7 : 0); car.setDapple(S.lay.drive ? 0.35 : 0);
+}
+
+/* ---------- câu hỏi ---------- */
+const QUIZ = [
+  { q: 'Rèm kéo lên với vận tốc v(t) = 10 − 1,25t (cm/s). Độ cao mép rèm sau t giây là', o: ['h = 10t − 0,625t²', 'h = 10 − 1,25t', 'h = 10t − 1,25t²', 'h = −1,25t²'], a: 0, e: 'h(t) = ∫₀ᵗ v(s) ds = <b>10t − 0,625t²</b>. Kiểm tra h(8) = 40 cm: đúng lúc rèm chạm đỉnh kính.' },
+  { q: 'Ô kính có cạnh đáy 120 cm, đỉnh parabol cao 40 cm. Diện tích ô kính là', o: ['4800 cm²', '3200 cm²', '2400 cm²', '1600 cm²'], a: 1, e: 'S = ∫ từ −60 đến 60 của (40 − x²/90) dx = <b>3200 cm²</b> = ⅔ · 120 · 40. Còn 4800 cm² là hình chữ nhật bao ngoài.' },
+  { q: 'Sau bao nhiêu giây rèm che đúng một nửa diện tích kính?', o: ['A. 1,48 s', 'B. 1,65 s', 'C. 2,34 s', 'D. 4,00 s'], a: 1, e: 'Phần còn hở 3200(1 − t/8)³ = 1600 ⇔ t = 8(1 − 1/∛2) ≈ <b>1,65 s</b>. 1,48 s: coi rèm chạy đều; 2,34 s: rèm lên nửa chiều cao; 4 s: nửa thời gian.' },
+  { q: 'Ở giây thứ 4 (nửa thời gian), rèm đã che bao nhiêu phần trăm ô kính?', o: ['50%', '64,6%', '75%', '87,5%'], a: 3, e: 'Phần còn hở = (1 − 4/8)³ = 1/8 = 12,5% ⇒ đã che <b>87,5%</b>. Lúc đó rèm cao h(4) = 30 cm.' }
+];
+QUIZ.forEach((Qz, i) => {
+  const d = document.createElement('div'); d.className = 'q';
+  d.innerHTML = `<h3><span>${i + 1}.</span>${Qz.q}</h3><div class="opts">${Qz.o.map((o, j) => `<button class="opt" type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="explain" hidden></p>`;
+  d.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const j = +b.dataset.j; d.querySelectorAll('.opt').forEach(x => x.classList.remove('right', 'wrong'));
+    b.classList.add(j === Qz.a ? 'right' : 'wrong'); d.querySelectorAll('.opt')[Qz.a].classList.add('right');
+    const ex = d.querySelector('.explain'); ex.hidden = false; ex.innerHTML = (j === Qz.a ? '✓ Chính xác. ' : '✗ Chưa đúng. ') + Qz.e;
+  });
+  $('#quiz').appendChild(d);
+});
+
+/* ---------- đồ thị % che theo t ---------- */
+const gcv = $('#graph'), gx = gcv.getContext('2d');
+let gW = 0, gH = 0, graphVis = true, graphDirty = true, gDrag = false;
+new ResizeObserver(es => { const r = es[0].contentRect; gW = r.width; gH = r.height; graphDirty = true; }).observe(gcv);
+new IntersectionObserver(es => { graphVis = es[0].isIntersecting; if (graphVis) graphDirty = true; }).observe(gcv);
+function gMap() {
+  const W = gW || gcv.clientWidth, H = gH || gcv.clientHeight, pl = 40, pr = 14, pt = 24, pb = 30;
+  return { W, H, pl, pr, pt, pb, X: t => pl + t / T_STOP * (W - pl - pr), Y: p => pt + (100 - p) / 100 * (H - pt - pb), Ti: px => clamp((px - pl) / (W - pl - pr)) * T_STOP };
+}
+function curve(m, fn, n = 200) { gx.beginPath(); for (let i = 0; i <= n; i++) { const t = T_STOP * i / n, X = m.X(t), Y = m.Y(fn(t)); i ? gx.lineTo(X, Y) : gx.moveTo(X, Y); } gx.stroke(); }
+function dot(x, y, r, col) { gx.fillStyle = col; gx.beginPath(); gx.arc(x, y, r, 0, 2 * PI); gx.fill(); }
+function drawGraph() {
+  const dpr = Math.min(devicePixelRatio || 1, 2), m = gMap(); if (!m.W) return;
+  if (gcv.width !== Math.round(m.W * dpr)) { gcv.width = Math.round(m.W * dpr); gcv.height = Math.round(m.H * dpr); }
+  gx.setTransform(dpr, 0, 0, dpr, 0, 0); gx.clearRect(0, 0, m.W, m.H);
+  gx.font = '11px "JetBrains Mono", monospace'; gx.textBaseline = 'middle'; gx.lineWidth = 1;
+  for (const p of [0, 25, 50, 75, 100]) { const y = m.Y(p); gx.strokeStyle = p === 50 ? 'rgba(255,244,214,0.0)' : 'rgba(236,232,224,0.07)'; gx.beginPath(); gx.moveTo(m.pl, y); gx.lineTo(m.W - m.pr, y); gx.stroke(); gx.fillStyle = '#908c85'; gx.textAlign = 'right'; gx.fillText(p + '%', m.pl - 6, y); }
+  gx.textAlign = 'center'; gx.textBaseline = 'top';
+  for (let t = 0; t <= 8; t++) gx.fillText(String(t), m.X(t), m.H - m.pb + 8);
+  // đường 50%
+  gx.setLineDash([5, 4]); gx.strokeStyle = 'rgba(255,244,214,0.55)'; gx.lineWidth = 1.2; gx.beginPath(); gx.moveTo(m.pl, m.Y(50)); gx.lineTo(m.W - m.pr, m.Y(50)); gx.stroke();
+  // che đều theo thời gian (bẫy 4 s)
+  gx.setLineDash([2, 4]); gx.strokeStyle = 'rgba(255,143,126,0.75)'; gx.lineWidth = 1.4; curve(m, t => t / T_STOP * 100, 2);
+  // chiều cao h/40
+  gx.setLineDash([6, 4]); gx.strokeStyle = 'rgba(236,232,224,0.65)'; gx.lineWidth = 1.5; curve(m, t => hOf(t) / HGT * 100);
+  gx.setLineDash([]);
+  // diện tích đã che
+  const grd = gx.createLinearGradient(m.pl, 0, m.W - m.pr, 0); grd.addColorStop(0, '#ff9d2e'); grd.addColorStop(1, '#ffe1a0');
+  gx.strokeStyle = grd; gx.lineWidth = 2.6; curve(m, covOf);
+  // nhãn đường (khung hẹp thì bỏ — chú thích đã có ở dòng ghi chú dưới đồ thị)
+  gx.font = '11px "Be Vietnam Pro", sans-serif'; gx.textBaseline = 'bottom'; gx.textAlign = 'left';
+  if (m.W >= 380) {
+  gx.fillStyle = '#ffc879'; gx.textAlign = 'right'; gx.fillText('diện tích đã che', m.X(2.85) - 10, m.Y(covOf(2.85)) + 2); gx.textAlign = 'left';
+  gx.fillStyle = 'rgba(236,232,224,0.75)'; gx.fillText('chiều cao h/40', m.X(5.3), m.Y(hOf(5.3) / 0.4) + 16);
+  gx.fillStyle = 'rgba(255,143,126,0.9)'; gx.fillText('che đều theo t', m.X(5.9), m.Y(5.9 / 8 * 100) + 15);
+  }
+  // bẫy
+  for (const [t, lbl, dx, dy] of [[T_BAY_DEU, '1,48', -27, 6], [T_BAY_H, '2,34', 14, 14], [T_BAY_NUA, '4 s · 87,5%', -30, -6]]) {
+    const X = m.X(t), Y = m.Y(covOf(t)); dot(X, Y, 3.2, '#ff8f7e'); gx.fillStyle = '#ff8f7e'; gx.textAlign = 'center'; gx.fillText(lbl, X + dx, Y + dy);
+  }
+  // đáp án
+  const xa = m.X(T_HALF), ya = m.Y(50); dot(xa, ya, 5.5, '#ffd36b');
+  gx.strokeStyle = 'rgba(255,211,107,0.5)'; gx.lineWidth = 1; gx.setLineDash([3, 3]); gx.beginPath(); gx.moveTo(xa, ya); gx.lineTo(xa, m.H - m.pb); gx.stroke(); gx.setLineDash([]);
+  gx.fillStyle = '#fff4d6'; gx.textAlign = 'left'; gx.textBaseline = 'top'; gx.fillText('1,65 s · 50%', xa + 8, ya + 6);
+  // thời điểm hiện tại
+  const xc = m.X(cur.t), yc = m.Y(covOf(cur.t));
+  gx.strokeStyle = 'rgba(255,182,72,0.35)'; gx.lineWidth = 1; gx.beginPath(); gx.moveTo(xc, m.pt); gx.lineTo(xc, m.H - m.pb); gx.stroke();
+  gx.strokeStyle = '#ffb648'; gx.lineWidth = 2; gx.beginPath(); gx.arc(xc, yc, 7, 0, 2 * PI); gx.stroke();
+  gx.fillStyle = '#908c85'; gx.textAlign = 'left'; gx.textBaseline = 'top'; gx.font = '11px "Be Vietnam Pro", sans-serif'; gx.fillText('% kính đã che', 4, 0); gx.textAlign = 'right'; gx.fillText('t (s)', m.W - 2, m.H - 14);
+}
+function gPick(e) { const r = gcv.getBoundingClientRect(), m = gMap(); stopDemo(); hintOff(); S.playing = false; arrive = null; S.t = Math.round(m.Ti(e.clientX - r.left) * 100) / 100; syncSlider(); syncPlay(); }
+gcv.addEventListener('pointerdown', e => { gDrag = true; gcv.setPointerCapture(e.pointerId); gPick(e); });
+gcv.addEventListener('pointermove', e => { if (gDrag) gPick(e); });
+gcv.addEventListener('pointerup', () => { gDrag = false; if (Math.abs(S.t - T_HALF) < 0.04) setT(T_HALF, false, () => onArrive(T_HALF)); });
+
+/* ---------- số liệu ---------- */
+let lastUI = '';
+function syncUI() {
+  const t = cur.t, h = hOf(t), v = vOf(t), cov = covOf(t), unc = areaAbove(h), half = Math.abs(cov - 50) < 0.15;
+  const key = t.toFixed(4) + (S.playing ? 'p' : ''); if (key === lastUI) return; lastUI = key;
+  $('#hudT').textContent = fmt(t) + ' s'; $('#hudV').textContent = fmt(v) + ' cm/s'; $('#hudH').textContent = fmt(h) + ' cm';
+  const pill = half ? 'Đúng một nửa ✓' : `Che ${fmt(cov, 1)}%`;
+  for (const id of ['#hudPill', '#sidePill']) { const e = $(id); e.textContent = pill; e.className = 'pill ' + (half ? 'gold' : 'cov'); }
+  $('#tVal').textContent = 't = ' + fmt(t) + ' s';
+  $('#bigP').textContent = fmt(cov, 1);
+  $('#sH').textContent = fmt(h) + ' cm'; $('#sV').textContent = fmt(v) + ' cm/s';
+  $('#sCov').textContent = fmt(S_KINH - unc, 0) + ' cm²'; $('#sUnc').textContent = fmt(unc, 0) + ' cm²';
+  $('#cbCov').style.width = cov.toFixed(2) + '%';
+  const d = S_KINH - unc - S_KINH / 2;
+  $('#covNote').innerHTML = half ? 'Rèm đã che đúng <b>1600 cm²</b> — bằng phần kính còn hở. Mép rèm mới cao 14,80 cm (37% chiều cao).'
+    : d < 0 ? `Còn thiếu <b>${fmt(-d, 0)} cm²</b> nữa mới tới một nửa (1600 cm²).` : `Đã vượt một nửa <b>${fmt(d, 0)} cm²</b>.`;
+  $('#phase').innerHTML = t <= 1e-4 ? 'Rèm đang ở cạnh đáy. <b>Bấm nút rèm</b> (hoặc chạm nút trên cửa xe), hoặc kéo thanh thời gian.'
+    : half ? `<span class="ok">Đúng một nửa: <b>t ≈ 1,65 s</b></span> — mép rèm cao 14,80 cm, đã che 1600 / 3200 cm².`
+    : t >= T_STOP - 1e-4 ? 'Giây thứ 8: rèm chạm đỉnh kính, <b>v = 0</b> — dừng thật êm. Kính được che kín 100%.'
+    : `<span class="cov">Rèm ${S.playing ? 'đang lên' : 'ở'} độ cao ${fmt(h)} cm</span>, vận tốc ${fmt(v)} cm/s · đã che <b>${fmt(cov, 1)}%</b> diện tích kính${cov > 50 ? ' (đã quá nửa)' : ''}.`;
+  graphDirty = true;
+}
+
+/* =====================================================================
+   6. VÒNG LẶP
+   ===================================================================== */
+let stageW = 1, stageH = 1;
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight; stageW = w; stageH = h;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, SHOT ? 2 : QDPR[Q.lv]));
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  const pr = renderer.getPixelRatio();
+  if (car) { car.setResolution(w * pr, h * pr); if (!userMoved && !camTw) setView(S.view, true); }
+  graphDirty = true;
+}
+new ResizeObserver(resize).observe(stage);
+let visible = true;
+new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
+const clock = new THREE.Clock();
+let now = 0, shadowH = -1, shadowDirty = true;
+const GOV = { iv: [], sum: 0, until: 0 };
+function setQuality(lv) {
+  lv = Math.max(0, Math.min(3, lv | 0)); if (lv === Q.lv) return;
+  Q.lv = lv; GOV.until = performance.now() / 1000 + 2.5; GOV.iv = []; GOV.sum = 0; resize();
+  if (car) car.sun.castShadow = lv < 3; shadowDirty = true;
+}
+function govern(raw) {
+  const t = performance.now() / 1000;
+  if (!GOV.until) GOV.until = t + 3;
+  if (SHOT || HOLD || QPIN != null || t < GOV.until) return;
+  if (raw > 1) { GOV.iv = []; GOV.sum = 0; return; }
+  GOV.iv.push(Math.min(raw, 0.25)); GOV.sum += raw;
+  if (GOV.sum < 1.5) return;
+  const iv = GOV.iv.sort((a, b) => a - b), med = iv[iv.length >> 1]; GOV.iv = []; GOV.sum = 0;
+  if (med <= 1 / 40 || Q.lv >= 3) return;
+  setQuality(Q.lv + 1);
+}
+const OVc = { outline: 0, axes: 0, h: 0, fill: 0, grid: 0, dims: 0 };
+
+function frame() {
+  requestAnimationFrame(frame);
+  const raw = clock.getDelta();
+  let dt = Math.min(raw, 0.05);
+  if (HOLD) { now += 1 / 30; dt = 0; } else now += dt;
+  if (demo) { demo.t += dt; while (demo && demo.i < DEMO.length && demo.t >= DEMO[demo.i][0]) DEMO[demo.i++][1](); }
+  if (!visible && !SHOT) return;
+  govern(raw);
+
+  // thời gian của rèm: đang chạy thì theo đúng v(t); nhảy tới mốc thì trượt mượt
+  const t0 = cur.t;
+  if (S.playing) {
+    S.t = Math.min(S.stopAt, S.t + dt * S.rateNow); cur.t = S.t; syncSlider();
+    if (S.t >= S.stopAt) { S.playing = false; pressButton(); syncPlay(); onArrive(S.t); }
+  } else {
+    const kk = 1 - Math.exp(-dt * (REDUCED ? 60 : 5.5));
+    cur.t += (S.t - cur.t) * kk; if (Math.abs(S.t - cur.t) < 2e-4) cur.t = S.t;
+    if (arrive && cur.t === S.t) { const f = arrive; arrive = null; f(); }
+  }
+  cur.moving = dt > 0 ? Math.abs(cur.t - t0) / dt : cur.moving;
+  const t = cur.t, h = hOf(t);
+  car.setShade(h); car.setBeamShade(h);
+  if (Math.abs(h - shadowH) > 0.02) { shadowH = h; shadowDirty = true; }
+
+  // nút rèm: lún xuống khi bấm, vòng đèn hổ phách sáng khi động cơ chạy
+  cur.pressT += dt; const press = cur.pressT < 0.32 ? Math.sin(PI * cur.pressT / 0.32) : 0;
+  const litT = S.playing || cur.moving > 0.02 ? 1 : t > 0.01 ? 0.5 : 0.3;
+  cur.lit += (litT - cur.lit) * (1 - Math.exp(-dt * 8));
+  car.setButton(press, cur.lit + (S.playing ? 0.12 * Math.sin(now * 9) : 0));
+
+  // lớp toán: mờ dần khi bật / tắt
+  const L = S.lay, ko = 1 - Math.exp(-dt * 6), tgt = { outline: L.math ? 1 : 0, axes: L.math ? 1 : 0, h: L.math && h > 0.3 ? 1 : 0, fill: L.fill ? 1 : 0, grid: L.grid ? 1 : 0, dims: L.dims ? 1 : 0 };
+  for (const key in OVc) { OVc[key] += (tgt[key] - OVc[key]) * (HOLD ? 1 : ko); if (Math.abs(tgt[key] - OVc[key]) < 0.003) OVc[key] = tgt[key]; }
+  car.setOverlay({ ...OVc, hVal: h });
+
+  // nhãn
+  const ax = L.math, hw = halfW(h);
+  setLb('O', ax, car.anchor('O', _a)); setLb('x', ax, car.anchor('x', _a)); setLb('y', ax, car.anchor('y', _a));
+  setLb('apex', ax, car.anchor('apex', _a), 0, -16); setLb('L', ax && L.dims, car.anchor('L', _a), 0, 18); setLb('R', ax && L.dims, car.anchor('R', _a), 0, 18);
+  const roomy = stageW >= 560;                          // khung hẹp (điện thoại): bớt nhãn phụ cho khỏi chồng nhau
+  setLb('curve', ax && h < 22 && roomy, G3(41, yArc(41) + 3, 1.9, _a), 52, -6);
+  setLb('base', L.dims, car.anchor('base', _a)); setLb('hgt', L.dims && roomy, car.anchor('hgt', _a), 22, 0);
+  setLb('h', ax && h > 0.3, car.anchor('h', _a), 46, 0); setText('h', `<i>h</i> = ${fmt(h)} cm`);
+  setLb('cov', L.fill && h > 6, car.anchor('cov', _a)); setText('cov', `đã che ${fmt(S_KINH - areaAbove(h), 0)} cm²`);
+  setLb('unc', L.fill && h < 34, car.anchor('unc', _a)); setText('unc', `còn hở ${fmt(areaAbove(h), 0)} cm²`);
+  setLb('btn', S.view === 'ghe' || S.view === 'nut' || S.view === 'khoang', car.anchor('btn', _a), 0, S.view === 'nut' ? -46 : -26);
+  void hw;
+
+  // camera
+  if (camTw) {
+    if (!HOLD) camTw.t += dt / camTw.dur; const e = ease(clamp(camTw.t)), fr = camTw.from, to = camTw.to;
+    look.pos.lerpVectors(fr.pos, to.pos, e); look.yaw = lerp(fr.yaw, to.yaw, e); look.pitch = lerp(fr.pitch, to.pitch, e); look.fov = lerp(fr.fov, to.fov, e);
+    if (camTw.t >= 1) { camTw = null; lookT.yaw = look.yaw; lookT.pitch = look.pitch; lookT.fov = look.fov; }
+  } else {
+    if (S.view === 'can' && !userMoved) {                // cận cảnh: máy quay bám theo mép rèm
+      const p = poseToLook(car.viewPose('can', aspect(), h)); look.pos.lerp(p.pos, 1 - Math.exp(-dt * 6)); lookT.yaw = p.yaw; lookT.pitch = p.pitch;
+    }
+    const kc = HOLD ? 1 : 1 - Math.exp(-dt * 14);
+    look.yaw += (lookT.yaw - look.yaw) * kc; look.pitch += (lookT.pitch - look.pitch) * kc; look.fov += (lookT.fov - look.fov) * kc;
+  }
+  applyLook(look);
+
+  car.update(now);
+  syncUI();
+  if (graphDirty && graphVis) { graphDirty = false; drawGraph(); }
+  if (!renderer.shadowMap.autoUpdate && shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
+  renderer.render(car.scene, camera);
+  placeLabels();
+}
+
+/* ---------- khởi động ---------- */
+(async () => {
+  car = await createCar(renderer, { q: BUILD_Q });
+  if (Q.lv >= 3) car.sun.castShadow = false;
+  syncToggles(); resize();
+  if (SHOT) { S.lay.dims = false; S.lay.fill = true; syncToggles(); setT(T_HALF, true); }
+  setView(S.view, true); syncSlider(); syncPlay();
+  const startStep = () => { lastUI = ''; showStep(0, false); if (!SHOT) setTimeout(() => { if (!demo && !REDUCED && S.t === 0 && !S.playing) startDemo(); }, 900); };
+  if (window.katex) startStep(); else window.addEventListener('load', startStep);
+  $('#loading').classList.add('done');
+  window.SIM = {
+    S, cur, setT, play, stop, setView, startDemo, stopDemo, showStep, T_HALF, H_HALF,
+    steady: () => !camTw && !S.playing && Math.abs(cur.t - S.t) < 1e-6,
+    hold: v => { HOLD = !!v; }, seekCam: u => { if (camTw) camTw.t = u; },
+    camera, renderer, car, scene: car.scene, look: (pos, yaw, pitch, fov) => { camTw = null; userMoved = true; look.pos.copy(pos); look.yaw = lookT.yaw = yaw; look.pitch = lookT.pitch = pitch; look.fov = lookT.fov = fov; },
+    getLook: () => ({ pos: look.pos.clone(), yaw: look.yaw, pitch: look.pitch, fov: look.fov }),
+    setLayer: (key, v) => { S.lay[key] = !!v; syncToggles(); },
+    quality: () => ({ lv: Q.lv, dpr: renderer.getPixelRatio(), shadow: renderer.shadowMap.enabled && car.sun.castShadow }), setQuality
+  };
+  frame();
+})().catch(err => {
+  console.error(err);
+  const l = $('#loading'); l.dataset.err = '1'; l.textContent = 'Không dựng được khoang xe 3D (' + (err && err.message || err) + ') — thử tải lại trang';
+});
+</script>
+</body>
+</html>
