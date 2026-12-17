@@ -711,8 +711,6 @@ export async function createCar(renderer, o = {}) {
     quilt: std({ map: TX.quiltC, normalMap: TX.quiltN, roughness: .5, normalScale: new THREE.Vector2(.9, .9) }),
     dark: std({ color: 0x3b2a20, roughness: .48, normalMap: TX.grain, normalScale: new THREE.Vector2(.5, .5) }),
     wood: new THREE.MeshPhysicalMaterial({ map: TX.wood, roughness: .32, clearcoat: 1, clearcoatRoughness: .05 }),
-    // mặt gỗ NẰM NGANG (mặt bệ, khay): sơn mờ — máy quay đi qua đúng góc phản chiếu mặt trời trên mặt phẳng ngang thì gỗ bóng loá thành mảng trắng
-    woodTop: new THREE.MeshPhysicalMaterial({ map: TX.wood, roughness: .78, clearcoat: .2, clearcoatRoughness: .7 }),
     piano: new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: .18, clearcoat: 1, clearcoatRoughness: .03 }),
     chrome: std({ color: 0xf4f4f4, metalness: 1, roughness: .1 }),
     alu: std({ color: 0xc4c4c4, metalness: 1, roughness: .3 }),
@@ -901,7 +899,7 @@ export async function createCar(renderer, o = {}) {
   // bệ giữa phía trước
   add(rbox(.26, .5, .85, .03), MT.dark, [0, .25, -1.6], null, cabin);
   add(rbox(.24, .04, .5, .015), MT.cream, [0, .52, -1.4], null, cabin);
-  add(rbox(.24, .012, .3, .004), MT.woodTop, [0, .506, -1.82], null, cabin);
+  add(rbox(.24, .012, .3, .004), MT.wood, [0, .506, -1.82], null, cabin);
 
   /* ---------- ghế ---------- */
   function seat(x, front) {
@@ -930,7 +928,7 @@ export async function createCar(renderer, o = {}) {
   {
     add(rbox(.34, .53, .6, .03), MT.dark, [0, .265, .25], null, cabin);
     add(rbox(.32, .05, .42, .02), MT.cream, [0, .55, .33], null, cabin);
-    add(rbox(.32, .012, .17, .004), MT.woodTop, [0, .534, .0], null, cabin);
+    add(rbox(.32, .012, .17, .004), MT.wood, [0, .534, .0], null, cabin);
     for (const s of [1, -1]) {
       add(new THREE.CylinderGeometry(.036, .036, .003, 32), MT.rubber, [s * .075, .541, .0], null, cabin, { cast: false });
       add(new THREE.TorusGeometry(.037, .003, 8, 32).rotateX(PI / 2), MT.chrome, [s * .075, .541, .0], null, cabin, { cast: false });
