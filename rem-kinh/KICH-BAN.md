@@ -61,7 +61,7 @@ Mép rèm lúc đó mới cao 14,80 cm — **chưa tới 37% chiều cao** — m
 | Góc hook | Câu hook |
 | --- | --- |
 | 1. Từ clip thật | Cô giáo trong clip: “Rèm của xe lúc đầu chạy rất nhanh, càng lên cao thì càng chậm dần… rồi dừng lại, thật là êm!” |
-| 2. Phóng vào thế giới 3D | Khung hình dừng, máy quay lao vào ô kính sau, hóa thành khoang xe 3D như thật |
+| 2. Phóng vào thế giới 3D | Khung hình chậm dần rồi dừng, máy quay đẩy vào ô kính sau, khoang xe 3D như thật nở ra từ ô kính (không chớp sáng) |
 | 3. Thử thách trực tiếp | “Sau bao nhiêu giây thì rèm che ĐÚNG MỘT NỬA ô kính?” (rèm dừng đúng 50%, đồng hồ bị che “?,??”) |
 | 4. Bẫy sai lầm | “Bốn giây ư? Sai xa rồi!” (tua nhanh tới 4 s: đã che 87,5%, dấu SAI!) |
 
@@ -71,15 +71,15 @@ Mép rèm lúc đó mới cao 14,80 cm — **chưa tới 37% chiều cao** — m
 
 ## 3. Bảng phân cảnh (đã dựng thành `rem-kinh-video.mp4`, 3:16,0)
 
-Từ giây 12,6 đều là hình dựng bằng máy (Three.js + canvas 2D), mỗi mốc hình khớp từng câu lời dẫn (nhịp Vbee ≈ 4 âm tiết/giây). Màu: phần rèm đã che vàng cam, phần kính còn hở xanh trời, viền kính vàng nhạt, vận tốc tím nhạt, bẫy đỏ cam, đúng xanh lá.
+Từ giây 12,0 khoang xe 3D nở dần từ ô kính, tới giây 13,25 thì phủ kín khung: từ đó đều là hình dựng bằng máy (Three.js + canvas 2D), mỗi mốc hình khớp từng câu lời dẫn (nhịp Vbee ≈ 4 âm tiết/giây). Màu: phần rèm đã che vàng cam, phần kính còn hở xanh trời, viền kính vàng nhạt, vận tốc tím nhạt, bẫy đỏ cam, đúng xanh lá.
 
 | Thời gian | Cảnh | Hình và chữ | Âm thanh |
 | --- | --- | --- | --- |
 | 0:00 – 0:10,4 | **Clip gốc** | Clip của @hoctoan_ngochuyenlb nguyên vẹn, phụ đề lời thoại (“Bon ơi, nắng chói, con bấm nút rèm cho mẹ!” · “Vâng ạ!” · “Đấy, các em nhìn cái rèm này” · “Rèm của xe lúc đầu chạy rất nhanh / và càng lên cao thì càng chậm dần” · “Rồi dừng lại, thật là êm!”), viên “VIDEO GỐC · TIẾNG GỐC” | Tiếng gốc của clip |
-| 0:10,4 – 0:12,9 | **Dừng hình → phóng vào kính** | Khung hình dừng (nảy nhẹ, nhạt màu), viền vàng vẽ dần quanh ô kính sau + viên “Ô KÍNH SAU”; máy quay phóng vào ô kính (nhòe theo hướng phóng), chớp sáng → hòa vào khoang xe 3D, máy quay sát ô kính rồi lùi về ghế sau | Màn trập, gió hút dâng lên, chớp, **bùm** — nhạc vào |
+| 0:10,0 – 0:14,25 | **Chậm dần, dừng hình → đẩy vào kính → khoang xe 3D nở ra** (không chớp sáng) | Clip chậm dần đều rồi dừng ở khung 312 (giây 10,8, hơi nhạt màu), viền vàng vẽ dần quanh ô kính sau + viên “Ô KÍNH SAU”; máy quay đẩy êm vào ô kính theo một đường cong trơn. Khoang xe 3D dựng từ **đúng góc máy của clip** (ô kính 3D trùng chỗ ô kính thật) nở ra từ giữa ô kính, lan đều khắp khung trong 1,25 s; viền vàng biến dần từ ô kính thật thành cung parabol rồi tắt; máy quay ảo trôi tiếp về ghế sau, dừng êm ở giây 14,25 (“VÀO MÔ PHỎNG 3D”) | Gió nhẹ hạ dần lúc chậm lại, nét vẽ; tiếng ù khoang xe vào rất chậm dưới cuối clip, gió lướt êm vào ngay khi tiếng gốc tắt (10,9 s) rồi dâng dần kèm hợp âm ấm nở chậm — tiếng liền, không hẫng; nhạc lên dần từ giây 12,7 |
 | 0:12,9 – 0:23,0 | **Mở đầu 3D** | “VÀO MÔ PHỎNG 3D”. Ngón tay bấm nút rèm trên cửa, rèm lưới chạy lên **nhanh rồi chậm dần** (mũi tên v, bảng THỜI GIAN · TỐC ĐỘ RÈM · ĐÃ CHE KÍNH), chữ “Rèm chạy NHANH rồi CHẬM DẦN · ô kính hẹp dần lên đỉnh”; tua lại; “Sau bao nhiêu giây rèm che **ĐÚNG MỘT NỬA** ô kính?” — rèm dừng đúng 50% (đồng hồ che “?,??”, hai viên “còn hở 50% / đã che 50%”); “**4 giây?** nửa thời gian thì che nửa kính?” → tua nhanh tới 4 s: **87,5%**, dấu **SAI!** | Tiếng bấm nút, mô-tơ rèm (cao độ theo tốc độ), tua lại, tiếng dừng, ù khoang xe, đóng dấu |
 | 0:23,0 – 0:44,3 | **Đề bài** | Thẻ đề lấy từ clip gốc, bút dạ quang tô từng ý đúng lúc đọc; nhìn thẳng ô kính: cạnh đáy vẽ dần + “120 cm”, cung parabol vẽ dần + “40 cm”; bấm nút, rèm chạy với bảng t · h · v, mũi tên v; “t = 8 s · chạm đỉnh, dừng”; cả ô kính sáng lên, “che ½ diện tích: t = ?”; thẻ tóm tắt ba dòng | Giấy, bút dạ, nét vẽ, mô-tơ rèm, ding |
-| 0:44,3 – 0:51,7 | **Bạn chọn?** | Bốn thẻ bật theo lời đọc: **A 1,48 s · B 1,65 s · C 2,34 s · D 4,00 s**, viên “BÌNH LUẬN” | Bốn tiếng pop |
+| 0:44,3 – 0:51,7 | **Bạn chọn?** | Thẻ đề mờ dần, rèm dâng êm từ đáy rồi dập dềnh quanh giữa kính; bốn thẻ bật theo lời đọc: **A 1,48 s · B 1,65 s · C 2,34 s · D 4,00 s**, viên “BÌNH LUẬN” | Bốn tiếng pop |
 | 0:51,7 – 1:07,9 | **Bước 1 · Độ cao mép rèm** | Rèm chạy, dấu song song mép rèm ∥ cạnh đáy, mũi tên h; đồ thị v–t: diện tích dưới đường thẳng = quãng đường (= h, chạy theo); thẻ h(t) = ∫v = 10t − 0,625t²; h(8) = 40, v(8) = 0 | Mô-tơ rèm, nét vẽ, ding |
 | 1:07,9 – 1:24,5 | **Bước 2 · Diện tích ô kính** | Rèm hạ; trục Ox, Oy vẽ dần, nhãn −60, 60, (0; 40), y = 40 − x²/90; **S = 3200 cm²**, **½S = 1600 cm²** | Nét vẽ, lấp lánh, ding |
 | 1:24,5 – 1:47,5 | **Bước 3 · Phần kính còn hở** | Phần hở tô xanh, nhãn “40 − h”; một parabol con co giãn trượt khớp (chip “cao × k, rộng × √k ⇒ S × k^{3/2}”); viên S<sub>hở</sub> chạy số khi rèm lên xuống; thẻ S<sub>hở</sub> = 3200((40 − h)/40)^{3/2} = 3200(1 − t/8)³ | Biến hình, mô-tơ rèm, ding |

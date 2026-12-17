@@ -18,7 +18,7 @@ MUS = np.zeros((N, 2))
 J = json.load(open(EVP))
 EV = J['EV']
 OUT0 = J['INFO']['OUT0']
-CL = J['INFO']['CL']           # mốc của clip gốc: đóng băng, phóng to, chớp sáng, chuyển vào 3D
+CL = J['INFO']['CL']           # mốc của clip gốc: chậm dần rồi dừng, đẩy máy, khoang 3D nở ra từ ô kính, nhạc vào
 _tl = open(os.path.join(HERE, 'timeline-video.js'), encoding='utf-8').read()
 TL = json.loads(_tl[_tl.index('{'):_tl.rindex('}') + 1])
 SC = {s['id']: s for s in TL['scenes']}
@@ -438,6 +438,20 @@ def s_zoom(d):
     return st / np.abs(st).max()
 
 
+def s_glide(d, pk=.5):
+    """Đẩy máy vào ô kính, khoang xe 3D nở ra: gió lướt êm dâng tới giữa cú hòa rồi lặng dần, kèm hợp âm ấm nở chậm (không 'bùm')."""
+    t = tt(d); p = t / d
+    w = s_whoosh(d, 170, 2100, -.25, .25, pk)
+    up = np.clip((p - .15) / max(pk - .15, 1e-3), 0, 1) ** 1.6
+    down = np.exp(-np.clip(t - pk * d, 0, None) / .8)
+    chord = sum(a * np.sin(2 * np.pi * f * dt * t + rng.uniform(0, 6.28)) for f, a in [(146.83, 1), (220.0, .7), (293.66, .5), (369.99, .3)] for dt in (.997, 1.003))
+    pad = norm(fftfilt(chord, hi=1100)) * up * down * fade(t, d, .02, .4)
+    # lớp gió nền vào ngay từ đầu (lên trong .35 s): tiếng không bị hẫng giữa lúc tiếng gốc của clip tắt và lúc gió lướt dâng lên
+    air = norm(fftfilt(noise(len(t)), lo=250, hi=1500)) * fade(t, d, .35, .3) * np.where(p < pk, 1, ((1 - p) / (1 - pk)) ** 1.4)
+    st = .75 * w + .4 * stereo(pad, 0) + .24 * stereo(air, 0)
+    return st / np.abs(st).max()
+
+
 def s_boom():
     """Cú 'bùm' điện ảnh khi lao vào khoang xe 3D."""
     t = tt(2.8)
@@ -448,8 +462,9 @@ def s_boom():
     return norm(sub + .45 * body + .22 * crack + tail)
 
 
-def cabin(d, seed):
-    """Trong khoang xe đang chạy (stereo): ù trầm của đường, lốp lăn, gió rít khẽ, thỉnh thoảng bánh xe qua khe nối."""
+def cabin(d, seed, fi=.5):
+    """Trong khoang xe đang chạy (stereo): ù trầm của đường, lốp lăn, gió rít khẽ, thỉnh thoảng bánh xe qua khe nối.
+    fi: thời gian lên dần — ở đoạn mở đầu, tiếng khoang xe vào sớm và rất chậm dưới cuối clip gốc làm cầu nối tiếng sang 3D."""
     r = np.random.default_rng(seed); n = int(round(d * SR)); out = np.zeros((n, 2)); t = np.arange(n) / SR
     mod = fftfilt(r.standard_normal(n), hi=.6); mod = .75 + .25 * np.tanh(2 * mod / max(mod.std(), 1e-9))
     for ch in range(2):
@@ -466,7 +481,7 @@ def cabin(d, seed):
                 out[i0:i1] += 1.3 * x[:i1 - i0, None]
         tc += r.uniform(2.2, 5.5)
     out /= np.abs(out).max()
-    return out * fade(t, d, .5, .9)[:, None]
+    return out * fade(t, d, fi, .9)[:, None]
 
 
 # ---------------------------------------------------------------- sự kiện
@@ -478,10 +493,14 @@ for e in EV:
         put(t0, s_freeze(), .16)
     elif ty == 'zoom':
         put(t0, s_zoom(d), .13)
+    elif ty == 'settle':
+        put(t0, s_whoosh(d, 1500, 280, .15, -.15, .3), .055)
+    elif ty == 'glide':
+        put(t0, s_glide(d, e.get('pk', .5)), .14)
     elif ty == 'boom':
         put(t0, s_boom(), .34)
     elif ty == 'cabin':
-        put(t0, cabin(d, int(t0 * 10)), .05)
+        put(t0, cabin(d, int(t0 * 10), e.get('fi', .5)), .05)
     elif ty == 'click':
         put(t0, s_click(), .16, .25)
     elif ty == 'motor':
@@ -549,7 +568,7 @@ for e in EV:
         print('CHÚ Ý: chưa có tiếng cho sự kiện', ty)
 
 # ---------------------------------------------------------------- nhạc nền
-# 96 BPM (D – A – Bm – G). Clip gốc giữ nguyên tiếng của nó; nhạc vào đúng cú 'bùm' lúc lao vào khoang xe 3D,
+# 96 BPM (D – A – Bm – G). Clip gốc giữ nguyên tiếng của nó; nhạc lên dần (1,6 s) từ giữa lúc khoang xe 3D nở ra từ ô kính,
 # sôi nổi ở phần mở đầu, lắng khi đọc đề và chọn đáp án, chắc dần qua bốn bước giải, đậm nhất ở KẾT QUẢ,
 # chùng xuống ở BẪY, tươi lại khi GIỚI THIỆU WEB, rồi nhường chỗ cho hợp âm sáng của phần kết.
 tm = np.arange(N) / SR
@@ -559,7 +578,7 @@ def env(points):
 def addm(buf, t0, x):
     i0 = int(round(t0 * SR)); i1 = min(N, i0 + len(x))
     if i1 > i0: buf[i0:i1] += x[:i1 - i0]
-BEAT = 60 / 96; B0 = CL['fl']; B1 = OUT0
+BEAT = 60 / 96; B0 = CL['mu']; B1 = OUT0
 CH = [(50, [66, 69, 74]), (45, [64, 69, 73]), (47, [66, 71, 74]), (43, [67, 71, 74])]
 tp = tt(.6); arp = np.zeros(N); bass = np.zeros(N); kick = np.zeros(N); hat = np.zeros(N); pad = np.zeros(N)
 b = 0; tb0 = B0
@@ -581,11 +600,11 @@ while tb0 < B1 + 4 * BEAT:
     b += 1; tb0 += 4 * BEAT
 X = 1.2
 def lv(*pairs):
-    """Mức theo cảnh: lv(('hook', .6), ('de', .5), …) → đường bao chuyển mềm ở đầu mỗi cảnh; cảnh 'hook' bắt đầu từ B0."""
+    """Mức theo cảnh: lv(('hook', .6), ('de', .5), …) → đường bao chuyển mềm ở đầu mỗi cảnh; cảnh 'hook' lên dần từ B0."""
     pts = [(0, 0), (B0 - .01, 0)]
     for k, v in pairs:
         t = B0 - .01 if k == 'hook' else P[k] if k in P else (B1 if k == 'outro' else float(k))
-        pts += [(t, pts[-1][1]), (t + (.25 if k == 'hook' else X), v)]
+        pts += [(t, pts[-1][1]), (t + (1.6 if k == 'hook' else X), v)]
     pts += [(B1 + .8, 0), (DUR, 0)]
     return env(sorted(pts, key=lambda q: q[0]))
 g_arp = lv(('hook', .6), ('de', .45), ('chon', .4), ('b1', .7), ('casio', .65), ('kq', 1), ('bay', .5), ('web', .75), ('outro', .75))

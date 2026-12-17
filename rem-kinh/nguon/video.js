@@ -14,9 +14,9 @@
    Mốc lời dẫn: timeline-video.js (kichban.py sinh ra). Tiếng: cuối tệp (ev(...)), sfx.py tổng hợp.
    ===================================================================== */
 import * as THREE from 'three';
-import { PI, HGT, S_KINH, yArc, halfW, vOf, hOf, tOfH, areaAbove, fracOf, T_HALF, H_HALF, T_BAY_H, T_BAY_DEU, T_BAY_NUA, T_NGHIEM2, G3, createCar, openPoly, clipConvex } from '../xe-3d.js';
+import { PI, HGT, S_KINH, yArc, halfW, vOf, hOf, tOfH, areaAbove, fracOf, T_HALF, H_HALF, T_BAY_H, T_BAY_DEU, T_BAY_NUA, T_NGHIEM2, G3, createCar, openPoly, clipConvex, OPEN_C, OPEN_N } from '../xe-3d.js';
 import * as V from './ve2d.js';
-const { W, H, C, SERIF, MONO, TX, clamp, lerp, prog, ease, eOut, eBack, eSine, hash, fmt, xf, txt, tw, rrect, glassCard, pill, appear, mlayout, mdraw, mtext, fcard, dot, stampTxt, chipM, arrowHead, flash, shakeOf, sparkle, brand, hexA } = V;
+const { W, H, C, SERIF, MONO, TX, clamp, lerp, prog, ease, eOut, eBack, eSine, hash, fmt, xf, txt, tw, rrect, glassCard, pill, appear, mlayout, mdraw, mtext, fcard, dot, stampTxt, chipM, arrowHead, shakeOf, sparkle, brand, hexA } = V;
 TX.cov = 'FFB648'; TX.unc = '7FD6FF'; TX.trap = 'FF8F7E'; TX.v = 'C7B8FF'; TX.win = 'FFD36B';
 const cg = V.cg, cm = (s, k) => '$' + cg(s, k) + '$';            // cm: công thức tô màu, đã bọc $…$
 const CCOV = '#ffb648', CUNC = '#7fd6ff', CT = '#ff8f7e', CWIN = '#ffd36b', CV = '#c7b8ff';
@@ -33,7 +33,16 @@ const P_DE = SC.de.t0, P_CHON = SC.chon.t0, P_B1 = SC.b1.t0, P_B2 = SC.b2.t0, P_
 
 // clip gốc: khung 0…354 (1080×1920, khung i ↔ giây i/30). Dừng ở khung 312 (≈ 10,4 s), tiếng gốc tới 10,96 s.
 const CLIP = { fr: 312, end: 10.96 };
-const CL = { fz: CLIP.fr / 30, ol0: 10.62, ol1: 11.32, z0: 11.2, z1: 12.72, x0: 12.32, x1: 12.86, fl: 12.6 };
+// MỞ ĐẦU, KHÔNG CHỚP SÁNG: clip chậm dần đều rồi dừng đúng khung 312 (r0 → r1) · viền vàng vẽ quanh ô kính (ol0 → ol1)
+// · máy quay đẩy êm vào ô kính theo MỘT đường cong trơn (z0 → zE, tiến độ u) · khoang xe 3D dựng từ ĐÚNG góc máy của clip
+// (MATCH) nở ra từ ô kính rồi lan đều khắp khung (x0 → x1) · viền vàng biến từ ô kính thật thành cung parabol (m0 → m1)
+// rồi tắt (→ oE) · từ u = uW0 máy ảo trôi tiếp về ghế sau (HOOK_A), tới nơi đúng lúc zE với vận tốc 0.
+const CL = { fz: CLIP.fr / 30, r0: CLIP.fr / 30 - .4, r1: CLIP.fr / 30 + .4, ol0: 10.62, ol1: 11.32, z0: 11.2, zE: 14.25,
+  x0: 12.0, x1: 13.25, m0: 12.05, m1: 12.95, oE: 13.35, uW0: .5 };
+const smoother = x => x * x * x * (x * (6 * x - 15) + 10);
+const uOf = t => smoother(prog(t, CL.z0, CL.zE));
+const tOfU = u => { let a = CL.z0, b = CL.zE; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (uOf(m) < u) a = m; else b = m; } return (a + b) / 2; };
+CL.pl = CL.x1 - .25; CL.mu = tOfU(.5);                                     // chip "vào mô phỏng 3D" · nhạc lên dần từ giữa lúc 3D nở
 // lời thoại gốc (phụ đề trên clip)
 const CLIP_SUB = [[.12, 2.72, 'Bon ơi, nắng chói,', 'con bấm nút rèm cho mẹ!'], [2.78, 3.7, 'Vâng ạ!'], [3.8, 5.76, 'Đấy, các em nhìn cái rèm này'],
   [5.8, 9.22, 'Rèm của xe lúc đầu chạy rất nhanh', 'và càng lên cao thì càng chậm dần'], [9.26, 10.96, 'Rồi dừng lại, thật là êm!']];
@@ -75,8 +84,15 @@ const Q3D = +(new URLSearchParams(location.search).get('q') ?? 3);
 /* ---------- máy quay: vị trí, điểm nhìn, góc mở dọc, dịch khung (sy px: dời ống kính, không đổi phối cảnh) ---------- */
 const PO = (pos, tgt, fov, sy = 0) => ({ pos, tgt, fov, sy });
 let OPEN = null;                                                  // đa giác màn hình của phần kính thấy được (tính lại khi máy quay đổi)
-const mixP = (A, B, k) => ({ pos: V3().lerpVectors(A.pos, B.pos, k), tgt: V3().lerpVectors(A.tgt, B.tgt, k), fov: lerp(A.fov, B.fov, k), sy: lerp(A.sy, B.sy, k) });
-const P_IN = PO(G3(6, 17, 64), G3(6, 17, 0), 72);                   // sát ô kính (vừa phóng vào)
+// zs, zx, zy: cắt khung — phóng zs lần quanh điểm (zx, zy) của khung đầy đủ (setViewOffset: phóng kiểu 2D nhưng dựng ở độ phân giải thật)
+const mixP = (A, B, k) => ({ pos: V3().lerpVectors(A.pos, B.pos, k), tgt: V3().lerpVectors(A.tgt, B.tgt, k), fov: lerp(A.fov, B.fov, k), sy: lerp(A.sy, B.sy, k),
+  zs: lerp(A.zs ?? 1, B.zs ?? 1, k), zx: lerp(A.zx ?? W / 2, B.zx ?? W / 2, k), zy: lerp(A.zy ?? H / 2, B.zy ?? H / 2, k) });
+// máy ảo ĐÚNG góc máy của clip (khung 312): phần kính thấy được của mô hình trùng ô kính trong clip nhiều nhất (IoU 0,88, dò bằng ảnh mặt nạ)
+const MATCH = PO(V3(-.4385, .7623, .6169), V3(.1990, .5020, -.1090), 94.48);
+// cú đẩy máy: cả clip lẫn hình 3D cùng phóng quanh một tâm → hai lớp khớp nhau suốt lúc hòa; ở cuối, MATCH phóng 1,419 lần
+// quanh (832, 664) cho khung ô kính gần như ở HOOK_A (lệch tb 42 px) → trôi sang HOOK_A không giật
+const ZEND = { s: 1.419, x: 831.9, y: 663.7 };
+function pushOf(t) { const u = uOf(t); return { u, s: Math.pow(ZEND.s, u), cx: lerp(W / 2, ZEND.x, u), cy: lerp(H / 2, ZEND.y, u) }; }
 const HOOK_A = PO(V3(-.36, 1.02, .30), G3(-7, 11, 0), 74);         // ghế sau, nhìn chéo về ô kính + nút rèm
 const HOOK_A2 = PO(V3(-.31, 1.00, .26), G3(-4, 13, 0), 70);
 const HOOK_B = PO(G3(-8, 17, 128), G3(0, 17, 0), 84, 40);          // gần chính diện, thấy trọn ô kính: phần che / còn hở
@@ -84,11 +100,11 @@ const THANG = (sy = 0, d = 135) => PO(G3(0, 19, d), G3(0, 19, 0), 86, sy);
 const T_DE = THANG(150), T_UP = THANG(-190);
 const CAN = h => PO(G3(24, h + 12, 40), G3(4, h + 1, 1), 62);
 const CHONV = t => { const a = .2 * Math.sin((t - P_CHON) * .35); return PO(V3(-.30 + .03 * a, 1.0, .28 + .05 * a), G3(2, 14, 0), 72); };
+const INTRO = t => { const Z = pushOf(t); return mixP({ ...MATCH, zs: Z.s, zx: Z.cx, zy: Z.cy }, HOOK_A, smoother(prog(Z.u, CL.uW0, 1))); };
 const KQV = t => { const u = prog(t, P_KQ, P_BAY); return PO(V3(lerp(-.34, -.22, u), lerp(1.02, .98, u), lerp(.36, .2, u)), G3(lerp(4, 1, u), 15, 0), lerp(70, 64, u)); };
 // [mốc bắt đầu, thời gian chuyển, tư thế hoặc hàm của t] — mỗi mốc hòa dần từ kết quả trước sang tư thế của nó
 const CAMK = [
-  [0, 0, P_IN],
-  [CL.x0, 1.95, HOOK_A],
+  [0, 0, INTRO],
   [HK.run0 + .4, cH.b - HK.run0 - .4, HOOK_A2],
   [cH.b - .1, 1.2, HOOK_B],
   [P_DE - .15, 1.4, T_DE],
@@ -109,7 +125,9 @@ function camAt(t) {
 function applyCam(P) {
   camera.position.copy(P.pos); camera.up.set(0, 1, 0); camera.lookAt(P.tgt);
   camera.fov = P.fov;
-  if (Math.abs(P.sy) > .5) camera.setViewOffset(W, H, 0, -P.sy, W, H); else camera.clearViewOffset();
+  const zs = P.zs ?? 1, zx = P.zx ?? W / 2, zy = P.zy ?? H / 2;
+  if (Math.abs(P.sy) > .5 || Math.abs(zs - 1) > 1e-4) camera.setViewOffset(W, H, zx - W / 2 / zs, zy - H / 2 / zs - P.sy, W / zs, H / zs);
+  else camera.clearViewOffset();
   camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
   OPEN = null;
 }
@@ -127,8 +145,9 @@ function deT(t) {
   if (t < cD.hoi + .15) return clamp(t - DE.run0, 0, 8);
   return lerp(8, 0, ease(prog(t, cD.hoi + .15, cD.hoi + 1.1)));
 }
-const chonT = t => 1.9 + .75 * Math.sin((t - P_CHON) * 1.1 - .5);
-const b1T = t => t < B1.run0 ? lerp(chonT(P_B1), 0, ease(prog(t, P_B1 - .3, P_B1 + .5))) : clamp(t - B1.run0, 0, 8);
+// "Bạn chọn?": rèm dâng êm từ đáy (cảnh trước kết thúc ở t = 0) rồi dập dềnh quanh 1,9 s — không nhảy trong một khung
+const chonT = t => (1.9 + .75 * Math.sin((t - P_CHON) * 1.1 - .5)) * ease(prog(t, P_CHON - .05, P_CHON + .9));
+const b1T = t => t < B1.run0 ? lerp(chonT(t), 0, ease(prog(t, P_B1 - .3, P_B1 + .5))) : clamp(t - B1.run0, 0, 8);
 const B3H = 16;
 function b3T(t) {
   const t16 = tOfH(B3H);
@@ -369,68 +388,107 @@ function hud(t, o) {
    5. CLIP GỐC → DỪNG HÌNH → VIỀN Ô KÍNH → PHÓNG VÀO
    ===================================================================== */
 const FR = new Map();                                             // khung clip đã nạp: chỉ số → ảnh
-const frameIdx = t => Math.min(CLIP.fr, Math.max(0, Math.floor(t * 30 + 1e-4)));
+// giờ trong clip: chạy thường tới r0, giảm tốc đều về 0 ở r1 (dừng đúng khung 312); khung lẻ = trộn hai khung kề nhau
+const clipT = t => { if (t <= CL.r0) return t; if (t >= CL.r1) return CL.fz; const u = t - CL.r0; return CL.r0 + u - u * u / (2 * (CL.r1 - CL.r0)); };
+// khung 304 → 305: máy trong clip giật mạnh (lệch cả khung) — trộn hai khung này thành ảnh nhòe đôi, nên sang thẳng khung sau như clip gốc
+const HARD = new Set([304]);
+const frameAt = t => {
+  const f = Math.min(CLIP.fr, Math.max(0, clipT(t) * 30)), i = Math.floor(f + 1e-4), k = i < CLIP.fr ? clamp(f - i) : 0;
+  return HARD.has(i) ? (k < .5 ? [i, 0] : [i + 1, 0]) : [i, k];
+};
 const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('thiếu ảnh ' + src)); im.src = src; });
 const frameSrc = i => `clip/khung/${String(i).padStart(4, '0')}.jpg`;
 async function prepare(t) {
   if (t >= CL.x1 + .05) return;
-  const i = frameIdx(t);
-  if (FR.has(i)) return;
-  const im = await loadImg(frameSrc(i)); try { await im.decode(); } catch (e) { /* đã nạp */ }
-  FR.set(i, im);
-  for (const k of [...FR.keys()]) if (FR.size > 8 && k !== CLIP.fr && k !== i) FR.delete(k);
+  const [i, k] = frameAt(t), need = k > .01 ? [i, i + 1] : [i];
+  for (const j of need) {
+    if (FR.has(j)) continue;
+    const im = await loadImg(frameSrc(j)); try { await im.decode(); } catch (e) { /* đã nạp */ }
+    FR.set(j, im);
+  }
+  for (const key of [...FR.keys()]) if (FR.size > 8 && key !== CLIP.fr && !need.includes(key)) FR.delete(key);
 }
-function zoomOf(t) {
-  const p = prog(t, CL.z0, CL.z1), k = Math.pow(p, 2.15);
-  return { s: Math.exp(Math.log(3.1) * k), cx: lerp(W / 2, ZC[0], ease(p)), cy: lerp(H / 2, ZC[1], ease(p)), p };
-}
-function clipOutlinePts() { return [...CWIN_TOP, ...CWIN_SILL, CWIN_TOP[0]]; }
 function drawClip(t) {
-  const im = FR.get(frameIdx(t)); if (!im) return;
-  const g = ctx, Z = zoomOf(t), fz = t >= CL.fz;
-  const bump = fz ? 1 + .018 * Math.exp(-(t - CL.fz) * 9) * Math.sin(Math.min(PI, (t - CL.fz) * 14)) : 1;
-  const place = (s) => { g.translate(W / 2, H / 2); g.scale(s, s); g.translate(-Z.cx, -Z.cy); };
-  g.save(); place(Z.s * bump);
-  if (fz) g.filter = `saturate(${(1 - .25 * prog(t, CL.fz, CL.fz + .4)).toFixed(3)}) contrast(1.04)`;
-  g.drawImage(im, 0, 0, W, H); g.filter = 'none';
-  g.restore();
-  // nhòe phóng (vệt sáng hướng tâm) khi lao vào ô kính
-  const bz = clamp((Z.s - 1.15) / 1.4);
-  if (bz > .01) {
-    for (let j = 1; j <= 4; j++) { g.save(); g.globalAlpha = .26 * bz; place(Z.s * (1 + .035 * j * bz)); g.drawImage(im, 0, 0, W, H); g.restore(); }
-  }
-  // viền vàng ô kính: vẽ dần, phát sáng, phủ nhẹ mặt kính
-  const oa = prog(t, CL.ol0 - .05, CL.ol0 + .2) * (1 - prog(t, CL.x0, CL.x1 - .1));
-  if (oa > .01) {
-    const P = clipOutlinePts(), u = ease(prog(t, CL.ol0, CL.ol1));
-    g.save(); place(Z.s * bump);
-    g.globalAlpha = oa * (.10 + .06 * Math.sin(t * 9)) * clamp(u * 1.5);
-    pathOf(P, true); g.fillStyle = CWIN; g.fill();
-    let tot = 0; const L = [0]; for (let i = 1; i < P.length; i++) { tot += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); L.push(tot); }
-    const lim = tot * u; g.globalAlpha = oa; g.strokeStyle = CWIN; g.lineWidth = 5 / Z.s; g.lineJoin = 'round'; g.lineCap = 'round';
-    g.shadowColor = CWIN; g.shadowBlur = 22;
-    g.beginPath(); g.moveTo(P[0][0], P[0][1]);
-    for (let i = 1; i < P.length; i++) { if (L[i] <= lim) g.lineTo(P[i][0], P[i][1]); else { const k = (lim - L[i - 1]) / (L[i] - L[i - 1]); g.lineTo(lerp(P[i - 1][0], P[i][0], k), lerp(P[i - 1][1], P[i][1], k)); break; } }
-    g.stroke(); g.restore();
-    // chấm sáng chạy theo đầu nét
-    if (u > 0 && u < 1) {
-      let i = 1; while (i < L.length - 1 && L[i] < lim) i++;
-      const k = (lim - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]), X = lerp(P[i - 1][0], P[i][0], k), Y = lerp(P[i - 1][1], P[i][1], k);
-      const sx = W / 2 + (X - Z.cx) * Z.s, sy = H / 2 + (Y - Z.cy) * Z.s;
-      dot(sx, sy, '#fff4d6', 8, oa, 1);
-    }
-    const la = oa * prog(t, CL.ol0 + .45, CL.ol0 + .8) * (1 - prog(t, CL.z0 + .1, CL.z0 + .5));
-    if (la > .01) {
-      const sx = W / 2 + (840 - Z.cx) * Z.s, sy = H / 2 + (400 - Z.cy) * Z.s;
-      pill('Ô KÍNH SAU', sx, sy, { size: 30, w: 800, font: MONO, ls: 3, color: '#141210', bg: C.goldS, border: C.goldS, a: la, sc: lerp(1.3, 1, eBack(prog(t, CL.ol0 + .45, CL.ol0 + .85))) });
-    }
-  }
-  // tối viền + chớp sáng lúc dừng hình
-  if (fz) {
-    const va = prog(t, CL.fz, CL.fz + .5) * .55 + bz * .35;
+  const [i, k] = frameAt(t), im = FR.get(i); if (!im) return;
+  const g = ctx, Z = pushOf(t), q = prog(t, CL.fz - .1, CL.r1 + .3);         // q: dịu màu khi dừng hình
+  g.save(); g.translate(W / 2, H / 2); g.scale(Z.s, Z.s); g.translate(-Z.cx, -Z.cy);
+  if (q > 0) g.filter = `saturate(${(1 - .22 * q).toFixed(3)}) contrast(${(1 + .04 * q).toFixed(3)})`;
+  g.drawImage(im, 0, 0, W, H);
+  const im2 = k > .01 ? FR.get(i + 1) : null;
+  if (im2) { g.globalAlpha = k; g.drawImage(im2, 0, 0, W, H); g.globalAlpha = 1; }
+  g.filter = 'none'; g.restore();
+  const va = .5 * q;                                                       // tối viền khi dừng hình
+  if (va > .005) {
     const vg = g.createRadialGradient(W / 2, H * .45, H * .22, W / 2, H * .5, H * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${va.toFixed(3)})`);
     g.fillStyle = vg; g.fillRect(0, 0, W, H);
   }
+}
+// viền vàng ô kính: vẽ dần quanh ô kính thật, đi theo cú đẩy máy, rồi biến dần thành cung parabol của mô hình 3D (đúng chỗ trên màn hình) và tắt.
+// Hai đường viền chia thành hai nhánh tương ứng — nhánh trên (góc dưới trái → lên → qua đỉnh → xuống góc dưới phải) và bậu cửa (phải → trái) —
+// lấy mẫu đều theo độ dài rồi nội suy từng điểm.
+function resample(P, n) {
+  const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const out = []; let j = 1;
+  for (let k = 0; k <= n; k++) {
+    const s = L[L.length - 1] * k / n; while (j < P.length - 1 && L[j] < s) j++;
+    const u = (s - L[j - 1]) / Math.max(1e-9, L[j] - L[j - 1]); out.push([lerp(P[j - 1][0], P[j][0], u), lerp(P[j - 1][1], P[j][1], u)]);
+  }
+  return out;
+}
+const OL_N = [120, 60];
+const OL_CLIP = [resample([CWIN_SILL[CWIN_SILL.length - 1], ...CWIN_TOP, CWIN_SILL[0]], OL_N[0]), resample(CWIN_SILL, OL_N[1])];
+const OL_ARC = (() => { const A = OPEN_C.slice().reverse(); return [A, [A[A.length - 1], A[0]]]; })();   // cung (trái → phải), bậu (phải → trái), cm
+function outlineAt(t) {
+  const Z = pushOf(t), m = smoother(prog(t, CL.m0, CL.m1));
+  const scr = ([x, y]) => [W / 2 + (x - Z.cx) * Z.s, H / 2 + (y - Z.cy) * Z.s];
+  const out = [];
+  OL_CLIP.forEach((Cc, c) => {
+    const A = m > 0 ? resample(OL_ARC[c].map(([x, y]) => proj(G3(x, y, OPEN_N[0], _g))), OL_N[c]) : null;
+    Cc.forEach((p, k) => {
+      if (c === 1 && k === 0) return;                                       // điểm đầu bậu = điểm cuối nhánh trên
+      const a = scr(p); out.push(A ? [lerp(a[0], A[k][0], m), lerp(a[1], A[k][1], m)] : a);
+    });
+  });
+  return out;
+}
+function drawIntroOutline(t) {
+  const oa = prog(t, CL.ol0 - .05, CL.ol0 + .2) * (1 - smoother(prog(t, CL.m1, CL.oE)));
+  if (oa <= .01) return;
+  const g = ctx, P = outlineAt(t), d = ease(prog(t, CL.ol0, CL.ol1));
+  g.save();
+  g.globalAlpha = oa * (.10 + .06 * Math.sin(t * 9)) * clamp(d * 1.5) * (1 - prog(t, CL.x0, CL.m1));   // phủ nhẹ mặt kính (tắt khi 3D nở)
+  pathOf(P, true); g.fillStyle = CWIN; g.fill();
+  P.push(P[0]);
+  let tot = 0; const L = [0]; for (let i = 1; i < P.length; i++) { tot += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); L.push(tot); }
+  const lim = tot * d; g.globalAlpha = oa; g.strokeStyle = CWIN; g.lineWidth = 5; g.lineJoin = 'round'; g.lineCap = 'round';
+  g.shadowColor = CWIN; g.shadowBlur = 22;
+  g.beginPath(); g.moveTo(P[0][0], P[0][1]);
+  let hx = P[0][0], hy = P[0][1];
+  for (let i = 1; i < P.length; i++) {
+    if (L[i] <= lim) { g.lineTo(P[i][0], P[i][1]); hx = P[i][0]; hy = P[i][1]; continue; }
+    const k = (lim - L[i - 1]) / Math.max(1e-9, L[i] - L[i - 1]); hx = lerp(P[i - 1][0], P[i][0], k); hy = lerp(P[i - 1][1], P[i][1], k); g.lineTo(hx, hy); break;
+  }
+  g.stroke(); g.restore();
+  if (d > 0 && d < 1) dot(hx, hy, '#fff4d6', 8, oa, 1);                     // chấm sáng chạy theo đầu nét
+  const la = oa * prog(t, CL.ol0 + .45, CL.ol0 + .8) * (1 - prog(t, CL.z0 + .2, CL.z0 + .7));
+  if (la > .01) {
+    const Z = pushOf(t), sx = W / 2 + (840 - Z.cx) * Z.s, sy = H / 2 + (400 - Z.cy) * Z.s;
+    pill('Ô KÍNH SAU', sx, sy, { size: 30, w: 800, font: MONO, ls: 3, color: '#141210', bg: C.goldS, border: C.goldS, a: la, sc: lerp(1.3, 1, eBack(prog(t, CL.ol0 + .45, CL.ol0 + .85))) });
+  }
+}
+// khoang xe 3D nở ra từ ô kính: mặt nạ tròn mép mềm, tâm ở giữa ô kính (đi theo cú đẩy máy), lan tới mọi góc khung
+const REV = mkCanvas(), revx = REV.getContext('2d');
+const revealOf = t => { const x = prog(t, CL.x0, CL.x1); return t < CL.x0 ? 0 : x * x * (3 - 2 * x); };
+function revealed(t, rv) {
+  const Z = pushOf(t), ox = W / 2 + (ZC[0] - Z.cx) * Z.s, oy = H / 2 + (ZC[1] - Z.cy) * Z.s, F = 460;
+  const D = Math.max(Math.hypot(ox, oy), Math.hypot(W - ox, oy), Math.hypot(ox, H - oy), Math.hypot(W - ox, H - oy)), R = rv * (D + F);
+  const m = revx; m.setTransform(1, 0, 0, 1, 0, 0); m.globalAlpha = 1; m.globalCompositeOperation = 'copy'; m.drawImage(glc, 0, 0);
+  m.globalCompositeOperation = 'destination-in';
+  const gr = m.createRadialGradient(ox, oy, Math.max(0, R - F), ox, oy, Math.max(1, R));
+  [[0, 1], [.25, .84], [.5, .5], [.75, .16], [1, 0]].forEach(([o, a]) => gr.addColorStop(o, `rgba(0,0,0,${a})`));
+  m.fillStyle = gr; m.fillRect(0, 0, W, H);
+  m.globalCompositeOperation = 'source-over';
+  return REV;
 }
 // phụ đề lời thoại gốc
 function drawClipSubs(t) {
@@ -517,8 +575,8 @@ function drawHook(t) {
   const hide = t > HK.rw1 && t < HK.go0 ? (t > HK.stop ? 2 : 1) : 0;
   hud(t, { ts, a: hA, y: 1560, hide, tcol: t > HK.go0 ? CT : t > HK.stop ? C.goldS : C.ink, ccol: t > HK.go0 ? CT : CCOV });
   // chip "vào mô phỏng 3D"
-  const ma = prog(t, CL.x1 - .05, CL.x1 + .3) * (1 - prog(t, cH.a - .2, cH.a + .2));
-  if (ma > .01) pill('VÀO MÔ PHỎNG 3D', W / 2, 1480, { size: 32, w: 800, font: MONO, ls: 4, color: '#141210', bg: C.goldS, border: C.goldS, a: ma, sc: lerp(1.3, 1, eBack(prog(t, CL.x1 - .05, CL.x1 + .4))) });
+  const ma = prog(t, CL.pl - .1, CL.pl + .35) * (1 - prog(t, cH.a - .2, cH.a + .2));
+  if (ma > .01) pill('VÀO MÔ PHỎNG 3D', W / 2, 1480, { size: 32, w: 800, font: MONO, ls: 4, color: '#141210', bg: C.goldS, border: C.goldS, a: ma, sc: lerp(1.12, 1, ease(prog(t, CL.pl - .1, CL.pl + .45))) });
   // tua lại
   const ra = prog(t, HK.rw0, HK.rw0 + .1) * (1 - prog(t, HK.rw1 - .05, HK.rw1 + .1));
   if (ra > .01) {
@@ -588,7 +646,7 @@ function drawDe(t) {
   }
   // thẻ đề (ảnh trong clip)
   if (DE_IMG.img) {
-    const [a, dy, sc] = appear(t, DE.card, P_CHON - .05, .6);
+    const [a, dy, sc] = appear(t, DE.card, P_CHON - .05, .6, .65);   // thẻ trắng lớn trên nền tối: mờ dần chậm (.65 s) cho êm
     if (a > .01) {
       const { x, y, w } = DCARD, s = DCARD.s, hh = DCARD.h, g = ctx, Y = y + dy;
       g.save(); g.translate(x + w / 2, Y + hh / 2); g.scale(sc, sc); g.translate(-(x + w / 2), -(Y + hh / 2));
@@ -1193,10 +1251,10 @@ function frameDeco(t) {
   txt('RÈM KÍNH Ô TÔ · TÍCH PHÂN', W - 56, 94, { size: 24, w: 600, font: MONO, fill: C.ink3, align: 'right', ls: 4, a: ba * .9 });
   V.credit(prog(t, .3, .8) * (1 - prog(t, OUT0 - .2, OUT0 + .2)));
 }
-// độ đậm lớp 3D: 0 trong clip gốc; hòa vào lúc phóng vào ô kính; tắt ở cảnh Casio, giới thiệu web, kết
+// độ đậm lớp 3D: 0 trong clip gốc; lúc vào thì nở từ ô kính (mặt nạ, xem revealed); tắt ở cảnh Casio, giới thiệu web, kết
 function a3D(t) {
   if (t < CL.x0) return 0;
-  if (t < P_CA + .8) return ease(prog(t, CL.x0, CL.x1)) * (1 - xf(t, P_CA));
+  if (t < P_CA + .8) return 1 - xf(t, P_CA);
   if (t < P_KQ - .5) return 0;
   if (t < P_WEB + .8) return xf(t, P_KQ) * (1 - xf(t, P_WEB));
   return 0;
@@ -1207,6 +1265,7 @@ const pushIn = (t, t0, t1) => [xf(t, t0) * (1 - xf(t, t1)), 90 * (1 - xf(t, t0))
 const LAYERS = [
   // [đang bật?, t → [độ đậm, dịch dọc], hàm vẽ] — lớp gắn với cảnh 3D chỉ hòa tan, cảnh 2D đẩy nhẹ
   [t => t < CL.x1 + .1, () => [1, 0], drawClipSubs],
+  [t => t >= CL.ol0 - .1 && t < CL.oE + .05, () => [1, 0], drawIntroOutline],
   [t => t >= CL.x0 && t < P_DE + .5, () => [1, 0], drawHook],
   [t => t >= P_DE - .3 && t < P_CHON + .5, () => [1, 0], drawDe],
   [t => t >= P_CHON - .5 && t < P_B1 + .5, t => fadeIn(t, P_CHON, P_B1), drawChon],
@@ -1247,12 +1306,10 @@ function render(t) {
     update3D(t);
     renderer.render(car.scene, camera);
     const bl = sharp3D(t) ? 0 : 1 - A3;                            // mờ dần khi chuyển sang nền mờ
+    const rv = revealOf(t);
     g.save(); g.globalAlpha = A3;
-    if (t < CL.x1 + .2) {                                         // vừa phóng vào: ảnh 3D cũng nhòe phóng, thu dần về nét
-      const zb = 1 - prog(t, CL.x0, CL.x1 + .15);
-      g.drawImage(glc, 0, 0);
-      if (zb > .02) for (let j = 1; j <= 3; j++) { g.globalAlpha = A3 * .3 * zb; const s = 1 + .05 * j * zb; g.drawImage(glc, W / 2 - W * s / 2, H / 2 - H * s / 2, W * s, H * s); }
-    } else if (bl > .02) { g.filter = `blur(${(14 * bl).toFixed(1)}px) brightness(${(1 - .5 * bl).toFixed(3)})`; g.drawImage(glc, -30 * bl, -50 * bl, W + 60 * bl, H + 100 * bl); }
+    if (rv < 1) g.drawImage(revealed(t, rv), 0, 0);              // khoang xe 3D nở ra từ ô kính, phủ dần clip
+    else if (bl > .02) { g.filter = `blur(${(14 * bl).toFixed(1)}px) brightness(${(1 - .5 * bl).toFixed(3)})`; g.drawImage(glc, -30 * bl, -50 * bl, W + 60 * bl, H + 100 * bl); }
     else g.drawImage(glc, sx, sy);
     g.restore(); g.filter = 'none';
   }
@@ -1266,10 +1323,6 @@ function render(t) {
   use(main);
   header(t);
   frameDeco(t);
-  flash(t, CL.fz, .3, '#ffffff', .35);
-  flash(t, CL.fl - .15, .5, '#fff4d6', .85);
-  flash(t, c6.B + .05, .3, '#fff4d6', .18);
-  flash(t, OUT0, .25, '#fff4d6', .16);
   const fi = .5 * (1 - prog(t, 0, .35)); if (fi > 0) { g.fillStyle = `rgba(0,0,0,${fi})`; g.fillRect(0, 0, W, H); }
   const fo = prog(t, T_END - .35, T_END); if (fo > 0) { g.fillStyle = `rgba(0,0,0,${.85 * fo})`; g.fillRect(0, 0, W, H); }
 }
@@ -1292,10 +1345,11 @@ function motorSeg(t0, t1, o = {}) {
 }
 {
   ev(0, 'clip', { d: CLIP.end });                                  // tiếng gốc của clip
-  ev(CL.fz, 'freeze'); ev(CL.ol0, 'draw', { d: CL.ol1 - CL.ol0 }); ev(CL.ol0 + .5, 'pop', { n: 2 });
-  ev(CL.z0, 'zoom', { d: CL.z1 - CL.z0 + .1 }); ev(CL.fl - .05, 'flash'); ev(CL.fl, 'boom');
-  ev(CL.x0, 'cabin', { d: P_CA - CL.x0 + .8 }); ev(P_KQ - .5, 'cabin', { d: P_WEB - P_KQ + 1.3 });
-  ev(CL.x1, 'title');
+  ev(CL.r0, 'settle', { d: CL.r1 - CL.r0 + .5 }); ev(CL.ol0, 'draw', { d: CL.ol1 - CL.ol0 }); ev(CL.ol0 + .5, 'pop', { n: 2 });
+  // cầu nối tiếng (không hẫng): ù khoang xe vào rất chậm dưới cuối clip, gió lướt vào ngay khi tiếng gốc tắt rồi dâng tới giữa cú đẩy máy
+  { const g0 = CLIP.end - .06, gd = CL.oE + .5 - g0; ev(g0, 'glide', { d: +gd.toFixed(3), pk: +((CL.mu - g0) / gd).toFixed(3) }); }
+  { const c0 = CL.r0 + .4; ev(c0, 'cabin', { d: +(P_CA - c0 + .8).toFixed(3), fi: 1 }); } ev(P_KQ - .5, 'cabin', { d: P_WEB - P_KQ + 1.3 });
+  ev(CL.pl, 'title');
   // mở đầu 3D
   ev(cH.a, 'title'); ev(HK.press, 'click'); motorSeg(HK.run0, HK.rw0);
   ev(cH.b, 'title'); ev(HK.rw0, 'rewind', { d: HK.rw1 - HK.rw0 }); ev(HK.run1 - .2, 'click'); motorSeg(HK.run1, HK.stop); ev(HK.stop, 'stop');

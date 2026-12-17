@@ -70,7 +70,7 @@ export function pill(s, x, y, o = {}) {
   return w;
 }
 // thẻ trượt lên: trả về [alpha, dy, scale]
-export const appear = (t, t0, t1, d = .55) => { const p = eOut(prog(t, t0, t0 + d)), q = t1 ? ease(prog(t, t1 - .3, t1)) : 0; return [p * (1 - q), (1 - p) * 70 + q * -34, .9 + .1 * eBack(prog(t, t0, t0 + d))]; };
+export const appear = (t, t0, t1, d = .55, xo = .3) => { const p = eOut(prog(t, t0, t0 + d)), q = t1 ? ease(prog(t, t1 - xo, t1)) : 0; return [p * (1 - q), (1 - p) * 70 + q * -34, .9 + .1 * eBack(prog(t, t0, t0 + d))]; };
 
 /* ---------- công thức: MathJax → SVG → ảnh vẽ lên canvas ---------- */
 const MATH = new Map();
