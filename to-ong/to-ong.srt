@@ -1,0 +1,63 @@
+1
+00:00:00,350 --> 00:00:02,000
+Một con ong đáp xuống tổ.
+
+2
+00:00:02,150 --> 00:00:04,300
+Ô nào cũng đúng sáu cạnh. Vì sao?
+
+3
+00:00:04,700 --> 00:00:07,100
+Tường tổ làm bằng sáp, mà sáp rất đắt:
+
+4
+00:00:07,150 --> 00:00:10,300
+ong phải ăn rất nhiều mật mới tiết ra được một chút.
+
+5
+00:00:10,550 --> 00:00:13,700
+Bài toán của ong: chứa nhiều mật nhất, tốn ít tường nhất.
+
+6
+00:00:13,950 --> 00:00:17,100
+Thử ô tròn: tường ngắn, nhưng xếp cạnh nhau thì hở khe.
+
+7
+00:00:17,200 --> 00:00:19,100
+Gần một phần mười bị bỏ phí!
+
+8
+00:00:19,500 --> 00:00:22,900
+Muốn kín khít, các góc phải ghép đủ 360 độ.
+
+9
+00:00:23,050 --> 00:00:26,950
+Đa giác đều chỉ có ba hình làm được: tam giác, hình vuông, lục giác.
+
+10
+00:00:27,200 --> 00:00:29,350
+Cùng diện tích 1 cm²:
+
+11
+00:00:29,400 --> 00:00:33,300
+tam giác cần 4,56 cm tường, hình vuông cần 4,
+
+12
+00:00:33,300 --> 00:00:35,200
+lục giác chỉ 3,72!
+
+13
+00:00:35,600 --> 00:00:38,000
+Mỗi bức tường lại dùng chung cho hai ô.
+
+14
+00:00:38,300 --> 00:00:42,450
+Mãi tới năm 1999, toán học mới chứng minh được:
+
+15
+00:00:42,500 --> 00:00:45,650
+không cách chia nào, kể cả hình cong, tốn ít tường hơn.
+
+16
+00:00:46,100 --> 00:00:49,000
+Còn loài ong đã làm vậy từ hàng triệu năm nay.

@@ -1,0 +1,31 @@
+Một con ong đáp xuống tổ.
+
+Ô nào cũng đúng sáu cạnh. Vì sao?
+
+Tường tổ làm bằng sáp, mà sáp rất đắt:
+
+ong phải ăn rất nhiều mật mới tiết ra được một chút.
+
+Bài toán của ong: chứa nhiều mật nhất, tốn ít tường nhất.
+
+Thử ô tròn: tường ngắn, nhưng xếp cạnh nhau thì hở khe.
+
+Gần một phần mười bị bỏ phí!
+
+Muốn kín khít, các góc phải ghép đủ ba trăm sáu mươi độ.
+
+Đa giác đều chỉ có ba hình làm được: tam giác, hình vuông, lục giác.
+
+Cùng diện tích một xăng ti mét vuông:
+
+tam giác cần bốn phẩy năm sáu xăng ti mét tường, hình vuông cần bốn,
+
+lục giác chỉ ba phẩy bảy hai!
+
+Mỗi bức tường lại dùng chung cho hai ô.
+
+Mãi tới năm một nghìn chín trăm chín mươi chín, toán học mới chứng minh được:
+
+không cách chia nào, kể cả hình cong, tốn ít tường hơn.
+
+Còn loài ong đã làm vậy từ hàng triệu năm nay.

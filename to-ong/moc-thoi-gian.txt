@@ -1,0 +1,21 @@
+VÌ SAO TỔ ONG LÀ HÌNH LỤC GIÁC? — mốc lời dẫn (nhịp Vbee khoảng 4 âm tiết/giây)
+Dán cả file loi-dan-tts.txt vào Vbee thành MỘT file giọng. Mình sẽ đo chỗ ngắt của giọng thật và khớp lại hình.
+
+[0:00,3 → 0:01,9] Một con ong đáp xuống tổ.
+[0:02,1 → 0:04,2] Ô nào cũng đúng sáu cạnh. Vì sao?
+[0:04,7 → 0:07,0] Tường tổ làm bằng sáp, mà sáp rất đắt:
+[0:07,2 → 0:10,2] ong phải ăn rất nhiều mật mới tiết ra được một chút.
+[0:10,6 → 0:13,6] Bài toán của ong: chứa nhiều mật nhất, tốn ít tường nhất.
+[0:13,9 → 0:16,9] Thử ô tròn: tường ngắn, nhưng xếp cạnh nhau thì hở khe.
+[0:17,2 → 0:18,9] Gần một phần mười bị bỏ phí!
+[0:19,5 → 0:22,8] Muốn kín khít, các góc phải ghép đủ 360 độ.
+[0:23,1 → 0:26,8] Đa giác đều chỉ có ba hình làm được: tam giác, hình vuông, lục giác.
+[0:27,2 → 0:29,2] Cùng diện tích 1 cm²:
+[0:29,4 → 0:33,1] tam giác cần 4,56 cm tường, hình vuông cần 4,
+[0:33,3 → 0:35,0] lục giác chỉ 3,72!
+[0:35,6 → 0:37,9] Mỗi bức tường lại dùng chung cho hai ô.
+[0:38,3 → 0:42,3] Mãi tới năm 1999, toán học mới chứng minh được:
+[0:42,5 → 0:45,5] không cách chia nào, kể cả hình cong, tốn ít tường hơn.
+[0:46,1 → 0:48,9] Còn loài ong đã làm vậy từ hàng triệu năm nay.
+
+Tổng thời lượng: 0:51,2
