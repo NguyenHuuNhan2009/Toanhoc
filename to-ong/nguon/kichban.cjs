@@ -27,7 +27,7 @@ const LOI=[
  ['không cách chia nào, kể cả hình cong, tốn ít tường hơn.','',.60],
  ['Còn loài ong đã làm vậy từ hàng triệu năm nay.','',0],
 ]
-const RATE=4.0,START=.35,TAIL=2.3 // âm tiết/giây (nhịp Vbee của kênh), lời bắt đầu ở 0,35 s, giữ hình cuối 2,3 s
+const RATE=4.0,START=.35,TAIL=3.3 // âm tiết/giây (nhịp Vbee của kênh), lời bắt đầu ở 0,35 s, giữ hình cuối 3,3 s (đủ cho cảnh lia lên trời)
 
 const syl=s=>s.replace(/[.,:!?;²](?!\d)/g,' ').trim().split(/\s+/).filter(Boolean)
 function plan(fit){
@@ -90,10 +90,17 @@ const fx=[
  ['boom',Wd(11,'3,72')+.35-.31,0,2.6,-7,.01,.6],
  ['whoosh',L(12)-.45,0,1.5,-10,.12,.4],['pop',L(12)+.4,0,.27,-11,.005,.04],['pop',L(12)+.8,0,.27,-11,.005,.04],['pop',L(12)+1.2,0,.27,-11,.005,.04],
  ['whoosh',L(15)-.65,0,1.6,-10,.15,.5],['pop',Wd(15,'làm')+.1,0,.27,-7,.005,.04],['pop',Wd(15,'nay')+.25,0,.27,-9,.005,.04],
+ // thêm cho bản hiệu ứng mới: quất máy, ong ló vào, sao bung, lia lên trời
+ ['whoosh',L(7)-.55,0,1.5,-10,.12,.4],['whoosh',L(13)-.55,0,1.5,-10,.12,.4],
+ ['pop',impact+.15,0,.27,-11,.005,.04],['pop',Wd(11,'3,72')+.5,0,.27,-9,.005,.04],['pop',Wd(11,'3,72')+.75,0,.27,-11,.005,.04],
+ ['beam',Wd(13,'1999')-.3,0,1.3,-12,.2,.5],['pop',Wd(13,'1999')+.45,0,.27,-12,.005,.04],
+ ['pop',Wd(15,'làm')+.45,0,.27,-9,.005,.04],['whoosh',Wd(15,'nay')+.45,0,1.8,-11,.2,.6],['beam',Wd(15,'nay')+1,0,1.4,-13,.25,.6],
 ].map(r=>[r[0],r2(r[1]),...r.slice(2)])
 const cues=[[1.62,'ping'],[L(2)-.4,'sweep'],[Wd(3,'chút')+.05,'ping'],[L(4)-.4,'sweep'],[impact,'hit'],[Wd(8,'lục')-.05,'ping'],
  [L(9)-.4,'sweep'],[Wd(11,'3,72')+.35,'hit'],[L(12)-.3,'sweep'],[L(15)-.5,'sweep'],[Wd(15,'nay')+.25,'ping']].map(([t,k])=>[r2(t),k])
-const blur=[[r2(L(2)-.55),r2(L(2)+.15)],[r2(L(4)-.5),r2(L(4)+.1)],[r2(impact-.05),r2(impact+.35)],[r2(L(9)-.5),r2(L(9)+.05)],[r2(L(15)-.6),r2(L(15)+.05)]]
+// làm nhoè chuyển động quanh mỗi lần quất máy (±0,3 s quanh chỗ đổi cảnh), lúc va chạm và lúc lia lên trời
+const quat=[L(2)-.25,L(4)-.25,L(7)-.2,L(9)-.2,L(12)-.2,L(13)-.2,L(15)-.3]
+const blur=[...quat.map(b=>[r2(b-.32),r2(b+.32)]),[r2(impact-.05),r2(impact+.35)],[r2(Wd(15,'nay')+.6),r2(Wd(15,'nay')+1.7)]].sort((a,b)=>a[0]-b[0])
 fs.writeFileSync('production.json',JSON.stringify({duration:end,beats:shots.map(s=>s[0]),impact,resolve,swell,musicStart:0,musicReturn:null,bpm:96,effects:fx}).replace(/\],\[/g,'],\n  [').replace('"effects":[','"effects":[\n  ')+'\n')
 fs.writeFileSync('loi.js','// Tự sinh bởi kichban.cjs — đừng sửa tay\nconst LOI='+JSON.stringify({end,impact,shots,cues,blur,lines})+'\n'+
  'function moc(i,w,k=0){const L=LOI.lines[i];if(w===undefined)return L.t0;const m=L.words.filter(x=>x[0].includes(w.toLowerCase()));if(!m.length)throw Error("Không thấy chữ "+w+" ở câu "+i);return m[min(k,m.length-1)][1]}\n')
