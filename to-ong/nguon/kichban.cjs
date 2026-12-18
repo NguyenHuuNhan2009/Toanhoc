@@ -5,6 +5,7 @@
 //   ../moc-thoi-gian.txt   bảng mốc để đối chiếu khi nghe
 //   ../to-ong.srt          phụ đề
 // Khi đã có giọng Vbee thật: node kichban.cjs --giong voice.wav  → đo lại mốc từ chỗ ngắt nghỉ của giọng.
+// Khi giọng ghép từng câu (VieNeu-TTS, xem ../giong/README.md): node kichban.cjs --moc moc.json
 const fs=require('node:fs'),cp=require('node:child_process')
 process.chdir(__dirname)
 
@@ -13,18 +14,18 @@ const LOI=[
  ['Một con ong đáp xuống tổ.','',.30],
  ['Ô nào cũng đúng sáu cạnh. Vì sao?','',.55],
  ['Tường tổ làm bằng sáp, mà sáp rất đắt:','',.20],
- ['ong phải ăn rất nhiều mật mới tiết ra được một chút.','',.40],
+ ['ong phải ăn rất nhiều mật mới tiết ra được một chút.','Ong phải ăn rất nhiều mật mới tiết ra được một chút.',1.0],
  ['Bài toán của ong: chứa nhiều mật nhất, tốn ít tường nhất.','',.40],
  ['Thử ô tròn: tường ngắn, nhưng xếp cạnh nhau thì hở khe.','',.25],
  ['Gần một phần mười bị bỏ phí!','',.55],
  ['Muốn kín khít, các góc phải ghép đủ 360 độ.','Muốn kín khít, các góc phải ghép đủ ba trăm sáu mươi độ.',.30],
  ['Đa giác đều chỉ có ba hình làm được: tam giác, hình vuông, lục giác.','',.40],
  ['Cùng diện tích 1 cm²:','Cùng diện tích một xăng ti mét vuông:',.20],
- ['tam giác cần 4,56 cm tường, hình vuông cần 4,','tam giác cần bốn phẩy năm sáu xăng ti mét tường, hình vuông cần bốn,',.15],
- ['lục giác chỉ 3,72!','lục giác chỉ ba phẩy bảy hai!',.55],
+ ['tam giác cần 4,56 cm tường, hình vuông cần 4,','Tam giác cần bốn phẩy năm sáu xăng ti mét tường, hình vuông cần bốn,',.15],
+ ['lục giác chỉ 3,72!','lục giác chỉ ba phẩy bảy hai!',1.0],
  ['Mỗi bức tường lại dùng chung cho hai ô.','',.45],
  ['Mãi tới năm 1999, toán học mới chứng minh được:','Mãi tới năm một nghìn chín trăm chín mươi chín, toán học mới chứng minh được:',.20],
- ['không cách chia nào, kể cả hình cong, tốn ít tường hơn.','',.60],
+ ['không cách chia nào, kể cả hình cong, tốn ít tường hơn.','Không cách chia nào, kể cả hình cong, tốn ít tường hơn.',.60],
  ['Còn loài ong đã làm vậy từ hàng triệu năm nay.','',0],
 ]
 const RATE=4.0,START=.35,TAIL=3.3 // âm tiết/giây (nhịp Vbee của kênh), lời bắt đầu ở 0,35 s, giữ hình cuối 3,3 s (đủ cho cảnh lia lên trời)
@@ -52,6 +53,9 @@ function plan(fit){
  return out
 }
 let fit=null
+// Khi giọng được ghép từng câu (biết sẵn mốc đầu/cuối mỗi câu): node kichban.cjs --moc moc.json  (mảng 16 cặp [đầu, cuối], giây)
+const mi=process.argv.indexOf('--moc')
+if(mi>0){fit=JSON.parse(fs.readFileSync(process.argv[mi+1],'utf8'));if(fit.length!==LOI.length)throw Error('moc.json phải có '+LOI.length+' cặp mốc');console.log('Mốc từ file:',fit.map(f=>f.join('→')).join('  '))}
 const gi=process.argv.indexOf('--giong')
 if(gi>0){
  // Cắt giọng thành các câu theo chỗ lặng dài nhất, đúng số câu của bảng LOI

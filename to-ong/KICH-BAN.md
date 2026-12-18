@@ -1,7 +1,10 @@
 # Vì sao tổ ong là hình lục giác? — kịch bản & phân cảnh
 
-Video dọc 9:16 (1080×1920, 30 khung/giây, ~52 giây), hoạt hình 2.5D vẽ bằng mã (bộ dựng kutzergast, bản dọc trong `nguon/`).
-Lời dẫn tiếng Việt đọc bằng Vbee. **Bản hiện tại là bản nháp hình: đã có nhạc nền và hiệu ứng, CHƯA có giọng đọc.**
+Video dọc 9:16 (1080×1920, 30 khung/giây, ~47,6 giây), hoạt hình 2.5D vẽ bằng mã (bộ dựng kutzergast, bản dọc trong `nguon/`).
+
+- `to-ong.mp4`: **bản có giọng đọc**. Giọng nữ "Ngọc Linh" tạo bằng máy (VieNeu-TTS, mã nguồn mở), nhịp khoảng 5 âm tiết/giây, xem `giong/README.md`.
+- `to-ong-nhap.mp4`: bản nháp hình cũ (~52 giây, chỉ có nhạc và hiệu ứng), giữ lại để so.
+- Muốn giọng tự nhiên hơn: đọc lại bằng Vbee theo mục "Ghép giọng Vbee" bên dưới.
 
 ## Hiệu ứng (bản 2, học theo video mẫu)
 
@@ -52,7 +55,7 @@ Tính cho ô có diện tích 1 cm² (đã tính lại bằng máy):
 ## Âm thanh
 
 - Nhạc nền và hiệu ứng (bốp, vù, bùm, nứt, ngân) đều **tổng hợp bằng mã** trong `nguon/mix.cjs`, không dùng bản thu nào nên không vướng bản quyền. Mốc hiệu ứng nằm trong `nguon/production.json` do `kichban.cjs` sinh ra.
-- Giọng đọc: chưa có. Tạo bằng Vbee từ `loi-dan-tts.txt`.
+- Giọng đọc: VieNeu-TTS v3 Turbo, giọng có sẵn "Ngọc Linh" (Apache-2.0). Mỗi câu tạo nhiều bản, PhoWhisper nghe lại để chọn bản đọc đúng chữ nhất, tăng tốc 1,1 lần, ghép theo khoảng nghỉ của bảng `LOI`. Mốc từng câu ở `giong/moc.json`, khớp hình bằng `node kichban.cjs --moc ../giong/moc.json`.
 
 ## Ghép giọng Vbee (khi đã có file giọng)
 
