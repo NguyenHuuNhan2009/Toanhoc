@@ -1,0 +1,15 @@
+ẢNH BÌA 3:4: rem-kinh-bia-3x4.jpg (1080×1440)
+
+TIÊU ĐỀ (chọn 1)
+1. Rèm chạy 4 giây là che nửa kính? SAI rồi! 😳
+2. 99% chọn sai: rèm che NỬA kính sau mấy giây?
+3. Rèm ô tô che đúng một nửa kính sau bao lâu? Câu tích phân thực tế cực hay
+
+MÔ TẢ (dán nguyên khối)
+Rèm ô tô chạy nhanh rồi chậm dần (v = 10 − 1,25t cm/s), còn ô kính sau thì hẹp dần lên đỉnh 🚗
+Hỏi sau bao nhiêu giây rèm che ĐÚNG MỘT NỬA ô kính?
+A. 1,48 s   B. 1,65 s   C. 2,34 s   D. 4 s
+👉 Bình luận đáp án của bạn rồi xem lời giải bằng tích phân + mô phỏng 3D!
+🔗 Tự tay bấm nút rèm 3D: nguyenhuunhan2009.github.io/Toanhoc/rem-kinh
+📌 Đề & video gốc: @hoctoan_ngochuyenlb
+#toanthucte #tichphan #toan12 #onthithpt #thpt2027 #2k9 #hoctoan #toanhoc #mophong3d #LearnOnTikTok
