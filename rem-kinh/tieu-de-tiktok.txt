@@ -1,11 +1,7 @@
 ẢNH BÌA 3:4: rem-kinh-bia-3x4.jpg (1080×1440)
 
-TIÊU ĐỀ (chọn 1)
-1. Toán thực tế: Rèm kính ô tô 🚗
-2. Tích phân trong đời thực
-3. Bài toán rèm kính ô tô | Tích phân thực tế
-4. Toán học quanh ta: chiếc rèm ô tô
-5. Ứng dụng tích phân vào bài toán thực tế
+TIÊU ĐỀ
+Ứng dụng tích phân vào bài toán thực tế
 
 MÔ TẢ (dán nguyên khối)
 Rèm ô tô chạy nhanh rồi chậm dần (v = 10 − 1,25t cm/s), còn ô kính sau thì hẹp dần lên đỉnh 🚗
