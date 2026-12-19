@@ -1,0 +1,19 @@
+GAUSS VS EULER · bộ prompt (sinh từ nguon/prompts.py — sửa ở đó rồi chạy lại)
+Mỗi khối === … === là một lượt tạo. Ảnh tham chiếu R1–R8 tạo TRƯỚC, rồi đính kèm theo dòng "Đính kèm".
+
+=== 2B · Shot 2 Thử thách đầu tiên · 7.9–11.0 s (dùng 3.1 s) ===
+Máy quay: Góc ngang (profile), va chạm dưới quả táo, quay chậm 9,2–9,9 s làm ở hậu kỳ
+Bắt đầu: CẮT/MỞ — tạo ảnh khung đầu mới
+Đính kèm ảnh tham chiếu: R1, R4, khung cuối 2A
+Độ dài nên tạo: 5 s · tỉ lệ 16:9 · tắt tiếng của công cụ AI
+
+[ẢNH KHUNG ĐẦU — dán vào công cụ tạo ảnh]
+Anime film frame, side-angle shot at chest height: Gauss (navy frock coat with silver embroidery, short grey-brown hair, clean-shaven) on the LEFT facing right and Euler (dark-brown 18th-century coat with gold trim, silver-white hair tied back with a black ribbon, clean-shaven) on the RIGHT facing left, the red apple floating exactly between them, a glowing blue ring on the floor under Gauss and a golden ring under Euler, the apple tree canopy at the top of the frame, sea behind. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[PROMPT VIDEO — dán vào công cụ tạo video, kèm ảnh khung đầu]
+Both men thrust their right hands forward at the same moment (anticipation: shoulders draw back first, then the arm extends). A beam of blue-silver energy streams from Gauss's palm and a beam of gold-violet energy from Euler's fingertip; they meet directly beneath the apple and collide in one bright point. A ring-shaped shockwave of light bursts outward, leaves are torn from the tree and swirl upward, coats whip back. One light camera shake at the moment of impact. Normal speed. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[NEGATIVE PROMPT]
+low quality, low resolution, blurry faces, inconsistent character design, changing costumes, changing hairstyles, incorrect historical appearance, incorrect character proportions, distorted anatomy, extra fingers, missing fingers, fused fingers, broken hands, duplicated characters, swapped characters, floating feet, foot sliding, robotic movement, unnatural body mechanics, stiff animation, frozen facial expression, excessive camera shake, random zoom, sudden teleportation, flickering textures, morphing, inconsistent lighting, flat 2D geometry, beard, long beard, moustache, young-looking Gauss, young-looking Euler, meaningless symbols, incorrect equations, unreadable text, random text, letters, numbers, subtitles, watermark, TikTok logo, creator username, signature, excessive motion blur, plastic 3D cartoon appearance, photorealistic live-action appearance, childish animation, gore, blood, graphic injury
+
+Mẹo: Để TỐC ĐỘ THƯỜNG: đoạn quay chậm 9,2–9,9 s do dung-phim.py làm (hoặc đường cong tốc độ trong CapCut). Lớp P6 (nhỏ) phủ lên chỗ va chạm.

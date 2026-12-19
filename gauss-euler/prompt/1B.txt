@@ -1,0 +1,19 @@
+GAUSS VS EULER · bộ prompt (sinh từ nguon/prompts.py — sửa ở đó rồi chạy lại)
+Mỗi khối === … === là một lượt tạo. Ảnh tham chiếu R1–R8 tạo TRƯỚC, rồi đính kèm theo dòng "Đính kèm".
+
+=== 1B · Shot 1 Quả táo định mệnh · 3.6–4.6 s (dùng 1.0 s) ===
+Máy quay: Close-up Gauss, push-in rất chậm
+Bắt đầu: CẮT/MỞ — tạo ảnh khung đầu mới
+Đính kèm ảnh tham chiếu: R2, R1
+Độ dài nên tạo: 5 s · tỉ lệ 16:9 · tắt tiếng của công cụ AI
+
+[ẢNH KHUNG ĐẦU — dán vào công cụ tạo ảnh]
+Anime film frame, close-up portrait of GAUSS: a mature European scholar in his early 50s (never young), short slightly wavy grey-brown hair with silver streaks, high forehead, sharp angular face, deep-set intelligent pale-blue eyes, clean-shaven, calm and cool expression; long dark navy-blue 19th-century frock coat with fine silver geometric embroidery on the lapels and cuffs, light shirt, white cravat, dark trousers, black boots; adult proportions, same height as Euler, three-quarter view facing right, framed from the shoulders up, the apple garden softly out of focus behind him (green leaves, blue sky), eyes looking off-screen right toward the apple, calm expression. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[PROMPT VIDEO — dán vào công cụ tạo video, kèm ảnh khung đầu]
+Very slow push-in on Gauss's face. He narrows his eyes slightly and his brows draw together into a subtle frown as he studies the apple. One natural blink, slight breathing movement, a few strands of hair stir in the breeze. Nothing else moves. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[NEGATIVE PROMPT]
+low quality, low resolution, blurry faces, inconsistent character design, changing costumes, changing hairstyles, incorrect historical appearance, incorrect character proportions, distorted anatomy, extra fingers, missing fingers, fused fingers, broken hands, duplicated characters, swapped characters, floating feet, foot sliding, robotic movement, unnatural body mechanics, stiff animation, frozen facial expression, excessive camera shake, random zoom, sudden teleportation, flickering textures, morphing, inconsistent lighting, flat 2D geometry, beard, long beard, moustache, young-looking Gauss, young-looking Euler, meaningless symbols, incorrect equations, unreadable text, random text, letters, numbers, subtitles, watermark, TikTok logo, creator username, signature, excessive motion blur, plastic 3D cartoon appearance, photorealistic live-action appearance, childish animation, gore, blood, graphic injury
+
+Mẹo: Chỉ dùng khoảng 1 giây: tạo 5 giây rồi chọn đoạn biểu cảm đẹp nhất bằng "vao" trong cat-canh.json.
