@@ -30,7 +30,7 @@ export function Toasts() {
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, x: 24, transition: { duration: 0.2 } }}
                             transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                            className="glass-strong pointer-events-auto flex w-full max-w-[360px] items-start gap-3 rounded-2xl px-4 py-3"
+                            className="glass-strong nova-opaque pointer-events-auto flex w-full max-w-[360px] items-start gap-3 rounded-2xl px-4 py-3"
                             role={t.kind === 'error' ? 'alert' : undefined}
                         >
                             <Icon size={17} className={`mt-0.5 shrink-0 ${TONE[t.kind]}`} />
