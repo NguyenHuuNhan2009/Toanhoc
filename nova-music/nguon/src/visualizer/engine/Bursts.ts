@@ -109,11 +109,46 @@ export class Bursts {
             inf[i * 3 + 1] = 1.2 + Math.random() * 1.4;
             inf[i * 3 + 2] = Math.random();
         }
-        // chỉ đẩy phần vừa ghi lên GPU
-        const ranges = start + count <= this.max ? [[start, count]] : [[start, this.max - start], [0, (start + count) % this.max]];
+        this.flush(start, count);
+    }
+
+    /** Vòng hạt sát mặt đất, toả ra cùng sóng năng lượng (tốc độ ban đầu = tốc độ mặt sóng, chậm dần do lực cản) */
+    spawnRing(count: number, speed: number, time: number) {
+        count = Math.min(this.max, Math.max(0, Math.round(count)));
+        if (!count) return;
+        const p = this.pos.array as Float32Array;
+        const v = this.vel.array as Float32Array;
+        const inf = this.info.array as Float32Array;
+        const start = this.cursor;
+        for (let k = 0; k < count; k++) {
+            const i = this.cursor;
+            this.cursor = (this.cursor + 1) % this.max;
+            const th = Math.random() * Math.PI * 2;
+            const r0 = 2 + Math.random() * 2.5;
+            const sp = speed * (0.75 + Math.random() * 0.4);
+            p[i * 3] = Math.cos(th) * r0;
+            p[i * 3 + 1] = 0.3 + Math.random() * 0.9;
+            p[i * 3 + 2] = Math.sin(th) * r0;
+            v[i * 3] = Math.cos(th) * sp;
+            v[i * 3 + 1] = 0.6 + Math.random() * 2.2;
+            v[i * 3 + 2] = Math.sin(th) * sp;
+            inf[i * 3] = time;
+            inf[i * 3 + 1] = 1.4 + Math.random() * 1.2;
+            inf[i * 3 + 2] = Math.random() * 0.8;
+        }
+        this.flush(start, count);
+    }
+
+    /** chỉ đẩy phần vừa ghi lên GPU (three.js tự xoá danh sách vùng sau khi tải lên,
+     *  nên nhiều lần phát tán trong cùng một khung được gộp lại, không mất lần nào) */
+    private flush(start: number, count: number) {
+        const end = start + count;
         for (const a of [this.pos, this.vel, this.info]) {
-            a.clearUpdateRanges();
-            for (const [s, c] of ranges) a.addUpdateRange(s * 3, c * 3);
+            if (end <= this.max) a.addUpdateRange(start * 3, count * 3);
+            else {
+                a.addUpdateRange(start * 3, (this.max - start) * 3);
+                a.addUpdateRange(0, (end % this.max) * 3);
+            }
             a.needsUpdate = true;
         }
     }

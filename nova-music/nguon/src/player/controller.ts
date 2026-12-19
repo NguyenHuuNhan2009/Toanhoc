@@ -3,7 +3,7 @@
    Mỗi lần nạp bài có một "token": mọi sự kiện của lần nạp cũ đều bị bỏ qua. */
 
 import { audioEngine } from '../audio/AudioEngine';
-import { setAnalysisState } from '../audio/analysis';
+import { notifyDiscontinuity, setAnalysisState } from '../audio/analysis';
 import { checkAudioFile, probeDuration } from '../lib/fileCheck';
 import { naturalCompare, uid } from '../lib/format';
 import { idb } from '../lib/idb';
@@ -167,6 +167,8 @@ class PlayerController {
         const track = s.tracks.find((t) => t.id === id);
         if (!track) return;
         const token = ++this.token;
+        // đổi bài: phổ nhảy đột ngột không phải beat → không bắn sóng năng lượng giả
+        notifyDiscontinuity();
 
         // tạo AudioContext ngay trong thao tác của người dùng
         if (autoplay) audioEngine.ensureContext();
@@ -257,6 +259,7 @@ class PlayerController {
             setPlayer({ position: sec });
             return;
         }
+        notifyDiscontinuity();
         this.active?.seek(sec);
         setPlayer({ position: sec });
     }

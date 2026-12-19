@@ -4,6 +4,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { frame, setSensitivity } from '../../audio/analysis';
+import { cameraEnergy, configureMotion, HISTORY, HISTORY_RATE, motion, type MotionConfig } from '../../audio/motion';
 import { damp } from '../../lib/format';
 import { paletteById } from '../../lib/palettes';
 import { ticker } from '../../lib/ticker';
@@ -15,7 +16,7 @@ import { Ground } from './Ground';
 import { lerpParams, MODE_PARAMS, MODES, modeIndex, type ModeParams } from './modes';
 import { Particles } from './Particles';
 import { Sky } from './Sky';
-import { AudioTexture, createNoiseTexture } from './textures';
+import { AudioTexture, createNoiseTexture, HistoryTexture } from './textures';
 import { Voxels } from './Voxels';
 
 export interface EngineSettings {
@@ -33,7 +34,30 @@ export interface EngineSettings {
     cameraMode: CameraMode;
     autoRotate: boolean;
     quality: Quality;
+    // Smooth Beat Engine
+    beatSensitivity: number;
+    attackSpeed: number;
+    releaseSpeed: number;
+    motionSmoothness: number;
+    bassIntensity: number;
+    waveSpeed: number;
+    voxelElasticity: number;
+    cameraResponse: number;
+    glowResponse: number;
 }
+
+const motionConfigOf = (s: EngineSettings): MotionConfig => ({
+    attack: s.attackSpeed,
+    release: s.releaseSpeed,
+    smoothness: s.motionSmoothness,
+    bassIntensity: s.bassIntensity,
+    bassSensitivity: s.bassSensitivity,
+    beatIntensity: s.beatIntensity,
+    waveSpeed: s.waveSpeed,
+    elasticity: s.voxelElasticity,
+    cameraResponse: s.cameraResponse,
+    glowResponse: s.glowResponse
+});
 
 type Tier = 'high' | 'medium' | 'low';
 
@@ -102,6 +126,7 @@ export class Engine {
     private sky: Sky;
     private noise: THREE.DataTexture;
     private audioTex = new AudioTexture();
+    private histTex = new HistoryTexture(motion.history, HISTORY);
     private U: Record<string, THREE.IUniform>;
     private tier: Tier;
     private spec: TierSpec;
@@ -126,10 +151,9 @@ export class Engine {
     private morphing = false;
     private queued: number | null = null;
     private params: ModeParams = { ...MODE_PARAMS.voxel };
-    // âm thanh → hình ảnh
-    private lastBeat = 0;
-    private lastBassHit = 0;
-    private waveSlot = 0;
+    // âm thanh → hình ảnh (sự kiện từ lớp chuyển động)
+    private lastBeat = motion.beatCount;
+    private lastWave = motion.waveCount;
     private colorTarget = { a: new THREE.Color(), b: new THREE.Color(), c: new THREE.Color(), fog: new THREE.Color() };
     private pointerWorld = new THREE.Vector3();
     private pointerStrength = 0;
@@ -137,7 +161,6 @@ export class Engine {
     private raycaster = new THREE.Raycaster();
     private plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     private ndc = new THREE.Vector2();
-    private coreEnergy = 0;
     private densityTimer = 0;
 
     onCameraMode?: (mode: CameraMode) => void;
@@ -181,6 +204,7 @@ export class Engine {
             uFlow: { value: 0 },
             uSpin: { value: 0 },
             uLineFlow: { value: 0 },
+            uSparkT: { value: 0 },
             uBass: { value: 0 },
             uBassL: { value: 0 },
             uMid: { value: 0 },
@@ -199,8 +223,18 @@ export class Engine {
             uPointer: { value: new THREE.Vector3(0, 0, 0) },
             uAudio: { value: this.audioTex.texture },
             uNoise: { value: this.noise },
-            uWaveT: { value: [-100, -100, -100, -100] },
-            uWaveA: { value: [0, 0, 0, 0] },
+            // sóng năng lượng: dùng chung mảng với lớp chuyển động
+            uWaveT: { value: motion.waveT },
+            uWaveA: { value: motion.waveA },
+            uWaveSpeed: { value: 24 },
+            uWaveRise: { value: 0.1 },
+            uElastic: { value: settings.voxelElasticity },
+            uGlowResp: { value: settings.glowResponse },
+            uHist: { value: this.histTex.texture },
+            uHistHead: { value: 0 },
+            uHistRate: { value: HISTORY_RATE / HISTORY },
+            uPropSpeed: { value: 24 },
+            uJitter: { value: 0.08 },
             uModeA: { value: 0 },
             uModeB: { value: 0 },
             uMorph: { value: 0 },
@@ -230,7 +264,8 @@ export class Engine {
         this.rig.autoRotate = settings.autoRotate;
         this.rig.speed = settings.cameraSpeed;
         this.rig.onUserOrbit = () => this.onCameraMode?.('orbit');
-        setSensitivity(settings.bassSensitivity);
+        setSensitivity(settings.beatSensitivity);
+        configureMotion(motionConfigOf(settings));
 
         this.setupComposer();
         this.ro = new ResizeObserver(() => this.resize());
@@ -323,7 +358,8 @@ export class Engine {
         if (next.cameraMode !== prev.cameraMode) this.rig.setMode(next.cameraMode);
         this.rig.autoRotate = next.autoRotate;
         this.rig.speed = next.cameraSpeed;
-        if (next.bassSensitivity !== prev.bassSensitivity) setSensitivity(next.bassSensitivity);
+        if (next.beatSensitivity !== prev.beatSensitivity) setSensitivity(next.beatSensitivity);
+        configureMotion(motionConfigOf(next));
         if ((next.bloomIntensity <= 0.001) !== (prev.bloomIntensity <= 0.001)) this.setupComposer();
     }
 
@@ -367,39 +403,50 @@ export class Engine {
 
     private tick(dt: number, time: number) {
         const U = this.U;
-        const f = frame;
+        const m = motion; // chỉ đọc giá trị đã qua lớp chuyển động — không dùng âm thanh thô
         const s = this.s;
-        const gain = 0.5 + s.bassSensitivity * 1.3;
+        const gr = s.glowResponse;
 
-        // dữ liệu âm thanh → uniform
+        // chuyển động âm thanh → uniform
         U.uTime.value = time;
-        U.uBass.value = f.bass;
-        U.uBassL.value = Math.min(1.6, f.bass * gain);
-        U.uMid.value = f.mid;
-        U.uTreble.value = f.treble;
-        U.uLevel.value = f.level;
-        U.uBeat.value = f.beat * s.beatIntensity;
+        U.uBass.value = m.bass;
+        U.uBassL.value = m.lift;
+        U.uMid.value = m.mid;
+        U.uTreble.value = m.treble;
+        U.uLevel.value = m.energy;
+        // đường bao beat giờ có SUSTAIN (không rơi về 0 giữa hai nhịp) → ×0,7 để độ sáng trung bình
+        // của lõi, quầng sáng, cột sáng và bloom giữ như trước, chỉ có hình dạng là mượt hơn
+        const beatGlow = m.pulse * 0.7;
+        U.uBeat.value = beatGlow;
         U.uHeight.value = s.terrainHeight;
         U.uGlow.value = s.glowIntensity;
-        U.uFlow.value += dt * (0.22 + f.level * 1.25 + f.bass * 0.3);
-        U.uSpin.value += dt * (0.04 + f.level * 0.32);
-        U.uLineFlow.value += dt * (0.3 + f.treble * 5.0);
-        this.audioTex.update(f);
+        U.uGlowResp.value = gr;
+        U.uElastic.value = s.voxelElasticity;
+        U.uFlow.value += dt * (0.22 + m.energy * 1.25 + m.bass * 0.3);
+        U.uSpin.value += dt * (0.04 + m.energy * 0.32);
+        U.uLineFlow.value += dt * (0.3 + m.treble * 5.0);
+        U.uSparkT.value += dt * (0.5 + m.treble * 3.2);
+        this.audioTex.update(m.spectrum, frame.waveform);
 
-        // beat → hạt năng lượng; bass mạnh → sóng địa hình lan từ tâm
+        // lịch sử chuyển động: "hiện tại" nằm giữa hai mẫu gần nhất → lan truyền liên tục theo thời gian
+        this.histTex.update();
+        U.uHistHead.value = (m.historyHead - 0.5 + m.historyFrac) / HISTORY;
+        U.uPropSpeed.value = m.propSpeed;
+        U.uWaveSpeed.value = m.propSpeed;
+        U.uWaveRise.value = 0.14 + (1 - s.attackSpeed) * 0.14;
+        U.uJitter.value = 0.03 + s.motionSmoothness * 0.09;
+
+        // beat → hạt năng lượng; bass mạnh → sóng năng lượng lan từ tâm + vòng hạt toả theo sóng
         const corePos = U.uCorePos.value as THREE.Vector3;
-        if (f.bassHitCount !== this.lastBassHit) {
-            this.lastBassHit = f.bassHitCount;
-            const a = U.uWaveA.value as number[];
-            const t = U.uWaveT.value as number[];
-            t[this.waveSlot] = time;
-            a[this.waveSlot] = (0.55 + 0.6 * f.beatStrength) * s.beatIntensity * (0.6 + s.bassSensitivity * 0.8);
-            this.waveSlot = (this.waveSlot + 1) % 4;
-            this.bursts.spawn((90 + 200 * f.beatStrength) * s.beatIntensity * this.perfParticles, corePos, 0.8 + f.beatStrength * 0.6, time);
-        } else if (f.beatCount !== this.lastBeat) {
-            this.bursts.spawn((25 + 70 * f.beatStrength) * s.beatIntensity * this.perfParticles, corePos, 0.55, time);
+        if (m.waveCount !== this.lastWave) {
+            this.lastWave = m.waveCount;
+            const st = m.lastWaveStrength;
+            this.bursts.spawn((90 + 200 * st) * s.beatIntensity * this.perfParticles, corePos, 0.8 + st * 0.6, time);
+            this.bursts.spawnRing((50 + 130 * st) * Math.min(1.6, s.bassIntensity) * this.perfParticles, m.propSpeed, time);
+        } else if (m.beatCount !== this.lastBeat) {
+            this.bursts.spawn((25 + 70 * m.lastBeatStrength) * s.beatIntensity * this.perfParticles, corePos, 0.55, time);
         }
-        this.lastBeat = f.beatCount;
+        this.lastBeat = m.beatCount;
 
         // morph giữa các chế độ
         if (this.morphing) {
@@ -429,12 +476,10 @@ export class Engine {
         (U.uColC.value as THREE.Color).lerp(this.colorTarget.c, k);
         (U.uFogColor.value as THREE.Color).lerp(this.colorTarget.fog, k);
 
-        // lõi năng lượng: bass mạnh → ánh cyan bùng lên
-        const energyTarget = Math.min(1.5, f.bass * gain * 0.8 + f.beat * 0.6 * s.beatIntensity + f.level * 0.4);
-        this.coreEnergy += (energyTarget - this.coreEnergy) * damp(dt, energyTarget > this.coreEnergy ? 0.03 : 0.25);
+        // lõi năng lượng: bass mạnh → ánh cyan bùng lên rồi dịu dần (đường bao + lò xo của lớp chuyển động)
         corePos.set(0, p.coreY, 0);
-        U.uCoreLight.value = (0.5 + f.level * 0.7 + f.bass * gain * 0.85 + f.beat * 0.75 * s.beatIntensity) * p.coreLight * s.glowIntensity;
-        this.core.update(p.coreY, p.coreSize, this.coreEnergy, p.pillar);
+        U.uCoreLight.value = (0.5 + (m.energy * 0.7 + m.lift * 0.6) * gr + m.glow * 0.8) * p.coreLight * s.glowIntensity;
+        this.core.update(p.coreY, p.coreSize, m.core, p.pillar);
         U.uFogDensity.value = BASE_FOG * s.fogDensity * p.fog;
         this.ground.set(p.floor, p.grid, p.pulses, p.ceil);
         this.sky.params.uStars.value = p.stars;
@@ -450,14 +495,14 @@ export class Engine {
             }
         } else (U.uPointer.value as THREE.Vector3).z = 0;
 
-        // camera
-        this.rig.update(dt, p, f.level, f.playing);
+        // camera: tốc độ theo năng lượng (làm mượt rất chậm), rung nhẹ khi bass mạnh, zoom nhẹ theo beat
+        this.rig.update(dt, p, cameraEnergy(), frame.playing, m);
         this.sky.follow(this.camera);
         U.uPointScale.value = (this.height * this.dpr) / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2));
 
         // vẽ
         if (this.composer && this.bloom) {
-            this.bloom.strength = 0.6 * s.bloomIntensity * (1 + f.beat * 0.45 * s.beatIntensity + f.bass * 0.15);
+            this.bloom.strength = 0.6 * s.bloomIntensity * (1 + (beatGlow * 0.45 + m.bass * 0.15) * gr);
             this.composer.render(dt);
         } else this.renderer.render(this.scene, this.camera);
 
@@ -536,6 +581,7 @@ export class Engine {
         this.sky.dispose();
         this.noise.dispose();
         this.audioTex.dispose();
+        this.histTex.dispose();
         this.disposeComposer();
         this.renderer.dispose();
     }

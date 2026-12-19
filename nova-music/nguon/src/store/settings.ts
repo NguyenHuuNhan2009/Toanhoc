@@ -20,6 +20,17 @@ export interface Settings {
     cameraSpeed: number; // 0 … 2
     bloomIntensity: number; // 0 … 2.5
 
+    /* ---- Smooth Beat Engine ---- */
+    beatSensitivity: number; // 0 … 1: ngưỡng phát hiện beat
+    attackSpeed: number; // 0 … 1
+    releaseSpeed: number; // 0 … 1
+    motionSmoothness: number; // 0 … 1
+    bassIntensity: number; // 0 … 2: độ nâng địa hình theo bass
+    waveSpeed: number; // 0.3 … 2: tốc độ lan sóng
+    voxelElasticity: number; // 0 … 1
+    cameraResponse: number; // 0 … 1.5
+    glowResponse: number; // 0 … 2
+
     cameraMode: CameraMode;
     autoRotate: boolean;
     quality: Quality;
@@ -34,6 +45,96 @@ export interface Settings {
 interface SettingsStore extends Settings {
     set: (patch: Partial<Settings>) => void;
     resetVisual: () => void;
+    applyMotionPreset: (id: MotionPresetId) => void;
+}
+
+/* ---------------- preset chuyển động ---------------- */
+
+export type MotionKey =
+    | 'beatSensitivity'
+    | 'attackSpeed'
+    | 'releaseSpeed'
+    | 'motionSmoothness'
+    | 'bassIntensity'
+    | 'waveSpeed'
+    | 'voxelElasticity'
+    | 'cameraResponse'
+    | 'glowResponse';
+export type MotionSettings = Pick<Settings, MotionKey>;
+export type MotionPresetId = 'soft' | 'balanced' | 'dynamic' | 'extreme';
+
+export const MOTION_PRESETS: Record<MotionPresetId, { name: string; hint: string; values: MotionSettings }> = {
+    soft: {
+        name: 'SOFT',
+        hint: 'Mềm mại, thư giãn — hợp piano, lo-fi, nhạc không lời',
+        values: {
+            beatSensitivity: 0.42,
+            attackSpeed: 0.35,
+            releaseSpeed: 0.2,
+            motionSmoothness: 0.85,
+            bassIntensity: 0.7,
+            waveSpeed: 0.7,
+            voxelElasticity: 0.15,
+            cameraResponse: 0.3,
+            glowResponse: 0.7
+        }
+    },
+    balanced: {
+        name: 'BALANCED',
+        hint: 'Cân bằng, tự nhiên — hợp hầu hết thể loại',
+        values: {
+            beatSensitivity: 0.55,
+            attackSpeed: 0.6,
+            releaseSpeed: 0.4,
+            motionSmoothness: 0.6,
+            bassIntensity: 1,
+            waveSpeed: 1,
+            voxelElasticity: 0.35,
+            cameraResponse: 0.7,
+            glowResponse: 1
+        }
+    },
+    dynamic: {
+        name: 'DYNAMIC',
+        hint: 'Năng lượng mạnh, phản ứng rõ — hợp pop, rock, hip-hop',
+        values: {
+            beatSensitivity: 0.64,
+            attackSpeed: 0.78,
+            releaseSpeed: 0.52,
+            motionSmoothness: 0.42,
+            bassIntensity: 1.3,
+            waveSpeed: 1.25,
+            voxelElasticity: 0.5,
+            cameraResponse: 1,
+            glowResponse: 1.3
+        }
+    },
+    extreme: {
+        name: 'EXTREME',
+        hint: 'Hiệu ứng mạnh nhất — dành cho EDM, bass nặng',
+        values: {
+            beatSensitivity: 0.74,
+            attackSpeed: 0.86,
+            releaseSpeed: 0.62,
+            motionSmoothness: 0.32,
+            bassIntensity: 1.7,
+            waveSpeed: 1.5,
+            voxelElasticity: 0.5,
+            cameraResponse: 1.35,
+            glowResponse: 1.7
+        }
+    }
+};
+
+export const MOTION_KEYS = Object.keys(MOTION_PRESETS.balanced.values) as MotionKey[];
+
+/** preset đang khớp với cài đặt hiện tại (null = tuỳ chỉnh) */
+export function matchMotionPreset(s: MotionSettings): MotionPresetId | null {
+    for (const id of Object.keys(MOTION_PRESETS) as MotionPresetId[]) {
+        const v = MOTION_PRESETS[id].values;
+        if (MOTION_KEYS.every((k) => Math.abs(v[k] - s[k]) < 0.005)) return id;
+    }
+    return null;
 }
 
 export const visualDefaults = {
@@ -45,7 +146,8 @@ export const visualDefaults = {
     glowIntensity: 1,
     fogDensity: 1,
     cameraSpeed: 1,
-    bloomIntensity: 1
+    bloomIntensity: 1,
+    ...MOTION_PRESETS.balanced.values
 } satisfies Partial<Settings>;
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -71,12 +173,26 @@ export const useSettings = create<SettingsStore>()(
         (set) => ({
             ...defaults,
             set: (patch) => set(patch),
-            resetVisual: () => set({ ...visualDefaults })
+            resetVisual: () => set({ ...visualDefaults }),
+            applyMotionPreset: (id) => set({ ...MOTION_PRESETS[id].values })
         }),
         {
             name: 'nova.settings.v2',
-            version: 2,
-            partialize: ({ set: _s, resetVisual: _r, ...rest }) => rest
+            version: 3,
+            partialize: ({ set: _s, resetVisual: _r, applyMotionPreset: _a, ...rest }) => rest,
+            // v2 → v3: thêm Smooth Beat Engine. Giữ nguyên mọi cài đặt cũ; độ nhạy beat lấy theo
+            // "độ nhạy bass" cũ (trước đây một thanh trượt điều khiển cả hai).
+            migrate: (persisted, version) => {
+                const old = (persisted ?? {}) as Partial<Settings>;
+                if (version < 3) {
+                    return {
+                        ...MOTION_PRESETS.balanced.values,
+                        ...old,
+                        beatSensitivity: old.bassSensitivity ?? MOTION_PRESETS.balanced.values.beatSensitivity
+                    } as Settings;
+                }
+                return old as Settings;
+            }
         }
     )
 );

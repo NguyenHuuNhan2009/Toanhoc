@@ -19,7 +19,16 @@ const pick = (s: Settings): EngineSettings => ({
     bloomIntensity: s.bloomIntensity,
     cameraMode: s.cameraMode,
     autoRotate: s.autoRotate,
-    quality: s.quality
+    quality: s.quality,
+    beatSensitivity: s.beatSensitivity,
+    attackSpeed: s.attackSpeed,
+    releaseSpeed: s.releaseSpeed,
+    motionSmoothness: s.motionSmoothness,
+    bassIntensity: s.bassIntensity,
+    waveSpeed: s.waveSpeed,
+    voxelElasticity: s.voxelElasticity,
+    cameraResponse: s.cameraResponse,
+    glowResponse: s.glowResponse
 });
 
 function webglAvailable() {

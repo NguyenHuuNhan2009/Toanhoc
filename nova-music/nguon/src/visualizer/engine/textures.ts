@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SPEC_BANDS, WAVE_SAMPLES, type AudioFrame } from '../../audio/analysis';
+import { SPEC_BANDS, WAVE_SAMPLES } from '../../audio/analysis';
 
 /** Bảng nhiễu fbm lát liền (tileable), 4 kênh khác nhau — dùng cho địa hình, sóng biển, núi pha lê.
  *  Tính một lần trên CPU, shader chỉ việc lấy mẫu (rẻ hơn nhiều so với nhiễu tính trực tiếp). */
@@ -86,14 +86,39 @@ export class AudioTexture {
         this.texture.needsUpdate = true;
     }
 
-    update(f: AudioFrame) {
+    /** `spectrum`: phổ đã qua lò xo của lớp chuyển động (không phải phổ thô) */
+    update(spectrum: Float32Array, waveform: Float32Array) {
         const d = this.data;
-        for (let i = 0; i < SPEC_BANDS; i++) d[i] = Math.min(255, f.spectrum[i] * 255) | 0;
+        for (let i = 0; i < SPEC_BANDS; i++) d[i] = Math.max(0, Math.min(255, spectrum[i] * 255)) | 0;
         const scale = SPEC_BANDS / WAVE_SAMPLES;
         for (let i = 0; i < SPEC_BANDS; i++) {
-            const w = f.waveform[Math.floor(i / scale)] ?? 0;
+            const w = waveform[Math.floor(i / scale)] ?? 0;
             d[SPEC_BANDS + i] = Math.max(0, Math.min(255, (w * 0.5 + 0.5) * 255)) | 0;
         }
+        this.texture.needsUpdate = true;
+    }
+
+    dispose() {
+        this.texture.dispose();
+    }
+}
+
+/** Lịch sử chuyển động (RGBA half-float, 1 hàng, lặp vòng theo trục u).
+ *  Dùng chung bộ nhớ với lớp chuyển động: mỗi khung chỉ cần báo cập nhật (4 KB). */
+export class HistoryTexture {
+    readonly texture: THREE.DataTexture;
+
+    constructor(data: Uint16Array, width: number) {
+        this.texture = new THREE.DataTexture(data, width, 1, THREE.RGBAFormat, THREE.HalfFloatType);
+        this.texture.wrapS = THREE.RepeatWrapping;
+        this.texture.wrapT = THREE.ClampToEdgeWrapping;
+        this.texture.magFilter = THREE.LinearFilter;
+        this.texture.minFilter = THREE.LinearFilter;
+        this.texture.generateMipmaps = false;
+        this.texture.needsUpdate = true;
+    }
+
+    update() {
         this.texture.needsUpdate = true;
     }
 

@@ -51,14 +51,17 @@ Vox modeVoxel(vec3 c, vec4 r) {
     float b = bandOf(d + r.y * 8.0);
     float sp = spec(b);
     float rip = ripples(d);
+    // bass lan từ quảng trường ra các toà nhà xung quanh (có quán tính, lệch pha từng khối)
+    vec4 fl = flowAt(g, d, r.y);
+    float lift = fl.r * exp(-d * d / 380.0);
     float audio = sp * (2.4 + 4.0 * r.x) * (1.0 - road * 0.8)
-                + uBassL * 7.0 * exp(-d * d / 300.0)
+                + lift * 7.0
                 + rip * 3.4 + pointerFx(g) * 3.0;
-    h = (h + audio) * uHeight + plaza * (0.1 + sp * 1.2 + uBassL * 1.1 + rip);
+    h = (h + audio) * uHeight + plaza * (0.1 + sp * 1.2 + fl.r * 1.1 + rip);
     float foot = cs * mix(0.52, 0.9, r.y) * (road > 0.5 ? 0.35 : 1.0);
     v.pos = vec3(g.x, 0.0, g.y);
     v.size = vec3(foot, max(h, 0.04), foot * mix(0.8, 1.0, r.z));
-    v.glow = sp * 1.1 + plaza * (0.45 + sp + uBassL * 1.4) + rip * 0.9;
+    v.glow = plaza * 0.45 + (sp * 1.1 + plaza * (sp + fl.g * 1.5) + rip * 0.9 + lift * 0.2) * uGlowResp;
     v.tint = r.z;
     v.win = (1.0 - plaza) * step(1.4, h) * step(cs, 2.5);
     return v;
@@ -72,7 +75,7 @@ Vox modeOcean(vec3 c, vec4 r) {
     v.pos = vec3(g.x, -0.6, g.y);
     v.size = vec3(cs * 0.93, max(h + 0.6, 0.05), cs * 0.93);
     float crest = smoothstep(1.8, 4.2, h);
-    v.glow = crest * (0.32 + uTreble * 0.8) + spec(bandOf(d)) * 0.32 + ripples(d) * 0.6;
+    v.glow = crest * (0.32 + uTreble * 0.8 * uGlowResp) + (spec(bandOf(d)) * 0.32 + ripples(d) * 0.6) * uGlowResp;
     v.tint = 0.55 + r.z * 0.2;
     return v;
 }
@@ -83,10 +86,10 @@ Vox modeStorm(vec3 c, vec4 r) {
     vec2 g = c.xy; float cs = c.z; float d = length(g);
     float sp = spec(bandOf(d));
     float rip = ripples(d);
-    float h = (0.06 + sp * 0.9 + rip * 1.2) * uHeight + pointerFx(g) * 0.6;
+    float h = (0.06 + sp * 0.9 + rip * 1.2 + liftAt(g, d, r.y, 16.0) * 0.8) * uHeight + pointerFx(g) * 0.6;
     v.pos = vec3(g.x, 0.0, g.y);
     v.size = vec3(cs * 0.86, h, cs * 0.86);
-    v.glow = sp * 0.7 + rip * 1.2;
+    v.glow = (sp * 0.7 + rip * 1.2) * uGlowResp;
     v.tint = r.z * 0.4;
     return v;
 }
@@ -100,9 +103,10 @@ Vox modeGrid(vec3 c, vec4 r) {
     v.pos = vec3(g.x, 0.0, g.y);
     if (node) {
         float sp = spec(bandOf(d));
-        float h = (0.4 + sp * 9.0 + uBassL * 3.5 * exp(-d * d / 500.0) + ripples(d) * 4.0) * uHeight + pointerFx(g) * 3.0;
+        float rip = ripples(d);
+        float h = (0.4 + sp * 9.0 + liftAt(g, d, r.y, 22.0) * 3.5 + rip * 4.0) * uHeight + pointerFx(g) * 3.0;
         v.size = vec3(0.42, h, 0.42);
-        v.glow = 0.45 + sp * 1.4 + ripples(d);
+        v.glow = 0.45 + (sp * 1.4 + rip) * uGlowResp;
         v.tint = r.z;
     }
     return v;
@@ -115,13 +119,15 @@ Vox modeGalaxy(vec3 c, vec4 r) {
     float rr = 4.5 + pow(r.x, 0.8) * 58.0;
     float arm = floor(r.y * 3.0);
     float ang = arm * 2.0944 + log(rr) * 2.1 + (r.z - 0.5) * (1.0 - rr * 0.008) + uSpin * 2.6 / sqrt(rr);
-    float y = (hash11(r.w * 913.0) - 0.5) * (2.4 * exp(-rr * 0.04) + 0.5) + ripples(rr) * 1.6;
+    float rip = ripples(rr);
+    float y = (hash11(r.w * 913.0) - 0.5) * (2.4 * exp(-rr * 0.04) + 0.5) + rip * 1.6;
     float sp = spec(bandOf(rr));
-    float s = (0.1 + pow(hash11(r.x * 77.0), 3.0) * 0.55) * (0.75 + sp * 0.9 + uBassL * 0.35);
+    float lift = histAt(rr / uPropSpeed + r.x * uJitter).r * exp(-rr * 0.02);
+    float s = (0.1 + pow(hash11(r.x * 77.0), 3.0) * 0.55) * (0.75 + sp * 0.9 + lift * 0.35);
     v.pos = vec3(cos(ang) * rr, uCorePos.y + y - s * 0.5, sin(ang) * rr);
     v.size = vec3(s);
     v.rot = vec4(normalize(vec3(r.x - 0.5, r.y - 0.5, r.z - 0.5) + 0.001), uTime * (0.25 + r.w) + r.x * 6.28);
-    v.glow = 0.25 + sp * 1.6 + ripples(rr);
+    v.glow = 0.25 + (sp * 1.6 + rip) * uGlowResp;
     v.tint = r.z;
     return v;
 }
@@ -141,12 +147,12 @@ Vox modeCrystal(vec3 c, vec4 r) {
     float h = cluster * (2.5 + r.x * 5.0)
             + (1.0 - range) * (m2 * 2.6 + ridge * 2.2) * (0.35 + r.x * 0.8)
             + range * (ridge * 46.0 + m2 * 8.0) * (0.55 + r.x * 0.6);
-    h = (h + sp * 3.2 * (0.4 + r.x) + uBassL * 3.5 * cluster + rip * 1.6) * uHeight + pointerFx(g) * 2.0;
+    h = (h + sp * 3.2 * (0.4 + r.x) + flowAt(g, d, r.y).r * 3.5 * cluster + rip * 1.6) * uHeight + pointerFx(g) * 2.0;
     float foot = cs * mix(0.2, 0.5, r.y);
     v.pos = vec3(g.x, 0.0, g.y);
     v.size = vec3(foot, max(h, 0.05), foot);
     v.rot = vec4(normalize(vec3(r.z - 0.5, 0.0001, r.w - 0.5)), (r.x - 0.5) * 0.32);
-    v.glow = sp * 0.4 * (0.4 + cluster) + rip * 0.7 + sparkle(r.w, 0.6 + uTreble * 3.0) * uTreble * 1.4;
+    v.glow = (sp * 0.4 * (0.4 + cluster) + rip * 0.7) * uGlowResp + sparkle(r.w, 1.0) * uTreble * 1.4;
     v.tint = r.z;
     v.crys = 1.0;
     return v;
@@ -190,7 +196,7 @@ void main() {
     vHF = position.y;
     vSeed = aRnd.w;
     // khối nhỏ lấp lánh khi treble tăng
-    vSpark = sparkle(aRnd.y, 0.5 + uTreble * 3.0) * uTreble * (1.0 - smoothstep(0.4, 1.0, aRnd.y));
+    vSpark = sparkle(aRnd.y, 1.0) * uTreble * (1.0 - smoothstep(0.4, 1.0, aRnd.y));
     gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }
 `;
@@ -264,7 +270,8 @@ void main() {
         vec2 w = vec2(hc, vLocal.y) / vec2(0.15, 0.21);
         vec2 cell = floor(w);
         vec2 f = fract(w);
-        float lit = step(0.86 - uMid * 0.3, hash21(cell + vSeed * 197.0));
+        float thr = 0.86 - uMid * 0.3;
+        float lit = smoothstep(thr, thr + 0.035, hash21(cell + vSeed * 197.0)); // cửa sổ sáng dần, không bật tắt
         float shape = step(0.3, f.x) * step(f.x, 0.7) * step(0.32, f.y) * step(f.y, 0.68);
         vec3 wc = mix(uColA, uColC, step(0.9, hash21(cell * 1.7 + 3.1)));
         em += wc * lit * shape * vWin * (0.22 + uMid * 0.9) * uGlow * (1.0 - smoothstep(25.0, 90.0, dist));

@@ -9,7 +9,21 @@ import type { ModeParams } from './modes';
    - fly:       bay xuyên qua thế giới ở tầm thấp, nhìn theo hướng bay, nghiêng nhẹ khi rẽ
    - overview:  quan sát toàn cảnh từ trên cao
    - orbit:     OrbitControls — kéo để xoay, cuộn / chụm hai ngón để thu phóng, tuỳ chọn tự xoay
-   Mọi chuyển động đều được làm mượt bằng hệ số tắt dần theo thời gian thực, không giật. */
+   Mọi chuyển động đều được làm mượt bằng hệ số tắt dần theo thời gian thực, không giật.
+
+   Phản ứng theo nhạc (từ lớp chuyển động, đã qua đường bao + lò xo):
+   - bass mạnh: rung rất nhẹ (vài phần mười đơn vị, tần số thấp), có "mỏi" nên không rung liên tục
+   - beat mạnh: tiến nhẹ vào tâm + thu hẹp góc nhìn một chút
+   Rung và zoom là độ lệch cộng thêm SAU khi tính đường bay và được gỡ ra ở đầu khung kế tiếp,
+   nên không bao giờ tích luỹ vào quỹ đạo camera hay OrbitControls. */
+
+/** độ lệch camera do nhạc (đơn vị thế giới; zoom 0..~1) */
+export interface CameraFx {
+    shakeX: number;
+    shakeY: number;
+    shakeZ: number;
+    zoom: number;
+}
 
 export class CameraRig {
     readonly controls: OrbitControls;
@@ -27,6 +41,11 @@ export class CameraRig {
     private tmp = new THREE.Vector3();
     private right = new THREE.Vector3();
     private roll = 0;
+    private offset = new THREE.Vector3();
+    private shakeLook = new THREE.Vector3();
+    private baseFov = 52;
+    private speedS = 0.6;
+    private playingS = 0;
     onUserOrbit?: () => void;
 
     constructor(
@@ -77,10 +96,17 @@ export class CameraRig {
         }
     }
 
-    update(dt: number, p: ModeParams, level: number, playing: boolean) {
-        // nhạc nhẹ → chậm, nhạc mạnh → nhanh hơn một chút; luôn giữ biên độ an toàn để không gây chóng mặt
-        const energy = 0.45 + Math.min(1, level * 1.3) * 0.75 + (playing ? 0.1 : 0);
-        const sp = this.speed * energy;
+    update(dt: number, p: ModeParams, energy: number, playing: boolean, fx: CameraFx) {
+        const cam = this.camera;
+        // gỡ độ lệch của khung trước → vị trí gốc của đường bay
+        cam.position.sub(this.offset);
+
+        // nhạc nhẹ → chậm, nhạc mạnh → nhanh hơn một chút; luôn giữ biên độ an toàn để không gây chóng mặt.
+        // `energy` đã được làm mượt rất chậm; tốc độ còn được làm mượt thêm để không đổi nhịp đột ngột.
+        this.playingS += ((playing ? 1 : 0) - this.playingS) * damp(dt, 1.2);
+        const target = 0.45 + Math.min(1, energy * 1.3) * 0.75 + this.playingS * 0.1;
+        this.speedS += (target - this.speedS) * damp(dt, 1.4);
+        const sp = this.speed * this.speedS;
         this.pointerS.lerp(this.pointer, damp(dt, 0.5));
 
         if (this.mode === 'orbit') {
@@ -90,7 +116,7 @@ export class CameraRig {
             c.target.y += (p.targetY - c.target.y) * damp(dt, 1.2);
             c.update(dt);
             this.look.copy(c.target);
-            this.relaxFov(dt, 55);
+            this.applyFx(dt, fx, 55);
             return;
         }
 
@@ -102,7 +128,7 @@ export class CameraRig {
             const h = p.camHeight * z + Math.sin(this.bob * 0.13) * 2.2;
             this.desired.set(Math.cos(this.angle) * r, h, Math.sin(this.angle) * r);
             this.desiredLook.set(Math.sin(this.bob * 0.05) * 2, p.targetY, Math.cos(this.bob * 0.04) * 2);
-            this.relaxFov(dt, 52);
+            this.baseFovTarget = 52;
         } else if (this.mode === 'fly') {
             this.angle += dt * 0.07 * sp;
             const r = p.flyRadius * (0.85 + 0.15 * Math.sin(this.bob * 0.21));
@@ -111,13 +137,13 @@ export class CameraRig {
             // nhìn về phía trước theo hướng bay, hơi hướng vào lõi
             const ahead = this.angle + 0.55;
             this.desiredLook.set(Math.cos(ahead) * r * 0.82, h * 0.72, Math.sin(ahead) * r * 0.82);
-            this.relaxFov(dt, 64);
+            this.baseFovTarget = 64;
         } else {
             this.angle += dt * 0.025 * sp;
             const r = p.camDist * 1.9 * z;
             this.desired.set(Math.cos(this.angle) * r, p.camHeight * 3.6 * z + 20, Math.sin(this.angle) * r);
             this.desiredLook.set(0, p.targetY * 0.5, 0);
-            this.relaxFov(dt, 48);
+            this.baseFovTarget = 48;
         }
 
         // thị sai theo vị trí chuột
@@ -125,23 +151,40 @@ export class CameraRig {
         this.desired.addScaledVector(this.right, this.pointerS.x * 3.2);
         this.desired.y += this.pointerS.y * 1.8;
 
-        const cam = this.camera;
         cam.position.lerp(this.desired, damp(dt, this.mode === 'fly' ? 0.7 : 1.1));
         this.look.lerp(this.desiredLook, damp(dt, 0.8));
-        cam.lookAt(this.look);
+        this.applyFx(dt, fx, this.baseFovTarget);
         // nghiêng nhẹ khi bay
         const targetRoll = this.mode === 'fly' ? -0.08 : 0;
         this.roll += (targetRoll - this.roll) * damp(dt, 1.5);
-        if (this.roll) {
+        if (Math.abs(this.roll) > 1e-4) {
             this.tmp.set(0, 0, 1);
             cam.rotateOnAxis(this.tmp, this.roll);
         }
     }
 
-    private relaxFov(dt: number, fov: number) {
-        if (Math.abs(this.camera.fov - fov) > 0.01) {
-            this.camera.fov += (fov - this.camera.fov) * damp(dt, 1.2);
-            this.camera.updateProjectionMatrix();
+    private baseFovTarget = 52;
+
+    /** Cộng độ lệch do nhạc lên vị trí gốc: tiến nhẹ vào tâm theo beat + rung nhỏ khi bass mạnh */
+    private applyFx(dt: number, fx: CameraFx, fov: number) {
+        const cam = this.camera;
+        // tiến tối đa ~6% quãng đường tới điểm nhìn (không bao giờ đi xuyên vật thể)
+        const zoom = Math.min(1.2, Math.max(0, fx.zoom));
+        this.offset.subVectors(this.look, cam.position).multiplyScalar(zoom * 0.05);
+        this.offset.x += fx.shakeX;
+        this.offset.y += fx.shakeY;
+        this.offset.z += fx.shakeZ;
+        cam.position.add(this.offset);
+        // điểm nhìn rung ít hơn vị trí → cảm giác rung tay máy nhẹ, không lắc cả khung hình
+        this.shakeLook.set(fx.shakeX * 0.35, fx.shakeY * 0.35, fx.shakeZ * 0.35).add(this.look);
+        cam.lookAt(this.shakeLook);
+
+        // góc nhìn: về góc chuẩn của chế độ thật chậm, thu hẹp nhẹ theo beat
+        this.baseFov += (fov - this.baseFov) * damp(dt, 1.2);
+        const f = this.baseFov - zoom * 1.6;
+        if (Math.abs(cam.fov - f) > 0.001) {
+            cam.fov = f;
+            cam.updateProjectionMatrix();
         }
     }
 

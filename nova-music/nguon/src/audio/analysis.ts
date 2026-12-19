@@ -5,7 +5,10 @@
    - "bass hit" cho sóng xung kích, ước lượng BPM
    Với YouTube/Spotify (trình duyệt không cho đọc âm thanh trong iframe) mọi giá trị âm thanh = 0:
    thế giới 3D chỉ chuyển động chậm theo trạng thái phát (camera), KHÔNG tạo phổ hay beat giả.
-   Muốn phản ứng thật với nguồn nhúng: bật micro. */
+   Muốn phản ứng thật với nguồn nhúng: bật micro.
+
+   Lớp này chỉ ĐO. Giá trị thô (raw, rawSpec) và sự kiện beat được lớp chuyển động (motion.ts)
+   làm mượt bằng đường bao attack/release + lò xo giảm chấn trước khi chạm tới bất kỳ vật thể 3D nào. */
 
 import { audioEngine } from './AudioEngine';
 import { clamp, damp } from '../lib/format';
@@ -32,6 +35,9 @@ export interface AudioFrame {
     /** đường bao bass mạnh (sóng xung kích) */
     bassHit: number;
     bassHitCount: number;
+    /** thời điểm (ms, đồng hồ phân tích) phát hiện beat / bass mạnh gần nhất */
+    beatAtMs: number;
+    bassHitAtMs: number;
     bpm: number | null;
     spectrum: Float32Array;
     waveform: Float32Array;
@@ -54,6 +60,8 @@ export const frame: AudioFrame = {
     beatStrength: 0,
     bassHit: 0,
     bassHitCount: 0,
+    beatAtMs: 0,
+    bassHitAtMs: 0,
     bpm: null,
     spectrum: new Float32Array(SPEC_BANDS),
     waveform: new Float32Array(WAVE_SAMPLES),
@@ -65,6 +73,9 @@ export const frame: AudioFrame = {
 let sensitivity = 0.55;
 let wantedSource: AnalysisSource = 'idle';
 let isPlaying = false;
+/** đồng hồ (ms) — thay được trong công cụ đo để chạy phân tích theo thời gian giả lập */
+let clock = () => performance.now();
+let samplerAllowed = false;
 
 export function setSensitivity(v: number) {
     sensitivity = clamp(v);
@@ -116,6 +127,10 @@ let analysisClock = 0;
 let bassSlow = 0;
 const beatTimes: number[] = [];
 
+/** bỏ qua phát hiện beat tới thời điểm này (giây, theo analysisClock) */
+let holdUntil = 0;
+let primePrev = true;
+
 function resetDetector() {
     odfMean = 0;
     odfVar = 0;
@@ -123,7 +138,18 @@ function resetDetector() {
     bassSlow = 0;
     beatTimes.length = 0;
     frame.bpm = null;
-    prev?.fill(0);
+    holdOff(0.3);
+}
+
+function holdOff(sec: number) {
+    holdUntil = Math.max(holdUntil, analysisClock + sec);
+    primePrev = true;
+}
+
+/** Âm thanh bị ngắt quãng (tua, đổi bài, nạp lại): phổ nhảy đột ngột không phải là beat.
+ *  Bỏ qua bộ phát hiện trong chốc lát để không bắn ra sóng năng lượng giả. */
+export function notifyDiscontinuity() {
+    holdOff(0.25);
 }
 
 function estimateBpm() {
@@ -163,12 +189,33 @@ function env(cur: number, target: number, dt: number, attack: number, release: n
 /* ---------- lấy mẫu ----------
    Đọc FFT + phát hiện beat chạy ở ~66 Hz, tách khỏi tốc độ vẽ: khi GPU chỉ vẽ được 25-30 khung/giây
    thì nhịp vẫn được bắt chính xác (khung hình kế tiếp sẽ phản ứng theo). */
-const raw = { bass: 0, lowMid: 0, mid: 0, treble: 0, level: 0 };
+/** giá trị thô của lần lấy mẫu gần nhất (0..1) — chỉ lớp chuyển động đọc, không điều khiển trực tiếp vật thể nào */
+export const raw = { bass: 0, lowMid: 0, mid: 0, treble: 0, level: 0 };
+export { rawSpec };
+
+/** Nhật ký 16 lần lấy mẫu gần nhất kèm thời điểm: lớp chuyển động dùng đúng giá trị của từng thời điểm
+ *  trong khung hình (không bỏ sót mẫu khi máy chỉ vẽ 30 khung/giây) */
+export const RAW_LOG = 16;
+export const rawLog = {
+    t: new Float64Array(RAW_LOG),
+    bass: new Float32Array(RAW_LOG),
+    mid: new Float32Array(RAW_LOG),
+    lowMid: new Float32Array(RAW_LOG),
+    treble: new Float32Array(RAW_LOG),
+    level: new Float32Array(RAW_LOG),
+    spec: new Float32Array(RAW_LOG * SPEC_BANDS),
+    /** vị trí mẫu mới nhất, số mẫu đã ghi */
+    head: -1,
+    count: 0
+};
+
+/** đồng hồ của bộ phân tích (ms) */
+export const analysisNow = () => clock();
 let lastSampleMs = 0;
 let sampler: ReturnType<typeof setInterval> | null = null;
 const SAMPLE_MS = 15;
 
-function sample(): boolean {
+function sample(nowMs = clock()): boolean {
     const an = audioEngine.analyser;
     const ctx = audioEngine.ctx;
     if (!an || !ctx) return false;
@@ -180,7 +227,6 @@ function sample(): boolean {
     }
     if (ctx.sampleRate !== lastRate || !bandLo) setupBins(ctx.sampleRate, binCount);
 
-    const nowMs = performance.now();
     const hop = lastSampleMs ? Math.min(0.25, (nowMs - lastSampleMs) / 1000) : SAMPLE_MS / 1000;
     lastSampleMs = nowMs;
     an.getByteFrequencyData(bytes);
@@ -225,6 +271,19 @@ function sample(): boolean {
     raw.mid = range(61, 94);
     raw.treble = range(94, 128);
     raw.level = clamp(rms * 3.4);
+    {
+        const L = rawLog;
+        const i = (L.head + 1) % RAW_LOG;
+        L.head = i;
+        L.count++;
+        L.t[i] = nowMs;
+        L.bass[i] = raw.bass;
+        L.mid[i] = raw.mid;
+        L.lowMid[i] = raw.lowMid;
+        L.treble[i] = raw.treble;
+        L.level[i] = raw.level;
+        L.spec.set(rawSpec, i * SPEC_BANDS);
+    }
 
     // --- phát hiện beat: spectral flux (dải trầm + toàn dải) với ngưỡng thích nghi ---
     analysisClock += hop;
@@ -241,6 +300,12 @@ function sample(): boolean {
     }
     fluxFull /= fullBins[1] - fullBins[0];
     for (let i = 0; i < d.length; i++) p[i] = d[i] / 255;
+    // ngay sau khi tua / đổi bài: bộ đệm so sánh vừa được nạp lại, flux chưa có nghĩa
+    if (primePrev) {
+        primePrev = false;
+        fluxBass = 0;
+        fluxFull = 0;
+    }
 
     // chuẩn hoá theo bước thời gian (60 Hz làm chuẩn)
     const norm = clamp(0.0167 / Math.max(0.008, hop), 0.5, 1.6);
@@ -262,11 +327,12 @@ function sample(): boolean {
     prevOdf = odf;
     bassSlow += (raw.bass - bassSlow) * damp(hop, 0.8);
 
-    if (odf > threshold && odf > floor && rising && now - lastBeatAt > refractory && raw.level > 0.035) {
+    if (now >= holdUntil && odf > threshold && odf > floor && rising && now - lastBeatAt > refractory && raw.level > 0.035) {
         lastBeatAt = now;
         const strength = clamp(((odf - odfMean) / (std * 4 + 1e-4)) * 0.65 + raw.bass * 0.45);
         frame.beatCount++;
         frame.beatStrength = strength;
+        frame.beatAtMs = nowMs;
         // nhạc nhẹ → nhịp đập dịu; nhạc mạnh → bùng sáng đầy đủ
         frame.beat = Math.max(frame.beat, (0.55 + 0.45 * strength) * clamp(0.3 + raw.level * 0.95));
         beatTimes.push(now);
@@ -277,6 +343,7 @@ function sample(): boolean {
         if (bassShare > 0.42 && raw.bass > 0.28 && raw.bass >= bassSlow * 0.95 && now - lastBassHitAt > 0.24) {
             lastBassHitAt = now;
             frame.bassHitCount++;
+            frame.bassHitAtMs = nowMs;
             frame.bassHit = Math.max(frame.bassHit, 0.5 + 0.5 * strength);
         }
     }
@@ -287,7 +354,7 @@ function setSampler(on: boolean) {
     if (on && !sampler) {
         sampler = setInterval(() => {
             // khung hình vừa tự lấy mẫu thì bỏ qua
-            if (performance.now() - lastSampleMs >= SAMPLE_MS - 2) sample();
+            if (clock() - lastSampleMs >= SAMPLE_MS - 2) sample();
         }, SAMPLE_MS);
     } else if (!on && sampler) {
         clearInterval(sampler);
@@ -298,7 +365,7 @@ function setSampler(on: boolean) {
 
 /** Mỗi khung hình: lấy mẫu nếu cần rồi làm mượt các giá trị hiển thị */
 function analyseLive(dt: number) {
-    if (performance.now() - lastSampleMs >= SAMPLE_MS - 2 && !sample()) return false;
+    if (clock() - lastSampleMs >= SAMPLE_MS - 2 && !sample()) return false;
     if (!bytes) return false;
     frame.bass = env(frame.bass, raw.bass, dt, 0.025, 0.16);
     frame.lowMid = env(frame.lowMid, raw.lowMid, dt, 0.03, 0.2);
@@ -332,19 +399,28 @@ export function updateAnalysis(dt: number) {
     frame.source = source;
     frame.playing = isPlaying;
     frame.live = source === 'live' || source === 'mic';
-    setSampler(frame.live && !document.hidden);
+    setSampler(samplerAllowed && frame.live && !document.hidden);
 
     if (!(frame.live && analyseLive(dt))) releaseToSilence(dt);
 
-    // đường bao nhịp tắt dần theo thời gian thực, không phụ thuộc fps
+    // đèn báo nhịp (giao diện): tắt dần theo thời gian thực, không phụ thuộc fps
     frame.beat *= Math.exp(-dt / 0.2);
     frame.bassHit *= Math.exp(-dt / 0.35);
-    if (!frame.live) {
-        frame.beat = 0;
-        frame.bassHit = 0;
-    }
 }
 
-// phân tích chạy đầu mỗi khung hình, trước engine 3D và giao diện
-ticker.add(updateAnalysis, -100);
-document.addEventListener('visibilitychange', () => document.hidden && setSampler(false));
+let started = false;
+/** Bắt đầu phân tích: chạy đầu mỗi khung hình (trước lớp chuyển động, engine 3D và giao diện)
+ *  và bật bộ lấy mẫu ~66 Hz tách khỏi tốc độ vẽ */
+export function startAnalysis() {
+    if (started) return;
+    started = true;
+    samplerAllowed = true;
+    ticker.add(updateAnalysis, -100);
+    document.addEventListener('visibilitychange', () => document.hidden && setSampler(false));
+}
+
+/** Chỉ dùng cho công cụ đo (tools/motion-lab): chạy phân tích theo đồng hồ giả lập */
+export function setAnalysisClock(fn: () => number) {
+    clock = fn;
+    lastSampleMs = 0;
+}
