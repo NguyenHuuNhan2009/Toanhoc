@@ -111,7 +111,7 @@ export function SourcePanel({ open, tab, onTab, onClose }: { open: boolean; tab:
                         animate={{ y: 0, opacity: 1, scale: 1 }}
                         exit={{ y: 20, opacity: 0, scale: 0.98 }}
                         transition={{ type: 'spring', stiffness: 340, damping: 32 }}
-                        className="glass-strong relative w-full max-w-[540px] rounded-t-3xl p-5 sm:rounded-3xl sm:p-6"
+                        className="glass-strong nova-opaque relative w-full max-w-[540px] rounded-t-3xl p-5 sm:rounded-3xl sm:p-6"
                     >
                         <div className="mb-5 flex items-center justify-between">
                             <h2 className="font-display text-[13px] tracking-[0.28em]">THÊM NHẠC</h2>

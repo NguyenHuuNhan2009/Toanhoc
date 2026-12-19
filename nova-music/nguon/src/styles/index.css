@@ -83,13 +83,21 @@ body {
 /* máy yếu: bỏ làm mờ nền (rất tốn khi phía sau là canvas 3D chuyển động) */
 html[data-perf='low'] .glass,
 html[data-perf='low'] .glass-strong {
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     background: rgb(3 10 13 / 0.86);
 }
 /* ngăn kéo nhiều chữ: không có làm mờ thì phải gần như đục, để thanh phát nhạc phía sau không lộ qua */
 html[data-perf='low'] .glass-strong {
     background: rgb(3 10 13 / 0.95);
+}
+/* điện thoại: bảng trượt từ dưới lên và thông báo nằm chồng lên nội dung khác → nền đục hẳn, không làm mờ (đỡ tốn GPU) */
+@media (max-width: 639.98px) {
+    html .glass-strong.nova-opaque {
+        background: rgb(3 10 13);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
 }
 
 .text-neon {

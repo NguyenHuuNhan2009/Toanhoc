@@ -150,7 +150,7 @@ export function Drawer({
                     animate={{ x: 0, y: 0 }}
                     exit={hidden}
                     transition={{ type: 'spring', stiffness: 320, damping: 34 }}
-                    className={`glass-strong fixed z-40 flex flex-col overflow-hidden max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[82dvh] max-sm:rounded-t-3xl sm:top-4 sm:bottom-4 sm:rounded-3xl ${
+                    className={`glass-strong nova-opaque fixed z-40 flex flex-col overflow-hidden max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[82dvh] max-sm:rounded-t-3xl sm:top-4 sm:bottom-4 sm:rounded-3xl ${
                         side === 'left' ? 'sm:left-4' : 'sm:right-4'
                     }`}
                     style={mobile ? undefined : { width }}

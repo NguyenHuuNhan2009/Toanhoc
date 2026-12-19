@@ -25,6 +25,8 @@ npm run dev          # mở http://localhost:5173
 | `npm run publish-site` | Đóng gói rồi chép `dist/` ra `nova-music/` để GitHub Pages phục vụ          |
 
 Bản dựng dùng đường dẫn tương đối (`base: './'`), nên đặt thư mục ở bất kỳ đâu trên một máy chủ tĩnh đều chạy.
+Riêng ảnh xem trước khi gửi link qua Zalo / Facebook (`public/og-nova-music.jpg`, 1200×630, chụp từ chính cảnh 3D của ứng dụng)
+được khai báo bằng địa chỉ tuyệt đối trong `index.html`, vì các mạng xã hội không đọc đường dẫn tương đối: đổi tên miền thì sửa các thẻ `og:` ở đó.
 Không có máy chủ riêng: nhạc của bạn chỉ phát trong trình duyệt, không được tải lên đâu cả.
 
 Bản nhạc thử `public/demo/nova-demo.mp3` ("Neon Horizon", 122 BPM) được tổng hợp hoàn toàn bằng
