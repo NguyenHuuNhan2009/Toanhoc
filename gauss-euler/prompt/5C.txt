@@ -1,0 +1,16 @@
+GAUSS VS EULER · bộ prompt (sinh từ nguon/prompts.py — sửa ở đó rồi chạy lại)
+Mỗi khối === … === là một lượt tạo. Ảnh tham chiếu R1–R8 tạo TRƯỚC, rồi đính kèm theo dòng "Đính kèm".
+
+=== 5C · Shot 5 Euler phá vỡ hình học · 28.6–31.0 s (dùng 2.4 s) ===
+Máy quay: Euler trên lòng bàn tay, camera bay vòng 180°
+Bắt đầu: NỐI — khung đầu = khung cuối cú trước
+Đính kèm ảnh tham chiếu: khung cuối 5B (KHUNG ĐẦU)
+Độ dài nên tạo: 5 s · tỉ lệ 16:9 · tắt tiếng của công cụ AI
+
+[PROMPT VIDEO — dán vào công cụ tạo video, kèm ảnh khung đầu]
+Continuing from the previous frame: Euler lands lightly on top of the closed crystal fist and stands there. The camera orbits 180 degrees around him. He points down; a gold-violet beam pierces straight down through the crystal. Glowing cracks race across the crystal surface, then the whole hand breaks apart into thousands of drifting blue light particles. No injury. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[NEGATIVE PROMPT]
+low quality, low resolution, blurry faces, inconsistent character design, changing costumes, changing hairstyles, incorrect historical appearance, incorrect character proportions, distorted anatomy, extra fingers, missing fingers, fused fingers, broken hands, duplicated characters, swapped characters, floating feet, foot sliding, robotic movement, unnatural body mechanics, stiff animation, frozen facial expression, excessive camera shake, random zoom, sudden teleportation, flickering textures, morphing, inconsistent lighting, flat 2D geometry, beard, long beard, moustache, young-looking Gauss, young-looking Euler, meaningless symbols, incorrect equations, unreadable text, random text, letters, numbers, subtitles, watermark, TikTok logo, creator username, signature, excessive motion blur, plastic 3D cartoon appearance, photorealistic live-action appearance, childish animation, gore, blood, graphic injury
+
+Mẹo: Sau khi bay vòng 180°, Euler tạm ở bên kia khung: chấp nhận được vì cảnh chỉ có một người. Shot 6 đưa hai người về đúng TRÁI/PHẢI.

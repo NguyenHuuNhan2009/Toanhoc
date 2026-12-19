@@ -1,0 +1,22 @@
+GAUSS VS EULER · bộ prompt (sinh từ nguon/prompts.py — sửa ở đó rồi chạy lại)
+Mỗi khối === … === là một lượt tạo. Ảnh tham chiếu R1–R8 tạo TRƯỚC, rồi đính kèm theo dòng "Đính kèm".
+
+=== 6A · Shot 6 Trận chiến trên đại dương · 31.0–33.4 s (dùng 2.4 s) ===
+Máy quay: Từ trên cao nhìn xuống biển, hạ dần lộ hai mỏm đá
+Bắt đầu: CẮT/MỞ — tạo ảnh khung đầu mới
+Đính kèm ảnh tham chiếu: R8, R1
+Độ dài nên tạo: 5 s · tỉ lệ 16:9 · tắt tiếng của công cụ AI
+
+[ẢNH KHUNG ĐẦU — dán vào công cụ tạo ảnh]
+Anime film frame, top-down aerial view high above the turquoise sea: two white limestone rocky outcrops facing each other across a gap of water, a tiny navy-coated figure on the LEFT outcrop and a tiny brown-coated figure on the RIGHT outcrop, waves and foam far below. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[ẢNH KHUNG CUỐI — tùy chọn, cho chế độ Start + End frame]
+Anime film frame, side view of the cliffs: Gauss (navy frock coat with silver embroidery, short grey-brown hair, clean-shaven) standing on the LEFT outcrop and Euler (dark-brown 18th-century coat with gold trim, silver-white hair tied back with a black ribbon, clean-shaven) on the RIGHT outcrop, facing each other across the gap above the sea, both raising their hands, wide sky above. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[PROMPT VIDEO — dán vào công cụ tạo video, kèm ảnh khung đầu]
+The camera descends from directly overhead and tilts forward into a side view, revealing Gauss on the left outcrop and Euler on the right outcrop, facing each other across the gap. Gauss raises both hands and translucent blue-silver geometric structures (spheres, polyhedra, intersecting planes) begin to assemble in the air on his side. Strong sea wind. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[NEGATIVE PROMPT]
+low quality, low resolution, blurry faces, inconsistent character design, changing costumes, changing hairstyles, incorrect historical appearance, incorrect character proportions, distorted anatomy, extra fingers, missing fingers, fused fingers, broken hands, duplicated characters, swapped characters, floating feet, foot sliding, robotic movement, unnatural body mechanics, stiff animation, frozen facial expression, excessive camera shake, random zoom, sudden teleportation, flickering textures, morphing, inconsistent lighting, flat 2D geometry, beard, long beard, moustache, young-looking Gauss, young-looking Euler, meaningless symbols, incorrect equations, unreadable text, random text, letters, numbers, subtitles, watermark, TikTok logo, creator username, signature, excessive motion blur, plastic 3D cartoon appearance, photorealistic live-action appearance, childish animation, gore, blood, graphic injury
+
+Mẹo: Đổi khu (B → C): tạo mới từ R8 + R1, không nối từ 5C. Lớp P3 (miền hình học) phủ từ 32,6 s.
