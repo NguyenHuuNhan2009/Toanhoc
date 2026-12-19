@@ -108,6 +108,15 @@ export const projects = [
         tags: ['Three.js', 'Tailwind CSS', 'Supabase']
     },
     {
+        title: 'NOVA MUSIC — Immersive 3D Audio Universe',
+        kind: 'Ứng dụng nghe nhạc 3D phản ứng theo âm thanh',
+        description: 'Thả một bản nhạc vào thế giới voxel: hàng chục nghìn khối lập phương và hàng trăm nghìn hạt sáng nâng lên theo bass, lấp lánh theo treble và lan sóng theo từng nhịp beat phân tích thật bằng Web Audio. 6 không gian 3D chuyển cảnh morphing trên GPU, phát MP3/WAV/OGG ngay trên trình duyệt, nhúng YouTube và Spotify chính thức.',
+        image: 'nova-music/nova-music-xem-truoc.jpg',
+        imageAlt: 'Ảnh xem trước NOVA MUSIC: thành phố voxel neon xanh cyan phát sáng quanh một lõi năng lượng, thanh phát nhạc kính mờ ở dưới đang phát bài "Neon Horizon"',
+        href: 'nova-music/',
+        tags: ['Three.js', 'Web Audio', 'React']
+    },
+    {
         title: 'Phòng Toán học 3D',
         kind: 'Công cụ học Toán trên web',
         description: 'Bề mặt 3D y = |x⁴ − 4x² + m| theo (x, m), đồ thị 2D, giả lập Casio và trắc nghiệm — tất cả chạy ngay trong trình duyệt.',

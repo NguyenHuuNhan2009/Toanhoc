@@ -27,10 +27,12 @@ rem-kinh/                  Mô phỏng 3D bài toán rèm kính ô tô (ô kính
 cau2/                      Mô phỏng 3D Câu 2 và video
 siliconcore/               SiliconCore Lab: trang khám phá vi mạch bán dẫn tương tác (một file HTML: Tailwind CDN + SVG/Canvas), ảnh xem trước
 ky-yeu-12a3/               Thanh Xuân Của Chúng Ta — kỷ yếu lớp 12A3 (một file HTML: Tailwind CDN + Three.js, dữ liệu Supabase), ảnh xem trước
+nova-music/                NOVA MUSIC — nghe nhạc trong thế giới voxel 3D phản ứng theo âm thanh (bản dựng sẵn), ảnh xem trước; mã nguồn React + TypeScript + Three.js trong nova-music/nguon/ (xem README ở đó)
 sw.js, manifest.webmanifest  Cài trang như ứng dụng (PWA)
 ```
 
 Không cần build: mở trực tiếp bằng GitHub Pages hoặc bất kỳ máy chủ tĩnh nào.
+Riêng NOVA MUSIC đã được dựng sẵn vào `nova-music/`; khi sửa mã nguồn trong `nova-music/nguon/` thì chạy `npm install && npm run publish-site` ở thư mục đó để dựng lại.
 
 ## Chạy thử trên máy
 

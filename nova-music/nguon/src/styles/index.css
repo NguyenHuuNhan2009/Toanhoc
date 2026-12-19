@@ -1,0 +1,332 @@
+@import 'tailwindcss';
+
+@theme {
+    --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Orbitron', 'Be Vietnam Pro', ui-sans-serif, sans-serif;
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+    /* màu nhấn lấy từ bảng màu đang chọn (App cập nhật), dạng "r g b" */
+    --a: 25 240 255;
+    --b: 42 107 255;
+    --c: 255 43 214;
+    --glass: rgb(4 14 18 / 0.46);
+    --glass-strong: rgb(3 10 13 / 0.78);
+    --line: rgb(var(--a) / 0.16);
+    --line-strong: rgb(var(--a) / 0.34);
+    color-scheme: dark;
+}
+
+html,
+body,
+#root {
+    height: 100%;
+    margin: 0;
+    background: #000;
+    color: #fff;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+}
+
+::selection {
+    background: rgb(var(--a) / 0.35);
+}
+
+/* ---------- sân khấu 3D ---------- */
+.nova-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(ellipse at 50% 70%, #04161a 0%, #000 70%);
+}
+.nova-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    transition: opacity 1.6s var(--ease-out-expo);
+    touch-action: none;
+    outline: none;
+}
+.nova-stage.is-ready .nova-canvas {
+    opacity: 1;
+}
+
+/* ---------- kính mờ tối giản ---------- */
+@utility glass {
+    background: var(--glass);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow:
+        0 18px 50px -20px rgb(0 0 0 / 0.8),
+        inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+@utility glass-strong {
+    background: var(--glass-strong);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    box-shadow: 0 24px 70px -24px rgb(0 0 0 / 0.9);
+}
+
+/* máy yếu: bỏ làm mờ nền (rất tốn khi phía sau là canvas 3D chuyển động) */
+html[data-perf='low'] .glass,
+html[data-perf='low'] .glass-strong {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgb(3 10 13 / 0.86);
+}
+
+.text-neon {
+    color: rgb(var(--a));
+}
+.glow-text {
+    text-shadow:
+        0 0 18px rgb(var(--a) / 0.55),
+        0 0 2px rgb(var(--a) / 0.8);
+}
+
+/* nút biểu tượng */
+.icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    color: rgb(255 255 255 / 0.78);
+    transition:
+        color 0.2s,
+        background-color 0.2s,
+        transform 0.15s,
+        box-shadow 0.25s;
+}
+.icon-btn:hover {
+    color: #fff;
+    background: rgb(var(--a) / 0.1);
+    box-shadow: 0 0 0 1px rgb(var(--a) / 0.22) inset;
+}
+.icon-btn:active {
+    transform: scale(0.92);
+}
+.icon-btn[aria-pressed='true'],
+.icon-btn.is-on {
+    color: rgb(var(--a));
+}
+.icon-btn:disabled {
+    opacity: 0.35;
+    pointer-events: none;
+}
+.icon-btn:focus-visible,
+.focus-ring:focus-visible {
+    outline: 2px solid rgb(var(--a) / 0.8);
+    outline-offset: 2px;
+}
+
+/* thanh trượt */
+input[type='range'].nova-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    background: transparent;
+    cursor: pointer;
+    --p: 50%;
+}
+input[type='range'].nova-range::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, rgb(var(--a)) 0%, rgb(var(--b)) var(--p), rgb(255 255 255 / 0.12) var(--p));
+}
+input[type='range'].nova-range::-moz-range-track {
+    height: 3px;
+    border-radius: 3px;
+    background: rgb(255 255 255 / 0.12);
+}
+input[type='range'].nova-range::-moz-range-progress {
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, rgb(var(--a)), rgb(var(--b)));
+}
+input[type='range'].nova-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5.5px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+        0 0 0 3px rgb(var(--a) / 0.25),
+        0 0 14px rgb(var(--a) / 0.7);
+    transition: transform 0.15s;
+}
+input[type='range'].nova-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+        0 0 0 3px rgb(var(--a) / 0.25),
+        0 0 14px rgb(var(--a) / 0.7);
+}
+input[type='range'].nova-range:active::-webkit-slider-thumb {
+    transform: scale(1.25);
+}
+input[type='range'].nova-range:focus-visible {
+    outline: none;
+}
+input[type='range'].nova-range:focus-visible::-webkit-slider-thumb {
+    box-shadow:
+        0 0 0 4px rgb(var(--a) / 0.5),
+        0 0 16px rgb(var(--a));
+}
+
+/* thanh cuộn mảnh */
+.nova-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--a) / 0.25) transparent;
+}
+.nova-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+.nova-scroll::-webkit-scrollbar-thumb {
+    background: rgb(var(--a) / 0.22);
+    border-radius: 6px;
+}
+
+/* ô nhập link */
+.nova-input {
+    width: 100%;
+    background: rgb(0 0 0 / 0.35);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 0.9rem;
+    padding: 0.8rem 1rem;
+    color: #fff;
+    font-size: 0.92rem;
+    outline: none;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+.nova-input::placeholder {
+    color: rgb(255 255 255 / 0.32);
+}
+.nova-input:focus {
+    border-color: rgb(var(--a) / 0.55);
+    box-shadow: 0 0 0 4px rgb(var(--a) / 0.1);
+}
+.nova-input[aria-invalid='true'] {
+    border-color: rgb(var(--c) / 0.6);
+}
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.7rem 1.3rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #00161a;
+    background: linear-gradient(100deg, rgb(var(--a)), rgb(var(--a) / 0.85) 40%, rgb(var(--b) / 0.9));
+    box-shadow: 0 10px 30px -10px rgb(var(--a) / 0.7);
+    transition:
+        transform 0.15s,
+        box-shadow 0.25s,
+        filter 0.2s;
+}
+.btn-primary:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 14px 40px -10px rgb(var(--a) / 0.9);
+}
+.btn-primary:active {
+    transform: scale(0.97);
+}
+.btn-primary:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.65rem 1.15rem;
+    font-weight: 500;
+    font-size: 0.88rem;
+    color: rgb(255 255 255 / 0.86);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    transition:
+        border-color 0.2s,
+        background-color 0.2s,
+        color 0.2s,
+        transform 0.15s;
+}
+.btn-ghost:hover {
+    color: #fff;
+    border-color: rgb(var(--a) / 0.45);
+    background: rgb(var(--a) / 0.07);
+}
+.btn-ghost:active {
+    transform: scale(0.97);
+}
+
+/* cột sóng nhỏ "đang phát" */
+@keyframes eq {
+    0%,
+    100% {
+        transform: scaleY(0.3);
+    }
+    50% {
+        transform: scaleY(1);
+    }
+}
+.eq-bar {
+    transform-origin: bottom;
+    animation: eq 0.9s ease-in-out infinite;
+}
+.paused .eq-bar {
+    animation-play-state: paused;
+}
+
+/* khung nhúng chính thức */
+.nova-embed-host iframe {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0;
+    border-radius: 12px;
+}
+.nova-embed-mount {
+    width: 100%;
+    height: 100%;
+}
+
+/* ẩn con trỏ khi ẩn giao diện */
+html[data-ui='hidden'] .nova-stage {
+    cursor: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .eq-bar {
+        animation: none;
+    }
+    .nova-canvas {
+        transition: none;
+    }
+}
