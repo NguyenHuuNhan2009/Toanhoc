@@ -87,6 +87,10 @@ html[data-perf='low'] .glass-strong {
     -webkit-backdrop-filter: none;
     background: rgb(3 10 13 / 0.86);
 }
+/* ngăn kéo nhiều chữ: không có làm mờ thì phải gần như đục, để thanh phát nhạc phía sau không lộ qua */
+html[data-perf='low'] .glass-strong {
+    background: rgb(3 10 13 / 0.95);
+}
 
 .text-neon {
     color: rgb(var(--a));

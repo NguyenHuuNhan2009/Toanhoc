@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Camera, EyeOff, Maximize, Minimize, Plus, SlidersHorizontal, Star } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { frame } from '../audio/analysis';
+import { motion as beat } from '../audio/motion';
 import { ticker } from '../lib/ticker';
 import { useSettings } from '../store/settings';
 import type { CameraMode } from '../types';
@@ -21,7 +21,7 @@ function Wordmark() {
     useEffect(
         () =>
             ticker.add(() => {
-                if (glow.current) glow.current.style.opacity = String(0.25 + Math.min(1, frame.beat * 0.9 + frame.level * 0.5) * 0.75);
+                if (glow.current) glow.current.style.opacity = String(0.25 + Math.min(1, beat.pulse * 0.9 + beat.energy * 0.5) * 0.75);
             }, 23),
         []
     );

@@ -66,7 +66,7 @@ void main() {
     col += mix(uColA, uColC, step(0.9, hash11(floor(p.x * 0.17) + floor(p.y * 0.17) * 7.0))) * pl * uPulses * (0.8 + uTreble * 1.6) * uGlow;
 
     // vòng sóng xung kích bass
-    col += uColA * ripples(d) * 0.9 * uGlow * exp(-d * 0.012);
+    col += uColA * (ripples(d) * 0.9 + waveFront(d) * 1.3) * uGlow * uGlowResp * exp(-d * 0.012);
     // con trỏ
     col += uColB * pointerFx(p) * 0.25;
 

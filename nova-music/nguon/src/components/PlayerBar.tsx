@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { frame } from '../audio/analysis';
+import { motion as beat } from '../audio/motion';
 import { formatTime } from '../lib/format';
 import { ticker } from '../lib/ticker';
 import { player } from '../player/controller';
@@ -152,7 +153,7 @@ export function AnalysisBadge() {
     useEffect(
         () =>
             ticker.add(() => {
-                const vals = [frame.bass, frame.lowMid, frame.mid, frame.treble, frame.level];
+                const vals = [beat.bass, frame.lowMid, beat.mid, beat.treble, beat.energy];
                 meter.current.forEach((el, i) => el && (el.style.transform = `scaleY(${0.12 + Math.min(1, vals[i] * 1.3) * 0.88})`));
                 if (bpmRef.current) {
                     const t = frame.bpm ? `${frame.bpm} BPM` : '';
@@ -213,7 +214,7 @@ export function PlayerBar({ onOpenPlaylist, playlistOpen }: { onOpenPlaylist: ()
             ticker.add(() => {
                 const el = playRing.current;
                 if (!el) return;
-                const b = frame.beat;
+                const b = Math.min(1.2, beat.pulse);
                 el.style.transform = `scale(${1 + b * 0.22})`;
                 el.style.opacity = String(0.25 + b * 0.75);
             }, 22),

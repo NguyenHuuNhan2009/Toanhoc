@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>NOVA · Motion Lab — đo độ mượt Smooth Beat Engine</title>
+        <style>
+            .viz-root {
+                color-scheme: dark;
+                --surface-0: #101010;
+                --surface-1: #191919;
+                --grid: #2a2a2a;
+                --text-primary: #efefef;
+                --text-secondary: #9c9c9c;
+                --series-1: #338ced; /* sau nâng cấp */
+                --series-2: #e76624; /* trước nâng cấp */
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--surface-0);
+                color: var(--text-primary);
+                font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+            }
+            main {
+                max-width: 1080px;
+                margin: 0 auto;
+                padding: 28px 20px 60px;
+            }
+            h1 {
+                font-size: 20px;
+                letter-spacing: 0.08em;
+                margin: 0 0 4px;
+            }
+            p.lead {
+                color: var(--text-secondary);
+                margin: 0 0 20px;
+                max-width: 760px;
+            }
+            .filters {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+                align-items: end;
+                margin-bottom: 22px;
+            }
+            label {
+                display: grid;
+                gap: 4px;
+                font-size: 12px;
+                color: var(--text-secondary);
+            }
+            select,
+            input[type='file'],
+            button {
+                font: inherit;
+                color: var(--text-primary);
+                background: var(--surface-1);
+                border: 1px solid var(--grid);
+                border-radius: 8px;
+                padding: 7px 10px;
+            }
+            button {
+                cursor: pointer;
+            }
+            #status {
+                color: var(--text-secondary);
+                margin-bottom: 16px;
+            }
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                font-variant-numeric: tabular-nums;
+                margin-bottom: 26px;
+            }
+            th,
+            td {
+                text-align: right;
+                padding: 6px 10px;
+                border-bottom: 1px solid var(--grid);
+            }
+            th:first-child,
+            td:first-child {
+                text-align: left;
+            }
+            th {
+                color: var(--text-secondary);
+                font-weight: 500;
+                font-size: 12px;
+            }
+            .card {
+                background: var(--surface-1);
+                border-radius: 12px;
+                padding: 14px 16px 8px;
+                margin-bottom: 14px;
+                position: relative;
+            }
+            .card h2 {
+                font-size: 13px;
+                font-weight: 600;
+                margin: 0;
+            }
+            .card .sub {
+                font-size: 12px;
+                color: var(--text-secondary);
+                margin: 2px 0 6px;
+            }
+            .legend {
+                display: flex;
+                gap: 16px;
+                font-size: 12px;
+                color: var(--text-secondary);
+                margin-bottom: 8px;
+            }
+            .legend i {
+                display: inline-block;
+                width: 14px;
+                height: 2px;
+                border-radius: 2px;
+                vertical-align: middle;
+                margin-right: 6px;
+            }
+            svg {
+                display: block;
+                width: 100%;
+                height: auto;
+                overflow: visible;
+            }
+            .tip {
+                position: absolute;
+                pointer-events: none;
+                background: #0c0c0c;
+                border: 1px solid var(--grid);
+                border-radius: 8px;
+                padding: 6px 9px;
+                font-size: 12px;
+                white-space: nowrap;
+                font-variant-numeric: tabular-nums;
+                display: none;
+            }
+            .tip b {
+                font-weight: 500;
+            }
+            .tip i {
+                display: inline-block;
+                width: 10px;
+                height: 2px;
+                margin-right: 5px;
+                vertical-align: middle;
+            }
+            details {
+                margin-top: 10px;
+                color: var(--text-secondary);
+            }
+            .good {
+                color: var(--text-primary);
+            }
+        </style>
+    </head>
+    <body class="viz-root">
+        <main>
+            <h1>NOVA · MOTION LAB</h1>
+            <p class="lead">
+                Chạy bản nhạc qua đúng mã phân tích (analysis.ts) và lớp chuyển động (motion.ts) của ứng dụng, theo đồng hồ giả lập 60 khung/giây bằng
+                OfflineAudioContext — kết quả lặp lại được, không phụ thuộc máy nhanh hay chậm. So sánh tín hiệu điều khiển cảnh 3D trước nâng cấp (giá trị
+                gần như thô, beat nhảy bậc) và sau nâng cấp (đường bao + lò xo + lan truyền).
+            </p>
+            <div class="filters">
+                <label
+                    >Bản nhạc
+                    <select id="track">
+                        <option value="piano">Piano</option>
+                        <option value="lofi">Lo-fi</option>
+                        <option value="pop">Pop</option>
+                        <option value="edm">EDM (build-up → drop)</option>
+                        <option value="heavybass">Bass nặng</option>
+                        <option value="transition">Chuyển mạnh → nhẹ</option>
+                        <option value="demo">Neon Horizon (bản nhạc thử)</option>
+                    </select>
+                </label>
+                <label
+                    >Preset
+                    <select id="preset">
+                        <option value="soft">SOFT</option>
+                        <option value="balanced">BALANCED</option>
+                        <option value="dynamic">DYNAMIC</option>
+                        <option value="extreme">EXTREME</option>
+                    </select>
+                </label>
+                <button id="run">Chạy</button>
+                <label>Hoặc chọn file nhạc của bạn <input id="file" type="file" accept="audio/*" /></label>
+            </div>
+            <div id="status">Đang chuẩn bị…</div>
+            <div id="out"></div>
+        </main>
+        <script type="module" src="./motion-lab.ts"></script>
+    </body>
+</html>

@@ -28,7 +28,7 @@ Pt ptVoxel(vec4 s) {
         a += uFlow * 0.015;
         p.pos = vec3(cos(a) * r, 0.8 + s.z * 18.0 + sin(uTime * 0.35 + s.w * 60.0) * 0.4, sin(a) * r);
         p.size = 0.07;
-        p.bright = 0.12 + sparkle(s.x, 0.4 + uTreble * 3.0) * uTreble * 3.0;
+        p.bright = 0.12 + sparkle(s.x, 0.9) * uTreble * 3.0;
         p.cmix = s.z;
         p.vis = 1.0;
     } else if (s.w < 0.2) {
@@ -54,7 +54,7 @@ Pt ptOcean(vec4 s) {
     float h = oceanHeight(g, r);
     p.pos = vec3(g.x, h + 0.15 + s.z * 0.8 + smoothstep(2.5, 4.5, h) * s.z * 2.0, g.y);
     p.size = 0.06;
-    p.bright = 0.08 + smoothstep(1.8, 4.0, h) * 0.6 + sparkle(s.z, 0.5 + uTreble * 3.0) * uTreble * 2.5;
+    p.bright = 0.08 + smoothstep(1.8, 4.0, h) * 0.6 + sparkle(s.z, 1.0) * uTreble * 2.5;
     p.cmix = 0.3 + s.z * 0.4;
     p.vis = 1.0;
     return p;
@@ -74,7 +74,7 @@ Pt ptStorm(vec4 s) {
         q.xz *= 1.0 + uBassL * 0.4 + ripples(br) * 0.2;
         p.pos = q;
         p.size = 0.05 + s.w * 0.02;
-        p.bright = 0.18 + sp * 0.9 + uBeat * 0.25 + sparkle(s.w, 0.5 + uTreble * 4.0) * uTreble * 3.0;
+        p.bright = 0.18 + sp * 0.9 + uBeat * 0.25 + sparkle(s.w, 1.25) * uTreble * 3.0;
         p.cmix = s.z;
     } else {
         float r = 3.0 + pow(s.x, 0.7) * 70.0;
@@ -124,7 +124,7 @@ Pt ptGalaxy(vec4 s) {
     p.pos = q + vec3(0.0, uCorePos.y, 0.0);
     float sp = spec(bandOf(rr));
     p.size = 0.07;
-    p.bright = (0.16 + sp * 0.9 + exp(-rr * 0.12) * 0.6) + sparkle(s.y, 0.4 + uTreble * 3.0) * uTreble * 2.0;
+    p.bright = (0.16 + sp * 0.9 + exp(-rr * 0.12) * 0.6) + sparkle(s.y, 0.9) * uTreble * 2.0;
     p.cmix = clamp(rr / 70.0, 0.0, 1.0);
     p.vis = 1.0;
     return p;
@@ -139,7 +139,7 @@ Pt ptCrystal(vec4 s) {
     float y = mod(s.z * 55.0 - uFlow * (1.2 + s.w * 3.0), 55.0);
     p.pos = vec3(cos(a) * r + sin(uTime * 0.3 + s.z * 30.0) * 0.8, y, sin(a) * r);
     p.size = 0.06;
-    p.bright = 0.12 + sparkle(s.z, 0.5 + uTreble * 4.0) * (0.3 + uTreble * 3.0);
+    p.bright = 0.12 + sparkle(s.z, 1.25) * (0.3 + uTreble * 3.0);
     p.cmix = s.w * 3.0;
     p.vis = 1.0;
     return p;

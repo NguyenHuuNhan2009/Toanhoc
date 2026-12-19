@@ -37,7 +37,7 @@ void main() {
     vec3 col = mix(inner, rim, f);
     col += uColC * smoothstep(0.12, 0.45, vD) * 0.55;
     col += vec3(0.85, 1.0, 1.0) * pow(1.0 - f, 10.0) * 0.3;
-    col *= (0.6 + uLevel * 0.5 + uBeat * 0.55) * uGlow;
+    col *= (0.6 + (uLevel * 0.5 + uBeat * 0.55) * uGlowResp) * uGlow;
     gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -59,7 +59,7 @@ varying vec2 vUv;
 void main() {
     float r = length(vUv - 0.5) * 2.0;
     float g = exp(-r * r * 5.0) * 0.6 + exp(-r * 12.0) * 0.8;
-    vec3 col = mix(uColA, uColC, 0.25 + 0.2 * sin(uTime * 0.4)) * g * (0.2 + uLevel * 0.35 + uBassL * 0.3 + uBeat * 0.45) * uGlow;
+    vec3 col = mix(uColA, uColC, 0.25 + 0.2 * sin(uTime * 0.4)) * g * (0.2 + (uLevel * 0.35 + uBassL * 0.3 + uBeat * 0.45) * uGlowResp) * uGlow;
     gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -90,7 +90,7 @@ void main() {
     float fade = (1.0 - vY) * smoothstep(0.0, 0.05, vY);
     float streak = 0.7 + 0.3 * sin(vY * 40.0 - uFlow * 6.0 + facing * 3.0);
     vec3 col = mix(uColA, uColB, vY) * core * fade * streak;
-    col *= uPillar * (0.18 + uLevel * 0.5 + uBassL * 0.6 + uBeat * 0.5) * uGlow;
+    col *= uPillar * (0.18 + (uLevel * 0.5 + uBassL * 0.6 + uBeat * 0.5) * uGlowResp) * uGlow;
     float dist = length(vW - cameraPosition);
     col *= exp(-pow(dist * uFogDensity * 0.6, 2.0));
     gl_FragColor = vec4(col, 1.0);
