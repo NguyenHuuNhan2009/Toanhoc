@@ -8,6 +8,7 @@ import { usePlayer } from '../store/player';
 import type { Track } from '../types';
 import { SourceIcon, sourceLabel } from './BrandIcons';
 import { Cover } from './Cover';
+import { RecognizeButton } from './Recognize';
 import { Drawer } from './ui';
 
 function NowBars({ paused }: { paused: boolean }) {
@@ -79,7 +80,9 @@ function Row({ track, index, draggable, onRelink }: { track: Track; index: numbe
                 <button className="icon-btn h-8 w-8" aria-label="Chọn lại file" onClick={onRelink}>
                     <FileWarning size={15} />
                 </button>
-            ) : null}
+            ) : (
+                <RecognizeButton track={track} className="opacity-60 group-hover:opacity-100 focus-visible:opacity-100 sm:opacity-0" />
+            )}
             <button
                 className="icon-btn h-8 w-8 opacity-60 group-hover:opacity-100 sm:opacity-0"
                 aria-label={`Xoá ${track.title} khỏi danh sách`}

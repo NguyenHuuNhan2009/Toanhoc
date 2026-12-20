@@ -7,6 +7,7 @@ import { storageEstimate } from '../lib/idb';
 import { PALETTES } from '../lib/palettes';
 import { ticker } from '../lib/ticker';
 import { player } from '../player/controller';
+import { BUILT_IN_KEY } from '../recognize/acoustid';
 import { usePlayer } from '../store/player';
 import { matchMotionPreset, MOTION_PRESETS, useSettings, type MotionPresetId } from '../store/settings';
 import { toast } from '../store/toasts';
@@ -154,6 +155,22 @@ function StorageInfo() {
     );
 }
 
+/** Khoá AcoustID dùng cho "Dò bài" (người dùng tự nhập, lưu trên máy) */
+function RecognizeKeyInfo() {
+    const key = useSettings((s) => s.acoustidKey);
+    const set = useSettings((s) => s.set);
+    return (
+        <p className="text-[11.5px] leading-relaxed text-white/40">
+            Dò bài (AcoustID): {key ? 'đã lưu khoá trên máy này. ' : BUILT_IN_KEY ? 'dùng khoá có sẵn của trang. ' : 'chưa có khoá — sẽ được hỏi khi bạn dò bài lần đầu. '}
+            {key && (
+                <button className="underline underline-offset-4 hover:text-white/80" onClick={() => set({ acoustidKey: '' })}>
+                    Xoá khoá
+                </button>
+            )}
+        </p>
+    );
+}
+
 export function ControlPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
     const s = useSettings();
     const set = s.set;
@@ -283,6 +300,7 @@ export function ControlPanel({ open, onClose }: { open: boolean; onClose: () => 
 
                 <Section title="DỮ LIỆU">
                     <StorageInfo />
+                    <RecognizeKeyInfo />
                 </Section>
 
                 <Section title="PHÍM TẮT">

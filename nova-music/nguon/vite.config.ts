@@ -12,5 +12,7 @@ export default defineConfig({
         target: 'es2020',
         chunkSizeWarningLimit: 1500
     },
+    // Chromaprint (WebAssembly) tự nạp file .wasm: để nguyên, không gộp trước
+    optimizeDeps: { exclude: ['@unimusic/chromaprint'] },
     server: { host: true }
 });

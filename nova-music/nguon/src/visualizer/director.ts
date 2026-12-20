@@ -12,7 +12,7 @@
      - LẮNG  : năng lượng ngắn tụt dưới ~60% mặt bằng trong hơn 2,5 giây (đoạn nghỉ, piano, outro)
                → chuyển sang không gian êm (OCEAN / GALAXY) + máy lướt chậm
      - ĐOẠN  : giữ năng lượng đều ~32 nhịp (8 ô nhịp; theo BPM đo được) → đổi góc máy mượt
-   Chống rối mắt: mỗi không gian giữ tối thiểu 8 giây; người dùng tự chọn không gian thì đạo diễn
+   Chống rối mắt: mỗi không gian giữ tối thiểu 8 giây (drop: 4 giây); người dùng tự chọn không gian thì đạo diễn
    nhường quyền 45 giây. */
 
 import { frame } from '../audio/analysis';
@@ -144,7 +144,8 @@ function cut(jump: number, hard: boolean) {
 
 function fire(ev: DirectorEvent) {
     const t = director.time;
-    const canChange = t - modeAt >= MIN_DWELL;
+    // drop là khoảnh khắc quan trọng nhất: chỉ cần chờ hết một lần morph (~2,6 s) thay vì 8 s
+    const canChange = t - modeAt >= (ev === 'drop' ? 4 : MIN_DWELL);
     const cur = useSettings.getState().mode;
     let changed: ModeId | null = null;
     const side = Math.random() < 0.5 ? -1 : 1;

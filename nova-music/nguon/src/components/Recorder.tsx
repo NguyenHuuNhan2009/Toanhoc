@@ -69,7 +69,7 @@ export function RecordMenu() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -6, scale: 0.97 }}
                         transition={{ duration: 0.18 }}
-                        className="glass-strong nova-opaque fixed inset-x-3 top-[4.5rem] z-50 rounded-2xl p-4 sm:absolute sm:inset-x-auto sm:top-12 sm:right-0 sm:w-[340px]"
+                        className="glass-strong nova-opaque fixed inset-x-3 top-[4.5rem] z-[72] rounded-2xl p-4 sm:absolute sm:inset-x-auto sm:top-12 sm:right-0 sm:w-[340px]"
                     >
                         <div className="mb-3 flex items-baseline justify-between">
                             <h2 className="font-display text-[11px] tracking-[0.28em] text-white/80">QUAY VIDEO</h2>

@@ -9,6 +9,7 @@ import { PlayerBar } from './components/PlayerBar';
 import { PlaylistPanel } from './components/PlaylistPanel';
 import { SourcePanel, type SourceTab } from './components/SourcePanel';
 import { Toasts } from './components/Toasts';
+import { RecognizeDialog } from './components/Recognize';
 import { RecorderUi, startRecording } from './components/Recorder';
 import { CAMERA_MODES, ModeTitle, TopBar } from './components/TopBar';
 import { recorder, useRecorder } from './recorder/recorder';
@@ -273,6 +274,7 @@ export function App() {
 
             <DropOverlay />
             <RecorderUi />
+            <RecognizeDialog />
             <Toasts />
         </>
     );

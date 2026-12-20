@@ -55,7 +55,7 @@ export class NeedFileError extends Error {
 /** File người dùng thêm trong phiên này (tham chiếu tới file trên đĩa, không chép vào RAM) */
 export const fileCache = new Map<string, Blob>();
 
-async function getBlob(id: string): Promise<Blob | null> {
+export async function getBlob(id: string): Promise<Blob | null> {
     const mem = fileCache.get(id);
     if (mem) return mem;
     try {
