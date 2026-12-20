@@ -153,9 +153,9 @@ tốc độ lan sóng, độ đàn hồi voxel, phản ứng camera, phản ứn
 - Chỉ gửi vân tay (một chuỗi mã ngắn) và thời lượng, chỉ khi bạn bấm. File nhạc không rời khỏi máy; file gốc không bị sửa,
   chỉ tên hiển thị trong NOVA thay đổi. Ảnh bìa có sẵn trong file luôn được ưu tiên.
 - Cần **khoá ứng dụng AcoustID** miễn phí: <https://acoustid.org/new-application> → đăng nhập → đặt tên ứng dụng → chép *API key*.
-  Lần dò đầu tiên ứng dụng sẽ hỏi khoá và lưu trên trình duyệt đó. Muốn khách vào trang không phải tự nhập, chủ trang dựng bản
-  với khoá có sẵn: `VITE_ACOUSTID_KEY=khoá npm run publish-site` (khoá ứng dụng AcoustID vốn được gửi kèm mọi yêu cầu từ trình duyệt,
-  không phải mật khẩu).
+  Trang đã dựng sẵn khoá của chủ trang trong file `.env` (`VITE_ACOUSTID_KEY`), nên khách dò bài được ngay. Khoá ứng dụng AcoustID
+  vốn được gửi kèm mọi yêu cầu từ trình duyệt, không phải mật khẩu. Bản dựng không có khoá sẽ hỏi khoá ở lần dò đầu tiên
+  và lưu trên trình duyệt đó; khoá người dùng tự nhập luôn được ưu tiên hơn khoá của trang.
 - AcoustID là kho cộng đồng: nhạc quốc tế có rất nhiều; nhạc Việt, bài mới phát hành, bản remix hay bản cắt ngắn có thể chưa có.
 
 ## Phím tắt
