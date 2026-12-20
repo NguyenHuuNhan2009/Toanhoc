@@ -9,7 +9,9 @@ import { PlayerBar } from './components/PlayerBar';
 import { PlaylistPanel } from './components/PlaylistPanel';
 import { SourcePanel, type SourceTab } from './components/SourcePanel';
 import { Toasts } from './components/Toasts';
+import { RecorderUi, startRecording } from './components/Recorder';
 import { CAMERA_MODES, ModeTitle, TopBar } from './components/TopBar';
+import { recorder, useRecorder } from './recorder/recorder';
 import { clamp } from './lib/format';
 import { paletteById, rgbString } from './lib/palettes';
 import { player } from './player/controller';
@@ -151,7 +153,13 @@ export function App() {
             else if (lower === 'p') toggle('controls');
             else if (lower === 's') s.set({ shuffle: !s.shuffle });
             else if (lower === 'r') s.set({ repeat: s.repeat === 'off' ? 'all' : s.repeat === 'all' ? 'one' : 'off' });
-            else if (lower === 'c') {
+            else if (lower === 'v') {
+                if (useRecorder.getState().state === 'recording') recorder.stop();
+                else if (useRecorder.getState().state === 'idle' && !useRecorder.getState().result) startRecording();
+            } else if (lower === 'a') {
+                s.set({ autoDirector: !s.autoDirector });
+                toast.info(s.autoDirector ? 'Đã tắt tự đổi không gian' : 'Tự đổi không gian theo nhạc', s.autoDirector ? undefined : 'Không gian và góc máy đổi theo đoạn drop / đoạn lắng của bài. Chỉ với nhạc từ file hoặc micro.', 3000);
+            } else if (lower === 'c') {
                 const i = CAMERA_MODES.findIndex((c) => c.value === s.cameraMode);
                 s.set({ cameraMode: CAMERA_MODES[(i + 1) % CAMERA_MODES.length].value });
             } else if (/^[1-6]$/.test(k)) s.set({ mode: MODES[Number(k) - 1].id });
@@ -264,6 +272,7 @@ export function App() {
             )}
 
             <DropOverlay />
+            <RecorderUi />
             <Toasts />
         </>
     );

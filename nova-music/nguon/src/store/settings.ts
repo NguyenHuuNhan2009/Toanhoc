@@ -40,6 +40,46 @@ export interface Settings {
     muted: boolean;
     shuffle: boolean;
     repeat: RepeatMode;
+
+    /* ---- âm thanh ---- */
+    eqOn: boolean;
+    /** mức tăng/giảm 5 dải 60 Hz · 250 Hz · 1 kHz · 4 kHz · 12 kHz (dB, ±12) */
+    eqGains: number[];
+    /** thời gian chuyển bài mượt khi hết bài (giây, 0 = tắt) */
+    crossfade: number;
+
+    /* ---- đạo diễn tự động: đổi không gian & góc camera theo đoạn nhạc ---- */
+    autoDirector: boolean;
+
+    /* ---- quay video ---- */
+    recAspect: RecAspect;
+    /** độ dài tối đa (giây, 0 = tự dừng) */
+    recLength: number;
+    recOverlay: boolean;
+
+    /* ---- dò bài ---- */
+    /** khoá ứng dụng AcoustID người dùng tự nhập (lưu trên máy này) */
+    acoustidKey: string;
+}
+
+export type RecAspect = 'screen' | '16:9' | '9:16' | '1:1';
+
+/* ---------------- preset EQ ---------------- */
+
+export type EqPresetId = 'flat' | 'bass' | 'vocal' | 'edm' | 'warm';
+export const EQ_PRESETS: Record<EqPresetId, { name: string; hint: string; gains: number[] }> = {
+    flat: { name: 'Phẳng', hint: 'Giữ nguyên âm thanh gốc', gains: [0, 0, 0, 0, 0] },
+    bass: { name: 'Tăng bass', hint: 'Bass dày, chắc — địa hình 3D nâng cao hơn theo', gains: [7, 4, 0, 0, 1] },
+    vocal: { name: 'Giọng hát', hint: 'Giọng ca rõ và gần hơn, bớt ù tiếng trầm', gains: [-2, -1, 3, 4, 1] },
+    edm: { name: 'EDM', hint: 'Bass mạnh, hi-hat sáng, giảm dải giữa', gains: [6, 2, -2, 2, 5] },
+    warm: { name: 'Ấm', hint: 'Ấm và dịu tai, hợp lo-fi, acoustic, nghe lâu', gains: [3, 3, 0, -2, -5] }
+};
+
+export function matchEqPreset(gains: number[]): EqPresetId | null {
+    for (const id of Object.keys(EQ_PRESETS) as EqPresetId[]) {
+        if (EQ_PRESETS[id].gains.every((g, i) => Math.abs(g - (gains[i] ?? 0)) < 0.05)) return id;
+    }
+    return null;
 }
 
 interface SettingsStore extends Settings {
@@ -165,7 +205,15 @@ const defaults: Settings = {
     volume: 0.8,
     muted: false,
     shuffle: false,
-    repeat: 'all'
+    repeat: 'all',
+    eqOn: false,
+    eqGains: [0, 0, 0, 0, 0],
+    crossfade: 3,
+    autoDirector: false,
+    recAspect: '16:9',
+    recLength: 30,
+    recOverlay: true,
+    acoustidKey: ''
 };
 
 export const useSettings = create<SettingsStore>()(

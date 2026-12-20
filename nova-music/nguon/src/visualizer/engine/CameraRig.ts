@@ -46,6 +46,10 @@ export class CameraRig {
     private baseFov = 52;
     private speedS = 0.6;
     private playingS = 0;
+    /** góc còn phải lướt tới (đạo diễn tự động đổi góc mượt) — đi dọc quỹ đạo tròn, không cắt ngang qua địa hình */
+    private swing = 0;
+    /** cắt cảnh: khung kế tiếp đặt thẳng camera vào góc mới */
+    private snap = false;
     onUserOrbit?: () => void;
 
     constructor(
@@ -96,6 +100,20 @@ export class CameraRig {
         }
     }
 
+    /** Đổi góc máy (đạo diễn tự động). `hard`: cắt cảnh tức thì đúng lúc nhạc bùng lên; ngược lại lướt mượt dọc quỹ đạo.
+     *  Không tác động khi người dùng đang tự điều khiển (chế độ Quỹ đạo). */
+    cut(jump: number, hard: boolean): boolean {
+        if (this.mode === 'orbit') return false;
+        if (hard) {
+            this.angle += jump + this.swing;
+            this.swing = 0;
+            this.snap = true;
+        } else {
+            this.swing += jump;
+        }
+        return true;
+    }
+
     update(dt: number, p: ModeParams, energy: number, playing: boolean, fx: CameraFx) {
         const cam = this.camera;
         // gỡ độ lệch của khung trước → vị trí gốc của đường bay
@@ -121,6 +139,11 @@ export class CameraRig {
         }
 
         this.bob += dt * sp;
+        if (this.swing !== 0) {
+            const d = this.swing * damp(dt, 1.6);
+            this.angle += d;
+            this.swing = Math.abs(this.swing - d) < 1e-4 ? 0 : this.swing - d;
+        }
         const z = this.zoom;
         if (this.mode === 'cinematic') {
             this.angle += dt * 0.045 * sp;
@@ -151,8 +174,14 @@ export class CameraRig {
         this.desired.addScaledVector(this.right, this.pointerS.x * 3.2);
         this.desired.y += this.pointerS.y * 1.8;
 
-        cam.position.lerp(this.desired, damp(dt, this.mode === 'fly' ? 0.7 : 1.1));
-        this.look.lerp(this.desiredLook, damp(dt, 0.8));
+        if (this.snap) {
+            this.snap = false;
+            cam.position.copy(this.desired);
+            this.look.copy(this.desiredLook);
+        } else {
+            cam.position.lerp(this.desired, damp(dt, this.mode === 'fly' ? 0.7 : 1.1));
+            this.look.lerp(this.desiredLook, damp(dt, 0.8));
+        }
         this.applyFx(dt, fx, this.baseFovTarget);
         // nghiêng nhẹ khi bay
         const targetRoll = this.mode === 'fly' ? -0.08 : 0;
