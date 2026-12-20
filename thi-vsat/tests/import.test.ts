@@ -123,6 +123,13 @@ test('4. TXT + file đáp án riêng: khớp theo số câu; câu không có đ�
     assert.equal(exam.questions[1].content.includes('$\\sqrt{16}$'), true);
     // file đề không ghi điểm -> cờ thiếu điểm, không tự chia đều
     assert.ok(exam.questions.every((q) => q.score === null && codes(q).includes('missing_score')));
+    // file gốc lưu trong CSDL (không ghi ra ổ đĩa máy chủ) và tải lại được nguyên vẹn; mỗi lỗi chỉ báo một lần
+    assert.equal(fs.existsSync(path.join(s.dir, 'uploads')), false);
+    const answerFile = job.files.find((f) => f.kind === 'answer')!;
+    const dl = await admin.get(`/api/admin/uploads/${answerFile.id}/download`);
+    assert.equal(dl.status, 200);
+    assert.equal(dl.text, TXT_ANSWERS);
+    assert.ok(exam.questions.every((q) => new Set(codes(q)).size === codes(q).length));
 });
 
 test('5. Ảnh câu hỏi (PNG): OCR ra câu hỏi; không có đáp án thì để trống và gắn cờ', { timeout: 120_000 }, async () => {

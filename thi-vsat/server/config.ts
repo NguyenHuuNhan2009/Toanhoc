@@ -31,6 +31,7 @@ export interface Config {
     ocrLangs: string[];
     adminUsername: string | null;
     adminPassword: string | null;
+    adminResetPassword: boolean;
     sweepIntervalMs: number;
     clientDist: string;
 }
@@ -56,6 +57,7 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
         ocrLangs: (e.OCR_LANGS || 'vie+eng').split('+').map((s) => s.trim()).filter(Boolean),
         adminUsername: e.ADMIN_USERNAME || null,
         adminPassword: e.ADMIN_PASSWORD || null,
+        adminResetPassword: bool(e.ADMIN_RESET_PASSWORD, false),
         sweepIntervalMs: num(e.SWEEP_INTERVAL_MS, 15000),
         clientDist: path.join(ROOT_DIR, 'dist', 'client')
     };

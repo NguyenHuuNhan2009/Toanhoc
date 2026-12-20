@@ -222,6 +222,12 @@ CREATE TABLE audit_logs (
 );
 CREATE INDEX idx_audit_created ON audit_logs(created_at);
 `
+    },
+    {
+        // file gốc tải lên được lưu trong CSDL (không phụ thuộc ổ đĩa máy chủ, ví dụ dịch vụ có ổ đĩa tạm thời);
+        // các file cũ (data NULL) vẫn đọc từ DATA_DIR/uploads
+        version: 2,
+        sql: `ALTER TABLE uploads ADD COLUMN data {BLOB};`
     }
 ];
 

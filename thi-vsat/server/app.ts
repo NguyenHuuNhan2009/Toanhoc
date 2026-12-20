@@ -367,14 +367,14 @@ export function createApp({ db, cfg, ocr, queue }: AppDeps) {
     admin.get('/imports', async (_req, res) => res.json({ jobs: await imports.listImportJobs(db) }));
     admin.get('/imports/:id', async (req, res) => res.json(await imports.getImportJob(db, p(req, 'id'))));
     admin.get('/uploads/:id/download', async (req, res) => {
-        const u = await db.get<{ stored_path: string; original_name: string; mime: string }>('SELECT stored_path, original_name, mime FROM uploads WHERE id = ?', [p(req, 'id')]);
+        const u = await db.get<{ original_name: string }>('SELECT original_name FROM uploads WHERE id = ?', [p(req, 'id')]);
         if (!u) throw notFound();
-        const file = path.join(cfg.dataDir, 'uploads', path.basename(u.stored_path));
-        if (!fs.existsSync(file)) throw notFound('File gốc không còn trên máy chủ.');
+        const data = await imports.readUploadData(db, cfg, p(req, 'id'));
+        if (!data) throw notFound('File gốc không còn trên máy chủ.');
         res.setHeader('Content-Type', 'application/octet-stream');
         res.setHeader('X-Content-Type-Options', 'nosniff');
         res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(u.original_name)}`);
-        fs.createReadStream(file).pipe(res);
+        res.send(data);
     });
 
     // kết quả & lịch sử thi

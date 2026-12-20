@@ -128,22 +128,30 @@ export async function createImportJob(
         if (f.file.size > cfg.uploadMaxBytes) throw badRequest(`File "${f.file.originalname}" vượt quá ${Math.round(cfg.uploadMaxBytes / 1048576)} MB.`);
         detected.push({ ...f, info: await detectKind(f.file.buffer, f.file.originalname) });
     }
-    const uploadDir = path.join(cfg.dataDir, 'uploads');
-    fs.mkdirSync(uploadDir, { recursive: true });
     const jobId = newId();
     const now = Date.now();
     await db.run("INSERT INTO import_jobs (id, status, progress, step, created_by, created_at) VALUES (?, 'queued', 0, 'Đang chờ xử lý', ?, ?)", [jobId, actor.id, now]);
     for (const d of detected) {
         const id = newId();
-        const stored = path.join(uploadDir, id); // không có phần mở rộng, không nằm trong thư mục web
-        fs.writeFileSync(stored, d.file.buffer, { mode: 0o600 });
+        // nội dung file lưu trong CSDL (cột data), không ghi ra thư mục nào trên máy chủ
         await db.run(
-            'INSERT INTO uploads (id, import_job_id, kind, original_name, stored_path, mime, ext, size, sha256, uploaded_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [id, jobId, d.kind, d.file.originalname.slice(0, 255), id, d.info.mime, d.info.ext, d.file.size, sha256(d.file.buffer), actor.id, now]
+            'INSERT INTO uploads (id, import_job_id, kind, original_name, stored_path, mime, ext, size, sha256, uploaded_by, created_at, data) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [id, jobId, d.kind, d.file.originalname.slice(0, 255), id, d.info.mime, d.info.ext, d.file.size, sha256(d.file.buffer), actor.id, now, d.file.buffer]
         );
     }
     await audit(db, actor, 'import.upload', { type: 'import', id: jobId }, { files: detected.map((d) => ({ kind: d.kind, name: d.file.originalname, size: d.file.size })) }, ip);
     return jobId;
+}
+
+const UPLOAD_COLUMNS = 'id, kind, original_name, stored_path, mime, ext, size';
+
+/** Nội dung file gốc: trong CSDL, hoặc (file tải lên trước khi có cột data) trong DATA_DIR/uploads */
+export async function readUploadData(db: Db, cfg: Config, id: string): Promise<Buffer | null> {
+    const row = await db.get<{ data: Uint8Array | null; stored_path: string }>('SELECT data, stored_path FROM uploads WHERE id = ?', [id]);
+    if (!row) return null;
+    if (row.data) return Buffer.from(row.data);
+    const file = path.join(cfg.dataDir, 'uploads', path.basename(row.stored_path));
+    return fs.existsSync(file) ? fs.readFileSync(file) : null;
 }
 
 interface UploadRow {
@@ -170,7 +178,7 @@ export async function getImportJob(db: Db, id: string): Promise<ImportJobView> {
         finished_at: number | null;
     }>('SELECT * FROM import_jobs WHERE id = ?', [id]);
     if (!j) throw notFound('Không tìm thấy lượt nhập file.');
-    const ups = await db.all<UploadRow>('SELECT * FROM uploads WHERE import_job_id = ? ORDER BY created_at', [id]);
+    const ups = await db.all<UploadRow>(`SELECT ${UPLOAD_COLUMNS} FROM uploads WHERE import_job_id = ? ORDER BY created_at`, [id]);
     return {
         id: j.id,
         status: j.status,
@@ -231,11 +239,11 @@ export async function processJob(db: Db, cfg: Config, ocr: OcrService, jobId: st
     await db.run("UPDATE import_jobs SET status = 'processing', started_at = ?, error = NULL WHERE id = ?", [Date.now(), jobId]);
 
     try {
-        const ups = await db.all<UploadRow>('SELECT * FROM uploads WHERE import_job_id = ? ORDER BY created_at', [jobId]);
-        const readUpload = (u: UploadRow) => {
-            const p = path.join(cfg.dataDir, 'uploads', u.stored_path);
-            if (!fs.existsSync(p)) throw new Error(`Không còn file gốc "${u.original_name}" trên máy chủ. Hãy tải lên lại.`);
-            return fs.readFileSync(p);
+        const ups = await db.all<UploadRow>(`SELECT ${UPLOAD_COLUMNS} FROM uploads WHERE import_job_id = ? ORDER BY created_at`, [jobId]);
+        const readUpload = async (u: UploadRow) => {
+            const data = await readUploadData(db, cfg, u.id);
+            if (!data) throw new Error(`Không còn file gốc "${u.original_name}" trên máy chủ. Hãy tải lên lại.`);
+            return data;
         };
         const examUp = ups.find((u) => u.kind === 'exam');
         if (!examUp) throw new Error('Thiếu file đề thi.');
@@ -246,7 +254,7 @@ export async function processJob(db: Db, cfg: Config, ocr: OcrService, jobId: st
         if (kindOf(examUp) === 'json') {
             info(`Đọc file JSON "${examUp.original_name}"`);
             await save(20, 'Đọc JSON', true);
-            const parsed = parseExamJson(decodeText(readUpload(examUp)));
+            const parsed = parseExamJson(decodeText(await readUpload(examUp)));
             parsed.warnings.forEach((w) => info(w, 'warn'));
             const examId = await createExam(db, user, {
                 title: parsed.meta.title || path.basename(examUp.original_name, path.extname(examUp.original_name)),
@@ -290,7 +298,7 @@ export async function processJob(db: Db, cfg: Config, ocr: OcrService, jobId: st
         const hasExtra = !!(answerUp || solutionUp);
         info(`Trích xuất nội dung "${examUp.original_name}" (${kindOf(examUp).toUpperCase()})`);
         await save(2, 'Trích xuất nội dung file đề', true);
-        const examDoc = await extractFile(kindOf(examUp), readUpload(examUp), ocr, (f, step) => void save(2 + f * (hasExtra ? 55 : 68), step));
+        const examDoc = await extractFile(kindOf(examUp), await readUpload(examUp), ocr, (f, step) => void save(2 + f * (hasExtra ? 55 : 68), step));
         examDoc.warnings.forEach((w) => info(w, 'warn'));
         if (examDoc.ocrPages) info(`Đã OCR ${examDoc.ocrPages} trang/ảnh.`);
         if (!examDoc.lines.length) info('Không trích xuất được dòng văn bản nào từ file đề.', 'error');
@@ -311,9 +319,9 @@ export async function processJob(db: Db, cfg: Config, ocr: OcrService, jobId: st
             await save(74, 'Đọc file đáp án', true);
             info(`Đọc file đáp án "${answerUp.original_name}"`);
             if (kindOf(answerUp) === 'json') {
-                keyEntries = parseAnswerJson(decodeText(readUpload(answerUp))).map((e) => ({ ...e, origin: 'key' as const }));
+                keyEntries = parseAnswerJson(decodeText(await readUpload(answerUp))).map((e) => ({ ...e, origin: 'key' as const }));
             } else {
-                const d = await extractFile(kindOf(answerUp), readUpload(answerUp), ocr, (f, step) => void save(74 + f * 8, `Đáp án: ${step}`));
+                const d = await extractFile(kindOf(answerUp), await readUpload(answerUp), ocr, (f, step) => void save(74 + f * 8, `Đáp án: ${step}`));
                 d.warnings.filter((w) => !w.startsWith('PDF: hình vẽ')).forEach((w) => info(`File đáp án: ${w}`, 'warn'));
                 otherDocs.push(d);
                 docSources.push({ doc: d, up: answerUp });
@@ -334,7 +342,7 @@ export async function processJob(db: Db, cfg: Config, ocr: OcrService, jobId: st
         if (solutionUp) {
             await save(83, 'Đọc file lời giải', true);
             info(`Đọc file lời giải "${solutionUp.original_name}"`);
-            const d = await extractFile(kindOf(solutionUp), readUpload(solutionUp), ocr, () => {});
+            const d = await extractFile(kindOf(solutionUp), await readUpload(solutionUp), ocr, () => {});
             otherDocs.push(d);
             docSources.push({ doc: d, up: solutionUp });
             const sp = parseAnswerLines(d.lines, 'solution');

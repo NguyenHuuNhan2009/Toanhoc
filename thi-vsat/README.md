@@ -46,7 +46,7 @@ thí sinh làm bài với đồng hồ do máy chủ tính giờ, bài được 
   Khi làm bài, API chỉ trả về nội dung câu hỏi; đáp án đúng/lời giải chỉ trả về ở trang xem lại sau khi nộp và chỉ khi đề cho phép.
 - Chấm điểm hoàn toàn ở máy chủ, theo đúng phiên bản đề của lượt thi; thời hạn làm bài do máy chủ quyết định (thay đổi gửi sau hạn bị từ chối).
 - Mật khẩu băm bằng scrypt; phiên đăng nhập bằng cookie HttpOnly + SameSite; chống CSRF (kiểm tra Origin và header riêng); giới hạn số lần đăng nhập sai.
-- File tải lên được kiểm tra loại theo nội dung, lưu trong cơ sở dữ liệu (không lưu thành file chạy được trên máy chủ), ảnh được chuẩn hoá lại.
+- File tải lên được kiểm tra loại theo nội dung và lưu trong cơ sở dữ liệu (không ghi thành file trên ổ đĩa máy chủ); ảnh được chuẩn hoá lại.
 - Nhật ký thao tác quản trị (tải đề, sửa đáp án, xác nhận, xuất bản, xoá…).
 - Việc ghi nhận rời khỏi trang thi chỉ mang tính tham khảo: trình duyệt không cho phép giám sát tuyệt đối, hệ thống không tuyên bố điều đó.
 
@@ -98,7 +98,9 @@ Thí sinh tự đăng ký tài khoản ở trang "Đăng ký" (tắt bằng `REG
 | `UPLOAD_MAX_MB` / `IMAGE_MAX_MB` | `25` / `8` | Dung lượng tối đa file đề / ảnh chèn |
 | `REGISTRATION_OPEN` | `true` | Cho phép thí sinh tự đăng ký |
 | `OCR_ENABLED`, `OCR_LANGS` | `true`, `vie+eng` | Bật/tắt OCR và ngôn ngữ OCR |
-| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | – | Nếu đặt, tạo tài khoản quản trị này khi khởi động (chỉ khi chưa tồn tại) |
+| `OCR_IDLE_SECONDS` | `60` | Giải phóng bộ OCR khỏi RAM sau bấy nhiêu giây không dùng |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | – | Nếu đặt, tạo tài khoản quản trị này khi khởi động (chỉ khi hệ thống chưa có quản trị viên nào) |
+| `ADMIN_RESET_PASSWORD` | `false` | Đặt `true` để đặt lại mật khẩu của `ADMIN_USERNAME` thành `ADMIN_PASSWORD` khi khởi động (dùng khi quên mật khẩu); tắt lại sau khi đăng nhập |
 | `SWEEP_INTERVAL_MS` | `15000` | Chu kỳ tự nộp các bài đã hết giờ |
 
 Node 22 có thể đọc file biến môi trường: `node --env-file=.env --disable-warning=ExperimentalWarning server/index.ts`.
@@ -116,9 +118,67 @@ docker run -d --name thi-vsat -p 3100:3100 -v thi-vsat-data:/data \
 ```
 
 - Dữ liệu nằm trong volume `/data` (SQLite). Muốn dùng PostgreSQL thì thêm `-e DATABASE_URL=...`.
+  Khi dùng PostgreSQL, mọi dữ liệu (đề, ảnh, file gốc, bài làm) nằm trong CSDL nên máy chủ không cần ổ đĩa lâu dài.
 - Chạy sau HTTPS (khuyến nghị) thì thêm `-e TRUST_PROXY=true`; chạy HTTP trong mạng nội bộ thì thêm `-e COOKIE_SECURE=false`.
 - `--build-arg WITH_LIBREOFFICE=1`: cài LibreOffice để chuyển công thức MathType (ảnh WMF/EMF trong file Word) sang ảnh PNG.
 - Docker Hub giới hạn lượt tải: `--build-arg NODE_IMAGE=<ảnh node 22 từ registry khác>`.
+
+## Triển khai lên Render
+
+Repo đã có sẵn file [`render.yaml`](../render.yaml) (Blueprint) ở thư mục gốc: tạo một dịch vụ web Node.js `thi-vsat`
+và một CSDL PostgreSQL `thi-vsat-db`, cùng ở khu vực Singapore (gần Việt Nam nhất), gói miễn phí.
+
+### Cách 1 — Blueprint (khuyên dùng)
+
+1. Đưa mã lên nhánh sẽ triển khai (ví dụ gộp PR vào `main`).
+2. Đăng nhập [Render](https://render.com) bằng tài khoản GitHub và cho Render quyền truy cập repo này.
+3. Trên Render chọn **New → Blueprint**, chọn repo và nhánh. Render đọc `render.yaml` và liệt kê 2 tài nguyên.
+4. Render hỏi hai giá trị (không lưu trong mã nguồn):
+   - `ADMIN_USERNAME`: 3–32 ký tự, chữ thường không dấu, số, `.` `_` `-` (ví dụ `quantri`);
+   - `ADMIN_PASSWORD`: ít nhất 8 ký tự, nên dài và khó đoán.
+5. Bấm **Apply** (hoặc **Deploy Blueprint**) và chờ dựng xong (vài phút). Nhật ký có dòng
+   `Đã tạo tài khoản quản trị "…"` là thành công.
+6. Mở địa chỉ Render cấp (dạng `https://thi-vsat….onrender.com`), vào `/dang-nhap` bằng tài khoản quản trị.
+7. Muốn thử ngay: tải file [`tests/fixtures/de-mau-minh-hoa.json`](tests/fixtures/de-mau-minh-hoa.json) về máy, vào
+   **Tải đề lên** → chọn file → mở đề vừa nhập → **Xác nhận các câu không có cảnh báo** → **Xuất bản**.
+
+Sau lần chạy đầu, `ADMIN_USERNAME`/`ADMIN_PASSWORD` không còn tác dụng (chỉ dùng khi chưa có quản trị viên).
+Quên mật khẩu: trong mục **Environment** của dịch vụ, đặt `ADMIN_PASSWORD` mới và thêm `ADMIN_RESET_PASSWORD=true`,
+lưu (Render khởi động lại), đăng nhập, rồi xoá `ADMIN_RESET_PASSWORD`.
+
+### Cách 2 — Tạo thủ công trên giao diện Render
+
+1. **New → Postgres**: Region `Singapore`, gói Free. Tạo xong, sao chép **Internal Database URL**.
+2. **New → Web Service**: chọn repo, nhánh, Region `Singapore` (trùng với CSDL) và điền:
+
+   | Mục | Giá trị |
+   | --- | --- |
+   | Root Directory | `thi-vsat` |
+   | Language / Runtime | `Node` |
+   | Build Command | `npm ci --include=dev && npm run build` |
+   | Start Command | `npm start` |
+   | Health Check Path (Advanced) | `/api/health` |
+
+3. Biến môi trường: `NODE_VERSION=22`, `NODE_ENV=production`, `TRUST_PROXY=true`,
+   `DATABASE_URL=<Internal Database URL>`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`.
+
+`--include=dev` là bắt buộc: khi `NODE_ENV=production`, npm bỏ qua `devDependencies` (Vite, Tailwind…) và bước dựng giao diện sẽ lỗi.
+`TRUST_PROXY=true` để máy chủ thấy đúng IP người dùng sau proxy của Render (dùng cho giới hạn đăng nhập sai và nhật ký).
+
+### Lưu ý về gói miễn phí của Render
+
+- **Ngủ khi không có truy cập** (khoảng 15 phút): lượt truy cập sau đó phải chờ khoảng một phút để khởi động lại.
+  Thời hạn làm bài do máy chủ giữ nên không bị sai; nếu máy chủ đang khởi động, bài làm được giữ tạm trên trình duyệt và tự gửi lại.
+  Trước buổi thi đông người nên mở trang trước vài phút.
+- **Ổ đĩa tạm thời**: mọi thứ cần giữ đều nằm trong PostgreSQL, nên khởi động lại không mất dữ liệu.
+- **PostgreSQL miễn phí** giới hạn 1 GB, **hết hạn sau 30 ngày** (thêm 14 ngày để nâng cấp, sau đó bị xoá cùng dữ liệu) và không có sao lưu.
+  Dùng thật thì nâng CSDL lên gói trả phí trước khi hết hạn, hoặc đặt `DATABASE_URL` trỏ tới một dịch vụ PostgreSQL khác
+  (thêm `?sslmode=require` nếu nhà cung cấp yêu cầu SSL). File đề gốc (tối đa 25 MB mỗi file) cũng tính vào dung lượng CSDL.
+- **RAM nhỏ**: đo thực tế, máy chủ dùng khoảng 130 MB khi rảnh và khoảng 390 MB lúc OCR một đề scan nhỏ
+  (bộ OCR tự giải phóng sau 60 giây không dùng). Đề scan nhiều trang có thể vượt RAM của gói miễn phí làm dịch vụ khởi động lại;
+  nếu thường xuyên nhập đề scan, chọn gói có RAM lớn hơn.
+- Bản dựng Node của Render không có LibreOffice, nên công thức MathType (ảnh WMF/EMF) trong file Word sẽ được đánh dấu để nhập lại bằng LaTeX.
+- Thay đổi chỉ nằm ngoài thư mục `thi-vsat/` (ví dụ trang portfolio) không làm Render dựng lại dịch vụ.
 
 ## Định dạng file
 
@@ -199,7 +259,7 @@ Cách nhập chính xác nhất (không cần đoán): ví dụ đầy đủ ở
 
 ```bash
 npm run typecheck   # kiểm tra kiểu cho máy chủ, kiểm thử và giao diện
-npm test            # 40 bài kiểm thử trên SQLite
+npm test            # 41 bài kiểm thử trên SQLite
 npm run test:pg     # cùng bộ kiểm thử trên PostgreSQL (dùng TEST_DATABASE_URL, hoặc tự dựng cụm PostgreSQL tạm nếu có initdb)
 npm run fixtures    # tạo lại các file đề mẫu dùng để kiểm thử (PDF có chữ, PDF scan, DOCX, TXT, PNG)
 ```
@@ -212,6 +272,7 @@ Các file đề kiểm thử đều tự soạn, có đáp án biết trước:
   thứ tự lưu khi mạng chập chờn, quyền sở hữu bài làm, chấm điểm (đủ, từng phần, nhiều đáp án), nộp song song chỉ một kết quả, hết giờ,
   tự nộp nền, chính sách xem lại, giới hạn làm lại, phiên bản đề, CSRF, cookie, giới hạn đăng nhập.
 - `tests/grading.test.ts`, `tests/parsing.test.ts`: kiểm thử đơn vị cho chấm điểm và nhận diện.
+- `tests/admin-bootstrap.test.ts`: tạo quản trị viên từ biến môi trường và đặt lại mật khẩu bằng `ADMIN_RESET_PASSWORD`.
 
 ## Giới hạn hiện tại
 

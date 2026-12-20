@@ -132,9 +132,31 @@ export async function purgeExpiredSessions(db: Db) {
     await db.run('DELETE FROM sessions WHERE expires_at < ?', [Date.now()]);
 }
 
-export async function ensureBootstrapAdmin(db: Db, username: string | null, password: string | null): Promise<string | null> {
+/**
+ * Tài khoản quản trị từ biến môi trường ADMIN_USERNAME/ADMIN_PASSWORD:
+ * - chưa có quản trị viên nào: tạo tài khoản này;
+ * - reset = true (ADMIN_RESET_PASSWORD): đặt lại mật khẩu (và quyền quản trị) cho đúng tài khoản này, đăng xuất mọi phiên của nó.
+ *   Dùng khi quên mật khẩu trên nơi triển khai không chạy được lệnh (ví dụ Render). Tắt biến này sau khi đăng nhập lại.
+ */
+export async function ensureBootstrapAdmin(
+    db: Db,
+    rawUsername: string | null,
+    password: string | null,
+    reset = false
+): Promise<{ username: string; action: 'created' | 'reset' | 'not_found' } | null> {
+    if (!rawUsername || !password) return null;
+    const username = rawUsername.trim().toLowerCase();
+    if (reset) {
+        validateCredentials(username, password);
+        const existing = await db.get<{ id: string }>('SELECT id FROM users WHERE username = ?', [username]);
+        if (existing) {
+            await db.run("UPDATE users SET password_hash = ?, role = 'admin', disabled = ? WHERE id = ?", [await hashPassword(password), false, existing.id]);
+            await db.run('DELETE FROM sessions WHERE user_id = ?', [existing.id]);
+            return { username, action: 'reset' };
+        }
+    }
     const admin = await db.get("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
-    if (admin || !username || !password) return null;
+    if (admin) return reset ? { username, action: 'not_found' } : null;
     const u = await createUser(db, { username, password, displayName: 'Quản trị viên', role: 'admin' });
-    return u.username;
+    return { username: u.username, action: 'created' };
 }

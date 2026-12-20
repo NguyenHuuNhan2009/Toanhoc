@@ -29,9 +29,14 @@ type Worker = {
 };
 type OcrBlock = { paragraphs: { lines: { text: string; confidence: number }[] }[] };
 
+/** Giải phóng bộ nhận dạng (vài trăm MB RAM) sau khoảng thời gian không dùng; nạp lại khi cần */
+const IDLE_MS = Math.max(5000, Number(process.env.OCR_IDLE_SECONDS || 60) * 1000);
+
 export class OcrService {
     private worker: Promise<Worker> | null = null;
     private queue: Promise<unknown> = Promise.resolve();
+    private pending = 0;
+    private idleTimer: ReturnType<typeof setTimeout> | null = null;
     private readonly tessDir: string;
     private readonly langs: string[];
     readonly enabled: boolean;
@@ -107,12 +112,24 @@ export class OcrService {
                     .forEach((t) => lines.push({ text: t, confidence: r.data.confidence }));
             return { lines, confidence: r.data.confidence };
         };
-        const p = this.queue.then(run, run);
+        this.pending++;
+        if (this.idleTimer) clearTimeout(this.idleTimer);
+        this.idleTimer = null;
+        const p = this.queue.then(run, run).finally(() => {
+            if (--this.pending > 0) return;
+            this.idleTimer = setTimeout(() => {
+                this.idleTimer = null;
+                if (this.pending === 0) void this.close();
+            }, IDLE_MS);
+            this.idleTimer.unref();
+        });
         this.queue = p.catch(() => undefined);
         return p;
     }
 
     async close() {
+        if (this.idleTimer) clearTimeout(this.idleTimer);
+        this.idleTimer = null;
         if (this.worker) {
             const w = await this.worker.catch(() => null);
             this.worker = null;

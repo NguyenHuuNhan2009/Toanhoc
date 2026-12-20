@@ -18,8 +18,11 @@ export async function openDb(cfg: Config): Promise<Db> {
 
 export async function startServer(cfg: Config = loadConfig()) {
     const db = await openDb(cfg);
-    const created = await ensureBootstrapAdmin(db, cfg.adminUsername, cfg.adminPassword);
-    if (created) console.log(`[khởi tạo] Đã tạo tài khoản quản trị "${created}" từ ADMIN_USERNAME/ADMIN_PASSWORD.`);
+    const boot = await ensureBootstrapAdmin(db, cfg.adminUsername, cfg.adminPassword, cfg.adminResetPassword);
+    if (boot?.action === 'created') console.log(`[khởi tạo] Đã tạo tài khoản quản trị "${boot.username}" từ ADMIN_USERNAME/ADMIN_PASSWORD.`);
+    if (boot?.action === 'reset')
+        console.warn(`[khởi tạo] Đã đặt lại mật khẩu quản trị "${boot.username}" theo ADMIN_RESET_PASSWORD. Hãy tắt ADMIN_RESET_PASSWORD sau khi đăng nhập.`);
+    if (boot?.action === 'not_found') console.warn(`[khởi tạo] ADMIN_RESET_PASSWORD: không có tài khoản "${boot.username}" nên không đặt lại mật khẩu nào.`);
     const hasAdmin = await db.get("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
     if (!hasAdmin) console.warn('[cảnh báo] Chưa có tài khoản quản trị. Tạo bằng: npm run create-admin -- <tên-đăng-nhập>');
 
