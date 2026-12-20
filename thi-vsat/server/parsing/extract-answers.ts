@@ -33,6 +33,8 @@ function cells(line: string): string[] {
 
 const isInt = (s: string) => /^\d{1,3}$/.test(s.trim());
 const COMPACT_MC = /(?:^|[\s,;|])(?:Câu\s*)?(\d{1,3})\s*[.\-:)–]?\s*([A-D])(?=$|[\s,;|.])/gu;
+const SECTION_PREFIX_RE = /^(?:PHẦN|Phần|PART|Part)\s+[IVX\d]+\s*[.:\-–]?\s*/u;
+const ANSWER_START_RE = /^(?:Câu\s*)?\d{1,3}\s*[.\-:)–]/iu;
 const COMPACT_TF = /(?:^|[\s,;|])(?:Câu\s*)?(\d{1,3})\s*[.\-:)–]\s*([ĐS](?:\s*[ĐS]){1,5})(?=$|[\s,;|.])/gu;
 
 export function parseAnswerLines(lines: SourceLine[], origin: 'key' | 'solution' = 'key'): AnswerParse {
@@ -94,9 +96,7 @@ export function parseAnswerLines(lines: SourceLine[], origin: 'key' | 'solution'
         tfBuf = [];
     };
 
-    for (const line of lines) {
-        const text = line.text.trim();
-        if (!text) continue;
+    const handle = (text: string, afterSectionHeading = false): void => {
         const sm = text.match(SECTION_RE);
         if (sm && text.length < 300) {
             closeBlock();
@@ -107,7 +107,10 @@ export function parseAnswerLines(lines: SourceLine[], origin: 'key' | 'solution'
             // phần đánh số La Mã: dùng đúng số (PHẦN II -> thứ tự 1)
             const n = romanToInt(sm[1]);
             if (n >= 1 && n <= 20) sectionIdx = n - 1;
-            continue;
+            // đáp án viết ngay sau tiêu đề phần: "PHẦN I: 1.A 2.B" / "PHẦN II: Câu 1: a) Đ b) S ..."
+            const rest = text.replace(SECTION_PREFIX_RE, '').trim();
+            if (rest && rest !== text && ANSWER_START_RE.test(rest)) handle(rest, true);
+            return;
         }
 
         if (text.startsWith('|')) {
@@ -119,14 +122,14 @@ export function parseAnswerLines(lines: SourceLine[], origin: 'key' | 'solution'
             if (nums.length >= 2 && nums.every(isInt)) {
                 flushTf();
                 pendingNumbers = nums.map(Number);
-                continue;
+                return;
             }
             if (pendingNumbers) {
                 const vals = /^(đáp\s*án|đa|chọn|kết\s*quả)$/iu.test(label) ? cs.slice(1) : cs;
                 const v = vals.filter((_, i) => i < pendingNumbers!.length);
                 pendingNumbers.forEach((n, i) => v[i] !== undefined && add(n, v[i]));
                 pendingNumbers = null;
-                continue;
+                return;
             }
             // hàng Đúng/Sai: "| 1 | a) | Đ |" hoặc "| | b) | S |"
             const tfIdx = cs.findIndex((c) => /^[a-h]\s*\)?$/.test(c));
@@ -138,14 +141,14 @@ export function parseAnswerLines(lines: SourceLine[], origin: 'key' | 'solution'
                 }
                 const v = cs.slice(tfIdx + 1).find((c) => /^(Đúng|Sai|Đ|S)$/iu.test(c));
                 if (tfNumber !== null && v) tfBuf.push(`${cs[tfIdx].replace(')', '')}) ${v}`);
-                continue;
+                return;
             }
             flushTf();
             // hàng 2 cột "| 1 | A |" / "| Câu 1 | 2,5 |"
             const first = (cs[0] ?? '').replace(/^Câu\s*/iu, '');
             if (cs.length >= 2 && isInt(first) && cs[1]) {
                 add(Number(first), cs.slice(1).filter(Boolean).join(' '));
-                continue;
+                return;
             }
             // ô dạng "1.A" "2-B"
             let any = false;
@@ -156,8 +159,8 @@ export function parseAnswerLines(lines: SourceLine[], origin: 'key' | 'solution'
                     any = true;
                 }
             }
-            if (any) continue;
-            continue;
+            if (any) return;
+            return;
         }
         flushTf();
 
@@ -169,12 +172,12 @@ export function parseAnswerLines(lines: SourceLine[], origin: 'key' | 'solution'
         if (toks.length >= 2 && toks.every(isInt)) {
             closeBlock();
             pendingNumbers = toks.map(Number);
-            continue;
+            return;
         }
         if (pendingNumbers && toks.length === pendingNumbers.length) {
             pendingNumbers.forEach((n, i) => add(n, toks[i]));
             pendingNumbers = null;
-            continue;
+            return;
         }
         pendingNumbers = null;
 
@@ -182,11 +185,11 @@ export function parseAnswerLines(lines: SourceLine[], origin: 'key' | 'solution'
         const mcs = [...text.matchAll(COMPACT_MC)];
         const tfs = [...text.matchAll(COMPACT_TF)];
         const qm = text.match(QUESTION_RE);
-        if (!qm && (mcs.length >= 2 || tfs.length >= 1)) {
+        if (!qm && (mcs.length >= (afterSectionHeading ? 1 : 2) || tfs.length >= 1)) {
             closeBlock();
             for (const m of mcs) add(Number(m[1]), m[2]);
             for (const m of tfs) add(Number(m[1]), m[2]);
-            continue;
+            return;
         }
         if (qm) {
             // nhiều "Câu N" trên cùng một dòng: "Câu 1: A  Câu 2: B"
@@ -194,13 +197,18 @@ export function parseAnswerLines(lines: SourceLine[], origin: 'key' | 'solution'
             if (multi.length >= 2 && multi.every((m) => m[2].trim().length <= 30)) {
                 closeBlock();
                 for (const m of multi) add(Number(m[1]), m[2]);
-                continue;
+                return;
             }
             closeBlock();
             block = { number: Number(qm[1]), first: (qm[4] ?? '').trim(), lines: [] };
-            continue;
+            return;
         }
         if (block) (block as { lines: string[] }).lines.push(text);
+    };
+
+    for (const line of lines) {
+        const text = line.text.trim();
+        if (text) handle(text);
     }
     closeBlock();
     flushTf();

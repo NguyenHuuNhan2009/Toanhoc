@@ -142,6 +142,7 @@ function splitRow(line: string): string[] {
     return cells;
 }
 
+const IMAGE_LINE_RE = /^!\[([^\]\n]*)\]\(media:([A-Za-z0-9_-]{6,64})\)$/;
 const SEP_RE = /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
 
 export function parseContent(src: string): Block[] {
@@ -185,6 +186,11 @@ export function parseContent(src: string): Block[] {
             }
             if (!line.trim()) {
                 flushPara();
+            } else if (IMAGE_LINE_RE.test(line.trim())) {
+                // ảnh đứng riêng một dòng: luôn hiển thị thành khối (kể cả khi không có dòng trống phân cách)
+                flushPara();
+                const m = line.trim().match(IMAGE_LINE_RE)!;
+                blocks.push({ t: 'image', alt: m[1], id: m[2] });
             } else para.push(line);
             i++;
         }

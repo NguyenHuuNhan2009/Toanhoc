@@ -34,7 +34,7 @@ try {
     if (job.status !== 'done' || !job.examId) throw new Error(`Nhập đề mẫu thất bại: ${job.error}`);
     const v = await verifyAll(db, admin, job.examId, false);
     const { versionNo } = await publishExam(db, admin, job.examId);
-    console.log(`Đã nạp và xuất bản đề mẫu (mã đề ${job.examId}, ${v.verified} câu đã xác nhận, phiên bản ${versionNo}).`);
+    console.log(`Đã nạp và xuất bản đề mẫu (id ${job.examId}, ${v.verified} câu đã xác nhận, phiên bản ${versionNo}).`);
 } catch (e) {
     console.error('Lỗi:', (e as Error).message);
     process.exitCode = 1;

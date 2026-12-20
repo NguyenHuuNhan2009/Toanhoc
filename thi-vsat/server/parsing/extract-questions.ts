@@ -54,23 +54,27 @@ export interface QuestionExtraction {
     warnings: string[];
 }
 
-/** Tách các phương án A. B. C. D. nằm cùng một dòng (hoặc nhiều dòng). expected = ký hiệu phải bắt đầu. */
-export function splitChoices(line: string, expected: string): ChoiceItem[] | null {
-    const re = /(?:^|\s)([A-H])\s*[.)](?=\s|\S)/g;
+/** Tách các mục có ký hiệu (A. B. C. hoặc a) b) c)) nằm cùng một dòng. expected = ký hiệu phải bắt đầu. */
+function splitMarked(line: string, expected: string, re: RegExp, sameDelimiter = false): ChoiceItem[] | null {
     const marks: { key: string; start: number; end: number }[] = [];
+    let delimiter = '';
     let m: RegExpExecArray | null;
     let next = expected.charCodeAt(0);
+    re.lastIndex = 0;
     while ((m = re.exec(line))) {
         const key = m[1];
         const start = m.index + (m[0].startsWith(' ') || m[0].startsWith('\t') ? 1 : 0);
-        if (marks.length === 0 && start !== 0) return null; // phương án phải đứng đầu dòng
+        if (marks.length === 0 && start !== 0) return null; // ký hiệu đầu tiên phải đứng đầu dòng
         if (key.charCodeAt(0) !== next) {
             if (marks.length === 0) return null;
-            continue; // chữ in hoa khác thứ tự: coi là nội dung
+            continue; // ký hiệu khác thứ tự: coi là nội dung
         }
         // không tách bên trong công thức $...$
         const before = line.slice(0, start);
         if ((before.match(/(?<!\\)\$/g) || []).length % 2 === 1) continue;
+        // mệnh đề a) b) c): các ký hiệu sau phải cùng kiểu với ký hiệu đầu (tránh tách nhầm "… số b. …")
+        if (sameDelimiter && marks.length && m[2] !== delimiter) continue;
+        if (!marks.length) delimiter = m[2] ?? '';
         marks.push({ key, start, end: m.index + m[0].length });
         next++;
     }
@@ -78,7 +82,16 @@ export function splitChoices(line: string, expected: string): ChoiceItem[] | nul
     return marks.map((mk, i) => ({ key: mk.key, content: line.slice(mk.end, i + 1 < marks.length ? marks[i + 1].start : undefined).trim() }));
 }
 
-const LETTERED_RE = /^([a-h])\s*[).]\s*(.*)$/;
+/** Tách các phương án A. B. C. D. nằm cùng một dòng (hoặc nhiều dòng). expected = ký hiệu phải bắt đầu. */
+export function splitChoices(line: string, expected: string): ChoiceItem[] | null {
+    return splitMarked(line, expected, /(?:^|\s)([A-H])\s*([.)])(?=\s|\S)/g);
+}
+
+/** Tách các mệnh đề a) b) c) d) (Đúng/Sai) hoặc mục cột B (ghép hợp), có thể nằm cùng một dòng. */
+export function splitLettered(line: string, expected: string): ChoiceItem[] | null {
+    return splitMarked(line, expected, /(?:^|\s)([a-h])\s*([.)])(?=\s|\S)/g, true);
+}
+
 const NUMBERED_RE = /^(\d{1,2})\s*[).]\s+(.*)$/;
 const MATCH_CUE_RE = /\bghép\b|\bnối\b|cột\s*(?:A|1|trái)|cột\s*(?:B|2|phải)/iu;
 
@@ -281,10 +294,9 @@ export function extractQuestions(lines: SourceLine[]): QuestionExtraction {
             mode = 'choices';
             return;
         }
-        const lm = text.match(LETTERED_RE);
-        const expectLetter = String.fromCharCode(97 + cur.lettered.length);
-        if (lm && lm[1] === expectLetter) {
-            cur.lettered.push({ key: lm[1], content: lm[2].trim() });
+        const lettered = splitLettered(text, String.fromCharCode(97 + cur.lettered.length));
+        if (lettered) {
+            cur.lettered.push(...lettered);
             mode = 'lettered';
             return;
         }

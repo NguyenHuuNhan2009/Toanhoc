@@ -163,7 +163,7 @@ async function applyChanges(trx: Db, a: AttemptRow, questions: PublicQuestion[],
     for (const c of changes) {
         const q = byId.get(c.questionId);
         if (!q) throw badRequest('Câu hỏi không thuộc đề thi này.');
-        if (!Number.isSafeInteger(c.seq) || c.seq < 1) throw badRequest('Số thứ tự thay đổi không hợp lệ.');
+        if (!Number.isSafeInteger(c.seq) || c.seq < 1 || c.seq > 2_000_000_000) throw badRequest('Số thứ tự thay đổi không hợp lệ.');
         const existing = await trx.get<{ seq: number; answer_json: string | null; flagged: number }>(
             'SELECT seq, answer_json, flagged FROM attempt_answers WHERE attempt_id = ? AND question_id = ?',
             [a.id, q.id]
@@ -338,8 +338,13 @@ async function canRetake(db: Db, a: AttemptRow, meta: VersionMeta): Promise<bool
 }
 
 export async function getResult(db: Db, user: User, attemptId: string): Promise<AttemptResult> {
-    const a = await attemptRow(db, attemptId);
+    let a = await attemptRow(db, attemptId);
     assertOwner(a, user);
+    // đã hết giờ nhưng bộ quét chưa kịp chốt: chốt ngay
+    if (a.status === 'in_progress' && a.deadline_at < Date.now()) {
+        await finalizeAttempt(db, attemptId, 'timeout');
+        a = await attemptRow(db, attemptId);
+    }
     if (a.status !== 'submitted' || a.grading_status !== 'graded') throw conflict('NOT_SUBMITTED', 'Bài thi chưa được nộp và chấm.');
     const r = await db.get<{
         total_score: number;

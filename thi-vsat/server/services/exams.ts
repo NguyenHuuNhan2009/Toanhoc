@@ -120,6 +120,8 @@ function rowToKey(k: KeyRow | undefined): AdminAnswerKey {
     };
 }
 
+const LIVE_ISSUE_CODES = new Set<string>(['missing_content', 'missing_options', 'missing_score', 'missing_answer', 'unsupported_media', 'answer_invalid']);
+
 function rowToQuestion(r: QuestionRow, k: KeyRow | undefined): AdminQuestion {
     const options = parseJson<QuestionOptions>(r.options_json, emptyOptions(r.question_type));
     const answerKey = rowToKey(k);
@@ -133,7 +135,8 @@ function rowToQuestion(r: QuestionRow, k: KeyRow | undefined): AdminQuestion {
             correctAnswer: answerKey.correctAnswer,
             partialRule: answerKey.partialCreditRule
         }),
-        ...parseNotes.filter((n) => n.severity === 'warning')
+        // cảnh báo lúc nhập đề: bỏ các mục đã được kiểm tra trực tiếp ở trên (để không lặp và tự hết khi đã sửa)
+        ...parseNotes.filter((n) => n.severity === 'warning' && !LIVE_ISSUE_CODES.has(n.code))
     ];
     return {
         id: r.id,

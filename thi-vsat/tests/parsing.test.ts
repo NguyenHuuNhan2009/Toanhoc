@@ -148,3 +148,36 @@ test('TXT giữ khối $$...$$ nhiều dòng; nội dung: công thức, ảnh, b
     assert.deepEqual(blocks.map((b) => b.t), ['para', 'display', 'image', 'table']);
     assert.deepEqual(collectMediaIds('a ![](media:abcdef12) b ![x](media:zzzzzz99)'), ['abcdef12', 'zzzzzz99']);
 });
+
+test('mệnh đề a) b) c) d) trên cùng một dòng; đáp án viết ngay sau tiêu đề phần (ví dụ trong README)', () => {
+    const ex = extractQuestions(
+        L(`PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.
+Câu 1 (0,25 điểm). Đạo hàm của hàm số $y = x^3$ là
+A. $3x^2$   B. $x^2$   C. $3x$   D. $x$
+PHẦN II. Câu trắc nghiệm đúng sai.
+Câu 1. Cho cấp số nhân $(u_n)$ có $u_1 = 1$ và công bội $q = 2$.
+a) $u_2 = 2$.   b) $u_3 = 4$.   c) $u_4 = 6$.   d) Tổng ba số hạng đầu bằng 8.
+PHẦN III. Câu trắc nghiệm trả lời ngắn.
+Câu 1. Tính $\\int_0^1 2f(x)\\,dx$ biết $\\int_0^1 f(x)\\,dx = 3$.
+ĐÁP ÁN
+PHẦN I: 1.A
+PHẦN II: Câu 1: a) Đ  b) Đ  c) S  d) S
+PHẦN III: Câu 1: 6 hoặc 6,0`)
+    );
+    assert.equal(ex.questions.length, 3);
+    assert.equal(ex.questions[0].score, 0.25);
+    assert.deepEqual(ex.questions[1].lettered.map((s) => s.content), ['$u_2 = 2$.', '$u_3 = 4$.', '$u_4 = 6$.', 'Tổng ba số hạng đầu bằng 8.']);
+    const ap = parseAnswerLines(ex.answerLines);
+    assert.deepEqual(
+        ap.entries.map((e) => [e.sectionIdx, e.number, e.raw.replace(/\s+/g, ' ')]),
+        [
+            [0, 1, 'A'],
+            [1, 1, 'a) Đ b) Đ c) S d) S'],
+            [2, 1, '6 hoặc 6,0']
+        ]
+    );
+    // không tách nhầm khi chữ thường có dấu chấm nằm giữa câu, hay ký hiệu khác kiểu
+    const one = extractQuestions(L('Câu 1. Cho hai số a và b.\na) Với mọi số thực b. Ta có a + b = b + a.\nb) Sai.'));
+    assert.deepEqual(one.questions[0].lettered.map((s) => s.key), ['a', 'b']);
+    assert.equal(one.questions[0].lettered[0].content, 'Với mọi số thực b. Ta có a + b = b + a.');
+});
