@@ -8,6 +8,7 @@ import { PALETTES } from '../lib/palettes';
 import { ticker } from '../lib/ticker';
 import { player } from '../player/controller';
 import { BUILT_IN_KEY } from '../recognize/acoustid';
+import { AUDD_TOKEN } from '../recognize/audd';
 import { usePlayer } from '../store/player';
 import { matchMotionPreset, MOTION_PRESETS, useSettings, type MotionPresetId } from '../store/settings';
 import { toast } from '../store/toasts';
@@ -167,6 +168,7 @@ function RecognizeKeyInfo() {
                     Xoá khoá
                 </button>
             )}
+            {AUDD_TOKEN && <> AcoustID không nhận ra thì dò tiếp bằng kho AudD (gửi một đoạn 15 giây, không phải cả bài).</>}
         </p>
     );
 }

@@ -1,5 +1,6 @@
 /* Vân tay âm thanh Chromaprint — đúng thuật toán mà AcoustID dùng (bản C gốc biên dịch sang WebAssembly).
-   Chạy hoàn toàn trên máy: file nhạc không rời khỏi trình duyệt, chỉ chuỗi vân tay (vài KB) được gửi đi khi tra cứu.
+   Chạy hoàn toàn trên máy: file nhạc không rời khỏi trình duyệt. Gửi đi khi tra cứu: chuỗi vân tay (vài KB) cho AcoustID,
+   và — chỉ khi AcoustID không nhận ra — một đoạn 15 giây (WAV 16 kHz một kênh, ~480 KB) cho AudD.
    Mô-đun này chỉ được tải khi người dùng bấm "Dò bài" (≈150 KB). */
 
 import createChromaprint from '@unimusic/chromaprint/dist/chromaprint.js';
@@ -11,6 +12,11 @@ const SR = 11025;
 const MAX_SECONDS = 120;
 const ALGORITHM_DEFAULT = 1;
 const CHUNK = 65536;
+/** đoạn gửi AudD: đủ dài để nhận ra (kiểu Shazam), đủ ngắn để tải lên nhanh trên điện thoại */
+const CLIP_SECONDS = 15;
+const CLIP_RATE = 16000;
+/** lấy đoạn ở khoảng 30% bài: thường đã qua phần dạo đầu, vào lời / điệp khúc */
+const CLIP_AT = 0.3;
 
 interface ChromaprintModule {
     HEAP16: Int16Array;
@@ -45,11 +51,15 @@ export interface Fingerprint {
     raw: Int32Array;
     /** thời lượng phần âm thanh đã đọc (giây) */
     decoded: number;
+    /** đoạn 15 giây (WAV) để dò bằng AudD khi AcoustID không nhận ra */
+    clip: Blob;
+    /** đoạn đó bắt đầu ở giây thứ mấy của bài */
+    clipStart: number;
 }
 
-/** Giải mã tối đa 120 giây đầu về 11 025 Hz mono.
+/** Giải mã phần đầu bài (tối đa ~2 phút).
  *  MP3 dài: thử chỉ đọc phần đầu file (đỡ tốn bộ nhớ trên điện thoại), lỗi thì đọc cả file. */
-async function decodeHead(blob: Blob, duration: number | undefined, mp3: boolean): Promise<Float32Array> {
+async function decodeHead(blob: Blob, duration: number | undefined, mp3: boolean): Promise<AudioBuffer> {
     const decodeAll = async (b: Blob) => {
         const ctx = new OfflineAudioContext(1, 1, 44100);
         return ctx.decodeAudioData(await b.arrayBuffer());
@@ -67,18 +77,50 @@ async function decodeHead(blob: Blob, duration: number | undefined, mp3: boolean
         }
     }
     buf ??= await decodeAll(blob);
-    const secs = Math.min(MAX_SECONDS, buf.duration);
-    const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(secs * SR)), SR);
+    return buf;
+}
+
+/** lấy [start, start + secs] của buf, trộn về một kênh ở tần số rate */
+async function render(buf: AudioBuffer, start: number, secs: number, rate: number): Promise<Float32Array> {
+    const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(secs * rate)), rate);
     const src = off.createBufferSource();
     src.buffer = buf;
     src.connect(off.destination); // trộn các kênh về một kênh
-    src.start();
+    src.start(0, start, secs);
     const out = await off.startRendering();
     return out.getChannelData(0);
 }
 
+/** WAV PCM 16 bit một kênh */
+function wav(pcm: Float32Array, rate: number): Blob {
+    const out = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+    const str = (o: number, t: string) => [...t].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+    str(0, 'RIFF');
+    out.setUint32(4, 36 + pcm.length * 2, true);
+    str(8, 'WAVE');
+    str(12, 'fmt ');
+    out.setUint32(16, 16, true);
+    out.setUint16(20, 1, true); // PCM
+    out.setUint16(22, 1, true); // một kênh
+    out.setUint32(24, rate, true);
+    out.setUint32(28, rate * 2, true);
+    out.setUint16(32, 2, true);
+    out.setUint16(34, 16, true);
+    str(36, 'data');
+    out.setUint32(40, pcm.length * 2, true);
+    for (let i = 0; i < pcm.length; i++) {
+        const v = pcm[i];
+        out.setInt16(44 + i * 2, v >= 1 ? 32767 : v <= -1 ? -32768 : (v * 32767) | 0, true);
+    }
+    return new Blob([out.buffer], { type: 'audio/wav' });
+}
+
 export async function fingerprintBlob(blob: Blob, opts: { duration?: number; mp3?: boolean } = {}): Promise<Fingerprint> {
-    const [mod, pcm] = await Promise.all([load(), decodeHead(blob, opts.duration, !!opts.mp3)]);
+    const [mod, audio] = await Promise.all([load(), decodeHead(blob, opts.duration, !!opts.mp3)]);
+    const clipLen = Math.min(CLIP_SECONDS, audio.duration);
+    const clipStart = Math.max(0, Math.min((opts.duration ?? audio.duration) * CLIP_AT, audio.duration - clipLen));
+    const [pcm, clipPcm] = await Promise.all([render(audio, 0, Math.min(MAX_SECONDS, audio.duration), SR), render(audio, clipStart, clipLen, CLIP_RATE)]);
+    const clip = wav(clipPcm, CLIP_RATE);
     if (pcm.length < SR * 3) throw new Error('Đoạn nhạc quá ngắn để dò (cần ít nhất vài giây)');
     const ctx = mod._chromaprint_new(ALGORITHM_DEFAULT);
     if (!ctx) throw new Error('Không khởi tạo được Chromaprint');
@@ -111,7 +153,7 @@ export async function fingerprintBlob(blob: Blob, opts: { duration?: number; mp3
             mod._free(p);
         }
         if (!fingerprint) throw new Error('Vân tay rỗng');
-        return { fingerprint, raw, decoded: pcm.length / SR };
+        return { fingerprint, raw, decoded: pcm.length / SR, clip, clipStart };
     } finally {
         mod._free(buf);
         mod._free(out);

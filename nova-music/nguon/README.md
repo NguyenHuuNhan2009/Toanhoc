@@ -148,15 +148,23 @@ tốc độ lan sóng, độ đàn hồi voxel, phản ứng camera, phản ứn
 
 **Dò bài (tên bài & nghệ sĩ từ file nhạc)** — nút kính lúp cạnh tên bài trên thanh phát hoặc trong danh sách phát
 
-- Tạo **vân tay âm thanh Chromaprint** từ 2 phút đầu ngay trên máy (bản C gốc biên dịch WebAssembly, gói `@unimusic/chromaprint`,
-  chỉ tải khi bấm, ~150 KB), rồi tra cơ sở dữ liệu mở **AcoustID / MusicBrainz** → tên bài, nghệ sĩ, album, ảnh bìa (Cover Art Archive).
-- Chỉ gửi vân tay (một chuỗi mã ngắn) và thời lượng, chỉ khi bạn bấm. File nhạc không rời khỏi máy; file gốc không bị sửa,
-  chỉ tên hiển thị trong NOVA thay đổi. Ảnh bìa có sẵn trong file luôn được ưu tiên.
-- Cần **khoá ứng dụng AcoustID** miễn phí: <https://acoustid.org/new-application> → đăng nhập → đặt tên ứng dụng → chép *API key*.
-  Trang đã dựng sẵn khoá của chủ trang trong file `.env` (`VITE_ACOUSTID_KEY`), nên khách dò bài được ngay. Khoá ứng dụng AcoustID
-  vốn được gửi kèm mọi yêu cầu từ trình duyệt, không phải mật khẩu. Bản dựng không có khoá sẽ hỏi khoá ở lần dò đầu tiên
-  và lưu trên trình duyệt đó; khoá người dùng tự nhập luôn được ưu tiên hơn khoá của trang.
-- AcoustID là kho cộng đồng: nhạc quốc tế có rất nhiều; nhạc Việt, bài mới phát hành, bản remix hay bản cắt ngắn có thể chưa có.
+Hai kho, dùng lần lượt:
+
+1. **AcoustID / MusicBrainz** (miễn phí, cơ sở dữ liệu mở): tạo **vân tay âm thanh Chromaprint** từ 2 phút đầu ngay trên máy
+   (bản C gốc biên dịch WebAssembly, gói `@unimusic/chromaprint`, chỉ tải khi bấm, ~150 KB) rồi tra AcoustID → tên bài, nghệ sĩ,
+   album, ảnh bìa (Cover Art Archive). Chỉ gửi vân tay (một chuỗi mã ngắn) và thời lượng.
+2. **AudD** (kho thương mại hơn 160 triệu bài, kiểu Shazam, có nhạc Việt): chỉ khi AcoustID không ra tên bài, hoặc khi bạn bấm
+   *Không đúng bài? Dò lại bằng kho AudD*. Gửi **một đoạn 15 giây** (WAV 16 kHz một kênh, ~480 KB, lấy ở khoảng 30% bài) — không phải
+   cả bài. Kết quả kèm ảnh bìa Apple Music / Spotify và link nghe bài gốc.
+
+- Chỉ gửi khi bạn bấm. File gốc không bị sửa, chỉ tên hiển thị trong NOVA thay đổi; ảnh bìa có sẵn trong file luôn được ưu tiên.
+- Khoá / mã của chủ trang nằm trong `.env` và được dựng vào trang (bắt buộc với trang tĩnh không có máy chủ riêng):
+  - `VITE_ACOUSTID_KEY` — khoá ứng dụng AcoustID miễn phí: <https://acoustid.org/new-application>. Bản dựng không có khoá sẽ hỏi
+    khoá ở lần dò đầu tiên; khoá người dùng tự nhập luôn được ưu tiên.
+  - `VITE_AUDD_TOKEN` — mã API AudD: <https://dashboard.audd.io>. **300 lượt đầu miễn phí, dùng trong 14 ngày** kể từ khi đăng ký;
+    sau đó cần gói trả phí (khoảng 2–5 USD / 1000 lượt, xem <https://audd.io/pricing/>). Mã nằm công khai trong mã trang nên ai cũng
+    có thể lấy dùng. Hết lượt / hết hạn thì ứng dụng báo rõ và vẫn dò bằng AcoustID. Không có mã thì bỏ qua bước AudD.
+- Thử nhanh trên máy: `VITE_AUDD_TOKEN=test npm run dev` (mã `test` của AudD: tối đa 10 lượt / ngày, chỉ để thử).
 
 ## Phím tắt
 

@@ -4,46 +4,62 @@ import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { getBlob } from '../player/adapters';
 import { AcoustIdError, BUILT_IN_KEY, coverFor, lookup, type Match } from '../recognize/acoustid';
+import { AUDD_TOKEN, recognizeClip } from '../recognize/audd';
 import { patchTrack, usePlayer } from '../store/player';
 import { useSettings } from '../store/settings';
 import { toast } from '../store/toasts';
 import type { Track } from '../types';
 
-/* Dò bài: vân tay âm thanh (tính trên máy) → AcoustID / MusicBrainz → tên bài, nghệ sĩ, album, ảnh bìa. */
+/* Dò bài: vân tay âm thanh (tính trên máy) → AcoustID / MusicBrainz (miễn phí, chỉ gửi vân tay).
+   Không ra tên bài → AudD (kho thương mại lớn, gửi một đoạn 15 giây) nếu trang có mã AudD. */
 
-type Phase = 'key' | 'fingerprint' | 'lookup' | 'results' | 'none' | 'error';
+type Phase = 'key' | 'fingerprint' | 'lookup' | 'audd' | 'results' | 'none' | 'error';
 
 interface RecognizeStore {
     trackId: string | null;
     phase: Phase;
     matches: Match[];
     error: string;
+    /** đã dò bằng AudD trong lần này chưa (để không đề nghị dò lại, và giải thích đúng khi không thấy) */
+    auddTried: boolean;
+    /** ghi chú phía trên kết quả (ví dụ: AudD không nhận ra, đang hiện kết quả AcoustID) */
+    note: string;
     /** để huỷ kết quả của lần dò cũ khi người dùng đóng / dò bài khác */
     run: number;
 }
 
-const useRecognize = create<RecognizeStore>(() => ({ trackId: null, phase: 'fingerprint', matches: [], error: '', run: 0 }));
+const useRecognize = create<RecognizeStore>(() => ({ trackId: null, phase: 'fingerprint', matches: [], error: '', auddTried: false, note: '', run: 0 }));
 
 const keyOf = () => useSettings.getState().acoustidKey.trim() || BUILT_IN_KEY;
 
-/** vân tay đã tính trong phiên (đổi khoá rồi dò lại không phải tính lại) */
-const fpCache = new Map<string, { fingerprint: string; duration: number }>();
+interface Prepared {
+    fingerprint: string;
+    duration: number;
+    /** đoạn 15 giây cho AudD */
+    clip: Blob;
+}
 
-async function computeFingerprint(track: Track): Promise<{ fingerprint: string; duration: number }> {
+/** vân tay + đoạn nhạc đã tính trong phiên (dò lại / đổi khoá không phải tính lại) */
+const fpCache = new Map<string, Prepared>();
+
+async function computeFingerprint(track: Track): Promise<Prepared> {
     const hit = fpCache.get(track.id);
     if (hit) return hit;
     const blob = track.demoUrl ? await fetch(track.demoUrl).then((r) => r.blob()) : await getBlob(track.id);
     if (!blob) throw new Error('File này chưa có trên máy — hãy chọn lại file trong danh sách phát.');
     const { fingerprintBlob } = await import('../recognize/fingerprint');
     const fp = await fingerprintBlob(blob, { duration: track.duration, mp3: track.format === 'MP3' || /\.mp3$/i.test(track.fileName ?? '') });
-    const res = { fingerprint: fp.fingerprint, duration: track.duration ?? fp.decoded };
+    const res = { fingerprint: fp.fingerprint, duration: track.duration ?? fp.decoded, clip: fp.clip };
     fpCache.set(track.id, res);
     return res;
 }
 
-export async function recognizeTrack(id: string) {
-    const run = useRecognize.getState().run + 1;
-    useRecognize.setState({ trackId: id, phase: 'fingerprint', matches: [], error: '', run });
+/** opts.audd: bỏ qua AcoustID, dò thẳng bằng AudD (nút "Không đúng? Dò bằng kho AudD"); giữ kết quả AcoustID đang có */
+export async function recognizeTrack(id: string, opts: { audd?: boolean } = {}) {
+    const prev = useRecognize.getState();
+    const keep = opts.audd && prev.trackId === id ? prev.matches : [];
+    const run = prev.run + 1;
+    useRecognize.setState({ trackId: id, phase: 'fingerprint', matches: keep, error: '', auddTried: false, note: '', run });
     const alive = () => useRecognize.getState().run === run;
     const track = usePlayer.getState().tracks.find((t) => t.id === id);
     if (!track || track.kind !== 'file') {
@@ -54,14 +70,37 @@ export async function recognizeTrack(id: string) {
         const fp = await computeFingerprint(track);
         if (!alive()) return;
         const key = keyOf();
-        if (!key) {
-            useRecognize.setState({ phase: 'key' });
-            return;
+        if (!opts.audd) {
+            if (!key && !AUDD_TOKEN) {
+                useRecognize.setState({ phase: 'key' });
+                return;
+            }
+            if (key) {
+                useRecognize.setState({ phase: 'lookup' });
+                try {
+                    const matches = await lookup(fp.fingerprint, fp.duration, key);
+                    if (!alive()) return;
+                    if (matches.length || !AUDD_TOKEN) {
+                        useRecognize.setState({ phase: matches.length ? 'results' : 'none', matches });
+                        return;
+                    }
+                } catch (err) {
+                    if (!AUDD_TOKEN) throw err;
+                    console.warn('[NOVA] AcoustID không dùng được, chuyển sang AudD:', err);
+                }
+            }
         }
-        useRecognize.setState({ phase: 'lookup' });
-        const matches = await lookup(fp.fingerprint, fp.duration, key);
         if (!alive()) return;
-        useRecognize.setState({ phase: matches.length ? 'results' : 'none', matches });
+        useRecognize.setState({ phase: 'audd' });
+        const m = await recognizeClip(fp.clip, AUDD_TOKEN);
+        if (!alive()) return;
+        const matches = m ? [m, ...keep.filter((k) => k.source !== 'audd')] : keep;
+        useRecognize.setState({
+            phase: matches.length ? 'results' : 'none',
+            matches,
+            auddTried: true,
+            note: !m && keep.length ? 'Kho AudD cũng không nhận ra đoạn này — dưới đây vẫn là kết quả của AcoustID.' : ''
+        });
     } catch (err) {
         if (!alive()) return;
         if (err instanceof AcoustIdError && err.kind === 'key') {
@@ -89,7 +128,7 @@ export function RecognizeButton({ track, className = '' }: { track: Track; class
 
 function MatchRow({ m, onApply }: { m: Match; onApply: (m: Match, cover?: string) => void }) {
     const [cover, setCover] = useState<string | undefined>(undefined);
-    const url = coverFor(m.releaseGroupId);
+    const url = m.cover ?? coverFor(m.releaseGroupId);
     return (
         <li className="flex items-center gap-3 rounded-2xl bg-white/[0.03] p-2.5">
             <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#031014]">
@@ -109,7 +148,16 @@ function MatchRow({ m, onApply }: { m: Match; onApply: (m: Match, cover?: string
                 <div className="truncate text-[14px] text-white">{m.title}</div>
                 <div className="truncate text-[12px] text-white/60">{m.artist || 'Không rõ nghệ sĩ'}</div>
                 <div className="truncate text-[11px] text-white/35">
-                    {m.album ? m.album + ' · ' : ''}khớp {Math.round(m.score * 100)}%
+                    {m.album && m.album.toLowerCase() !== m.title.toLowerCase() ? m.album + ' · ' : ''}
+                    {m.source === 'audd' ? 'kho AudD' : `khớp ${Math.round((m.score ?? 0) * 100)}%`}
+                    {m.link && (
+                        <>
+                            {' · '}
+                            <a className="underline-offset-2 hover:text-white/70 hover:underline" href={m.link} target="_blank" rel="noreferrer">
+                                nghe bài gốc <ExternalLink size={10} className="inline" />
+                            </a>
+                        </>
+                    )}
                 </div>
             </div>
             <button className="btn-ghost shrink-0 !px-3 !py-2 text-[12.5px]" onClick={() => onApply(m, cover)}>
@@ -172,7 +220,7 @@ function KeyForm({ error, onSaved }: { error: string; onSaved: () => void }) {
 }
 
 export function RecognizeDialog() {
-    const { trackId, phase, matches, error } = useRecognize();
+    const { trackId, phase, matches, error, auddTried, note } = useRecognize();
     const track = usePlayer((s) => s.tracks.find((t) => t.id === trackId) ?? null);
     const hasCover = usePlayer((s) => (trackId ? !!s.runtime[trackId]?.coverUrl : false));
     useEffect(() => {
@@ -188,7 +236,7 @@ export function RecognizeDialog() {
             title: m.title,
             artist: m.artist || track.artist,
             album: m.album ?? track.album,
-            // ảnh bìa trong file luôn được ưu tiên; chỉ dùng ảnh MusicBrainz khi file không có
+            // ảnh bìa trong file luôn được ưu tiên; chỉ dùng ảnh của kho nhạc khi file không có
             ...(cover && !hasCover ? { thumb: cover } : {})
         });
         toast.success('Đã cập nhật thông tin bài hát', `${m.title} — ${m.artist}. File gốc trên máy không bị thay đổi.`);
@@ -221,13 +269,19 @@ export function RecognizeDialog() {
                         </div>
 
                         <div className="nova-scroll min-h-0 overflow-y-auto">
-                            {(phase === 'fingerprint' || phase === 'lookup') && (
+                            {(phase === 'fingerprint' || phase === 'lookup' || phase === 'audd') && (
                                 <div className="flex items-center gap-3 rounded-2xl bg-white/[0.03] p-4" role="status">
                                     <Loader2 size={18} className="animate-spin text-neon" />
                                     <div>
-                                        <div className="text-[13.5px] text-white/90">{phase === 'fingerprint' ? 'Đang nghe bài nhạc…' : 'Đang tra cứu AcoustID…'}</div>
+                                        <div className="text-[13.5px] text-white/90">
+                                            {phase === 'fingerprint' ? 'Đang nghe bài nhạc…' : phase === 'lookup' ? 'Đang tra cứu AcoustID…' : 'Đang dò bằng kho nhạc AudD…'}
+                                        </div>
                                         <div className="text-[11.5px] text-white/40">
-                                            {phase === 'fingerprint' ? 'Tạo vân tay âm thanh từ 2 phút đầu, ngay trên máy bạn' : 'So khớp vân tay với hàng chục triệu bản ghi'}
+                                            {phase === 'fingerprint'
+                                                ? 'Tạo vân tay âm thanh từ 2 phút đầu, ngay trên máy bạn'
+                                                : phase === 'lookup'
+                                                  ? 'So khớp vân tay với hàng chục triệu bản ghi'
+                                                  : 'Gửi một đoạn 15 giây (không phải cả bài) để so với hơn 160 triệu bài hát'}
                                         </div>
                                     </div>
                                 </div>
@@ -237,12 +291,18 @@ export function RecognizeDialog() {
 
                             {phase === 'results' && (
                                 <>
+                                    {note && <p className="mb-2 text-[12px] text-white/45">{note}</p>}
                                     <p className="mb-3 text-[12.5px] text-white/55">Chọn kết quả đúng để cập nhật tên bài, nghệ sĩ và album trong NOVA:</p>
                                     <ul className="space-y-2">
                                         {matches.map((m) => (
-                                            <MatchRow key={m.recordingId + m.title} m={m} onApply={apply} />
+                                            <MatchRow key={m.source + m.recordingId + m.title} m={m} onApply={apply} />
                                         ))}
                                     </ul>
+                                    {AUDD_TOKEN && !auddTried && !matches.some((m) => m.source === 'audd') && (
+                                        <button className="mt-3 text-[12px] text-white/50 underline underline-offset-4 hover:text-white/80" onClick={() => void recognizeTrack(track.id, { audd: true })}>
+                                            Không đúng bài? Dò lại bằng kho AudD
+                                        </button>
+                                    )}
                                 </>
                             )}
 
@@ -250,8 +310,9 @@ export function RecognizeDialog() {
                                 <div className="space-y-2 rounded-2xl bg-white/[0.03] p-4 text-[13px] text-white/70">
                                     <p className="text-white/90">Chưa tìm thấy bài này trong cơ sở dữ liệu.</p>
                                     <p className="text-[12px] text-white/45">
-                                        AcoustID là kho dữ liệu cộng đồng: nhạc quốc tế có rất nhiều, nhạc Việt và bài mới phát hành có thể chưa có. Bản remix, bản cắt
-                                        ngắn hay thu âm lại cũng có thể không khớp.
+                                        {auddTried
+                                            ? 'Cả AcoustID lẫn kho AudD đều chưa nhận ra bài này. Bản remix, bản cover, bản cắt ngắn, thu âm lại hay bài quá mới có thể chưa có trong kho.'
+                                            : 'AcoustID là kho dữ liệu cộng đồng: nhạc quốc tế có rất nhiều, nhạc Việt và bài mới phát hành có thể chưa có. Bản remix, bản cắt ngắn hay thu âm lại cũng có thể không khớp.'}
                                     </p>
                                 </div>
                             )}
@@ -267,7 +328,9 @@ export function RecognizeDialog() {
                         </div>
 
                         <p className="mt-4 text-[11px] leading-snug text-white/35">
-                            Chỉ gửi vân tay âm thanh (một chuỗi mã ngắn) và thời lượng bài tới AcoustID khi bạn bấm Dò bài — file nhạc không rời khỏi máy.
+                            {AUDD_TOKEN
+                                ? 'Khi bạn bấm Dò bài: gửi vân tay âm thanh (một chuỗi mã ngắn) tới AcoustID; nếu không ra, gửi một đoạn 15 giây (không phải cả bài) tới AudD. File nhạc gốc không rời khỏi máy.'
+                                : 'Chỉ gửi vân tay âm thanh (một chuỗi mã ngắn) và thời lượng bài tới AcoustID khi bạn bấm Dò bài — file nhạc không rời khỏi máy.'}
                             {phase !== 'key' && keyOf() && !BUILT_IN_KEY && (
                                 <>
                                     {' '}
