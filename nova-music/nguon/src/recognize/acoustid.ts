@@ -5,14 +5,20 @@ const API = 'https://api.acoustid.org/v2/lookup';
 const META = 'recordings releasegroups compress';
 
 export interface Match {
-    /** độ khớp vân tay 0..1 */
-    score: number;
+    /** kho nhận ra bài: AcoustID (vân tay) hay AudD (đoạn 15 giây) */
+    source: 'acoustid' | 'audd';
+    /** độ khớp vân tay 0..1 (chỉ AcoustID có) */
+    score?: number;
     recordingId: string;
     title: string;
     artist: string;
     album?: string;
     year?: number;
     releaseGroupId?: string;
+    /** ảnh bìa có sẵn (AudD: Apple Music / Spotify) */
+    cover?: string;
+    /** trang bài hát (AudD: lis.tn) */
+    link?: string;
 }
 
 export class AcoustIdError extends Error {
@@ -127,11 +133,11 @@ export async function lookup(fingerprint: string, duration: number, key: string)
             if (seen.has(k)) continue;
             seen.add(k);
             const g = pickGroup(rec.releasegroups);
-            out.push({ score: r.score, recordingId: rec.id, title: rec.title, artist, album: g?.title, releaseGroupId: g?.id });
+            out.push({ source: 'acoustid', score: r.score, recordingId: rec.id, title: rec.title, artist, album: g?.title, releaseGroupId: g?.id });
         }
     }
     // khớp cao trước; cùng độ khớp thì bản có album trước
-    out.sort((a, b) => b.score - a.score || Number(!!b.album) - Number(!!a.album));
+    out.sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || Number(!!b.album) - Number(!!a.album));
     return out.slice(0, 6);
 }
 
