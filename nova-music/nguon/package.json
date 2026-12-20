@@ -14,6 +14,7 @@
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",
     "@fontsource/orbitron": "^5.3.1",
+    "@unimusic/chromaprint": "0.1.4",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",

@@ -23,6 +23,7 @@ import { currentTrack, usePlayer } from '../store/player';
 import { useSettings } from '../store/settings';
 import { SourceIcon, sourceLabel } from './BrandIcons';
 import { Cover } from './Cover';
+import { RecognizeButton } from './Recognize';
 import { Tooltip } from './ui';
 
 function ProgressBar({ compact }: { compact?: boolean }) {
@@ -284,6 +285,7 @@ export function PlayerBar({ onOpenPlaylist, playlistOpen }: { onOpenPlaylist: ()
                     </span>
                 </div>
             </div>
+            {track && <RecognizeButton track={track} className="-ml-1 shrink-0 text-white/45" />}
         </div>
     );
 

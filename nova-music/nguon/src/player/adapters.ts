@@ -15,12 +15,17 @@ export interface AdapterEvents {
     duration(token: number, sec: number): void;
     buffering(token: number, on: boolean): void;
     meta(token: number, meta: { title?: string; artist?: string }): void;
+    /** bài sắp hết (còn ≤ thời gian crossfade): bộ điều khiển có thể bắt đầu bài kế tiếp */
+    nearEnd?(token: number): void;
 }
 
 export interface LoadOptions {
     autoplay: boolean;
     startAt?: number;
     token: number;
+    /** chuyển bài mượt: thời gian bài cũ nhỏ dần / bài mới to dần (giây). 0 = chuyển ngay */
+    fadeOut?: number;
+    fadeIn?: number;
 }
 
 export interface Adapter {
@@ -50,7 +55,7 @@ export class NeedFileError extends Error {
 /** File người dùng thêm trong phiên này (tham chiếu tới file trên đĩa, không chép vào RAM) */
 export const fileCache = new Map<string, Blob>();
 
-async function getBlob(id: string): Promise<Blob | null> {
+export async function getBlob(id: string): Promise<Blob | null> {
     const mem = fileCache.get(id);
     if (mem) return mem;
     try {
@@ -78,32 +83,43 @@ export class LocalAdapter implements Adapter {
     readonly kind = 'file' as const;
     readonly analyzable = true;
     readonly volumeControl = true;
-    private url: string | null = null;
     private token = 0;
     private active = false;
+    /** thời gian crossfade (giây) để báo "sắp hết bài"; 0 = tắt */
+    crossfade = 0;
+    private nearEndSent = -1;
 
     constructor(private ev: AdapterEvents) {
-        const el = audioEngine.el;
-        const on = (type: string, fn: () => void) => el.addEventListener(type, () => this.active && fn());
-        on('playing', () => {
-            ev.buffering(this.token, false);
-            ev.playing(this.token);
-        });
-        on('pause', () => !el.ended && ev.paused(this.token));
-        on('ended', () => ev.ended(this.token));
-        on('waiting', () => ev.buffering(this.token, true));
-        on('canplay', () => ev.buffering(this.token, false));
-        on('durationchange', () => Number.isFinite(el.duration) && ev.duration(this.token, el.duration));
-        on('error', () => {
-            if (!el.getAttribute('src')) return;
-            ev.error(this.token, MEDIA_ERR[el.error?.code ?? 0] ?? 'Không phát được file này.');
-        });
+        // hai deck: chỉ sự kiện của deck đang phát mới được tính
+        for (const el of audioEngine.elements) {
+            const on = (type: string, fn: () => void) => el.addEventListener(type, () => this.active && el === audioEngine.el && fn());
+            on('playing', () => {
+                ev.buffering(this.token, false);
+                ev.playing(this.token);
+            });
+            on('pause', () => !el.ended && ev.paused(this.token));
+            on('ended', () => ev.ended(this.token));
+            on('waiting', () => ev.buffering(this.token, true));
+            on('canplay', () => ev.buffering(this.token, false));
+            on('durationchange', () => Number.isFinite(el.duration) && ev.duration(this.token, el.duration));
+            on('timeupdate', () => {
+                const d = el.duration;
+                // chỉ crossfade khi bài đủ dài; báo một lần cho mỗi lần nạp
+                if (this.crossfade > 0 && this.nearEndSent !== this.token && Number.isFinite(d) && d > this.crossfade * 2 + 4 && d - el.currentTime <= this.crossfade) {
+                    this.nearEndSent = this.token;
+                    ev.nearEnd?.(this.token);
+                }
+            });
+            on('error', () => {
+                if (!el.getAttribute('src')) return;
+                ev.error(this.token, MEDIA_ERR[el.error?.code ?? 0] ?? 'Không phát được file này.');
+            });
+        }
     }
 
-    async load(track: Track, { autoplay, startAt, token }: LoadOptions) {
+    async load(track: Track, { autoplay, startAt, token, fadeOut = 0, fadeIn = 0 }: LoadOptions) {
         this.token = token;
         this.active = true;
-        const el = audioEngine.el;
         let src: string;
         let objectUrl: string | null = null;
         if (track.demoUrl) {
@@ -114,10 +130,12 @@ export class LocalAdapter implements Adapter {
             if (!blob) throw new NeedFileError();
             src = objectUrl = URL.createObjectURL(blob);
         }
-        const old = this.url;
-        this.url = objectUrl;
+        // bài cũ còn đang phát → chuyển sang deck kia: bài cũ nhỏ dần, bài mới to dần
+        let el = audioEngine.el;
+        if (fadeOut > 0 && audioEngine.ctx && audioEngine.activePlaying) el = audioEngine.switchDeck(fadeOut, fadeIn);
+        else audioEngine.cutFades();
         el.src = src;
-        if (old) URL.revokeObjectURL(old);
+        audioEngine.setActiveUrl(objectUrl);
         if (startAt && startAt > 0) {
             el.addEventListener(
                 'loadedmetadata',
@@ -147,10 +165,12 @@ export class LocalAdapter implements Adapter {
 
     pause() {
         audioEngine.el.pause();
+        audioEngine.cutFades();
     }
 
     seek(sec: number) {
         const el = audioEngine.el;
+        audioEngine.cutFades();
         if (Number.isFinite(el.duration)) el.currentTime = clamp(sec, 0, Math.max(0, el.duration - 0.05));
     }
 
@@ -169,12 +189,7 @@ export class LocalAdapter implements Adapter {
 
     unload() {
         this.active = false;
-        const el = audioEngine.el;
-        el.pause();
-        el.removeAttribute('src');
-        el.load();
-        if (this.url) URL.revokeObjectURL(this.url);
-        this.url = null;
+        audioEngine.stopAll();
     }
 }
 

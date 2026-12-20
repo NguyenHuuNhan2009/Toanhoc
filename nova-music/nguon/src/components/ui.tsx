@@ -76,15 +76,23 @@ export function Segmented<T extends string>({
     value,
     options,
     onChange,
-    label
+    label,
+    columns
 }: {
     value: T;
     options: { value: T; label: string }[];
     onChange: (v: T) => void;
     label: string;
+    /** số cột (mặc định: mỗi lựa chọn một cột trên một hàng) */
+    columns?: number;
 }) {
     return (
-        <div role="radiogroup" aria-label={label} className="grid gap-1 rounded-xl bg-black/30 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+        <div
+            role="radiogroup"
+            aria-label={label}
+            className="grid gap-1 rounded-xl bg-black/30 p-1"
+            style={{ gridTemplateColumns: `repeat(${columns ?? options.length}, minmax(0, 1fr))` }}
+        >
             {options.map((o) => (
                 <button
                     key={o.value}

@@ -5,8 +5,10 @@ import { motion as beat } from '../audio/motion';
 import { ticker } from '../lib/ticker';
 import { useSettings } from '../store/settings';
 import type { CameraMode } from '../types';
+import { director } from '../visualizer/director';
 import { MODES } from '../visualizer/engine/modes';
 import { AnalysisBadge } from './PlayerBar';
+import { RecordMenu } from './Recorder';
 import { Tooltip } from './ui';
 
 export const CAMERA_MODES: { value: CameraMode; label: string; hint: string }[] = [
@@ -32,12 +34,66 @@ function Wordmark() {
                     NOVA
                 </span>
                 <span className="relative">NOVA</span>
-                <span className="ml-1 align-top text-[9px] font-medium tracking-[0.5em] text-white/45">MUSIC</span>
+                <span className="ml-1 hidden align-top text-[9px] font-medium tracking-[0.5em] text-white/45 sm:inline">MUSIC</span>
             </div>
             <div className="mt-1.5 hidden sm:block">
                 <AnalysisBadge />
             </div>
         </div>
+    );
+}
+
+/** Nút AUTO: đạo diễn tự động đổi không gian & góc máy theo đoạn nhạc */
+function AutoTab() {
+    const on = useSettings((s) => s.autoDirector);
+    const set = useSettings((s) => s.set);
+    const dot = useRef<HTMLSpanElement>(null);
+    const [state, setState] = useState<'off' | 'on' | 'waiting' | 'paused'>('off');
+    useEffect(
+        () =>
+            ticker.add(() => {
+                const age = director.time - director.lastEventAt;
+                if (dot.current) {
+                    const flash = director.active ? Math.max(0, 1 - age / 1.2) : 0;
+                    dot.current.style.opacity = String(director.active ? 0.55 + flash * 0.45 : 0.25);
+                    dot.current.style.transform = `scale(${1 + flash * 0.9})`;
+                }
+                const next = !useSettings.getState().autoDirector
+                    ? 'off'
+                    : director.active
+                      ? 'on'
+                      : director.time < director.pausedUntil
+                        ? 'paused'
+                        : 'waiting';
+                setState((cur) => (cur === next ? cur : next));
+            }, 22),
+        []
+    );
+    const title =
+        state === 'off'
+            ? 'Tự đổi không gian theo nhạc — đang tắt (phím A)'
+            : state === 'on'
+              ? 'Tự đổi không gian theo nhạc — đang điều khiển (phím A để tắt)'
+              : state === 'paused'
+                ? 'Bạn vừa tự chọn không gian — chế độ tự động nhường quyền 45 giây'
+                : 'Tự đổi không gian theo nhạc — chờ nhạc từ file hoặc micro đang phát (YouTube/Spotify không phân tích được)';
+    return (
+        <button
+            onClick={() => set({ autoDirector: !on })}
+            aria-pressed={on}
+            aria-label="Tự đổi không gian theo nhạc"
+            title={title}
+            className={`focus-ring relative flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 font-display text-[10px] tracking-[0.2em] whitespace-nowrap transition-colors ${
+                on ? 'text-white' : 'text-white/45 hover:text-white/85'
+            }`}
+        >
+            <span
+                ref={dot}
+                className={`h-1.5 w-1.5 rounded-full transition-colors ${on ? 'bg-[rgb(var(--a))] shadow-[0_0_8px_rgb(var(--a))]' : 'bg-white/40'}`}
+            />
+            AUTO
+            {on && <span className="absolute inset-x-3 -bottom-px h-px bg-[rgb(var(--a)/0.45)]" />}
+        </button>
     );
 }
 
@@ -73,11 +129,13 @@ export function ModeTabs() {
                     </button>
                 );
             })}
+            <span className="mx-1 h-3 w-px shrink-0 bg-white/12" aria-hidden="true" />
+            <AutoTab />
         </nav>
     );
 }
 
-function CameraMenu() {
+function CameraMenu({ fullscreen, onFullscreen }: { fullscreen: boolean; onFullscreen: (() => void) | null }) {
     const [open, setOpen] = useState(false);
     const cameraMode = useSettings((s) => s.cameraMode);
     const autoRotate = useSettings((s) => s.autoRotate);
@@ -128,6 +186,19 @@ function CameraMenu() {
                             Tự động xoay
                             <span className={`text-[11px] ${autoRotate ? 'text-neon' : 'text-white/40'}`}>{autoRotate ? 'BẬT' : 'TẮT'}</span>
                         </button>
+                        {onFullscreen && (
+                            // điện thoại: nút toàn màn hình nằm ở đây cho thanh trên cùng đủ chỗ
+                            <button
+                                onClick={() => {
+                                    onFullscreen();
+                                    setOpen(false);
+                                }}
+                                className="focus-ring flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] text-white/90 hover:bg-white/5 sm:hidden"
+                            >
+                                Toàn màn hình
+                                <span className={`text-[11px] ${fullscreen ? 'text-neon' : 'text-white/40'}`}>{fullscreen ? 'BẬT' : 'TẮT'}</span>
+                            </button>
+                        )}
                     </motion.div>
                 )}
             </AnimatePresence>
@@ -168,7 +239,8 @@ export function TopBar({
                             <SlidersHorizontal size={18} />
                         </button>
                     </Tooltip>
-                    <CameraMenu />
+                    <CameraMenu fullscreen={fullscreen} onFullscreen={onFullscreen} />
+                    <RecordMenu />
                     <Tooltip text="Ẩn giao diện (H)">
                         <button className="icon-btn" aria-label="Ẩn toàn bộ giao diện" onClick={onHideUi}>
                             <EyeOff size={18} />
@@ -176,7 +248,7 @@ export function TopBar({
                     </Tooltip>
                     {onFullscreen && (
                         <Tooltip text={fullscreen ? 'Thoát toàn màn hình (F)' : 'Toàn màn hình (F)'}>
-                            <button className="icon-btn" aria-label="Toàn màn hình" onClick={onFullscreen}>
+                            <button className="icon-btn max-sm:!hidden" aria-label="Toàn màn hình" onClick={onFullscreen}>
                                 {fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
                             </button>
                         </Tooltip>
@@ -197,6 +269,11 @@ export function ModeTitle() {
     useEffect(() => {
         if (first.current) {
             first.current = false;
+            return;
+        }
+        // đổi do chế độ tự động (đúng lúc drop): để thế giới 3D tự nói, không che giữa màn hình
+        if (performance.now() - director.autoChangeMs < 500) {
+            setShown(null);
             return;
         }
         setShown(mode);

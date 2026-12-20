@@ -140,6 +140,10 @@ export class Engine {
     private perfParticles = 1;
     private bloomAllowed = true;
     private frameMs = 16;
+    /** quay video: khung hình cố định (tỉ lệ + cạnh dài tính bằng pixel), null = theo màn hình */
+    private recordFormat: { aspect: number; longSide: number } | null = null;
+    /** số khung đã vẽ (bộ quay video chỉ chép khung vừa vẽ xong) */
+    renderCount = 0;
     private perfTimer = 0;
     private goodTime = 0;
     private fps = 60;
@@ -319,9 +323,16 @@ export class Engine {
 
     private resize() {
         const el = this.canvas.parentElement ?? this.canvas;
-        const w = Math.max(1, el.clientWidth);
-        const h = Math.max(1, el.clientHeight);
-        const dpr = Math.min(window.devicePixelRatio || 1, this.spec.dpr) * this.dprScale;
+        let w = Math.max(1, el.clientWidth);
+        let h = Math.max(1, el.clientHeight);
+        let dpr = Math.min(window.devicePixelRatio || 1, this.spec.dpr) * this.dprScale;
+        const rec = this.recordFormat;
+        if (rec) {
+            // khung quay nằm gọn giữa màn hình (CSS object-fit: contain), độ phân giải theo khung video chứ không theo màn hình
+            if (w / h > rec.aspect) w = Math.max(1, Math.round(h * rec.aspect));
+            else h = Math.max(1, Math.round(w / rec.aspect));
+            dpr = Math.min(3, Math.max(0.5, rec.longSide / Math.max(w, h)));
+        }
         this.height = h;
         this.dpr = dpr;
         this.renderer.setPixelRatio(dpr);
@@ -505,6 +516,7 @@ export class Engine {
             this.bloom.strength = 0.6 * s.bloomIntensity * (1 + (beatGlow * 0.45 + m.bass * 0.15) * gr);
             this.composer.render(dt);
         } else this.renderer.render(this.scene, this.camera);
+        this.renderCount++;
 
         this.adapt(dt);
     }
@@ -558,6 +570,27 @@ export class Engine {
             fps: this.fps,
             bloom: !!this.composer
         };
+    }
+
+    get domElement(): HTMLCanvasElement {
+        return this.canvas;
+    }
+
+    /** Bật / tắt khung hình cố định để quay video. Trả về kích thước khung video (số chẵn cho H.264). */
+    setRecordFormat(format: { aspect: number; longSide: number } | null): { width: number; height: number } | null {
+        this.recordFormat = format;
+        this.canvas.style.objectFit = format ? 'contain' : '';
+        this.resize();
+        if (!format) return null;
+        const even = (v: number) => Math.max(2, Math.round(v / 2) * 2);
+        return format.aspect >= 1
+            ? { width: even(format.longSide), height: even(format.longSide / format.aspect) }
+            : { width: even(format.longSide * format.aspect), height: even(format.longSide) };
+    }
+
+    /** đạo diễn tự động đổi góc máy (xem CameraRig.cut) */
+    cameraCut(jump: number, hard: boolean): boolean {
+        return this.rig.cut(jump, hard);
     }
 
     get currentMode(): ModeId {

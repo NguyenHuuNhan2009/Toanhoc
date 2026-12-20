@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>NOVA · Director Lab — kiểm tra tự đổi không gian theo nhạc</title>
+        <style>
+            body { margin: 0; background: #101010; color: #efefef; font: 14px/1.5 system-ui, sans-serif; }
+            main { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+            h1 { font-size: 20px; letter-spacing: 0.08em; margin: 0 0 4px; }
+            p { color: #9c9c9c; }
+            table { border-collapse: collapse; margin-top: 16px; font-variant-numeric: tabular-nums; }
+            td, th { padding: 4px 14px 4px 0; text-align: left; border-bottom: 1px solid #2a2a2a; }
+            th { color: #9c9c9c; font-weight: 500; }
+            select, button, input { font: inherit; }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>NOVA · DIRECTOR LAB</h1>
+            <p>
+                Chạy bản nhạc qua OfflineAudioContext với đúng mã phân tích + đạo diễn tự động của ứng dụng, ở 60 khung hình/giây
+                giả lập → kết quả lặp lại được trên mọi máy. Liệt kê các sự kiện DROP / LẮNG / ĐOẠN và thời điểm trong bài.
+            </p>
+            <label>Bản nhạc <select id="track">
+                <option value="piano">Piano</option>
+                <option value="lofi">Lo-fi</option>
+                <option value="pop">Pop</option>
+                <option value="edm">EDM (drop ở giây 8)</option>
+                <option value="heavybass">Bass nặng</option>
+                <option value="transition">Drop → piano (giây 10)</option>
+            </select></label>
+            hoặc file <input id="file" type="file" accept="audio/*" />
+            <button id="run">Chạy</button>
+            <div id="status"></div>
+            <div id="out"></div>
+        </main>
+        <script type="module" src="./director-lab.ts"></script>
+    </body>
+</html>

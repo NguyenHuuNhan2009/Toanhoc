@@ -73,6 +73,14 @@ class PlayerController {
                 }
             },
             buffering: (t, on) => ok(t) && usePlayer.getState().buffering !== on && setPlayer({ buffering: on }),
+            nearEnd: (t) => {
+                // crossfade: bắt đầu bài kế tiếp khi bài này còn vài giây (chỉ file → file)
+                if (!ok(t) || useSettings.getState().repeat === 'one') return;
+                const id = this.pickNext(true);
+                const s = usePlayer.getState();
+                const tr = id ? s.tracks.find((x) => x.id === id) : null;
+                if (tr && tr.kind === 'file' && id !== s.currentId) void this.playTrack(tr.id, { auto: true });
+            },
             meta: (t, meta) => {
                 if (!ok(t)) return;
                 const tr = currentTrack();
@@ -100,6 +108,14 @@ class PlayerController {
         };
         applyVolume();
         useSettings.subscribe((s, p) => (s.volume !== p.volume || s.muted !== p.muted) && applyVolume());
+        // EQ & crossfade
+        const applyAudio = () => {
+            const { eqOn, eqGains, crossfade } = useSettings.getState();
+            audioEngine.setEq(eqOn, eqGains);
+            (this.adapters.file as LocalAdapter).crossfade = crossfade;
+        };
+        applyAudio();
+        useSettings.subscribe((s, p) => (s.eqOn !== p.eqOn || s.eqGains !== p.eqGains || s.crossfade !== p.crossfade) && applyAudio());
 
         // nguồn phân tích cho visualizer
         usePlayer.subscribe((s, p) => {
@@ -161,12 +177,17 @@ class PlayerController {
 
     /* ---------------- phát ---------------- */
 
-    async playTrack(id: string, opts: { autoplay?: boolean; startAt?: number } = {}) {
+    async playTrack(id: string, opts: { autoplay?: boolean; startAt?: number; auto?: boolean } = {}) {
         const autoplay = opts.autoplay ?? true;
         const s = usePlayer.getState();
         const track = s.tracks.find((t) => t.id === id);
         if (!track) return;
         const token = ++this.token;
+        // chuyển bài mượt giữa hai file: hết bài → crossfade đủ thời gian; bấm chuyển → nhỏ dần thật nhanh (không "bụp")
+        const xf = useSettings.getState().crossfade;
+        const fromFile = this.active?.kind === 'file' && s.status === 'playing' && track.kind === 'file' && autoplay;
+        const fadeOut = fromFile ? (opts.auto && xf > 0 ? xf : 0.35) : 0;
+        const fadeIn = fromFile ? (opts.auto && xf > 0 ? xf : 0.06) : 0;
         // đổi bài: phổ nhảy đột ngột không phải beat → không bắn sóng năng lượng giả
         notifyDiscontinuity();
 
@@ -199,7 +220,7 @@ class PlayerController {
         savePlaylistSoon();
 
         try {
-            await adapter.load(track, { autoplay, startAt: opts.startAt, token });
+            await adapter.load(track, { autoplay, startAt: opts.startAt, token, fadeOut, fadeIn });
             if (token !== this.token) return;
             adapter.setVolume(volume, muted);
             if (!autoplay && usePlayer.getState().status === 'loading') setPlayer({ status: 'paused', loadingText: null });
@@ -262,6 +283,7 @@ class PlayerController {
         notifyDiscontinuity();
         this.active?.seek(sec);
         setPlayer({ position: sec });
+        this.syncPositionState();
     }
 
     seekBy(delta: number) {
@@ -272,7 +294,7 @@ class PlayerController {
 
     next(auto = false) {
         const s = usePlayer.getState();
-        const { shuffle, repeat } = useSettings.getState();
+        const { repeat } = useSettings.getState();
         if (!s.tracks.length) return;
         if (!auto && this.active?.next?.()) return;
         if (auto && repeat === 'one' && s.currentId) {
@@ -282,6 +304,22 @@ class PlayerController {
                 return;
             }
         }
+        const nextId = this.pickNext(auto);
+        if (!nextId) {
+            // hết danh sách
+            this.pause();
+            this.seek(0);
+            setPlayer({ status: 'paused', position: 0 });
+            if (auto) toast.info('Đã phát hết danh sách', 'Bật lặp lại để nghe liên tục.');
+            return;
+        }
+        void this.playTrack(nextId, { auto });
+    }
+
+    /** bài kế tiếp theo thứ tự / trộn bài / lặp lại (không đổi trạng thái gì) */
+    private pickNext(auto: boolean): string | null {
+        const s = usePlayer.getState();
+        const { shuffle, repeat } = useSettings.getState();
         const playable = (t: Track) => !s.runtime[t.id]?.broken && s.runtime[t.id]?.available !== false;
         const idx = s.tracks.findIndex((t) => t.id === s.currentId);
         let nextId: string | null = null;
@@ -303,15 +341,7 @@ class PlayerController {
                 }
             }
         }
-        if (!nextId) {
-            // hết danh sách
-            this.pause();
-            this.seek(0);
-            setPlayer({ status: 'paused', position: 0 });
-            if (auto) toast.info('Đã phát hết danh sách', 'Bật lặp lại để nghe liên tục.');
-            return;
-        }
-        void this.playTrack(nextId);
+        return nextId;
     }
 
     prev() {
@@ -645,11 +675,19 @@ class PlayerController {
         };
         set('play', () => this.play());
         set('pause', () => this.pause());
+        set('stop', () => this.pause());
         set('nexttrack', () => this.next());
         set('previoustrack', () => this.prev());
         set('seekto', (d) => d.seekTime != null && this.seek(d.seekTime));
+        set('seekbackward', (d) => this.seekBy(-(d.seekOffset || 10)));
+        set('seekforward', (d) => this.seekBy(d.seekOffset || 10));
+        // tên bài / ảnh bìa đổi sau khi nạp (YouTube, Spotify, dò bài) → cập nhật màn hình khoá
+        usePlayer.subscribe((st, p) => (st.tracks !== p.tracks || st.runtime !== p.runtime || st.duration !== p.duration) && this.updateMediaSession());
     }
 
+    private msKey = '';
+
+    /** Thông tin bài đang phát trên màn hình khoá, thanh thông báo, phím media của bàn phím, đồng hồ thông minh… */
     private updateMediaSession() {
         const ms = navigator.mediaSession;
         if (!ms || typeof MediaMetadata === 'undefined') return;
@@ -657,16 +695,40 @@ class PlayerController {
         const tr = currentTrack(s);
         if (!tr) {
             ms.metadata = null;
+            ms.playbackState = 'none';
+            this.msKey = '';
             return;
         }
-        const art = s.runtime[tr.id]?.coverUrl ?? (tr.thumb ? new URL(tr.thumb, document.baseURI).href : undefined);
-        ms.metadata = new MediaMetadata({
-            title: tr.title,
-            artist: tr.artist,
-            album: tr.album ?? 'NOVA MUSIC',
-            artwork: art ? [{ src: art, sizes: '512x512' }] : []
-        });
-        ms.playbackState = s.status === 'playing' ? 'playing' : s.status === 'paused' ? 'paused' : 'none';
+        const cover = s.runtime[tr.id]?.coverUrl ?? (tr.thumb ? new URL(tr.thumb, document.baseURI).href : null);
+        const key = [tr.id, tr.title, tr.artist, tr.album, cover].join('|');
+        if (key !== this.msKey) {
+            this.msKey = key;
+            const icon = (size: number) => ({ src: new URL(`icons/icon-${size}.png`, document.baseURI).href, sizes: `${size}x${size}`, type: 'image/png' });
+            ms.metadata = new MediaMetadata({
+                title: tr.title,
+                artist: tr.artist,
+                album: tr.album ?? 'NOVA MUSIC',
+                // không có ảnh bìa → biểu tượng NOVA
+                artwork: cover ? [{ src: cover, sizes: '512x512' }] : [icon(192), icon(512)]
+            });
+        }
+        ms.playbackState = s.status === 'playing' ? 'playing' : s.status === 'paused' || s.status === 'loading' ? 'paused' : 'none';
+        this.syncPositionState();
+    }
+
+    /** thanh tua trên màn hình khoá */
+    private syncPositionState() {
+        const ms = navigator.mediaSession;
+        if (!ms?.setPositionState) return;
+        const s = usePlayer.getState();
+        const duration = this.active?.duration() || s.duration;
+        try {
+            if (duration > 0 && Number.isFinite(duration)) {
+                ms.setPositionState({ duration, position: Math.min(duration, Math.max(0, this.position())), playbackRate: 1 });
+            } else ms.setPositionState();
+        } catch {
+            /* trình duyệt không hỗ trợ */
+        }
     }
 }
 

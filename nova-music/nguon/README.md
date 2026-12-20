@@ -105,6 +105,59 @@ Mục **Chuyển động · Smooth Beat** có 4 preset và 9 thanh trượt. Ké
 Thanh trượt: độ nhạy beat, tốc độ lên (attack), tốc độ hạ (release), độ mượt chuyển động, cường độ bass,
 tốc độ lan sóng, độ đàn hồi voxel, phản ứng camera, phản ứng ánh sáng.
 
+**Bộ chỉnh âm (EQ) & chuyển bài mượt** — mục *Âm thanh · EQ* trong bảng điều khiển
+
+- 5 dải: 60 Hz (bass sâu), 250 Hz (bass ấm), 1 kHz (giọng hát), 4 kHz (độ rõ), 12 kHz (độ sáng), mỗi dải ±12 dB.
+  Preset **Phẳng, Tăng bass, Giọng hát, EDM, Ấm**. Đường cong đáp tuyến được tính đúng công thức BiquadFilter của Web Audio.
+- Tự hạ tổng một nửa mức tăng lớn nhất, kèm bộ giới hạn (limiter) để tăng bass mạnh cũng không vỡ tiếng.
+  Bật / tắt EQ bằng cách chuyển dần giữa nhánh gốc và nhánh EQ, không có tiếng "bụp".
+- Thế giới 3D phân tích âm thanh **sau** EQ: tăng bass thì địa hình cũng nâng cao hơn.
+- **Chuyển bài mượt (crossfade)** 0–10 giây: hai bộ phát âm thanh chạy song song, bài cũ nhỏ dần trong khi bài mới to dần
+  theo đường cong công suất đều. Bấm chuyển bài bằng tay thì chỉ chuyển nhanh (0,35 s), không bao giờ chồng tiếng.
+- Chỉ áp dụng cho nhạc từ file: YouTube / Spotify phát trong khung nhúng nên trình duyệt không cho chỉnh.
+
+**Điều khiển ngoài màn hình & cài như ứng dụng**
+
+- **Media Session**: tên bài, nghệ sĩ, ảnh bìa trên màn hình khoá, thanh thông báo, đồng hồ, tai nghe Bluetooth;
+  phát / dừng, bài trước / sau, tua ±10 giây, kéo thanh thời gian.
+- **Cài như ứng dụng (PWA)**: `manifest.webmanifest` + service worker riêng (`public/sw.js`). Trên điện thoại: menu trình duyệt →
+  *Thêm vào màn hình chính*; trên máy tính: biểu tượng cài đặt trên thanh địa chỉ. Đã mở một lần thì lần sau mất mạng vẫn mở được
+  (file nhạc đã lưu vẫn phát). Ứng dụng đã cài trên máy tính có thể mở file nhạc bằng *Mở bằng… → NOVA MUSIC*.
+- Service worker không bao giờ lưu file âm thanh / video vào bộ nhớ đệm và luôn lấy trang mới nhất khi có mạng.
+
+**Tự đổi không gian theo nhạc (AUTO)** — nút **AUTO** cạnh 6 không gian, phím **A**, hoặc trong bảng điều khiển
+
+- Nghe cấu trúc bài: so năng lượng ~1 giây gần nhất với mặt bằng ~10 giây, riêng dải trầm (kick + bass) và mật độ nhịp.
+- **Drop** (năng lượng vọt lên và *duy trì*, có nhịp dày) → chuyển sang không gian mạnh (VOXEL / STORM / GRID / CRYSTAL)
+  và **cắt góc máy trúng cú bass đầu tiên**. **Đoạn lắng** (năng lượng tụt hẳn hoặc mất tiếng trống) → không gian êm (OCEAN / GALAXY),
+  máy lướt chậm. **Đoạn mới** (~32 nhịp theo BPM) → đổi góc máy mượt dọc quỹ đạo, không cắt ngang qua địa hình.
+- Mỗi không gian giữ tối thiểu 8 giây (drop: 4 giây). Tự bấm chọn không gian thì chế độ tự động nhường quyền 45 giây.
+  Đang dùng camera Quỹ đạo (tự kéo xoay) thì không đổi góc máy.
+- Chỉ chạy khi phân tích âm thanh thật (file hoặc micro). Với YouTube / Spotify nút AUTO chờ, không đoán mò.
+
+**Quay video để chia sẻ** — nút máy quay trên thanh trên cùng hoặc phím **V**
+
+- Ghi thế giới 3D **kèm tiếng nhạc** thành file **MP4** (Chrome / Edge bản mới, Safari) hoặc **WebM** (Firefox).
+- Khung **Màn hình, 16:9** (YouTube, Facebook), **9:16** (TikTok, Reels, Story), **1:1** (bài đăng). Trong lúc quay,
+  không gian 3D được vẽ đúng khung đó ở 960–1920 px theo sức máy. Độ dài 15 / 30 / 60 giây hoặc tự dừng.
+- Tuỳ chọn chèn tên bài, nghệ sĩ, ảnh bìa và chữ NOVA lên video. Giao diện điều khiển không lọt vào video.
+- Tiếng lấy từ nhạc đang phát (sau EQ, trước nút âm lượng). **Không bao giờ ghi micro.** YouTube / Spotify không cho lấy âm thanh
+  từ khung nhúng nên video chỉ có hình, và ứng dụng nói rõ điều đó trước khi quay.
+- Quay xong: xem lại, **Tải xuống**, hoặc **Chia sẻ** thẳng vào TikTok / Zalo / Facebook trên điện thoại. Video nằm trong bộ nhớ
+  trình duyệt, không tải lên đâu cả.
+
+**Dò bài (tên bài & nghệ sĩ từ file nhạc)** — nút kính lúp cạnh tên bài trên thanh phát hoặc trong danh sách phát
+
+- Tạo **vân tay âm thanh Chromaprint** từ 2 phút đầu ngay trên máy (bản C gốc biên dịch WebAssembly, gói `@unimusic/chromaprint`,
+  chỉ tải khi bấm, ~150 KB), rồi tra cơ sở dữ liệu mở **AcoustID / MusicBrainz** → tên bài, nghệ sĩ, album, ảnh bìa (Cover Art Archive).
+- Chỉ gửi vân tay (một chuỗi mã ngắn) và thời lượng, chỉ khi bạn bấm. File nhạc không rời khỏi máy; file gốc không bị sửa,
+  chỉ tên hiển thị trong NOVA thay đổi. Ảnh bìa có sẵn trong file luôn được ưu tiên.
+- Cần **khoá ứng dụng AcoustID** miễn phí: <https://acoustid.org/new-application> → đăng nhập → đặt tên ứng dụng → chép *API key*.
+  Lần dò đầu tiên ứng dụng sẽ hỏi khoá và lưu trên trình duyệt đó. Muốn khách vào trang không phải tự nhập, chủ trang dựng bản
+  với khoá có sẵn: `VITE_ACOUSTID_KEY=khoá npm run publish-site` (khoá ứng dụng AcoustID vốn được gửi kèm mọi yêu cầu từ trình duyệt,
+  không phải mật khẩu).
+- AcoustID là kho cộng đồng: nhạc quốc tế có rất nhiều; nhạc Việt, bài mới phát hành, bản remix hay bản cắt ngắn có thể chưa có.
+
 ## Phím tắt
 
 | Phím            | Việc làm                         |
@@ -115,7 +168,9 @@ tốc độ lan sóng, độ đàn hồi voxel, phản ứng camera, phản ứn
 | ↑ / ↓           | Âm lượng                         |
 | M               | Tắt tiếng                        |
 | 1 – 6           | Đổi không gian 3D                |
+| A               | Tự đổi không gian theo nhạc      |
 | C               | Đổi chế độ camera                |
+| V               | Bắt đầu / dừng quay video        |
 | H (hoặc nhấp đúp) | Ẩn / hiện toàn bộ giao diện    |
 | F               | Toàn màn hình                    |
 | L / P           | Danh sách phát / bảng điều khiển |
@@ -127,15 +182,20 @@ Thêm `?debug` vào địa chỉ để có `window.__nova` (dữ liệu phân t�
 
 ```
 src/
-  audio/        AudioEngine (một <audio> → AnalyserNode → Gain), analysis (chỉ đo: phổ, beat, BPM),
+  audio/        AudioEngine (2 deck <audio> để crossfade → EQ 5 dải + limiter → AnalyserNode / loa / nhánh ghi video),
+                eqCurve (đáp tuyến EQ), analysis (chỉ đo: phổ, beat, BPM),
                 motion (Smooth Beat Engine: đường bao, lò xo, lịch sử lan truyền, sóng, camera)
+  recorder/     quay video (canvas 2D + captureStream + MediaRecorder, chèn tên bài)
+  recognize/    dò bài: fingerprint (Chromaprint WASM, tải khi cần), acoustid (tra cứu, JSONP dự phòng)
   player/       controller (danh sách phát, chuyển bài an toàn bằng token), adapters (File / YouTube / Spotify), embedHost
   lib/          đọc thẻ nhạc, kiểm tra file, IndexedDB, phân tích link YouTube / Spotify, bảng màu, ticker (một vòng requestAnimationFrame)
   store/        zustand: cài đặt (lưu LocalStorage), trạng thái phát, thông báo
-  visualizer/   VisualizerCanvas + engine/ (Engine, Voxels, Particles, Bursts, Core, Ground, Sky, CameraRig, GLSL dùng chung)
-  components/   giao diện kính mờ: TopBar, PlayerBar, PlaylistPanel, ControlPanel, SourcePanel, EmbedDock…
+  visualizer/   VisualizerCanvas, director (tự đổi không gian theo nhạc)
+                + engine/ (Engine, Voxels, Particles, Bursts, Core, Ground, Sky, CameraRig, GLSL dùng chung)
+  components/   giao diện kính mờ: TopBar, PlayerBar, PlaylistPanel, ControlPanel, EqSection, Recorder, Recognize, SourcePanel, EmbedDock…
+public/         manifest.webmanifest, sw.js (cài như ứng dụng), icons/, demo/, og-nova-music.jpg
 scripts/        publish.mjs (chép bản dựng), make-demo.py (tạo bản nhạc thử), make-test-tracks.py (nhạc kiểm thử)
-tools/          motion-lab (công cụ đo độ mượt, chỉ dùng khi phát triển, không nằm trong bản dựng)
+tools/          motion-lab (đo độ mượt), director-lab (kiểm tra tự đổi không gian) — chỉ dùng khi phát triển, không nằm trong bản dựng
 ```
 
 ## Đo độ mượt (motion lab)
@@ -170,7 +230,29 @@ Kết quả với preset BALANCED, đo ở khối trung tâm. Độ giật p99 c
 - **Tốc độ khung hình**: so với 60 khung/giây, chạy ở 30, 180 khung/giây hoặc nhịp khung không đều chỉ lệch tối đa 1,6% (độ nâng)
   và 3,5% (đường bao beat), tính theo biên độ p99 của tín hiệu; số beat giống hệt nhau.
 
+## Kiểm tra tự đổi không gian (director lab)
+
+```bash
+python3 scripts/make-test-tracks.py
+npm run dev
+# mở http://localhost:5173/tools/director-lab.html?track=edm   (hoặc chọn một file nhạc bất kỳ)
+```
+
+Chạy bản nhạc qua đúng bộ phân tích + đạo diễn tự động của ứng dụng bằng `OfflineAudioContext` ở 60 khung/giây giả lập,
+rồi liệt kê các sự kiện DROP / LẮNG / ĐOẠN MỚI kèm giây trong bài. Kết quả hiện tại:
+
+| Bản nhạc                         | Sự kiện                                          |
+| -------------------------------- | ------------------------------------------------ |
+| edm (drop thật ở giây 8)         | drop 8,5 s                                       |
+| transition (piano từ giây 10)    | lắng 13,6 s                                      |
+| piano, lo-fi                     | không có (không báo nhầm)                        |
+| pop, heavybass                   | chỉ đổi góc máy theo đoạn (15–17 s)              |
+| bản nhạc thử Neon Horizon        | drop 8,9 s · lắng 34,9 s · drop 43,3 s           |
+
 ## Trình duyệt
 
 Cần WebGL 2: Chrome, Edge, Firefox, Safari 15+ bản mới. Nếu tắt tăng tốc phần cứng, NOVA tự chuyển sang cấu hình nhẹ nhất và báo cho bạn.
 iPhone không hỗ trợ API toàn màn hình nên nút này được ẩn; dùng "Thêm vào Màn hình chính" để có trải nghiệm tràn màn hình.
+Trên điện thoại, nút toàn màn hình nằm trong menu camera để thanh trên cùng đủ chỗ.
+Quay video cần `MediaRecorder` + `canvas.captureStream` (Chrome, Edge, Firefox, Safari 14.1+); MP4 hay WebM tuỳ trình duyệt.
+Trên iPhone, Safari có thể tạm dừng âm thanh Web Audio khi tắt màn hình lâu; điều khiển từ màn hình khoá vẫn hoạt động khi trang còn chạy.
