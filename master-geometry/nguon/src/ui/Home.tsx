@@ -5,6 +5,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { listProjects, type ProjectMeta } from '../persistence/db';
 import { bankThumbSvg, peekBankThumb, peekThumb, thumbSvg } from '../renderer-2d/thumb';
 import { BANK, TOPICS, type BankItem, type Level, type Topic } from '../problems/bank';
+import { bankStatus, loadBankRecords, type BankRecord } from '../problems/progress';
 import { CATEGORIES, searchCatalog, type CatalogCategory, type CatalogEntry } from '../solids/catalog';
 import { copyProject, importJSONText, newBlank, openBankItem, openProject, openTemplate, removeProject } from '../store/actions';
 import { useApp } from '../store/store';
@@ -65,16 +66,31 @@ const strip = (s: string) =>
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/đ/g, 'd');
 
-const BankCard = memo(function BankCard({ b, dark, i }: { b: BankItem; dark: boolean; i: number }) {
+const BankCard = memo(function BankCard({ b, dark, i, rec }: { b: BankItem; dark: boolean; i: number; rec?: BankRecord }) {
     const { ref, svg } = useLazyThumb(i < EAGER_THUMBS, () => peekBankThumb(b, dark), () => bankThumbSvg(b, dark), [b, dark]);
+    const status = bankStatus(rec);
+    const note = status === 'done' ? ' (đã giải)' : status === 'progress' && rec ? ` (đã giải ${rec.best}/${rec.total} câu)` : status === 'peeked' ? ' (đã xem lời giải)' : '';
     return (
-        <button className="card bank-card" style={{ animationDelay: `${Math.min(i, 12) * 28}ms` }} onClick={() => openBankItem(b)} aria-label={`Làm bài: ${b.title}`}>
+        <button className={`card bank-card ${status}`} style={{ animationDelay: `${Math.min(i, 12) * 28}ms` }} onClick={() => openBankItem(b)} aria-label={`Làm bài: ${b.title}${note}`}>
             <div className="thumb" ref={ref} dangerouslySetInnerHTML={{ __html: svg }} />
             <span className={`lvl ${b.level === 'VDC' ? 'vdc' : 'vd'}`}>{b.level}</span>
             <div className="meta">
                 <div className="title">{b.title}</div>
                 <p className="stmt">{b.statement}</p>
                 <div className="ex-tags">
+                    {status !== 'new' && rec && (
+                        <span className={`solved ${status}`} aria-hidden="true">
+                            {status === 'done' ? (
+                                <>
+                                    <Icon name="check" size={13} strokeWidth={2.6} /> Đã giải
+                                </>
+                            ) : status === 'progress' ? (
+                                `Đang làm ${rec.best}/${rec.total}`
+                            ) : (
+                                'Đã xem lời giải'
+                            )}
+                        </span>
+                    )}
                     {b.topics.map((t) => (
                         <span key={t} className="topic">
                             {TOPICS.find((x) => x.key === t)?.label}
@@ -83,7 +99,7 @@ const BankCard = memo(function BankCard({ b, dark, i }: { b: BankItem; dark: boo
                 </div>
             </div>
             <span className="open-pill btn sm primary" aria-hidden="true">
-                Thử sức <Icon name="arrow-right" size={14} />
+                {status === 'done' ? 'Làm lại' : 'Thử sức'} <Icon name="arrow-right" size={14} />
             </span>
         </button>
     );
@@ -164,7 +180,9 @@ export function Home() {
             /* chế độ riêng tư: bỏ qua */
         }
     };
-    const [bf, setBf] = useState<Level | Topic | 'all'>('all');
+    const [bf, setBf] = useState<Level | Topic | 'all' | 'todo'>('all');
+    // kết quả luyện tập (đọc lại mỗi lần về trang đầu)
+    const [records] = useState(loadBankRecords);
     const [recent, setRecent] = useState<ProjectMeta[]>([]);
     const [problem, setProblem] = useState<string | null>(null);
     const [builder, setBuilder] = useState(false);
@@ -179,11 +197,15 @@ export function Home() {
         return BANK.filter((b) => {
             if (bf === 'VD' || bf === 'VDC') {
                 if (b.level !== bf) return false;
+            } else if (bf === 'todo') {
+                if (bankStatus(records[b.id]) === 'done') return false;
             } else if (bf !== 'all' && !b.topics.includes(bf)) return false;
             const hay = strip(`${b.title} ${b.statement} ${b.topics.map((t) => TOPICS.find((x) => x.key === t)?.label).join(' ')}`);
             return words.every((w) => hay.includes(w));
         });
-    }, [q, bf, isProblem]);
+    }, [q, bf, isProblem, records]);
+    const doneOf = (xs: BankItem[]) => xs.filter((b) => bankStatus(records[b.id]) === 'done').length;
+    const bankDone = doneOf(BANK);
 
     return (
         <div className="home">
@@ -297,14 +319,35 @@ export function Home() {
                         <p className="bank-intro">
                             Các mô hình hay gặp trong đề thi THPT ở mức <b>vận dụng</b> và <b>vận dụng cao</b>. Mở một bài để <b>tự giải</b>: nhập đáp số và được chấm ngay; bí thì mở “Mấu chốt” hoặc xem lời giải từng bước trên hình 3D.
                         </p>
+                        <div className="bank-progress">
+                            <div className="bp-text">
+                                {bankDone ? (
+                                    <>
+                                        <Icon name="trophy" size={16} /> <b>Đã giải {bankDone}/{BANK.length} bài</b>
+                                        <span>
+                                            · Vận dụng {doneOf(BANK.filter((b) => b.level === 'VD'))}/{BANK.filter((b) => b.level === 'VD').length} · Vận dụng cao {doneOf(BANK.filter((b) => b.level === 'VDC'))}/{BANK.filter((b) => b.level === 'VDC').length}
+                                        </span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Icon name="target" size={16} /> <b>Chưa giải bài nào</b>
+                                        <span>· bắt đầu với một bài Vận dụng nhé</span>
+                                    </>
+                                )}
+                            </div>
+                            <div className="bp-bar" role="progressbar" aria-label="Số bài đã giải" aria-valuemin={0} aria-valuemax={BANK.length} aria-valuenow={bankDone}>
+                                <span style={{ width: `${(bankDone / BANK.length) * 100}%` }} />
+                            </div>
+                        </div>
                         <nav className="cats" aria-label="Lọc bài">
                             {(
                                 [
                                     { key: 'all', label: 'Tất cả' },
+                                    { key: 'todo', label: 'Chưa giải' },
                                     { key: 'VD', label: 'Vận dụng' },
                                     { key: 'VDC', label: 'Vận dụng cao' },
                                     ...TOPICS
-                                ] as { key: Level | Topic | 'all'; label: string }[]
+                                ] as { key: Level | Topic | 'all' | 'todo'; label: string }[]
                             ).map((c) => (
                                 <button key={c.key} className={`chip ${bf === c.key ? 'on' : ''}`} onClick={() => setBf(c.key)}>
                                     {c.label}
@@ -314,12 +357,12 @@ export function Home() {
                         {bankItems.length ? (
                             <div className="grid-cards">
                                 {bankItems.map((b, i) => (
-                                    <BankCard key={b.id} b={b} dark={dark} i={i} />
+                                    <BankCard key={b.id} b={b} dark={dark} i={i} rec={records[b.id]} />
                                 ))}
                             </div>
                         ) : (
                             <div className="group" style={{ textAlign: 'center', padding: 24 }}>
-                                <p style={{ margin: 0 }}>Không có bài phù hợp.</p>
+                                <p style={{ margin: 0 }}>{bf === 'todo' && !q ? 'Bạn đã giải hết các bài — tuyệt vời!' : 'Không có bài phù hợp.'}</p>
                                 <button className="btn sm" style={{ marginTop: 10 }} onClick={() => (setBf('all'), setQ(''))}>
                                     Xem tất cả bài
                                 </button>

@@ -3009,6 +3009,71 @@ input[type='range']::-moz-range-thumb {
     left: 10px;
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
 }
+/* đánh dấu kết quả luyện tập */
+.bank-card .solved {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+.bank-card .solved.done {
+    color: #fff;
+    background: linear-gradient(135deg, #1fb88a, #16a37f);
+}
+.bank-card .solved.progress {
+    color: #8a4b00;
+    background: #fff1d6;
+}
+.bank-card .solved.peeked {
+    color: var(--text-2);
+    background: var(--surface-3);
+}
+:root.dark .bank-card .solved.progress {
+    color: #ffd08a;
+    background: rgba(240, 160, 32, 0.2);
+}
+.bank-card.done {
+    border-color: rgba(22, 163, 127, 0.35);
+}
+.bank-progress {
+    max-width: 560px;
+    margin: 0 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.bank-progress .bp-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    font-size: 13.5px;
+    color: var(--text-2);
+}
+.bank-progress .bp-text svg {
+    color: var(--accent);
+}
+.bank-progress .bp-text b {
+    color: var(--text);
+}
+.bank-progress .bp-bar {
+    height: 8px;
+    border-radius: 99px;
+    background: var(--line-2);
+    overflow: hidden;
+}
+.bank-progress .bp-bar span {
+    display: block;
+    height: 100%;
+    min-width: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #1fb88a, var(--accent));
+    transition: width 0.4s;
+}
 .bank-card .stmt {
     margin: 4px 0 8px;
     font-size: 12.5px;
@@ -3049,6 +3114,11 @@ input[type='range']::-moz-range-thumb {
     .bank-card > .lvl {
         top: 7px;
         left: 7px;
+    }
+    .bank-card .solved {
+        height: 20px;
+        padding: 0 6px;
+        font-size: 10.5px;
     }
 }
 .sheet-open.ex {

@@ -9,6 +9,7 @@ import { parseDoc, serializeDoc } from '../persistence/serialize';
 import { checkAnswer, type Verdict } from '../problems/answer';
 import { bankById, buildBankDoc, type BankItem } from '../problems/bank';
 import { recordTry, resetExercise, revealQuestion } from '../problems/exercise';
+import { recordBankProgress } from '../problems/progress';
 import { DEFAULT_CAMERA } from '../renderer-2d/camera';
 import { renderDocSvg } from '../renderer-2d/thumb';
 import type { CatalogEntry } from '../solids/catalog';
@@ -71,7 +72,9 @@ export function submitAnswer(id: Id, input: string): Verdict {
     if (!ex || c?.k !== 'measure' || !c.result.ok) return { status: 'invalid', message: 'Câu hỏi này chưa có đáp số để chấm' };
     const v = checkAnswer(input, { value: c.result.value, dim: c.result.dim, unit: st.doc.settings.unitSymbol });
     if (v.status === 'empty' || v.status === 'invalid') return v;
-    st.commit({ ...st.doc, exercise: recordTry(ex, id, v.status === 'correct') }, v.status === 'correct' ? 'Giải đúng một câu' : 'Thử đáp số', v.status === 'correct' ? undefined : `try:${id}`);
+    const next = recordTry(ex, id, v.status === 'correct');
+    st.commit({ ...st.doc, exercise: next }, v.status === 'correct' ? 'Giải đúng một câu' : 'Thử đáp số', v.status === 'correct' ? undefined : `try:${id}`);
+    recordBankProgress(next);
     return v;
 }
 
@@ -79,7 +82,9 @@ export function revealAnswers(ids: Id[]) {
     const st = getApp();
     const ex = st.doc.exercise;
     if (!ex) return;
-    st.commit({ ...st.doc, exercise: revealQuestion(ex, ids) }, ids.length > 1 ? 'Xem toàn bộ lời giải' : 'Xem lời giải');
+    const next = revealQuestion(ex, ids);
+    st.commit({ ...st.doc, exercise: next }, ids.length > 1 ? 'Xem toàn bộ lời giải' : 'Xem lời giải');
+    recordBankProgress(next);
 }
 
 export function restartExercise() {
