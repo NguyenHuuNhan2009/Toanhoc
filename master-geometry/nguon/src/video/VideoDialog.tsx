@@ -11,10 +11,10 @@ const FPS = 30;
 
 type Phase = { k: 'setup' } | { k: 'work'; done: number; started: number } | { k: 'done'; file: VideoFile; url: string; secs: number } | { k: 'error'; message: string };
 
+// làm tròn xuống như trình phát video, để "dài 0:30" khớp với thời lượng trình phát hiện
 function fmtTime(s: number) {
-    const m = Math.floor(s / 60);
-    const r = Math.round(s % 60);
-    return r === 60 ? `${m + 1}:00` : `${m}:${String(r).padStart(2, '0')}`;
+    const t = Math.max(0, Math.floor(s));
+    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 }
 
 function fmtSize(bytes: number) {

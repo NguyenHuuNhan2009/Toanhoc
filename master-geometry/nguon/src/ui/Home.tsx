@@ -5,7 +5,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { listProjects, type ProjectMeta } from '../persistence/db';
 import { bankThumbSvg, peekBankThumb, peekThumb, thumbSvg } from '../renderer-2d/thumb';
 import { BANK, TOPICS, type BankItem, type Level, type Topic } from '../problems/bank';
-import { bankStatus, loadBankRecords, type BankRecord } from '../problems/progress';
+import { bankStatus, loadBankRecords, resumeProjectId, type BankRecord } from '../problems/progress';
 import { CATEGORIES, searchCatalog, type CatalogCategory, type CatalogEntry } from '../solids/catalog';
 import { copyProject, importJSONText, newBlank, openBankItem, openProject, openTemplate, removeProject } from '../store/actions';
 import { useApp } from '../store/store';
@@ -69,9 +69,11 @@ const strip = (s: string) =>
 const BankCard = memo(function BankCard({ b, dark, i, rec }: { b: BankItem; dark: boolean; i: number; rec?: BankRecord }) {
     const { ref, svg } = useLazyThumb(i < EAGER_THUMBS, () => peekBankThumb(b, dark), () => bankThumbSvg(b, dark), [b, dark]);
     const status = bankStatus(rec);
+    const resume = !!resumeProjectId(rec);
     const note = status === 'done' ? ' (đã giải)' : status === 'progress' && rec ? ` (đã giải ${rec.best}/${rec.total} câu)` : status === 'peeked' ? ' (đã xem lời giải)' : '';
+    const verb = status === 'done' ? 'Làm lại bài' : resume ? 'Làm tiếp bài' : 'Làm bài';
     return (
-        <button className={`card bank-card ${status}`} style={{ animationDelay: `${Math.min(i, 12) * 28}ms` }} onClick={() => openBankItem(b)} aria-label={`Làm bài: ${b.title}${note}`}>
+        <button className={`card bank-card ${status}`} style={{ animationDelay: `${Math.min(i, 12) * 28}ms` }} onClick={() => void openBankItem(b)} aria-label={`${verb}: ${b.title}${note}`}>
             <div className="thumb" ref={ref} dangerouslySetInnerHTML={{ __html: svg }} />
             <span className={`lvl ${b.level === 'VDC' ? 'vdc' : 'vd'}`}>{b.level}</span>
             <div className="meta">
@@ -99,7 +101,7 @@ const BankCard = memo(function BankCard({ b, dark, i, rec }: { b: BankItem; dark
                 </div>
             </div>
             <span className="open-pill btn sm primary" aria-hidden="true">
-                {status === 'done' ? 'Làm lại' : 'Thử sức'} <Icon name="arrow-right" size={14} />
+                {status === 'done' ? 'Làm lại' : resume ? 'Làm tiếp' : 'Thử sức'} <Icon name="arrow-right" size={14} />
             </span>
         </button>
     );
@@ -261,7 +263,7 @@ export function Home() {
                     onSubmit={(e) => {
                         e.preventDefault();
                         if (isProblem) setProblem(q);
-                        else if (tab === 'bank' && bankItems.length === 1) openBankItem(bankItems[0]);
+                        else if (tab === 'bank' && bankItems.length === 1) void openBankItem(bankItems[0]);
                         else if (tab === 'lib' && items.length === 1) openTemplate(items[0]);
                     }}
                 >

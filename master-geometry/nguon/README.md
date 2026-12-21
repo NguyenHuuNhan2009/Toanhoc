@@ -53,7 +53,8 @@ vì mạng xã hội không đọc đường dẫn tương đối: đổi tên m
   hoàn thành bài thì xem lại bằng **Trình chiếu**. Tiến độ, số lần thử được lưu cùng dự án; *Làm lại* để giải lại từ đầu.
 - Báo cáo in ra của bài chưa giải để trống đáp số — dùng như phiếu bài tập.
 - Thẻ bài ở trang đầu được đánh dấu **Đã giải**, *Đang làm x/y* hoặc *Đã xem lời giải*; đầu mục có thanh tiến độ theo mức
-  VD/VDC và bộ lọc *Chưa giải*. Kết quả chỉ lưu trên máy này (localStorage), không cần tài khoản.
+  VD/VDC và bộ lọc *Chưa giải*. Bấm thẻ bài đang làm dở (*Làm tiếp*) thì mở lại đúng lần làm đó; bài đã giải xong (*Làm lại*)
+  thì bắt đầu lại từ đầu. Kết quả chỉ lưu trên máy này (localStorage), không cần tài khoản.
 
 **Nhập đề bài tiếng Việt → dựng hình**
 

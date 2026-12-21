@@ -9,7 +9,7 @@ import { parseDoc, serializeDoc } from '../persistence/serialize';
 import { checkAnswer, type Verdict } from '../problems/answer';
 import { bankById, buildBankDoc, type BankItem } from '../problems/bank';
 import { recordTry, resetExercise, revealQuestion } from '../problems/exercise';
-import { recordBankProgress } from '../problems/progress';
+import { loadBankRecords, recordBankProgress, resumeProjectId } from '../problems/progress';
 import { DEFAULT_CAMERA } from '../renderer-2d/camera';
 import { renderDocSvg } from '../renderer-2d/thumb';
 import type { CatalogEntry } from '../solids/catalog';
@@ -53,8 +53,17 @@ export function openSharedDoc(doc: GeoDoc) {
 
 // ------------------------------------------------------------------ ngân hàng VD–VDC, chế độ Thử sức
 
-/** mở một bài trong ngân hàng ở chế độ Thử sức (đáp số ẩn, tab Đề bài) */
-export function openBankItem(item: BankItem) {
+/** mở một bài trong ngân hàng ở chế độ Thử sức (đáp số ẩn, tab Đề bài); bài đang làm dở thì mở lại đúng lần làm đó */
+export async function openBankItem(item: BankItem) {
+    const resume = resumeProjectId(loadBankRecords()[item.id]);
+    if (resume) {
+        const p = await getProject(resume).catch(() => undefined);
+        if (p && p.doc.exercise?.id === item.id) {
+            loadProject(p);
+            getApp().set({ rightTab: 'problem' });
+            return;
+        }
+    }
     const doc = buildBankDoc(item);
     const st = getApp();
     st.load(doc, newProjectId());
@@ -74,7 +83,7 @@ export function submitAnswer(id: Id, input: string): Verdict {
     if (v.status === 'empty' || v.status === 'invalid') return v;
     const next = recordTry(ex, id, v.status === 'correct');
     st.commit({ ...st.doc, exercise: next }, v.status === 'correct' ? 'Giải đúng một câu' : 'Thử đáp số', v.status === 'correct' ? undefined : `try:${id}`);
-    recordBankProgress(next);
+    recordBankProgress(next, st.projectId);
     return v;
 }
 
@@ -84,7 +93,7 @@ export function revealAnswers(ids: Id[]) {
     if (!ex) return;
     const next = revealQuestion(ex, ids);
     st.commit({ ...st.doc, exercise: next }, ids.length > 1 ? 'Xem toàn bộ lời giải' : 'Xem lời giải');
-    recordBankProgress(next);
+    recordBankProgress(next, st.projectId);
 }
 
 export function restartExercise() {
@@ -112,11 +121,15 @@ export function newBlank() {
 
 export async function openProject(id: string) {
     const p = await getProject(id);
-    const st = getApp();
     if (!p) {
-        st.toast('Không tìm thấy dự án', 'error');
+        getApp().toast('Không tìm thấy dự án', 'error');
         return;
     }
+    loadProject(p);
+}
+
+function loadProject(p: { id: string; doc: GeoDoc }) {
+    const st = getApp();
     st.load(p.doc, p.id);
     if (p.doc.camera) st.setCam(camFromDoc(p.doc));
     st.go('studio');

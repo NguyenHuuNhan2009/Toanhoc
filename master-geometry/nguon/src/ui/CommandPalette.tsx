@@ -87,7 +87,7 @@ export function CommandPalette() {
             );
         } else {
             for (const e of CATALOG) out.push({ id: `open:${e.id}`, label: e.title, hint: e.subtitle, icon: 'box', group: 'Mở hình', run: () => openTemplate(e) });
-            for (const b of BANK) out.push({ id: `bank:${b.id}`, label: `Thử sức: ${b.title}`, hint: `Bài ${b.level}`, icon: 'target', group: 'Bài VD–VDC', run: () => openBankItem(b) });
+            for (const b of BANK) out.push({ id: `bank:${b.id}`, label: `Thử sức: ${b.title}`, hint: `Bài ${b.level}`, icon: 'target', group: 'Bài VD–VDC', run: () => void openBankItem(b) });
             out.push({ id: 'blank', label: 'Dự án trống', hint: '', icon: 'plus', group: 'Dự án', run: newBlank });
         }
         out.push(

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { recordTry, resetExercise, revealQuestion } from '../src/problems/exercise';
 import { BANK, buildBankDoc } from '../src/problems/bank';
-import { bankStatus, loadBankRecords, recordBankProgress } from '../src/problems/progress';
+import { bankStatus, loadBankRecords, recordBankProgress, resumeProjectId } from '../src/problems/progress';
 
 // localStorage tối giản cho môi trường kiểm thử
 beforeEach(() => {
@@ -46,5 +46,27 @@ describe('đánh dấu bài VD–VDC đã giải', () => {
         expect(loadBankRecords()).toEqual({});
         localStorage.setItem('mg3d:bank', JSON.stringify({ x: { best: 'a' } }));
         expect(loadBankRecords()).toEqual({});
+    });
+});
+
+describe('mở lại bài đang làm dở', () => {
+    it('nhớ dự án của lần làm gần nhất; bài đã giải xong thì làm lại từ đầu', () => {
+        const item = BANK[2];
+        let ex = buildBankDoc(item).exercise!;
+        ex = recordTry(ex, ex.questions[0], false);
+        recordBankProgress(ex, 'p1');
+        expect(resumeProjectId(loadBankRecords()[item.id])).toBe('p1');
+        // lần trả lời từ chỗ không có mã dự án (vd. mở qua liên kết chưa lưu) không xoá mã cũ
+        ex = recordTry(ex, ex.questions[0], true);
+        recordBankProgress(ex, null);
+        expect(loadBankRecords()[item.id].project).toBe('p1');
+        expect(resumeProjectId(loadBankRecords()[item.id])).toBe('p1');
+        recordBankProgress(ex, 'p2');
+        expect(resumeProjectId(loadBankRecords()[item.id])).toBe('p2');
+        for (const q of ex.questions) ex = recordTry(ex, q, true);
+        recordBankProgress(ex, 'p2');
+        expect(bankStatus(loadBankRecords()[item.id])).toBe('done');
+        expect(resumeProjectId(loadBankRecords()[item.id])).toBeUndefined();
+        expect(resumeProjectId(undefined)).toBeUndefined();
     });
 });

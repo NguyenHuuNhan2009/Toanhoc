@@ -112,7 +112,7 @@ export function ExercisePanel() {
                     </button>
                 )}
                 {next && next.id !== ex.id && (
-                    <button className="btn sm primary" onClick={() => openBankItem(next)}>
+                    <button className="btn sm primary" onClick={() => void openBankItem(next)}>
                         Bài tiếp theo <Icon name="arrow-right" size={14} />
                     </button>
                 )}
