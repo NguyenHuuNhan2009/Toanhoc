@@ -4,7 +4,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { getLastProject } from '../persistence/db';
 import { decodeShare, shareTokenFromHash } from '../persistence/share';
-import { openDoc, openProject } from '../store/actions';
+import { openProject, openSharedDoc } from '../store/actions';
 import { getApp, useApp, type Screen } from '../store/store';
 import { CommandPalette } from './CommandPalette';
 import { Home } from './Home';
@@ -46,7 +46,7 @@ async function openSharedNow(token: string) {
         st.toast(r.error, 'error');
         return;
     }
-    openDoc(r);
+    openSharedDoc(r);
     history.replaceState(null, '', '#/studio');
     st.toast(`Đã mở hình được chia sẻ: ${r.name}`, 'ok');
 }

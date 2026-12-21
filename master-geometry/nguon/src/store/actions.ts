@@ -7,7 +7,7 @@ import { add, addScaled, cross, dot, len, norm, scale, sub, type V3 } from '../g
 import { deleteProject, duplicateProject, getProject, newProjectId, saveProject, setLastProject } from '../persistence/db';
 import { parseDoc, serializeDoc } from '../persistence/serialize';
 import { checkAnswer, type Verdict } from '../problems/answer';
-import { buildBankDoc, type BankItem } from '../problems/bank';
+import { bankById, buildBankDoc, type BankItem } from '../problems/bank';
 import { recordTry, resetExercise, revealQuestion } from '../problems/exercise';
 import { DEFAULT_CAMERA } from '../renderer-2d/camera';
 import { renderDocSvg } from '../renderer-2d/thumb';
@@ -40,6 +40,14 @@ export function openDoc(doc: GeoDoc, select?: Id[]) {
     st.go('studio');
     st.requestFit();
     void saveNow();
+}
+
+/** mở dự án nhận qua liên kết chia sẻ: bài Thử sức và đề bài mở sẵn tab Đề bài, bài VD–VDC giữ góc nhìn của bài */
+export function openSharedDoc(doc: GeoDoc) {
+    openDoc(doc);
+    if (!doc.exercise && !doc.problem) return;
+    const item = doc.exercise ? bankById(doc.exercise.id) : undefined;
+    getApp().set({ rightTab: 'problem', cam: { ...DEFAULT_CAMERA, ...(item?.yaw != null ? { yaw: item.yaw } : {}), ...(item?.pitch != null ? { pitch: item.pitch } : {}) } });
 }
 
 // ------------------------------------------------------------------ ngân hàng VD–VDC, chế độ Thử sức
