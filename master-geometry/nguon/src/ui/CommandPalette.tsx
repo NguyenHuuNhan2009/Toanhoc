@@ -75,6 +75,8 @@ export function CommandPalette() {
                 { id: 'svg', label: 'Xuất ảnh SVG', hint: '', icon: 'vector-polygon', group: 'Xuất', run: () => void import('./studio/TopBar').then((m) => m.exportSVG()) },
                 { id: 'json', label: 'Lưu tệp dự án JSON', hint: '', icon: 'file-json', group: 'Xuất', run: exportJSON },
                 { id: 'report', label: 'Báo cáo lời giải (in / PDF)', hint: '', icon: 'printer', group: 'Xuất', run: () => st().go('report') },
+                { id: 'present', label: 'Trình chiếu lời giải', hint: 'Hình tự dựng từng bước kèm lời giải', icon: 'presentation', group: 'Xuất', run: () => st().set({ presentOpen: true }) },
+                { id: 'share', label: 'Chia sẻ bằng liên kết / mã QR', hint: 'Học sinh quét mã là mở đúng hình', icon: 'qr-code', group: 'Xuất', run: () => st().set({ shareOpen: true }) },
                 { id: 'inspector', label: 'Mở Geometry Inspector', hint: '', icon: 'list-checks', group: 'Bảng', run: () => st().setRightTab('inspector') },
                 { id: 'axispanel', label: 'Mở module Trục Oxyz', hint: '', icon: 'axis-3d', group: 'Bảng', run: () => st().setRightTab('axis') },
                 { id: 'locuspanel', label: 'Mở Locus Studio', hint: '', icon: 'route', group: 'Bảng', run: () => st().setRightTab('locus') },

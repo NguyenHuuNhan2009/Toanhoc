@@ -106,6 +106,12 @@ export function TopBar() {
                 ))}
             </div>
             <div style={{ flex: 1 }} />
+            <button className="btn sm present-btn" onClick={() => st.set({ presentOpen: true })} disabled={!doc.order.length} title="Trình chiếu lời giải: hình tự dựng từng bước kèm lời giải" aria-label="Trình chiếu lời giải">
+                <Icon name="presentation" size={16} /> <span className="tl">Trình chiếu</span>
+            </button>
+            <button className="icon-btn" onClick={() => st.set({ shareOpen: true })} disabled={!doc.order.length} title="Chia sẻ bằng liên kết / mã QR" aria-label="Chia sẻ bằng liên kết hoặc mã QR">
+                <Icon name="qr-code" />
+            </button>
             <button className="btn ghost sm desktop-only" onClick={() => st.set({ commandOpen: true })} title="Hộp lệnh nhanh (Ctrl+K)">
                 <Icon name="command" size={15} /> Lệnh <span className="kbd">Ctrl K</span>
             </button>

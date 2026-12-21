@@ -1,6 +1,16 @@
 // Bảng biểu tượng (chỉ nhập các biểu tượng dùng tới để gói nhỏ gọn).
 import {
     Activity,
+    Clapperboard,
+    Link,
+    Maximize2,
+    Minimize2,
+    Presentation,
+    QrCode,
+    Rotate3d,
+    Share2,
+    SkipBack,
+    SkipForward,
     ArrowDownToLine,
     ArrowLeft,
     ArrowRight,
@@ -235,7 +245,17 @@ const MAP: Record<string, LucideIcon> = {
     waves: Waves,
     x: X,
     'zoom-in': ZoomIn,
-    'zoom-out': ZoomOut
+    'zoom-out': ZoomOut,
+    clapperboard: Clapperboard,
+    link: Link,
+    'maximize-2': Maximize2,
+    'minimize-2': Minimize2,
+    presentation: Presentation,
+    'qr-code': QrCode,
+    'rotate-3d': Rotate3d,
+    'share-2': Share2,
+    'skip-back': SkipBack,
+    'skip-forward': SkipForward
 };
 
 export function Icon({ name, size = 18, className, strokeWidth = 1.8 }: { name: string; size?: number; className?: string; strokeWidth?: number }) {

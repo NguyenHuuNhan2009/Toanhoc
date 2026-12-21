@@ -72,6 +72,10 @@ export interface AppState {
     commandOpen: boolean;
     helpOpen: boolean;
     exportOpen: boolean;
+    /** trình chiếu lời giải toàn màn hình */
+    presentOpen: boolean;
+    /** hộp chia sẻ liên kết + mã QR */
+    shareOpen: boolean;
     toasts: Toast[];
     relationResult: { a: Id; b: Id } | null;
     animating: Id | null;
@@ -154,6 +158,8 @@ export const useApp = create<AppState>((set, get) => ({
     commandOpen: false,
     helpOpen: false,
     exportOpen: false,
+    presentOpen: false,
+    shareOpen: false,
     toasts: [],
     relationResult: null,
     animating: null,

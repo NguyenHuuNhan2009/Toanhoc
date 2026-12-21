@@ -66,6 +66,20 @@ vì mạng xã hội không đọc đường dẫn tương đối: đổi tên m
 - **Phòng tọa độ Oxyz** và **trục tọa độ tuỳ chọn** (đặt gốc, chọn hướng trục, xem tọa độ mọi điểm và phương trình mặt phẳng).
 - Bảng **Inspector**: mọi kết quả tính, kèm giá trị đúng và gần đúng.
 
+**Trình chiếu lời giải** (nút *Trình chiếu* trên thanh trên cùng)
+
+- Hình tự dựng lại từng bước như giáo viên vẽ trên bảng: đáy hiện trước, rồi đỉnh, cạnh bên, các điểm dựng thêm;
+  giả thiết của bước đang dựng được tô sáng trên hình (đoạn vuông góc, kí hiệu góc vuông, mặt phẳng liên quan).
+- Mỗi câu hỏi có một cảnh riêng: công thức, các bước tính hiện dần, rồi khung kết quả; cảnh cuối tổng kết mọi đáp số.
+- Tạm dừng / tua bằng thanh tiến độ, tốc độ 0,75×–2×, tự xoay chậm, toàn màn hình; phím `Space`, `←` `→`, `F`, `Esc`.
+- Dùng được trên điện thoại (hình ở trên, thẻ lời giải ở dưới) và ở giao diện tối.
+
+**Chia sẻ bằng liên kết hoặc mã QR**
+
+- Toàn bộ hình (đề bài, đối tượng, phép đo) được nén ngay trong liên kết `#/s/…`: không tải lên máy chủ nào.
+- Mã QR phóng to toàn màn hình để chiếu lên bảng cho cả lớp quét; người mở có bản riêng để xoay, kéo, đo tiếp.
+- Liên kết hỏng hoặc bị cắt được báo lỗi rõ ràng, không mở hình sai.
+
 **Lưu & xuất**
 
 - Hoàn tác / làm lại, tự lưu vào IndexedDB, mở lại phiên làm việc khi tải lại trang, nhiều thẻ dự án.
@@ -87,7 +101,8 @@ src/
   renderer-3d/     lớp WebGL (Three.js): mặt khối, ánh sáng
   renderer-2d/     lớp SVG: cạnh thấy/khuất, nhãn, kí hiệu góc vuông, xuất SVG
   store/           trạng thái (Zustand), hoàn tác, tự lưu
-  persistence/     IndexedDB, đọc/ghi tệp dự án
+  persistence/     IndexedDB, đọc/ghi tệp dự án, liên kết chia sẻ
+  present/         trình chiếu lời giải: kịch bản cảnh, khung hình theo thời gian
   tools/           các công cụ dựng hình
   ui/              giao diện React
 tests/             kiểm thử Vitest

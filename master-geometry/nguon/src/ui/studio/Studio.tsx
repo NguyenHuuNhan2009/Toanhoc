@@ -1,6 +1,6 @@
 // Studio: thanh trên, công cụ trái, khung nhìn giữa, bảng phải (tab), thanh trạng thái, phím tắt.
 
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { STANDARD_VIEWS } from '../../renderer-2d/camera';
 import { fmtName } from '../../renderer-2d/scene';
 import { deleteObjects, finishMulti, saveNow, toggleVisible } from '../../store/actions';
@@ -17,6 +17,10 @@ import { PropsPanel } from './PropsPanel';
 import { Toolbar } from './Toolbar';
 import { TopBar } from './TopBar';
 import { Viewport } from './Viewport';
+
+// trình chiếu và hộp chia sẻ chỉ tải khi mở
+const Presenter = lazy(() => import('../../present/Presenter').then((m) => ({ default: m.Presenter })));
+const ShareDialog = lazy(() => import('../ShareDialog').then((m) => ({ default: m.ShareDialog })));
 
 const TABS: { k: RightTab; label: string; icon: string }[] = [
     { k: 'props', label: 'Thuộc tính', icon: 'sliders-horizontal' },
@@ -98,12 +102,14 @@ function StatusBar() {
 
 export function Studio() {
     const rightOpen = useApp((s) => s.rightOpen);
+    const presentOpen = useApp((s) => s.presentOpen);
+    const shareOpen = useApp((s) => s.shareOpen);
 
     useEffect(() => {
         if (window.innerWidth <= 860) getApp().set({ rightOpen: false });
         const onKey = (e: KeyboardEvent) => {
             const st = getApp();
-            if (st.screen !== 'studio' || st.confirm || st.ask || st.commandOpen || st.helpOpen) return;
+            if (st.screen !== 'studio' || st.confirm || st.ask || st.commandOpen || st.helpOpen || st.presentOpen || st.shareOpen) return;
             const el = e.target as HTMLElement;
             if (el.closest('input, textarea, select, [contenteditable]')) return;
             const mod = e.ctrlKey || e.metaKey;
@@ -161,6 +167,10 @@ export function Studio() {
                     <Icon name="sliders-horizontal" size={16} /> Thuộc tính & lời giải
                 </button>
             )}
+            <Suspense fallback={null}>
+                {presentOpen && <Presenter />}
+                {shareOpen && <ShareDialog />}
+            </Suspense>
         </div>
     );
 }
