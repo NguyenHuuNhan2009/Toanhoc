@@ -1,0 +1,1055 @@
+// Measurement Engine: khoảng cách, góc, độ dài, diện tích, thể tích, bán kính.
+// Mỗi phép đo trả về: giá trị, công thức tổng quát, các bước thay số, dữ kiện đã dùng
+// và các yếu tố phụ cần dựng (chân đường vuông góc, ký hiệu góc vuông, cung góc).
+// Không làm tròn trong quá trình tính; chỉ làm tròn khi hiển thị.
+
+import { fmtNum, recognize } from '../geometry-core/exact';
+import { distPointConvex, faceArea, lateralArea, surfaceArea, volume } from '../geometry-core/polyhedron';
+import {
+    lineLine,
+    linePlane,
+    makePlane,
+    newell,
+    planePlane,
+    polygonArea,
+    projectPointLine,
+    projectPointPlane,
+    scaleOf,
+    signedDistPlane,
+    sphereThrough4
+} from '../geometry-core/primitives';
+import { tolerance } from '../geometry-core/tolerance';
+import type { Computed, GeoDoc, GeoObject, Id, LineVal, MeasureKind, PlaneVal, PolyhedronData, RoundData } from '../geometry-core/types';
+import { add, addScaled, angleBetween, centroid, cross, dist, dot, len, mid, norm, scale, sub, type V3 } from '../geometry-core/vec3';
+
+export interface MeasureAux {
+    segments: { a: V3; b: V3; dashed?: boolean }[];
+    points: { p: V3; label?: string }[];
+    rightAngles: { at: V3; u: V3; v: V3 }[];
+    arcs: { at: V3; u: V3; v: V3 }[];
+}
+
+export interface MeasureResult {
+    ok: boolean;
+    value: number;
+    /** 0: góc (rad); 1: độ dài; 2: diện tích; 3: thể tích */
+    dim: 0 | 1 | 2 | 3;
+    label: string;
+    title: string;
+    formula: string;
+    steps: string[];
+    data: string[];
+    aux: MeasureAux;
+    note?: string;
+    reason?: string;
+    allowPi?: boolean;
+    extra?: { label: string; value: number; dim: 0 | 1 | 2 | 3; trig?: boolean; allowPi?: boolean }[];
+    /** chỗ đặt nhãn giá trị trong cảnh 3D */
+    anchor?: V3;
+}
+
+export interface MeasureRef {
+    id: Id;
+    obj: GeoObject;
+    c: Computed;
+}
+
+/** tên điểm đã dựng trùng với một vị trí (để lời giải gọi đúng tên điểm trên hình) */
+export type NameAt = (p: V3) => string | undefined;
+let nameAt: NameAt = () => undefined;
+
+const emptyAux = (): MeasureAux => ({ segments: [], points: [], rightAngles: [], arcs: [] });
+
+/** Số → LaTeX: dạng chính xác nếu nhận dạng được, kèm giá trị gần đúng. */
+export function nx(x: number, allowPi = false): string {
+    const r = recognize(x, { allowPi, mixed: false });
+    if (r) return r.latex;
+    return fmtNum(x, 4).replace(',', '{,}');
+}
+const P3 = (p: V3) => `(${nx(p[0])};\\ ${nx(p[1])};\\ ${nx(p[2])})`;
+const deg = (r: number) => (r * 180) / Math.PI;
+
+function fail(title: string, reason: string): MeasureResult {
+    return { ok: false, value: NaN, dim: 1, label: '', title, formula: '', steps: [], data: [], aux: emptyAux(), reason };
+}
+
+type Cat = 'point' | 'line' | 'plane' | 'sphere' | 'solid' | 'vector' | 'polygon' | 'circle' | 'section' | 'other';
+function cat(c: Computed): Cat {
+    switch (c.k) {
+        case 'point':
+            return 'point';
+        case 'line':
+            return 'line';
+        case 'vector':
+            return 'vector';
+        case 'plane':
+            return 'plane';
+        case 'polygon':
+            return 'polygon';
+        case 'sphere':
+            return 'sphere';
+        case 'solid':
+            return 'solid';
+        case 'circle':
+            return 'circle';
+        case 'section':
+            return 'section';
+        case 'locus':
+            if (c.shape.type === 'plane') return 'plane';
+            if (c.shape.type === 'line') return 'line';
+            if (c.shape.type === 'sphere') return 'sphere';
+            return 'other';
+        default:
+            return 'other';
+    }
+}
+
+function asLine(c: Computed): LineVal {
+    if (c.k === 'line') return c;
+    if (c.k === 'vector') return { k: 'line', kind: 'line', p: c.from, d: c.v };
+    if (c.k === 'locus' && c.shape.type === 'line') return { k: 'line', kind: 'line', p: c.shape.p, d: c.shape.d };
+    throw new Error('không phải đường thẳng');
+}
+function asPlane(c: Computed): PlaneVal {
+    if (c.k === 'plane') return c;
+    if (c.k === 'locus' && c.shape.type === 'plane') return c.shape.plane;
+    if (c.k === 'polygon' || c.k === 'section') {
+        const n = newell(c.pts);
+        return makePlane(n, dot(n, c.pts[0]), centroid(c.pts), c.pts);
+    }
+    throw new Error('không phải mặt phẳng');
+}
+const isLineLike = (k: Cat) => k === 'line' || k === 'vector';
+const isPlaneLike = (k: Cat) => k === 'plane' || k === 'polygon' || k === 'section';
+
+/** Phương trình mặt phẳng dạng ax + by + cz + d = 0 với hệ số gọn (nếu nhận dạng được). */
+export function planeEquationLatex(P: PlaneVal): string {
+    let n = P.n,
+        c = P.c;
+    // chuẩn hóa để hệ số lớn nhất dương và cố gắng thành số nguyên nhỏ
+    const m = [n[0], n[1], n[2]].reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a), 0);
+    if (m < 0) {
+        n = scale(n, -1);
+        c = -c;
+    }
+    let best: number[] | null = null;
+    const nz = [n[0], n[1], n[2]].filter((x) => Math.abs(x) > 1e-12).map(Math.abs);
+    const minC = Math.min(...nz);
+    for (let k = 1; k <= 60 && !best; k++) {
+        const s = k / minC;
+        const co = [n[0] * s, n[1] * s, n[2] * s, -c * s];
+        if (co.slice(0, 3).every((x) => Math.abs(x - Math.round(x)) < 1e-7)) {
+            const dd = co[3];
+            if (Math.abs(dd - Math.round(dd)) < 1e-7) best = co.map(Math.round);
+            else {
+                const r = recognize(dd, { mixed: false });
+                if (r) best = [...co.slice(0, 3).map(Math.round), dd];
+            }
+        }
+    }
+    const co = best ?? [n[0], n[1], n[2], -c];
+    const terms: string[] = [];
+    const vars = ['x', 'y', 'z'];
+    co.slice(0, 3).forEach((a, i) => {
+        if (Math.abs(a) < 1e-12) return;
+        const s = a < 0 ? '-' : terms.length ? '+' : '';
+        const abs = Math.abs(a);
+        const coef = Math.abs(abs - 1) < 1e-12 ? '' : nx(abs);
+        terms.push(`${s} ${coef}${vars[i]}`);
+    });
+    const d = co[3];
+    if (Math.abs(d) > 1e-12) terms.push(`${d < 0 ? '-' : '+'} ${nx(Math.abs(d))}`);
+    return `${terms.join(' ').trim()} = 0`;
+}
+
+// ------------------------------------------------------------------ KHOẢNG CÁCH
+
+function distanceMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
+    let ka = cat(a.c),
+        kb = cat(b.c);
+    // sắp xếp: điểm < đường < mặt
+    const rank = (k: Cat) => (k === 'point' ? 0 : isLineLike(k) ? 1 : isPlaneLike(k) ? 2 : 3);
+    if (rank(kb) < rank(ka)) {
+        [a, b] = [b, a];
+        [ka, kb] = [kb, ka];
+    }
+    const A = a.obj.name,
+        B = b.obj.name;
+    const aux = emptyAux();
+    const title = `Khoảng cách giữa ${A} và ${B}`;
+    if (ka === 'point' && kb === 'point') {
+        const p = (a.c as { p: V3 }).p,
+            q = (b.c as { p: V3 }).p;
+        const v = dist(p, q);
+        aux.segments.push({ a: p, b: q });
+        return {
+            ok: true,
+            value: v,
+            dim: 1,
+            label: `${A}${B}`,
+            title: `Độ dài ${A}${B}`,
+            formula: `${A}${B} = \\sqrt{(x_${B} - x_${A})^2 + (y_${B} - y_${A})^2 + (z_${B} - z_${A})^2}`,
+            steps: [`${A}${P3(p)},\\ ${B}${P3(q)}`, `${A}${B} = \\sqrt{(${nx(q[0] - p[0])})^2 + (${nx(q[1] - p[1])})^2 + (${nx(q[2] - p[2])})^2} = ${nx(v)}`],
+            data: [`Tọa độ ${A}, ${B}`],
+            aux,
+            anchor: mid(p, q)
+        };
+    }
+    if (ka === 'point' && isLineLike(kb)) {
+        const p = (a.c as { p: V3 }).p;
+        const l = asLine(b.c);
+        const h = projectPointLine(p, l);
+        const v = dist(p, h);
+        if (v <= tolerance.eps * scaleOf(p)) return { ok: true, value: 0, dim: 1, label: `d(${A}, ${B})`, title, formula: '', steps: [], data: [], aux, note: `${A} thuộc đường thẳng ${B} nên khoảng cách bằng 0` };
+        aux.segments.push({ a: p, b: h });
+        aux.points.push({ p: h, label: 'H' });
+        aux.rightAngles.push({ at: h, u: norm(sub(p, h)), v: norm(l.d) });
+        if (l.kind === 'segment' && l.a && l.b) {
+            const t = dot(sub(h, l.a), l.d) / dot(l.d, l.d);
+            if (t < 0 || t > 1) aux.segments.push({ a: t < 0 ? l.a : l.b, b: h, dashed: true });
+        }
+        const M = l.p;
+        const cr = cross(sub(p, M), l.d);
+        return {
+            ok: true,
+            value: v,
+            dim: 1,
+            label: `d(${A}, ${B})`,
+            title: `Khoảng cách từ ${A} đến đường thẳng ${B}`,
+            formula: `d(${A}, ${B}) = ${A}H = \\dfrac{\\left|[\\overrightarrow{M${A}}, \\vec u]\\right|}{|\\vec u|}`,
+            steps: [
+                `M${P3(M)} \\in ${B},\\ \\vec u = ${P3(l.d)}`,
+                `[\\overrightarrow{M${A}}, \\vec u] = ${P3(cr)}`,
+                `d = \\dfrac{${nx(len(cr))}}{${nx(len(l.d))}} = ${nx(v)}`,
+                `\\text{Chân đường vuông góc } H${P3(h)}`
+            ],
+            data: [`Tọa độ ${A}`, `Đường thẳng ${B}`],
+            aux,
+            anchor: mid(p, h)
+        };
+    }
+    if (ka === 'point' && isPlaneLike(kb)) {
+        const p = (a.c as { p: V3 }).p;
+        const P = asPlane(b.c);
+        const sd = signedDistPlane(p, P);
+        const h = projectPointPlane(p, P);
+        const v = Math.abs(sd);
+        if (v <= tolerance.eps * scaleOf(p)) return { ok: true, value: 0, dim: 1, label: `d(${A}, ${B})`, title, formula: '', steps: [], data: [], aux, note: `${A} thuộc mặt phẳng ${B} nên khoảng cách bằng 0` };
+        aux.segments.push({ a: p, b: h });
+        aux.points.push({ p: h, label: 'H' });
+        aux.rightAngles.push({ at: h, u: norm(sub(p, h)), v: P.e1 });
+        // nếu chân đường vuông góc nằm ngoài đa giác (mặt của khối) → kéo dài nét đứt tới mặt
+        if (P.pts && P.pts.length >= 3) {
+            const c0 = centroid(P.pts);
+            aux.segments.push({ a: c0, b: h, dashed: true });
+        }
+        const eq = planeEquationLatex(P);
+        return {
+            ok: true,
+            value: v,
+            dim: 1,
+            label: `d(${A}, ${B})`,
+            title: `Khoảng cách từ ${A} đến mặt phẳng ${B}`,
+            formula: `d(${A}, (P)) = \\dfrac{|ax_0 + by_0 + cz_0 + d|}{\\sqrt{a^2 + b^2 + c^2}}`,
+            steps: [`${B}:\\ ${eq}`, `${A}${P3(p)}`, `d = ${nx(v)}`, `\\text{Hình chiếu vuông góc } H${P3(h)}`],
+            data: [`Tọa độ ${A}`, `Phương trình mặt phẳng ${B}`],
+            aux,
+            anchor: mid(p, h)
+        };
+    }
+    if (isLineLike(ka) && isLineLike(kb)) {
+        const l1 = asLine(a.c),
+            l2 = asLine(b.c);
+        const r = lineLine(l1, l2);
+        if (r.rel === 'intersect' || r.rel === 'coincide')
+            return { ok: true, value: 0, dim: 1, label: `d(${A}, ${B})`, title, formula: '', steps: [], data: [], aux, note: r.rel === 'intersect' ? `${A} và ${B} cắt nhau nên khoảng cách bằng 0` : `${A} và ${B} trùng nhau` };
+        if (r.rel === 'parallel') {
+            const h = projectPointLine(l2.p, l1);
+            aux.segments.push({ a: l2.p, b: h });
+            aux.rightAngles.push({ at: h, u: norm(sub(l2.p, h)), v: norm(l1.d) });
+            return {
+                ok: true,
+                value: r.dist,
+                dim: 1,
+                label: `d(${A}, ${B})`,
+                title: `Khoảng cách giữa hai đường thẳng song song ${A}, ${B}`,
+                formula: `d(${A}, ${B}) = d(M, ${A}),\\ M \\in ${B}`,
+                steps: [`M${P3(l2.p)} \\in ${B}`, `d = ${nx(r.dist)}`],
+                data: [`${A} \\parallel ${B}`],
+                aux,
+                anchor: mid(l2.p, h)
+            };
+        }
+        const n = cross(l1.d, l2.d);
+        const w = sub(l2.p, l1.p);
+        aux.segments.push({ a: r.pa, b: r.pb });
+        aux.points.push({ p: r.pa, label: 'I' }, { p: r.pb, label: 'J' });
+        aux.rightAngles.push({ at: r.pa, u: norm(sub(r.pb, r.pa)), v: norm(l1.d) }, { at: r.pb, u: norm(sub(r.pa, r.pb)), v: norm(l2.d) });
+        // kéo dài nét đứt nếu chân vuông góc chung nằm ngoài đoạn
+        for (const [l, q] of [
+            [l1, r.pa],
+            [l2, r.pb]
+        ] as [LineVal, V3][]) {
+            if (l.kind === 'segment' && l.a && l.b) {
+                const t = dot(sub(q, l.a), l.d) / dot(l.d, l.d);
+                if (t < 0 || t > 1) aux.segments.push({ a: t < 0 ? l.a : l.b, b: q, dashed: true });
+            }
+        }
+        return {
+            ok: true,
+            value: r.dist,
+            dim: 1,
+            label: `d(${A}, ${B})`,
+            title: `Khoảng cách giữa hai đường thẳng chéo nhau ${A} và ${B}`,
+            formula: `d(${A}, ${B}) = \\dfrac{\\left|[\\vec u, \\vec v] \\cdot \\overrightarrow{MN}\\right|}{\\left|[\\vec u, \\vec v]\\right|}`,
+            steps: [
+                `\\vec u = ${P3(l1.d)},\\ \\vec v = ${P3(l2.d)}`,
+                `[\\vec u, \\vec v] = ${P3(n)},\\ \\overrightarrow{MN} = ${P3(w)}`,
+                `d = \\dfrac{${nx(Math.abs(dot(n, w)))}}{${nx(len(n))}} = ${nx(r.dist)}`,
+                `\\text{Đoạn vuông góc chung } IJ,\\ I${P3(r.pa)},\\ J${P3(r.pb)}`
+            ],
+            data: [`${A}, ${B} chéo nhau`],
+            aux,
+            anchor: mid(r.pa, r.pb)
+        };
+    }
+    if (isLineLike(ka) && isPlaneLike(kb)) {
+        const l = asLine(a.c),
+            P = asPlane(b.c);
+        const r = linePlane(l, P);
+        if (r.rel !== 'parallel') return { ok: true, value: 0, dim: 1, label: `d(${A}, ${B})`, title, formula: '', steps: [], data: [], aux, note: r.rel === 'inside' ? `${A} nằm trong ${B}` : `${A} cắt ${B} nên khoảng cách bằng 0` };
+        const h = projectPointPlane(l.p, P);
+        aux.segments.push({ a: l.p, b: h });
+        aux.rightAngles.push({ at: h, u: norm(sub(l.p, h)), v: norm(l.d) });
+        return {
+            ok: true,
+            value: r.dist,
+            dim: 1,
+            label: `d(${A}, ${B})`,
+            title: `Khoảng cách giữa đường thẳng ${A} và mặt phẳng ${B} song song`,
+            formula: `d(${A}, ${B}) = d(M, ${B}),\\ M \\in ${A}`,
+            steps: [`M${P3(l.p)} \\in ${A}`, `${B}: ${planeEquationLatex(P)}`, `d = ${nx(r.dist)}`],
+            data: [`${A} \\parallel ${B}`],
+            aux,
+            anchor: mid(l.p, h)
+        };
+    }
+    if (isPlaneLike(ka) && isPlaneLike(kb)) {
+        const P = asPlane(a.c),
+            Q = asPlane(b.c);
+        const r = planePlane(P, Q);
+        if (r.rel !== 'parallel') return { ok: true, value: 0, dim: 1, label: `d(${A}, ${B})`, title, formula: '', steps: [], data: [], aux, note: r.rel === 'coincide' ? 'Hai mặt phẳng trùng nhau' : 'Hai mặt phẳng cắt nhau nên khoảng cách bằng 0' };
+        const h = projectPointPlane(P.o, Q);
+        aux.segments.push({ a: P.o, b: h });
+        aux.rightAngles.push({ at: h, u: norm(sub(P.o, h)), v: Q.e1 });
+        return {
+            ok: true,
+            value: r.dist,
+            dim: 1,
+            label: `d(${A}, ${B})`,
+            title: `Khoảng cách giữa hai mặt phẳng song song ${A}, ${B}`,
+            formula: `d(${A}, ${B}) = d(M, ${B}),\\ M \\in ${A}`,
+            steps: [`${A}: ${planeEquationLatex(P)}`, `${B}: ${planeEquationLatex(Q)}`, `d = ${nx(r.dist)}`],
+            data: [`${A} \\parallel ${B}`],
+            aux,
+            anchor: mid(P.o, h)
+        };
+    }
+    if (ka === 'point' && kb === 'sphere') {
+        const p = (a.c as { p: V3 }).p;
+        const s = b.c.k === 'sphere' ? b.c : ((b.c as { shape: { c: V3; r: number } }).shape as { c: V3; r: number });
+        const dc = dist(p, s.c);
+        const v = Math.abs(dc - s.r);
+        const q = dc > 1e-12 ? addScaled(s.c, norm(sub(p, s.c)), s.r) : addScaled(s.c, [0, 0, 1], s.r);
+        aux.segments.push({ a: p, b: q });
+        return {
+            ok: true,
+            value: v,
+            dim: 1,
+            label: `d(${A}, ${B})`,
+            title: `Khoảng cách từ ${A} đến mặt cầu ${B}`,
+            formula: `d = \\left| ${A}I - R \\right|`,
+            steps: [`${A}I = ${nx(dc)},\\ R = ${nx(s.r)}`, `d = ${nx(v)}`],
+            data: [],
+            aux,
+            note: dc < s.r ? `${A} nằm trong mặt cầu` : dc - s.r <= 1e-9 ? `${A} nằm trên mặt cầu` : `${A} nằm ngoài mặt cầu`,
+            anchor: mid(p, q)
+        };
+    }
+    if (ka === 'point' && kb === 'solid') {
+        const p = (a.c as { p: V3 }).p;
+        const s = b.c as Extract<Computed, { k: 'solid' }>;
+        if (!s.poly || s.convex === false) return fail(title, 'Chỉ hỗ trợ khoảng cách từ điểm đến khối đa diện lồi');
+        const r = distPointConvex(s.poly, p);
+        if (r.where !== 'outside') return { ok: true, value: 0, dim: 1, label: `d(${A}, ${B})`, title, formula: '', steps: [], data: [], aux, note: r.where === 'inside' ? `${A} nằm trong khối` : `${A} nằm trên mặt khối` };
+        aux.segments.push({ a: p, b: r.q });
+        return { ok: true, value: r.d, dim: 1, label: `d(${A}, ${B})`, title: `Khoảng cách từ ${A} đến khối ${B}`, formula: `d = \\min_{X \\in ${B}} ${A}X`, steps: [`d = ${nx(r.d)}`], data: [], aux, anchor: mid(p, r.q) };
+    }
+    return fail(title, 'Chưa hỗ trợ khoảng cách giữa hai loại đối tượng này');
+}
+
+// ------------------------------------------------------------------ GÓC
+
+function trigExtra(phi: number): MeasureResult['extra'] {
+    const out: NonNullable<MeasureResult['extra']> = [
+        { label: '\\cos', value: Math.cos(phi), dim: 0, trig: true },
+        { label: '\\sin', value: Math.sin(phi), dim: 0, trig: true }
+    ];
+    if (Math.abs(Math.cos(phi)) > 1e-12) out.push({ label: '\\tan', value: Math.tan(phi), dim: 0, trig: true });
+    return out;
+}
+
+function angleMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
+    let ka = cat(a.c),
+        kb = cat(b.c);
+    const rank = (k: Cat) => (k === 'vector' ? 0 : isLineLike(k) ? 1 : isPlaneLike(k) ? 2 : 3);
+    if (rank(kb) < rank(ka)) {
+        [a, b] = [b, a];
+        [ka, kb] = [kb, ka];
+    }
+    const A = a.obj.name,
+        B = b.obj.name;
+    const aux = emptyAux();
+    const title = `Góc giữa ${A} và ${B}`;
+    if (ka === 'vector' && kb === 'vector') {
+        const u = (a.c as { v: V3 }).v,
+            v = (b.c as { v: V3 }).v;
+        if (len(u) < 1e-14 || len(v) < 1e-14) return fail(title, 'Có vectơ bằng 0: góc không xác định');
+        const phi = angleBetween(u, v);
+        const from = (a.c as { from: V3 }).from;
+        aux.arcs.push({ at: from, u: norm(u), v: norm(v) });
+        return {
+            ok: true,
+            value: phi,
+            dim: 0,
+            label: `(\\vec{${A}}, \\vec{${B}})`,
+            title: `Góc giữa hai vectơ ${A}, ${B}`,
+            formula: `\\cos(\\vec u, \\vec v) = \\dfrac{\\vec u \\cdot \\vec v}{|\\vec u|\\,|\\vec v|}`,
+            steps: [`\\vec u \\cdot \\vec v = ${nx(dot(u, v))},\\ |\\vec u| = ${nx(len(u))},\\ |\\vec v| = ${nx(len(v))}`, `\\cos = ${nx(dot(u, v) / (len(u) * len(v)))}`],
+            data: [],
+            aux,
+            extra: trigExtra(phi),
+            anchor: from
+        };
+    }
+    if (isLineLike(ka) && isLineLike(kb)) {
+        const l1 = asLine(a.c),
+            l2 = asLine(b.c);
+        const c = Math.abs(dot(l1.d, l2.d)) / (len(l1.d) * len(l2.d));
+        const phi = Math.acos(Math.min(1, c));
+        const r = lineLine(l1, l2);
+        const at = r.rel === 'intersect' ? r.p : r.rel === 'skew' ? r.pa : l1.p;
+        if (r.rel === 'skew') {
+            aux.segments.push({ a: addScaled(at, norm(l2.d), -len(l2.d) * 0.5), b: addScaled(at, norm(l2.d), len(l2.d) * 0.5), dashed: true });
+        }
+        const u = norm(l1.d);
+        let v = norm(l2.d);
+        if (dot(u, v) < 0) v = scale(v, -1);
+        if (phi > 1e-9) aux.arcs.push({ at, u, v });
+        return {
+            ok: true,
+            value: phi,
+            dim: 0,
+            label: `(${A}, ${B})`,
+            title: `Góc giữa hai đường thẳng ${A}, ${B}`,
+            formula: `\\cos\\varphi = \\dfrac{|\\vec u \\cdot \\vec v|}{|\\vec u|\\,|\\vec v|},\\ 0^\\circ \\le \\varphi \\le 90^\\circ`,
+            steps: [`\\vec u = ${P3(l1.d)},\\ \\vec v = ${P3(l2.d)}`, `\\cos\\varphi = \\dfrac{${nx(Math.abs(dot(l1.d, l2.d)))}}{${nx(len(l1.d) * len(l2.d))}} = ${nx(c)}`],
+            data: [r.rel === 'skew' ? `${A}, ${B} chéo nhau: tịnh tiến ${B} tới cắt ${A}` : r.rel === 'parallel' ? `${A} ∥ ${B}` : `${A} cắt ${B}`],
+            aux,
+            note: Math.abs(c) < 1e-12 ? `${A} ⟂ ${B}` : undefined,
+            extra: trigExtra(phi),
+            anchor: at
+        };
+    }
+    if (isLineLike(ka) && isPlaneLike(kb)) {
+        const l = asLine(a.c),
+            P = asPlane(b.c);
+        const s = Math.abs(dot(norm(l.d), P.n));
+        const phi = Math.asin(Math.min(1, s));
+        const r = linePlane(l, P);
+        if (r.rel === 'intersect') {
+            const O = r.p;
+            // lấy điểm khác O trên đường (ưu tiên đầu mút xa O)
+            const cands = [l.a, l.b, addScaled(O, l.d, 1)].filter(Boolean) as V3[];
+            let M = cands[0];
+            for (const q of cands) if (dist(q, O) > dist(M, O)) M = q;
+            const H = projectPointPlane(M, P);
+            const nO = nameAt(O),
+                nM = nameAt(M),
+                nH = nameAt(H);
+            const hName = nH ?? 'H';
+            const oName = nO ?? 'O';
+            const projStep =
+                nM && dist(O, H) > 1e-9
+                    ? `\\text{Hình chiếu của } ${A} \\text{ lên } ${B} \\text{ là } ${oName}${hName} \\Rightarrow \\varphi = \\widehat{${nM}${oName}${hName}}`
+                    : `\\text{Góc giữa } ${A} \\text{ và hình chiếu của nó trên } ${B}`;
+            const projData = nM
+                ? `${hName} là hình chiếu vuông góc của ${nM} lên ${B}${nO ? `; ${A} cắt ${B} tại ${nO}` : ''}`
+                : `H là hình chiếu vuông góc của một điểm của ${A} lên ${B}`;
+            aux.points.push({ p: O }, { p: H, label: nH ? undefined : 'H' });
+            aux.segments.push({ a: M, b: H, dashed: false });
+            if (dist(O, H) > 1e-9) {
+                aux.segments.push({ a: O, b: H });
+                aux.rightAngles.push({ at: H, u: norm(sub(M, H)), v: norm(sub(O, H)) });
+                aux.arcs.push({ at: O, u: norm(sub(M, O)), v: norm(sub(H, O)) });
+            }
+            return {
+                ok: true,
+                value: phi,
+                dim: 0,
+                label: `(${A}, ${B})`,
+                title: `Góc giữa đường thẳng ${A} và mặt phẳng ${B}`,
+                formula: `\\sin\\varphi = \\dfrac{|\\vec u \\cdot \\vec n|}{|\\vec u|\\,|\\vec n|}`,
+                steps: [`\\vec u = ${P3(l.d)},\\ ${B}: ${planeEquationLatex(P)}`, `\\sin\\varphi = ${nx(s)}`, projStep],
+                data: [projData],
+                aux,
+                note: Math.abs(s - 1) < 1e-12 ? `${A} ⟂ ${B}` : undefined,
+                extra: trigExtra(phi),
+                anchor: O
+            };
+        }
+        return {
+            ok: true,
+            value: 0,
+            dim: 0,
+            label: `(${A}, ${B})`,
+            title,
+            formula: '',
+            steps: [],
+            data: [],
+            aux,
+            note: r.rel === 'inside' ? `${A} nằm trong ${B}: góc bằng 0°` : `${A} song song với ${B}: góc bằng 0°`
+        };
+    }
+    if (isPlaneLike(ka) && isPlaneLike(kb)) {
+        const P = asPlane(a.c),
+            Q = asPlane(b.c);
+        const c = Math.abs(dot(P.n, Q.n));
+        const phi = Math.acos(Math.min(1, c));
+        const r = planePlane(P, Q);
+        if (r.rel === 'intersect') {
+            // điểm M trên giao tuyến gần "nội dung" của hai mặt
+            const cp = P.pts?.length ? centroid(P.pts) : P.o,
+                cq = Q.pts?.length ? centroid(Q.pts) : Q.o;
+            const M = projectPointLine(mid(cp, cq), { p: r.p, d: r.d });
+            let w1 = norm(cross(P.n, r.d)),
+                w2 = norm(cross(Q.n, r.d));
+            if (dot(w1, sub(cp, M)) < 0) w1 = scale(w1, -1);
+            if (dot(w2, sub(cq, M)) < 0) w2 = scale(w2, -1);
+            const L = Math.max(1, dist(cp, M), dist(cq, M)) * 0.8;
+            aux.segments.push({ a: addScaled(M, r.d, -L), b: addScaled(M, r.d, L), dashed: true });
+            aux.segments.push({ a: M, b: addScaled(M, w1, L) }, { a: M, b: addScaled(M, w2, L) });
+            aux.rightAngles.push({ at: M, u: w1, v: r.d }, { at: M, u: w2, v: r.d });
+            let v2 = w2;
+            if (dot(w1, w2) < 0) v2 = scale(w2, -1);
+            if (phi > 1e-9) aux.arcs.push({ at: M, u: w1, v: v2 });
+            return {
+                ok: true,
+                value: phi,
+                dim: 0,
+                label: `(${A}, ${B})`,
+                title: `Góc giữa hai mặt phẳng ${A} và ${B}`,
+                formula: `\\cos\\varphi = \\dfrac{|\\vec{n_1} \\cdot \\vec{n_2}|}{|\\vec{n_1}|\\,|\\vec{n_2}|}`,
+                steps: [`${A}: ${planeEquationLatex(P)}`, `${B}: ${planeEquationLatex(Q)}`, `\\cos\\varphi = ${nx(c)}`, `\\text{Hai đường cùng vuông góc với giao tuyến tại } M`],
+                data: ['Giao tuyến của hai mặt phẳng'],
+                aux,
+                note: c < 1e-12 ? `${A} ⟂ ${B}` : undefined,
+                extra: trigExtra(phi),
+                anchor: M
+            };
+        }
+        return { ok: true, value: 0, dim: 0, label: `(${A}, ${B})`, title, formula: '', steps: [], data: [], aux, note: r.rel === 'coincide' ? 'Hai mặt phẳng trùng nhau' : 'Hai mặt phẳng song song: góc bằng 0°' };
+    }
+    return fail(title, 'Chưa hỗ trợ góc giữa hai loại đối tượng này');
+}
+
+function angle3(refs: MeasureRef[]): MeasureResult {
+    const [a, o, b] = refs;
+    const pa = (a.c as { p: V3 }).p,
+        po = (o.c as { p: V3 }).p,
+        pb = (b.c as { p: V3 }).p;
+    const u = sub(pa, po),
+        v = sub(pb, po);
+    const title = `Góc ${a.obj.name}${o.obj.name}${b.obj.name}`;
+    if (len(u) < 1e-12 || len(v) < 1e-12) return fail(title, 'Có hai điểm trùng nhau: góc không xác định');
+    const phi = angleBetween(u, v);
+    const aux = emptyAux();
+    if (Math.abs(phi - Math.PI / 2) < 1e-9) aux.rightAngles.push({ at: po, u: norm(u), v: norm(v) });
+    else aux.arcs.push({ at: po, u: norm(u), v: norm(v) });
+    const N = `\\widehat{${a.obj.name}${o.obj.name}${b.obj.name}}`;
+    return {
+        ok: true,
+        value: phi,
+        dim: 0,
+        label: N,
+        title,
+        formula: `\\cos ${N} = \\dfrac{\\overrightarrow{${o.obj.name}${a.obj.name}} \\cdot \\overrightarrow{${o.obj.name}${b.obj.name}}}{${o.obj.name}${a.obj.name} \\cdot ${o.obj.name}${b.obj.name}}`,
+        steps: [`\\cos ${N} = \\dfrac{${nx(dot(u, v))}}{${nx(len(u) * len(v))}} = ${nx(dot(u, v) / (len(u) * len(v)))}`],
+        data: [],
+        aux,
+        extra: trigExtra(phi),
+        anchor: po
+    };
+}
+
+function dihedral(refs: MeasureRef[]): MeasureResult {
+    const [ra, rb, rc, rd] = refs;
+    const A = (ra.c as { p: V3 }).p,
+        B = (rb.c as { p: V3 }).p,
+        C = (rc.c as { p: V3 }).p,
+        D = (rd.c as { p: V3 }).p;
+    const n = [ra, rb, rc, rd].map((r) => r.obj.name);
+    const title = `Góc nhị diện [${n[2]}, ${n[0]}${n[1]}, ${n[3]}]`;
+    const e = sub(B, A);
+    if (len(e) < 1e-12) return fail(title, 'Cạnh của nhị diện suy biến');
+    const eu = norm(e);
+    const perp = (X: V3) => {
+        const w = sub(X, A);
+        return sub(w, scale(eu, dot(w, eu)));
+    };
+    const w1 = perp(C),
+        w2 = perp(D);
+    if (len(w1) < 1e-12 || len(w2) < 1e-12) return fail(title, 'Một điểm nằm trên cạnh của nhị diện: nửa mặt phẳng không xác định');
+    const phi = angleBetween(w1, w2);
+    const M = projectPointLine(C, { p: A, d: e });
+    const aux = emptyAux();
+    const L = Math.max(len(w1), len(w2)) * 0.7;
+    aux.segments.push({ a: M, b: addScaled(M, norm(w1), L) }, { a: M, b: addScaled(M, norm(w2), L) });
+    aux.rightAngles.push({ at: M, u: norm(w1), v: eu }, { at: M, u: norm(w2), v: eu });
+    aux.arcs.push({ at: M, u: norm(w1), v: norm(w2) });
+    return {
+        ok: true,
+        value: phi,
+        dim: 0,
+        label: `[${n[2]}, ${n[0]}${n[1]}, ${n[3]}]`,
+        title,
+        formula: '\\varphi = (\\vec{w_1}, \\vec{w_2}),\\ \\vec{w_i} \\perp \\text{cạnh, nằm trong từng nửa mặt phẳng}',
+        steps: [`\\vec{w_1} = ${P3(w1)},\\ \\vec{w_2} = ${P3(w2)}`, `\\cos\\varphi = ${nx(dot(w1, w2) / (len(w1) * len(w2)))}`],
+        data: [`Cạnh ${n[0]}${n[1]}, hai nửa mặt phẳng chứa ${n[2]} và ${n[3]}`],
+        aux,
+        extra: trigExtra(phi),
+        anchor: M
+    };
+}
+
+// ------------------------------------------------------------------ ĐỘ DÀI, DIỆN TÍCH
+
+function lengthMeasure(r: MeasureRef): MeasureResult {
+    const N = r.obj.name;
+    const c = r.c;
+    const aux = emptyAux();
+    if (c.k === 'line' && c.kind === 'segment') {
+        return { ok: true, value: len(c.d), dim: 1, label: N, title: `Độ dài đoạn ${N}`, formula: `${N} = |\\overrightarrow{${N}}|`, steps: [`${N} = ${nx(len(c.d))}`], data: [], aux, anchor: mid(c.a!, c.b!) };
+    }
+    if (c.k === 'vector') return { ok: true, value: len(c.v), dim: 1, label: `|\\vec{${N}}|`, title: `Độ dài vectơ ${N}`, formula: '|\\vec u| = \\sqrt{x^2 + y^2 + z^2}', steps: [`|\\vec{${N}}| = \\sqrt{${nx(c.v[0])}^2 + ${nx(c.v[1])}^2 + ${nx(c.v[2])}^2} = ${nx(len(c.v))}`], data: [], aux, anchor: add(c.from, scale(c.v, 0.5)) };
+    if (c.k === 'circle') return { ok: true, value: 2 * Math.PI * c.r, dim: 1, label: `C_{${N}}`, title: `Chu vi đường tròn ${N}`, formula: 'C = 2\\pi r', steps: [`C = 2\\pi \\cdot ${nx(c.r)} = ${nx(2 * Math.PI * c.r, true)}`], data: [], aux, allowPi: true, anchor: c.c };
+    if (c.k === 'polygon' || c.k === 'section') {
+        let p = 0;
+        for (let i = 0; i < c.pts.length; i++) p += dist(c.pts[i], c.pts[(i + 1) % c.pts.length]);
+        return { ok: true, value: p, dim: 1, label: `P_{${N}}`, title: `Chu vi ${N}`, formula: 'P = \\sum \\text{độ dài các cạnh}', steps: [`P = ${nx(p)}`], data: [], aux, anchor: centroid(c.pts) };
+    }
+    return fail(`Độ dài ${N}`, 'Đối tượng này không có độ dài');
+}
+
+function areaMeasure(r: MeasureRef): MeasureResult {
+    const N = r.obj.kind === 'section' ? r.obj.name.replace(/^Thiết diện\s*/, '') || r.obj.name : r.obj.name;
+    const c = r.c;
+    const aux = emptyAux();
+    if (c.k === 'polygon' || (c.k === 'section' && c.pts.length >= 3 && !c.curve)) {
+        const pts = c.pts;
+        const A = polygonArea(pts);
+        if (pts.length === 3) {
+            const cr = cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]));
+            return {
+                ok: true,
+                value: A,
+                dim: 2,
+                label: `S_{${N}}`,
+                title: `Diện tích tam giác ${N}`,
+                formula: 'S = \\tfrac12 \\left|[\\overrightarrow{AB}, \\overrightarrow{AC}]\\right|',
+                steps: [`[\\overrightarrow{AB}, \\overrightarrow{AC}] = ${P3(cr)}`, `S = \\tfrac12 \\cdot ${nx(len(cr))} = ${nx(A)}`],
+                data: [],
+                aux,
+                anchor: centroid(pts)
+            };
+        }
+        return {
+            ok: true,
+            value: A,
+            dim: 2,
+            label: `S_{${N}}`,
+            title: `Diện tích ${c.k === 'section' ? 'thiết diện' : 'đa giác'} ${N}`,
+            formula: 'S = \\tfrac12 \\left| \\sum_i \\overrightarrow{OP_i} \\times \\overrightarrow{OP_{i+1}} \\right| \\ \\text{(công thức Newell)}',
+            steps: [`S = ${nx(A)}`],
+            data: [`${pts.length} đỉnh`],
+            aux,
+            note: c.k === 'polygon' && !c.planar ? 'Các đỉnh không đồng phẳng: diện tích chỉ có nghĩa với đa giác phẳng' : undefined,
+            anchor: centroid(pts)
+        };
+    }
+    if (c.k === 'section' && c.curve) {
+        return {
+            ok: true,
+            value: c.curve.area,
+            dim: 2,
+            label: `S_{${N}}`,
+            title: `Diện tích thiết diện ${N}`,
+            formula: c.curve.kind === 'circle' ? 'S = \\pi r^2' : c.curve.kind === 'ellipse' ? 'S = \\pi a b' : c.curve.kind === 'rect' ? 'S = \\text{dài} \\times \\text{rộng}' : 'S \\approx \\text{diện tích đa giác lấy mẫu}',
+            steps: [`S ${c.curve.exact ? '=' : '\\approx'} ${nx(c.curve.area, true)}`],
+            data: [c.curve.name],
+            aux,
+            allowPi: c.curve.exact,
+            note: c.curve.exact ? undefined : 'Giá trị GẦN ĐÚNG (biên được lấy mẫu)',
+            anchor: centroid(c.pts)
+        };
+    }
+    if (c.k === 'circle') return { ok: true, value: Math.PI * c.r * c.r, dim: 2, label: `S_{${N}}`, title: `Diện tích hình tròn ${N}`, formula: 'S = \\pi r^2', steps: [`S = \\pi \\cdot ${nx(c.r)}^2 = ${nx(Math.PI * c.r * c.r, true)}`], data: [], aux, allowPi: true, anchor: c.c };
+    if (c.k === 'sphere') return { ok: true, value: 4 * Math.PI * c.r * c.r, dim: 2, label: `S_{${N}}`, title: `Diện tích mặt cầu ${N}`, formula: 'S = 4\\pi R^2', steps: [`S = 4\\pi \\cdot ${nx(c.r)}^2 = ${nx(4 * Math.PI * c.r * c.r, true)}`], data: [], aux, allowPi: true, anchor: c.c };
+    if (c.k === 'solid') return surfaceMeasure(r);
+    return fail(`Diện tích ${N}`, 'Đối tượng này không có diện tích');
+}
+
+function roundSurface(R: RoundData): { lateral: number; total: number; formula: string; steps: string[] } {
+    const { r0, r1, h } = R;
+    switch (R.shape) {
+        case 'cylinder':
+            return { lateral: 2 * Math.PI * r0 * h, total: 2 * Math.PI * r0 * h + 2 * Math.PI * r0 * r0, formula: 'S_{xq} = 2\\pi r h,\\ S_{tp} = 2\\pi r h + 2\\pi r^2', steps: [`r = ${nx(r0)},\\ h = ${nx(h)}`] };
+        case 'cone': {
+            const l = Math.hypot(r0, h);
+            return { lateral: Math.PI * r0 * l, total: Math.PI * r0 * l + Math.PI * r0 * r0, formula: 'S_{xq} = \\pi r l,\\ l = \\sqrt{r^2 + h^2},\\ S_{tp} = \\pi r l + \\pi r^2', steps: [`r = ${nx(r0)},\\ h = ${nx(h)},\\ l = ${nx(l)}`] };
+        }
+        case 'frustum': {
+            const l = Math.hypot(r0 - r1, h);
+            return { lateral: Math.PI * (r0 + r1) * l, total: Math.PI * (r0 + r1) * l + Math.PI * (r0 * r0 + r1 * r1), formula: 'S_{xq} = \\pi (R + r) l,\\ l = \\sqrt{(R - r)^2 + h^2}', steps: [`R = ${nx(r0)},\\ r = ${nx(r1)},\\ l = ${nx(l)}`] };
+        }
+        case 'sphere':
+            return { lateral: 4 * Math.PI * r0 * r0, total: 4 * Math.PI * r0 * r0, formula: 'S = 4\\pi R^2', steps: [`R = ${nx(r0)}`] };
+        case 'hemisphere':
+            return { lateral: 2 * Math.PI * r0 * r0, total: 3 * Math.PI * r0 * r0, formula: 'S_{\\text{mặt cong}} = 2\\pi R^2,\\ S_{tp} = 3\\pi R^2', steps: [`R = ${nx(r0)}`] };
+        case 'tube':
+            return { lateral: 2 * Math.PI * (r0 + r1) * h, total: 2 * Math.PI * (r0 + r1) * h + 2 * Math.PI * (r0 * r0 - r1 * r1), formula: 'S_{tp} = 2\\pi (R + r) h + 2\\pi (R^2 - r^2)', steps: [`R = ${nx(r0)},\\ r = ${nx(r1)},\\ h = ${nx(h)}`] };
+    }
+}
+
+function surfaceMeasure(r: MeasureRef): MeasureResult {
+    const N = r.obj.name;
+    const c = r.c as Extract<Computed, { k: 'solid' }>;
+    const aux = emptyAux();
+    if (c.round) {
+        const s = roundSurface(c.round);
+        return {
+            ok: true,
+            value: s.total,
+            dim: 2,
+            label: `S_{tp}`,
+            title: `Diện tích toàn phần ${N}`,
+            formula: s.formula,
+            steps: [...s.steps, `S_{xq} = ${nx(s.lateral, true)},\\ S_{tp} = ${nx(s.total, true)}`],
+            data: [],
+            aux,
+            allowPi: true,
+            extra: [{ label: 'S_{xq}', value: s.lateral, dim: 2, allowPi: true }],
+            anchor: c.round.c
+        };
+    }
+    if (c.revolve) {
+        if (c.revolve.lateral === undefined) return fail(`Diện tích ${N}`, c.revolve.note);
+        return { ok: true, value: c.revolve.lateral, dim: 2, label: 'S', title: `Diện tích mặt tròn xoay ${N}`, formula: 'S = \\theta \\sum_i \\bar r_i \\ell_i \\ \\text{(định lý Pappus)}', steps: [`S = ${nx(c.revolve.lateral, true)}`], data: [c.revolve.note], aux, allowPi: true, note: 'Không tính các cạnh nằm trên trục quay' };
+    }
+    const P = c.poly ?? null;
+    if (!P) return fail(`Diện tích ${N}`, 'Chưa hỗ trợ diện tích cho khối này');
+    const total = surfaceArea(P);
+    const lat = lateralArea(P);
+    const faces = P.faces.map((_, i) => faceArea(P, i));
+    return {
+        ok: true,
+        value: total,
+        dim: 2,
+        label: 'S_{tp}',
+        title: `Diện tích toàn phần ${N}`,
+        formula: 'S_{tp} = \\sum S_{\\text{mặt}},\\ S_{xq} = S_{tp} - S_{\\text{đáy}}',
+        steps: [`${P.faces.length}\\ \\text{mặt: } ${faces.map((x) => nx(x)).join(' + ')}`, `S_{tp} = ${nx(total)}`, P.bases?.length ? `S_{xq} = ${nx(lat)}` : '\\text{(không phân biệt mặt đáy)}'],
+        data: [],
+        aux,
+        extra: P.bases?.length ? [{ label: 'S_{xq}', value: lat, dim: 2 }] : undefined,
+        anchor: centroid(P.pts)
+    };
+}
+
+// ------------------------------------------------------------------ THỂ TÍCH
+
+function roundVolume(R: RoundData): { v: number; formula: string; steps: string } {
+    const { r0, r1, h } = R;
+    switch (R.shape) {
+        case 'cylinder':
+            return { v: Math.PI * r0 * r0 * h, formula: 'V = \\pi r^2 h', steps: `V = \\pi \\cdot ${nx(r0)}^2 \\cdot ${nx(h)}` };
+        case 'cone':
+            return { v: (Math.PI * r0 * r0 * h) / 3, formula: 'V = \\tfrac13 \\pi r^2 h', steps: `V = \\tfrac13 \\pi \\cdot ${nx(r0)}^2 \\cdot ${nx(h)}` };
+        case 'frustum':
+            return { v: (Math.PI * h * (r0 * r0 + r0 * r1 + r1 * r1)) / 3, formula: 'V = \\tfrac13 \\pi h (R^2 + Rr + r^2)', steps: `V = \\tfrac13 \\pi \\cdot ${nx(h)} (${nx(r0)}^2 + ${nx(r0)}\\cdot${nx(r1)} + ${nx(r1)}^2)` };
+        case 'sphere':
+            return { v: (4 / 3) * Math.PI * r0 ** 3, formula: 'V = \\tfrac43 \\pi R^3', steps: `V = \\tfrac43 \\pi \\cdot ${nx(r0)}^3` };
+        case 'hemisphere':
+            return { v: (2 / 3) * Math.PI * r0 ** 3, formula: 'V = \\tfrac23 \\pi R^3', steps: `V = \\tfrac23 \\pi \\cdot ${nx(r0)}^3` };
+        case 'tube':
+            return { v: Math.PI * (r0 * r0 - r1 * r1) * h, formula: 'V = \\pi (R^2 - r^2) h', steps: `V = \\pi (${nx(r0)}^2 - ${nx(r1)}^2) \\cdot ${nx(h)}` };
+    }
+}
+
+function polyVolume(P: PolyhedronData, N: string): MeasureResult {
+    const V = volume(P);
+    const aux = emptyAux();
+    const m = P.meta ?? { kind: 'poly' };
+    const check = `\\text{Kiểm tra bằng định lý Gauss (chia thành tứ diện): } V = ${nx(V)}`;
+    const base = (idx: number[]) => idx.map((i) => P.pts[i]);
+    if (m.kind === 'tetra' && P.pts.length === 4) {
+        const [A, B, C, D] = P.pts;
+        const t = dot(cross(sub(B, A), sub(C, A)), sub(D, A));
+        return {
+            ok: true,
+            value: Math.abs(t) / 6,
+            dim: 3,
+            label: `V_{${N}}`,
+            title: `Thể tích tứ diện ${N}`,
+            formula: 'V = \\tfrac16 \\left| [\\overrightarrow{AB}, \\overrightarrow{AC}] \\cdot \\overrightarrow{AD} \\right|',
+            steps: [`[\\overrightarrow{AB}, \\overrightarrow{AC}] \\cdot \\overrightarrow{AD} = ${nx(t)}`, `V = \\tfrac16 \\cdot ${nx(Math.abs(t))} = ${nx(Math.abs(t) / 6)}`],
+            data: ['Tọa độ bốn đỉnh'],
+            aux,
+            anchor: centroid(P.pts)
+        };
+    }
+    if (m.kind === 'pyramid') {
+        const bp = base(m.base);
+        const S = polygonArea(bp);
+        const n = newell(bp);
+        const pl = makePlane(n, dot(n, bp[0]), centroid(bp), bp);
+        const apex = P.pts[m.apex];
+        const h = Math.abs(signedDistPlane(apex, pl));
+        const H = projectPointPlane(apex, pl);
+        aux.segments.push({ a: apex, b: H });
+        aux.rightAngles.push({ at: H, u: norm(sub(apex, H)), v: pl.e1 });
+        return {
+            ok: true,
+            value: (S * h) / 3,
+            dim: 3,
+            label: `V_{${N}}`,
+            title: `Thể tích khối chóp ${N}`,
+            formula: 'V = \\tfrac13 \\cdot S_{\\text{đáy}} \\cdot h',
+            steps: [`S_{\\text{đáy}} = ${nx(S)}`, `h = d(\\text{đỉnh}, \\text{đáy}) = ${nx(h)}`, `V = \\tfrac13 \\cdot ${nx(S)} \\cdot ${nx(h)} = ${nx((S * h) / 3)}`, check],
+            data: ['Diện tích đáy', 'Chiều cao'],
+            aux,
+            extra: [
+                { label: 'S_{\\text{đáy}}', value: S, dim: 2 },
+                { label: 'h', value: h, dim: 1 }
+            ],
+            anchor: centroid(P.pts)
+        };
+    }
+    if (m.kind === 'prism' || m.kind === 'box') {
+        const bottom = m.kind === 'prism' ? m.bottom : [0, 1, 2, 3];
+        const top = m.kind === 'prism' ? m.top : [4, 5, 6, 7];
+        const bp = base(bottom);
+        const S = polygonArea(bp);
+        const n = newell(bp);
+        const pl = makePlane(n, dot(n, bp[0]), centroid(bp), bp);
+        const h = Math.abs(signedDistPlane(P.pts[top[0]], pl));
+        if (m.kind === 'box') {
+            return {
+                ok: true,
+                value: m.a * m.b * m.c,
+                dim: 3,
+                label: `V_{${N}}`,
+                title: `Thể tích khối hộp chữ nhật ${N}`,
+                formula: 'V = a \\cdot b \\cdot c',
+                steps: [`V = ${nx(m.a)} \\cdot ${nx(m.b)} \\cdot ${nx(m.c)} = ${nx(m.a * m.b * m.c)}`, check],
+                data: ['Ba kích thước'],
+                aux,
+                anchor: centroid(P.pts)
+            };
+        }
+        const H = projectPointPlane(P.pts[top[0]], pl);
+        if (!m.right) {
+            aux.segments.push({ a: P.pts[top[0]], b: H });
+            aux.rightAngles.push({ at: H, u: norm(sub(P.pts[top[0]], H)), v: pl.e1 });
+        }
+        return {
+            ok: true,
+            value: S * h,
+            dim: 3,
+            label: `V_{${N}}`,
+            title: `Thể tích khối lăng trụ ${N}`,
+            formula: 'V = S_{\\text{đáy}} \\cdot h',
+            steps: [`S_{\\text{đáy}} = ${nx(S)}`, `h = ${nx(h)}${m.right ? '\\ (\\text{bằng cạnh bên vì lăng trụ đứng})' : ''}`, `V = ${nx(S)} \\cdot ${nx(h)} = ${nx(S * h)}`, check],
+            data: ['Diện tích đáy', 'Chiều cao'],
+            aux,
+            extra: [
+                { label: 'S_{\\text{đáy}}', value: S, dim: 2 },
+                { label: 'h', value: h, dim: 1 }
+            ],
+            anchor: centroid(P.pts)
+        };
+    }
+    if (m.kind === 'frustum') {
+        const bp = base(m.bottom),
+            tp = base(m.top);
+        const S1 = polygonArea(bp),
+            S2 = polygonArea(tp);
+        const n = newell(bp);
+        const pl = makePlane(n, dot(n, bp[0]), centroid(bp), bp);
+        const h = Math.abs(signedDistPlane(tp[0], pl));
+        const v = (h / 3) * (S1 + S2 + Math.sqrt(S1 * S2));
+        return {
+            ok: true,
+            value: v,
+            dim: 3,
+            label: `V_{${N}}`,
+            title: `Thể tích khối chóp cụt ${N}`,
+            formula: "V = \\tfrac h3 \\left(S + S' + \\sqrt{S S'}\\right)",
+            steps: [`S = ${nx(S1)},\\ S' = ${nx(S2)},\\ h = ${nx(h)}`, `V = ${nx(v)}`, check],
+            data: ['Diện tích hai đáy', 'Chiều cao'],
+            aux,
+            anchor: centroid(P.pts)
+        };
+    }
+    if (m.kind === 'truncPrism') {
+        const bp = base(m.bottom);
+        const S = polygonArea(bp);
+        const hs = m.top.map((i, k) => dist(P.pts[i], P.pts[m.bottom[k]]));
+        const v = (S * (hs[0] + hs[1] + hs[2])) / 3;
+        return {
+            ok: true,
+            value: v,
+            dim: 3,
+            label: `V_{${N}}`,
+            title: `Thể tích khối lăng trụ đứng cụt ${N}`,
+            formula: "V = S_{ABC} \\cdot \\dfrac{AA' + BB' + CC'}{3}",
+            steps: [`S = ${nx(S)},\\ AA' = ${nx(hs[0])},\\ BB' = ${nx(hs[1])},\\ CC' = ${nx(hs[2])}`, `V = ${nx(v)}`, check],
+            data: [],
+            aux,
+            anchor: centroid(P.pts)
+        };
+    }
+    return {
+        ok: true,
+        value: V,
+        dim: 3,
+        label: `V_{${N}}`,
+        title: `Thể tích khối đa diện ${N}`,
+        formula: 'V = \\tfrac16 \\left|\\sum_{\\text{mặt}} \\sum_k [\\overrightarrow{OP_0}, \\overrightarrow{OP_k}] \\cdot \\overrightarrow{OP_{k+1}}\\right|',
+        steps: [`\\text{Chia khối thành các tứ diện chung đỉnh } O`, `V = ${nx(V)}`],
+        data: [`${P.faces.length} mặt, ${P.pts.length} đỉnh`],
+        aux,
+        anchor: centroid(P.pts)
+    };
+}
+
+function volumeMeasure(r: MeasureRef): MeasureResult {
+    const N = r.obj.name;
+    const c = r.c;
+    if (c.k === 'sphere') {
+        const v = (4 / 3) * Math.PI * c.r ** 3;
+        return { ok: true, value: v, dim: 3, label: `V_{${N}}`, title: `Thể tích khối cầu ${N}`, formula: 'V = \\tfrac43 \\pi R^3', steps: [`V = ${nx(v, true)}`], data: [], aux: emptyAux(), allowPi: true, anchor: c.c };
+    }
+    if (c.k !== 'solid') return fail(`Thể tích ${N}`, 'Đối tượng này không phải là khối');
+    if (c.round) {
+        const rv = roundVolume(c.round);
+        return { ok: true, value: rv.v, dim: 3, label: `V_{${N}}`, title: `Thể tích ${N}`, formula: rv.formula, steps: [`${rv.steps} = ${nx(rv.v, true)}`], data: [], aux: emptyAux(), allowPi: true, anchor: c.round.c };
+    }
+    if (c.revolve) {
+        if (c.revolve.volume === undefined) return fail(`Thể tích ${N}`, c.revolve.note);
+        return {
+            ok: true,
+            value: c.revolve.volume,
+            dim: 3,
+            label: `V_{${N}}`,
+            title: `Thể tích khối tròn xoay ${N}`,
+            formula: 'V = \\theta \\cdot d \\cdot S \\ \\text{(định lý Pappus thứ hai)}',
+            steps: [`\\theta = ${nx(c.revolve.angle, true)}`, `V = ${nx(c.revolve.volume, true)}`],
+            data: [c.revolve.note],
+            aux: emptyAux(),
+            allowPi: true
+        };
+    }
+    if (c.parts) {
+        const vs = c.parts.map(volume);
+        const tot = vs.reduce((a, b) => a + b, 0) - (c.overlap ?? 0);
+        return {
+            ok: true,
+            value: tot,
+            dim: 3,
+            label: `V_{${N}}`,
+            title: `Thể tích khối ghép ${N}`,
+            formula: 'V = \\sum V_i - V_{\\text{chung}}',
+            steps: [`${vs.map((x) => nx(x)).join(' + ')}${c.overlap ? ` - ${nx(c.overlap)}` : ''} = ${nx(tot)}`],
+            data: [c.note ?? ''],
+            aux: emptyAux()
+        };
+    }
+    if (c.poly) {
+        if (c.convex === false) {
+            const res = polyVolume({ ...c.poly, meta: { kind: 'poly' } }, N);
+            res.note = 'Khối không lồi: thể tích tính theo định lý Gauss (đúng khi các mặt không tự cắt)';
+            return res;
+        }
+        return polyVolume(c.poly, N);
+    }
+    return fail(`Thể tích ${N}`, 'Chưa hỗ trợ thể tích cho khối này');
+}
+
+function radiusMeasure(r: MeasureRef, which: string): MeasureResult {
+    const N = r.obj.name;
+    const c = r.c;
+    if (c.k === 'circle' || c.k === 'sphere') return { ok: true, value: c.r, dim: 1, label: `R_{${N}}`, title: `Bán kính ${N}`, formula: '', steps: [`R = ${nx(c.r)}`], data: [], aux: emptyAux(), anchor: c.c };
+    if (c.k === 'solid' && c.poly) {
+        const P = c.poly;
+        if (which === 'in') {
+            if (P.pts.length !== 4) return fail(`Bán kính mặt cầu nội tiếp ${N}`, 'Hiện chỉ hỗ trợ tứ diện');
+            const V = volume(P),
+                S = surfaceArea(P);
+            return { ok: true, value: (3 * V) / S, dim: 1, label: 'r', title: `Bán kính mặt cầu nội tiếp ${N}`, formula: 'r = \\dfrac{3V}{S_{tp}}', steps: [`V = ${nx(V)},\\ S_{tp} = ${nx(S)}`, `r = ${nx((3 * V) / S)}`], data: [], aux: emptyAux() };
+        }
+        const s = sphereThrough4(P.pts[0], P.pts[1], P.pts[2], P.pts[3]);
+        if ('err' in s) return fail(`Bán kính mặt cầu ngoại tiếp ${N}`, s.err);
+        const ok = P.pts.every((p) => Math.abs(dist(p, s.c) - s.r) <= 1e-7 * Math.max(1, s.r));
+        if (!ok) return fail(`Bán kính mặt cầu ngoại tiếp ${N}`, 'Các đỉnh không cùng nằm trên một mặt cầu: khối không có mặt cầu ngoại tiếp');
+        const aux = emptyAux();
+        aux.points.push({ p: s.c, label: 'I' });
+        aux.segments.push({ a: s.c, b: P.pts[0], dashed: true });
+        return { ok: true, value: s.r, dim: 1, label: 'R', title: `Bán kính mặt cầu ngoại tiếp ${N}`, formula: 'IA = IB = IC = \\dots = R', steps: [`I${P3(s.c)}`, `R = ${nx(s.r)}`], data: ['Tâm cách đều mọi đỉnh'], aux, anchor: s.c };
+    }
+    return fail(`Bán kính ${N}`, 'Đối tượng này không có bán kính');
+}
+
+export function computeMeasure(what: MeasureKind, refs: MeasureRef[], _doc: GeoDoc, opts?: Record<string, unknown>, names?: NameAt): MeasureResult {
+    nameAt = names ?? (() => undefined);
+    try {
+        switch (what) {
+            case 'distance':
+                if (refs.length !== 2) return fail('Khoảng cách', 'Cần chọn hai đối tượng');
+                return distanceMeasure(refs[0], refs[1]);
+            case 'angle':
+                if (refs.length !== 2) return fail('Góc', 'Cần chọn hai đối tượng');
+                return angleMeasure(refs[0], refs[1]);
+            case 'angle3':
+                if (refs.length !== 3) return fail('Góc', 'Cần chọn ba điểm');
+                return angle3(refs);
+            case 'dihedral':
+                if (refs.length !== 4) return fail('Góc nhị diện', 'Cần bốn điểm: hai đầu cạnh và một điểm trên mỗi mặt');
+                return dihedral(refs);
+            case 'length':
+                return lengthMeasure(refs[0]);
+            case 'area':
+                return areaMeasure(refs[0]);
+            case 'surface':
+                return surfaceMeasure(refs[0]);
+            case 'volume':
+                return volumeMeasure(refs[0]);
+            case 'radius':
+                return radiusMeasure(refs[0], String(opts?.which ?? 'circum'));
+        }
+    } catch (e) {
+        return fail('Phép đo', e instanceof Error ? e.message : String(e));
+    }
+}
+
+export const radToDeg = deg;
