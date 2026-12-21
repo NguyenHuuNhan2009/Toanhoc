@@ -5,7 +5,7 @@
 import { convexHull, orientOutward } from '../geometry-core/polyhedron';
 import type { Fact, PolyhedronData, RoundData, SolidMeta } from '../geometry-core/types';
 import type { V3 } from '../geometry-core/vec3';
-import { BASE, BASE_OPTIONS, baseLabel, baseParamLabel, baseShape, fmt, isTriangleBase, usesAng, usesB, usesBh } from './bases';
+import { BASE, BASE_OPTIONS, baseLabel, baseParamLabel, baseShape, fmt, fmtN, isTriangleBase, usesAng, usesB, usesBh } from './bases';
 
 export interface ParamSpec {
     key: string;
@@ -244,11 +244,11 @@ const frustum: Template = {
             { text: `Đáy lớn $${b.join('')}$ là ${B.name}`, source: 'template' },
             ...B.facts(b),
             { text: `Hai đáy song song: $(${b.slice(0, 3).join('')}) \\parallel (${t.slice(0, 3).join('')})$`, check: { rel: 'parallelPlanes', a: [b[0], b[1], b[2]], b: [t[0], t[1], t[2]] }, source: 'template' },
-            { text: `Đáy nhỏ đồng dạng đáy lớn với tỉ số $k = ${fmt(p.k)}$`, check: { rel: 'parallel', a: [b[0], b[1]], b: [t[0], t[1]] }, source: 'template' },
+            { text: `Đáy nhỏ đồng dạng đáy lớn với tỉ số $k = ${fmtN(p.k)}$`, check: { rel: 'parallel', a: [b[0], b[1]], b: [t[0], t[1]] }, source: 'template' },
             { text: `Chiều cao chóp cụt $h = ${fmt(p.h)}$`, source: 'template' }
         ];
     },
-    describe: (p, L) => `Hình chóp cụt $${L.slice(0, L.length / 2).join('')}.${L.slice(L.length / 2).join('')}$, chiều cao ${fmt(p.h)}, tỉ số ${fmt(p.k)}`
+    describe: (p, L) => `Hình chóp cụt $${L.slice(0, L.length / 2).join('')}.${L.slice(L.length / 2).join('')}$, chiều cao ${fmt(p.h)}, tỉ số ${fmtN(p.k)}`
 };
 
 // ------------------------------------------------------------------ LĂNG TRỤ
@@ -335,7 +335,7 @@ const prism: Template = {
         const B = baseShape(p);
         const b = L.slice(0, n);
         const extra: Fact[] = [];
-        if (p.lat === 1) extra.push({ text: `Góc giữa cạnh bên $${b[0]}${L[n]}$ và đáy bằng $${fmt(p.tilt)}^\\circ$`, source: 'template' });
+        if (p.lat === 1) extra.push({ text: `Góc giữa cạnh bên $${b[0]}${L[n]}$ và đáy bằng $${fmtN(p.tilt)}^\\circ$`, source: 'template' });
         if (p.lat === 2 || p.lat === 3) {
             extra.push({
                 text: `Hình chiếu vuông góc của $${L[n]}$ lên $(${b.join('')})$ là $H$ — ${p.lat === 2 ? B.centerName + ' của đáy' : `trung điểm $${b[1]}${b[2]}$`}`,
@@ -506,9 +506,9 @@ const boxVectors: Template = {
         return out;
     },
     facts: (p, L) => [
-        { text: `$\\vec u = \\overrightarrow{${L[0]}${L[1]}} = (${fmt(p.ux)}; ${fmt(p.uy)}; ${fmt(p.uz)})$`, source: 'template' },
-        { text: `$\\vec v = \\overrightarrow{${L[0]}${L[3]}} = (${fmt(p.vx)}; ${fmt(p.vy)}; ${fmt(p.vz)})$`, source: 'template' },
-        { text: `$\\vec w = \\overrightarrow{${L[0]}${L[4]}} = (${fmt(p.wx)}; ${fmt(p.wy)}; ${fmt(p.wz)})$`, source: 'template' },
+        { text: `$\\vec u = \\overrightarrow{${L[0]}${L[1]}} = (${fmtN(p.ux)}; ${fmtN(p.uy)}; ${fmtN(p.uz)})$`, source: 'template' },
+        { text: `$\\vec v = \\overrightarrow{${L[0]}${L[3]}} = (${fmtN(p.vx)}; ${fmtN(p.vy)}; ${fmtN(p.vz)})$`, source: 'template' },
+        { text: `$\\vec w = \\overrightarrow{${L[0]}${L[4]}} = (${fmtN(p.wx)}; ${fmtN(p.wy)}; ${fmtN(p.wz)})$`, source: 'template' },
         { text: 'Các mặt đối diện song song', check: { rel: 'parallelPlanes', a: [L[0], L[1], L[2]], b: [L[4], L[5], L[6]] }, source: 'template' }
     ],
     describe: () => 'Hình hộp xác định bởi ba vectơ cạnh u, v, w'
@@ -544,8 +544,8 @@ const rangeBox: Template = {
         if (x1 - x0 < 1e-9 || y1 - y0 < 1e-9 || z1 - z0 < 1e-9) out.error = 'Miền suy biến: cần a < b, c < d, e < f';
         return out;
     },
-    facts: (p) => [{ text: `Miền $${fmt(p.x0)} \\le x \\le ${fmt(p.x1)},\\ ${fmt(p.y0)} \\le y \\le ${fmt(p.y1)},\\ ${fmt(p.z0)} \\le z \\le ${fmt(p.z1)}$`, source: 'template' }],
-    describe: (p) => `Khối hộp giới hạn bởi ${fmt(p.x0)} ≤ x ≤ ${fmt(p.x1)}, ${fmt(p.y0)} ≤ y ≤ ${fmt(p.y1)}, ${fmt(p.z0)} ≤ z ≤ ${fmt(p.z1)}`
+    facts: (p) => [{ text: `Miền $${fmtN(p.x0)} \\le x \\le ${fmtN(p.x1)},\\ ${fmtN(p.y0)} \\le y \\le ${fmtN(p.y1)},\\ ${fmtN(p.z0)} \\le z \\le ${fmtN(p.z1)}$`, source: 'template' }],
+    describe: (p) => `Khối hộp giới hạn bởi ${fmtN(p.x0)} ≤ x ≤ ${fmtN(p.x1)}, ${fmtN(p.y0)} ≤ y ≤ ${fmtN(p.y1)}, ${fmtN(p.z0)} ≤ z ≤ ${fmtN(p.z1)}`
 };
 
 // ------------------------------------------------------------------ TỨ DIỆN

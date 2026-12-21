@@ -117,6 +117,15 @@ export const projects = [
         tags: ['Three.js', 'Web Audio', 'React']
     },
     {
+        title: 'MASTER GEOMETRY 3D',
+        kind: 'Phòng dựng hình không gian THPT',
+        description: 'Không chỉ nhìn hình — hãy tương tác với hình. 35 hình mẫu kiểu SGK, dán đề tiếng Việt để dựng tự động, kéo đỉnh vẫn giữ ràng buộc, thiết diện, quỹ tích, trải phẳng; tính góc, khoảng cách, thể tích ra giá trị đúng kèm lời giải từng bước.',
+        image: 'master-geometry/master-geometry-xem-truoc.jpg',
+        imageAlt: 'Ảnh xem trước MASTER GEOMETRY 3D: hình chóp S.ABCD đáy hình vuông, SA vuông góc đáy, góc giữa SC và (ABCD) bằng 45°, bảng Inspector bên phải hiện công thức và lời giải từng bước',
+        href: 'master-geometry/',
+        tags: ['Three.js', 'React', 'KaTeX', 'Toán THPT']
+    },
+    {
         title: 'Phòng Toán học 3D',
         kind: 'Công cụ học Toán trên web',
         description: 'Bề mặt 3D y = |x⁴ − 4x² + m| theo (x, m), đồ thị 2D, giả lập Casio và trắc nghiệm — tất cả chạy ngay trong trình duyệt.',

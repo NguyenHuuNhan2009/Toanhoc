@@ -1,6 +1,7 @@
 // Đáy của hình chóp / lăng trụ / chóp cụt: sinh tọa độ 2D trong mặt phẳng Oxy (z = 0).
 
 import type { Fact } from '../geometry-core/types';
+import { rationalApprox } from '../geometry-core/exact';
 
 export const BASE = {
     TRI_EQUI: 0,
@@ -103,10 +104,51 @@ function triCenter2(A: [number, number], B: [number, number], C: [number, number
     return [[(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3], 'trọng tâm'];
 }
 
-export const fmt = (x: number) => {
+/** Số gần đúng 3 chữ số thập phân, dấu phẩy (góc, tỉ số, tọa độ). */
+export const fmtN = (x: number) => {
     const r = Math.round(x * 1000) / 1000;
     return String(r).replace('.', ',');
 };
+
+let LEN_UNIT = '';
+/** Chạy fn với đơn vị độ dài đang dùng (vd. 'a'): fmt(√2) → "a√2", fmt(1,5) → "3a/2". */
+export function withLengthUnit<T>(unit: string | undefined, fn: () => T): T {
+    const prev = LEN_UNIT;
+    LEN_UNIT = unit ?? '';
+    try {
+        return fn();
+    } finally {
+        LEN_UNIT = prev;
+    }
+}
+
+const SQF = [1, 2, 3, 5, 6, 7, 10, 11, 13, 14, 15, 17, 19, 21, 22, 23, 26, 29, 30];
+/** Độ dài dạng gọn: p·√n/q (theo đơn vị nếu có); không nhận dạng được thì số gần đúng. */
+export function lenText(x: number, unit = LEN_UNIT): string {
+    if (!Number.isFinite(x)) return '?';
+    if (Math.abs(x) < 1e-12) return '0';
+    const neg = x < 0;
+    const ax = Math.abs(x);
+    for (const n of SQF) {
+        const q = ax / Math.sqrt(n);
+        const r = rationalApprox(q, 12);
+        if (!r) continue;
+        const [pn, pd] = r;
+        if (pn <= 0 || Math.abs((pn / pd) * Math.sqrt(n) - ax) > 1e-9 * Math.max(1, ax)) continue;
+        // không có đơn vị: số hữu tỉ không nguyên giữ dạng thập phân quen thuộc
+        if (!unit && n === 1 && pd !== 1) break;
+        const sq = n > 1 ? `√${n}` : '';
+        const u = unit.length > 1 ? '' : unit;
+        let body = `${pn === 1 && (u || sq) ? '' : pn}${u}${sq}`;
+        if (pd !== 1) body += `/${pd}`;
+        if (unit.length > 1) body += ` ${unit}`;
+        return (neg ? '−' : '') + body;
+    }
+    return fmtN(x) + (unit ? (unit.length > 1 ? ` ${unit}` : unit) : '');
+}
+
+/** Độ dài trong mô tả và giả thiết của mẫu. */
+export const fmt = (x: number) => lenText(x);
 
 export function baseShape(p: Record<string, number>): BaseShape {
     const b = p.base ?? BASE.SQUARE;
@@ -168,8 +210,8 @@ export function baseShape(p: Record<string, number>): BaseShape {
                 [bb * Math.cos(ang), bb * Math.sin(ang)]
             ];
             if (Math.sin(ang) < 1e-6) error = 'Góc phải nằm trong (0°; 180°)';
-            name = `tam giác có AB = ${fmt(a)}, AC = ${fmt(bb)}, góc A = ${fmt(p.ang ?? 60)}°`;
-            facts = (L) => [{ text: `$\\widehat{${L[1]}${L[0]}${L[2]}} = ${fmt(p.ang ?? 60)}^\\circ$`, check: { rel: 'angle', pts: [L[1], L[0], L[2]], deg: p.ang ?? 60 }, source: 'template' }];
+            name = `tam giác có AB = ${fmt(a)}, AC = ${fmt(bb)}, góc A = ${fmtN(p.ang ?? 60)}°`;
+            facts = (L) => [{ text: `$\\widehat{${L[1]}${L[0]}${L[2]}} = ${fmtN(p.ang ?? 60)}^\\circ$`, check: { rel: 'angle', pts: [L[1], L[0], L[2]], deg: p.ang ?? 60 }, source: 'template' }];
             break;
         case BASE.SQUARE:
             pts = [
@@ -204,10 +246,10 @@ export function baseShape(p: Record<string, number>): BaseShape {
                 [a + a * Math.cos(ang), a * Math.sin(ang)],
                 [a * Math.cos(ang), a * Math.sin(ang)]
             ];
-            name = `hình thoi cạnh ${fmt(a)}, góc BAD = ${fmt(p.ang ?? 60)}°`;
+            name = `hình thoi cạnh ${fmt(a)}, góc BAD = ${fmtN(p.ang ?? 60)}°`;
             facts = (L) => [
                 { text: `$${L.slice(0, 4).join('')}$ là hình thoi cạnh ${fmt(a)}`, check: { rel: 'equalLen', segs: [[L[0], L[1]], [L[1], L[2]], [L[2], L[3]], [L[3], L[0]]] }, source: 'template' },
-                { text: `$\\widehat{${L[1]}${L[0]}${L[3]}} = ${fmt(p.ang ?? 60)}^\\circ$`, check: { rel: 'angle', pts: [L[1], L[0], L[3]], deg: p.ang ?? 60 }, source: 'template' }
+                { text: `$\\widehat{${L[1]}${L[0]}${L[3]}} = ${fmtN(p.ang ?? 60)}^\\circ$`, check: { rel: 'angle', pts: [L[1], L[0], L[3]], deg: p.ang ?? 60 }, source: 'template' }
             ];
             break;
         case BASE.PARA:
@@ -217,7 +259,7 @@ export function baseShape(p: Record<string, number>): BaseShape {
                 [a + bb * Math.cos(ang), bb * Math.sin(ang)],
                 [bb * Math.cos(ang), bb * Math.sin(ang)]
             ];
-            name = `hình bình hành AB = ${fmt(a)}, AD = ${fmt(bb)}, góc BAD = ${fmt(p.ang ?? 60)}°`;
+            name = `hình bình hành AB = ${fmt(a)}, AD = ${fmt(bb)}, góc BAD = ${fmtN(p.ang ?? 60)}°`;
             facts = (L) => [
                 { text: `$${L[0]}${L[1]} \\parallel ${L[3]}${L[2]}$`, check: { rel: 'parallel', a: [L[0], L[1]], b: [L[3], L[2]] }, source: 'template' },
                 { text: `$${L[0]}${L[3]} \\parallel ${L[1]}${L[2]}$`, check: { rel: 'parallel', a: [L[0], L[3]], b: [L[1], L[2]] }, source: 'template' }

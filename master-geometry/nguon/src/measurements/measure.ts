@@ -54,6 +54,10 @@ export interface MeasureRef {
     c: Computed;
 }
 
+/** tên điểm đã dựng trùng với một vị trí (để lời giải gọi đúng tên điểm trên hình) */
+export type NameAt = (p: V3) => string | undefined;
+let nameAt: NameAt = () => undefined;
+
 const emptyAux = (): MeasureAux => ({ segments: [], points: [], rightAngles: [], arcs: [] });
 
 /** Số → LaTeX: dạng chính xác nếu nhận dạng được, kèm giá trị gần đúng. */
@@ -470,7 +474,19 @@ function angleMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
             let M = cands[0];
             for (const q of cands) if (dist(q, O) > dist(M, O)) M = q;
             const H = projectPointPlane(M, P);
-            aux.points.push({ p: O }, { p: H, label: 'H' });
+            const nO = nameAt(O),
+                nM = nameAt(M),
+                nH = nameAt(H);
+            const hName = nH ?? 'H';
+            const oName = nO ?? 'O';
+            const projStep =
+                nM && dist(O, H) > 1e-9
+                    ? `\\text{Hình chiếu của } ${A} \\text{ lên } ${B} \\text{ là } ${oName}${hName} \\Rightarrow \\varphi = \\widehat{${nM}${oName}${hName}}`
+                    : `\\text{Góc giữa } ${A} \\text{ và hình chiếu của nó trên } ${B}`;
+            const projData = nM
+                ? `${hName} là hình chiếu vuông góc của ${nM} lên ${B}${nO ? `; ${A} cắt ${B} tại ${nO}` : ''}`
+                : `H là hình chiếu vuông góc của một điểm của ${A} lên ${B}`;
+            aux.points.push({ p: O }, { p: H, label: nH ? undefined : 'H' });
             aux.segments.push({ a: M, b: H, dashed: false });
             if (dist(O, H) > 1e-9) {
                 aux.segments.push({ a: O, b: H });
@@ -484,8 +500,8 @@ function angleMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
                 label: `(${A}, ${B})`,
                 title: `Góc giữa đường thẳng ${A} và mặt phẳng ${B}`,
                 formula: `\\sin\\varphi = \\dfrac{|\\vec u \\cdot \\vec n|}{|\\vec u|\\,|\\vec n|}`,
-                steps: [`\\vec u = ${P3(l.d)},\\ ${B}: ${planeEquationLatex(P)}`, `\\sin\\varphi = ${nx(s)}`, `\\text{Góc giữa } ${A} \\text{ và hình chiếu } OH \\text{ của nó trên } ${B}`],
-                data: [`H là hình chiếu vuông góc của một điểm của ${A} lên ${B}`],
+                steps: [`\\vec u = ${P3(l.d)},\\ ${B}: ${planeEquationLatex(P)}`, `\\sin\\varphi = ${nx(s)}`, projStep],
+                data: [projData],
                 aux,
                 note: Math.abs(s - 1) < 1e-12 ? `${A} ⟂ ${B}` : undefined,
                 extra: trigExtra(phi),
@@ -636,7 +652,7 @@ function lengthMeasure(r: MeasureRef): MeasureResult {
 }
 
 function areaMeasure(r: MeasureRef): MeasureResult {
-    const N = r.obj.name;
+    const N = r.obj.kind === 'section' ? r.obj.name.replace(/^Thiết diện\s*/, '') || r.obj.name : r.obj.name;
     const c = r.c;
     const aux = emptyAux();
     if (c.k === 'polygon' || (c.k === 'section' && c.pts.length >= 3 && !c.curve)) {
@@ -1004,7 +1020,8 @@ function radiusMeasure(r: MeasureRef, which: string): MeasureResult {
     return fail(`Bán kính ${N}`, 'Đối tượng này không có bán kính');
 }
 
-export function computeMeasure(what: MeasureKind, refs: MeasureRef[], _doc: GeoDoc, opts?: Record<string, unknown>): MeasureResult {
+export function computeMeasure(what: MeasureKind, refs: MeasureRef[], _doc: GeoDoc, opts?: Record<string, unknown>, names?: NameAt): MeasureResult {
+    nameAt = names ?? (() => undefined);
     try {
         switch (what) {
             case 'distance':

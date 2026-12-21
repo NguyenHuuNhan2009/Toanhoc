@@ -199,5 +199,17 @@ export function withUnit(form: ExactForm, sym: string, dim: number): ExactForm {
     if (form.latex === '0') return form;
     if (form.latex === '1') return { ...form, latex: pw, text: pwT };
     if (form.latex === '-1') return { ...form, latex: '-' + pw, text: '−' + pwT };
-    return { ...form, latex: `${form.latex}\\,${pw}`, text: `${form.text}${pwT}` };
+    return { ...form, latex: `${form.latex}\\,${pw}`, text: unitText(form.text, pwT) };
+}
+
+/** Ghi đơn vị kiểu SGK: √10/5 → a√10/5, 3/2 → 3a/2, π/3 → πa³/3, (1 + √2)/2 → (1 + √2)a/2. */
+function unitText(t: string, u: string): string {
+    const m = /^(−?)(\d*)(π?)(√\d+)?(π?)(?:\/(\d+))?$/.exec(t);
+    if (m) {
+        const [, sg, k, pi1, rad, pi2, q] = m;
+        return `${sg}${k === '1' && (rad || pi1 || pi2) ? '' : k}${pi1}${pi2}${u}${rad ?? ''}${q ? '/' + q : ''}`;
+    }
+    const f = /^(−?\(.*\))\/(\d+)$/.exec(t);
+    if (f) return `${f[1]}${u}/${f[2]}`;
+    return /[+−]/.test(t.slice(1)) ? `(${t})${u}` : `${t}${u}`;
 }

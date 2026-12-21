@@ -2,6 +2,7 @@
 // thêm đối tượng có tên tự động, dựng khối từ mẫu (kèm đỉnh, cạnh, đối tượng phụ, dữ kiện),
 // chuyển sang chế độ tự do, xoá theo quan hệ phụ thuộc, mô tả bước dựng.
 
+import { withLengthUnit } from '../solids/bases';
 import { defaults, TEMPLATES } from '../solids/templates';
 import { evaluateDoc } from './evaluate';
 import { descendants } from './graph';
@@ -226,7 +227,7 @@ export function addTemplateSolid(dr: DocDraft, key: string, params: Record<strin
     const out = T.build(p);
     void opts;
     const nameBase = solidName(key, labels);
-    const solid = dr.add('solid', { type: 'template', key, params: p, labels }, { name: nameBase, caption: T.describe(p, labels) });
+    const solid = dr.add('solid', { type: 'template', key, params: p, labels }, { name: nameBase, caption: withLengthUnit(dr.doc.settings.unitSymbol, () => T.describe(p, labels)) });
     const vertices: Record<string, Id> = {};
     labels.forEach((lab, i) => {
         const id = dr.add('point', { type: 'vertex', of: solid, index: i }, { name: lab, group: solid });
@@ -269,7 +270,7 @@ export function addTemplateSolid(dr: DocDraft, key: string, params: Record<strin
     }
     // dữ kiện (giả thiết) của mẫu — dùng tên thật
     const renamed = labels.map(real);
-    const facts = T.facts(p, renamed).map((f) => ({ ...f, of: solid }));
+    const facts = withLengthUnit(dr.doc.settings.unitSymbol, () => T.facts(p, renamed)).map((f) => ({ ...f, of: solid }));
     dr.doc.facts.push(...facts);
     return { solid, vertices };
 }
@@ -299,7 +300,7 @@ export function updateTemplate(doc: GeoDoc, solidId: Id, params: Record<string, 
     const auxChanged = JSON.stringify(T.aux?.(p, newLabels) ?? []) !== JSON.stringify(T.aux?.({ ...defaults(T), ...oldDef.params }, oldDef.labels) ?? []);
     if (newLabels.length === oldDef.labels.length && !structural && !auxChanged) {
         const dr = new DocDraft(doc);
-        dr.set(solidId, { def: { ...oldDef, params: p }, caption: T.describe(p, oldDef.labels) });
+        dr.set(solidId, { def: { ...oldDef, params: p }, caption: withLengthUnit(doc.settings.unitSymbol, () => T.describe(p, oldDef.labels)) });
         // cập nhật dữ kiện của mẫu
         const names = oldDef.labels.map((_, i) => {
             const vid = dr.doc.order.find((id) => {
@@ -308,7 +309,7 @@ export function updateTemplate(doc: GeoDoc, solidId: Id, params: Record<string, 
             });
             return vid ? dr.doc.objects[vid].name : oldDef.labels[i];
         });
-        dr.doc.facts = [...dr.doc.facts.filter((f) => f.of !== solidId), ...T.facts(p, names).map((f: Fact) => ({ ...f, of: solidId }))];
+        dr.doc.facts = [...dr.doc.facts.filter((f) => f.of !== solidId), ...withLengthUnit(doc.settings.unitSymbol, () => T.facts(p, names)).map((f: Fact) => ({ ...f, of: solidId }))];
         return { doc: dr.done(), rebuilt: false, removed: 0 };
     }
     // dựng lại

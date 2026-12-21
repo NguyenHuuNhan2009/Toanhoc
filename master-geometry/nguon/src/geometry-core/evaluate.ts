@@ -3,7 +3,7 @@
 // được lan truyền thành { k: 'undef', reason } thay vì kết quả sai.
 
 import { conditionLocus } from '../locus/analytic';
-import { computeMeasure } from '../measurements/measure';
+import { computeMeasure, type NameAt } from '../measurements/measure';
 import { roundSection } from '../sections/round';
 import { defaults, TEMPLATES } from '../solids/templates';
 import { evaluate as evalNum } from './expr';
@@ -649,7 +649,15 @@ function evalDef(ctx: EvalCtx, o: GeoObject): Computed {
                 const c = get(ctx, id);
                 return { id, obj: ctx.doc.objects[id], c };
             });
-            return { k: 'measure', result: computeMeasure(d.what, refs, ctx.doc, d.opts) };
+            const names: NameAt = (q) => {
+                for (const o of Object.values(ctx.doc.objects)) {
+                    if (o.kind !== 'point' || o.aux || !o.visible || !o.name) continue;
+                    const v = ctx.c[o.id];
+                    if (v?.k === 'point' && dist(v.p, q) < 1e-7) return o.name;
+                }
+                return undefined;
+            };
+            return { k: 'measure', result: computeMeasure(d.what, refs, ctx.doc, d.opts, names) };
         }
         case 'note':
             return { k: 'note', text: d.text, at: d.anchor ? anchorOf(get(ctx, d.anchor)) : undefined };
