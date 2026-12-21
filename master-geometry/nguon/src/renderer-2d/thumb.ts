@@ -33,6 +33,11 @@ export function renderDocSvg(
     return svgDocument(list, { pal: scene.pal, uid: o.uid, strokeScale: o.strokeScale, background: o.background ?? undefined });
 }
 
+/** hình xem trước đã vẽ sẵn (không vẽ mới) */
+export function peekThumb(e: CatalogEntry, dark = false): string | undefined {
+    return cache.get(`${e.id}:${dark ? 1 : 0}`);
+}
+
 export function thumbSvg(e: CatalogEntry, dark = false): string {
     const key = `${e.id}:${dark ? 1 : 0}`;
     const hit = cache.get(key);

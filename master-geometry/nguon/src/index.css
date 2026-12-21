@@ -562,6 +562,23 @@ input[type='range']::-moz-range-thumb {
 :root.dark .card .thumb {
     background: #121a2b;
 }
+/* hình xem trước chưa vẽ: nền nhấp nháy nhẹ giữ chỗ */
+.card .thumb:empty {
+    background: linear-gradient(100deg, transparent 30%, var(--accent-soft) 50%, transparent 70%) #fff;
+    background-size: 220% 100%;
+    animation: thumb-wait 1.4s ease-in-out infinite;
+}
+:root.dark .card .thumb:empty {
+    background-color: #121a2b;
+}
+@keyframes thumb-wait {
+    from {
+        background-position: 120% 0;
+    }
+    to {
+        background-position: -20% 0;
+    }
+}
 .card .thumb svg {
     width: 100%;
     height: 100%;

@@ -3,22 +3,60 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { listProjects, type ProjectMeta } from '../persistence/db';
-import { thumbSvg } from '../renderer-2d/thumb';
+import { peekThumb, thumbSvg } from '../renderer-2d/thumb';
 import { CATEGORIES, searchCatalog, type CatalogCategory, type CatalogEntry } from '../solids/catalog';
 import { copyProject, importJSONText, newBlank, openProject, openTemplate, removeProject } from '../store/actions';
 import { useApp } from '../store/store';
 import { Brand } from './Brand';
-import { BuilderDialog } from './BuilderDialog';
 import { Icon } from './icons';
-import { ProblemDialog } from './ProblemDialog';
+import { BuilderDialog, prefetchWhenIdle, ProblemDialog } from './lazy';
 
 const looksLikeProblem = (s: string) => s.trim().length > 28 || /\b(cho|tinh|tính|goi|gọi|biet|biết)\b/i.test(s);
 
+// Hình xem trước được vẽ bằng lõi hình học ngay trên máy: vẽ cả 35 hình một lúc làm điện thoại chậm khựng ~1 giây.
+// Vài thẻ đầu vẽ ngay; các thẻ khác chỉ vẽ khi sắp lọt vào màn hình, mỗi khung hình vẽ vài hình.
+const EAGER_THUMBS = 4;
+const thumbQueue: (() => void)[] = [];
+let thumbFrame = 0;
+function drainThumbs() {
+    const t0 = performance.now();
+    while (thumbQueue.length && performance.now() - t0 < 12) thumbQueue.shift()!();
+    thumbFrame = thumbQueue.length ? requestAnimationFrame(drainThumbs) : 0;
+}
+function queueThumb(fn: () => void) {
+    thumbQueue.push(fn);
+    if (!thumbFrame) thumbFrame = requestAnimationFrame(drainThumbs);
+}
+
 const Card = memo(function Card({ e, dark, i }: { e: CatalogEntry; dark: boolean; i: number }) {
-    const svg = useMemo(() => thumbSvg(e, dark), [e, dark]);
+    const eager = i < EAGER_THUMBS;
+    const ref = useRef<HTMLDivElement>(null);
+    const [near, setNear] = useState(eager);
+    const [, redraw] = useState(0);
+    useEffect(() => {
+        const el = ref.current;
+        if (near || !el) return;
+        if (typeof IntersectionObserver === 'undefined') return setNear(true);
+        const io = new IntersectionObserver((es) => es.some((x) => x.isIntersecting) && (setNear(true), io.disconnect()), { rootMargin: '300px 0px' });
+        io.observe(el);
+        return () => io.disconnect();
+    }, [near]);
+    useEffect(() => {
+        if (!near || peekThumb(e, dark)) return;
+        let live = true;
+        queueThumb(() => {
+            if (!live) return;
+            thumbSvg(e, dark);
+            redraw((x) => x + 1);
+        });
+        return () => {
+            live = false;
+        };
+    }, [near, e, dark]);
+    const svg = peekThumb(e, dark) ?? (eager ? thumbSvg(e, dark) : '');
     return (
         <button className="card" style={{ animationDelay: `${Math.min(i, 12) * 28}ms` }} onClick={() => openTemplate({ ...e, axes: e.axes })} aria-label={`Mở ${e.title}`}>
-            <div className="thumb" dangerouslySetInnerHTML={{ __html: svg }} />
+            <div className="thumb" ref={ref} dangerouslySetInnerHTML={{ __html: svg }} />
             <div className="meta">
                 <div className="title">{e.title}</div>
                 <div className="sub">{e.subtitle}</div>
@@ -86,6 +124,7 @@ export function Home() {
     const items = useMemo(() => searchCatalog(looksLikeProblem(q) ? '' : q, cat), [q, cat]);
     const refresh = () => void listProjects().then(setRecent).catch(() => setRecent([]));
     useEffect(refresh, []);
+    useEffect(prefetchWhenIdle, []);
     const isProblem = looksLikeProblem(q);
 
     return (

@@ -72,7 +72,9 @@ export interface FrameOpts {
 }
 
 export function applyFrame(scene: SceneModel, prog: Progress, highlights: Highlight[], t: number, o: FrameOpts): SceneModel {
-    const S: SceneModel = { ...scene, faces: [], rounds: [], spheres: [], surfaces: [], lines: [], points: [], texts: [], marks: [] };
+    // chỉ khối đã hiện (quá nửa) mới che nét: ở bước dựng đáy chưa có mặt nào nên cạnh đáy chưa bị vẽ nét đứt
+    const occ = scene.occ.filter((oc) => prog('fade', baseId(oc.id)) >= 0.5);
+    const S: SceneModel = { ...scene, occ, faces: [], rounds: [], spheres: [], surfaces: [], lines: [], points: [], texts: [], marks: [] };
     for (const l of scene.lines) {
         const p = easeInOut(prog('draw', baseId(l.id)));
         if (p <= 0.001) continue;
