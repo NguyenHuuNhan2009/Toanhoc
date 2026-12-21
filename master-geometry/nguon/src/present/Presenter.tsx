@@ -1,7 +1,7 @@
 // Trình chiếu lời giải: hình tự dựng từng bước (vẽ dần cạnh, bật đỉnh, hiện mặt), camera xoay chậm,
 // thẻ bên cạnh trình bày đề bài, giả thiết, công thức, từng bước tính và kết quả — như một video giảng giải.
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Id } from '../geometry-core/types';
 import { makeView, type CameraState } from '../renderer-2d/camera';
 import { drawScene } from '../renderer-2d/draw';
@@ -17,6 +17,8 @@ import { applyFrame, progressAt } from './frame';
 import { buildScript, timeline, visibleThrough, type Shot } from './script';
 
 const SPEEDS = [0.75, 1, 1.5, 2];
+// hộp thoại dựng video (kèm bộ mã hóa) chỉ nạp khi bấm "Tải video"
+const VideoDialog = lazy(() => import('../video/VideoDialog'));
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 
 export function Presenter() {
@@ -39,6 +41,9 @@ export function Presenter() {
     const [full, setFull] = useState(false);
     const [size, setSize] = useState({ w: 0, h: 0 });
     const [gl, setGl] = useState(true);
+    const [video, setVideo] = useState(false);
+    const videoOpen = useRef(false);
+    videoOpen.current = video;
 
     const root = useRef<HTMLDivElement>(null);
     const stage = useRef<HTMLDivElement>(null);
@@ -206,6 +211,7 @@ export function Presenter() {
     handlers.current = { toggle, prev, next, close, restart };
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
+            if (videoOpen.current) return;
             const h = handlers.current;
             if (e.key === ' ' || e.key === 'k') {
                 e.preventDefault();
@@ -291,6 +297,18 @@ export function Presenter() {
                     </span>
                     <span ref={clock} className="present-clock mono" />
                     <span style={{ flex: 1 }} />
+                    <button
+                        className="chip video-chip"
+                        onClick={() => {
+                            setPlaying(false);
+                            setVideo(true);
+                        }}
+                        title="Tải video trình chiếu (MP4)"
+                        aria-label="Tải video trình chiếu"
+                    >
+                        <Icon name="film" size={15} />
+                        <span className="desktop-only">Tải video</span>
+                    </button>
                     <button className="chip" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])} title="Tốc độ" aria-label={`Tốc độ ${speed}×`}>
                         {String(speed).replace('.', ',')}×
                     </button>
@@ -305,6 +323,11 @@ export function Presenter() {
                     </button>
                 </div>
             </div>
+            {video && (
+                <Suspense fallback={null}>
+                    <VideoDialog onClose={() => setVideo(false)} />
+                </Suspense>
+            )}
         </div>
     );
 }

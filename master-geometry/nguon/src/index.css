@@ -3056,3 +3056,367 @@ input[type='range']::-moz-range-thumb {
     border: 0;
     background: linear-gradient(135deg, var(--violet), #3d8fd6);
 }
+
+/* ---------------------------------------------------------------- video trình chiếu */
+/* thẻ lời giải dựng ẩn ngoài màn hình để chụp vào từng khung hình video */
+.vcard {
+    position: fixed;
+    left: -100000px;
+    top: 0;
+    box-sizing: border-box;
+    padding: 22px 24px 26px;
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text);
+    pointer-events: none;
+    contain: layout style;
+}
+.vcard *,
+.vcard *::before,
+.vcard *::after {
+    animation: none !important;
+    transition: none !important;
+}
+.vcard.probe > div + div {
+    margin-top: 24px;
+}
+.vcard .v-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+.vcard h2 {
+    margin: 10px 0 8px;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+.vcard .v-quote {
+    margin: 8px 0 0;
+    padding: 12px 14px;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    background: var(--surface-2);
+    font-size: 16px;
+    line-height: 1.6;
+}
+.vcard .v-lead {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 16px;
+    line-height: 1.6;
+}
+.vcard .v-facts {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.vcard .v-facts li {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 16px;
+    line-height: 1.55;
+}
+.vcard .v-check {
+    flex: none;
+    color: var(--ok);
+    transform: translateY(2px);
+}
+.vcard .v-unit {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: var(--text-3);
+}
+.vcard .v-formula {
+    margin-top: 12px;
+}
+.vcard .v-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+}
+.vcard .v-steps {
+    margin: 12px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 1.6;
+}
+.vcard .v-step,
+.vcard .v-sum {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+}
+.vcard .v-step > div,
+.vcard .v-sum > div {
+    min-width: 0;
+    flex: 1;
+}
+.vcard .v-n {
+    flex: none;
+    min-width: 16px;
+    color: var(--accent);
+    font-weight: 700;
+}
+.vcard .v-answer {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(124, 108, 224, 0.12), rgba(79, 183, 154, 0.14));
+    border: 1px solid rgba(124, 108, 224, 0.28);
+    font-size: 1.12em;
+    overflow: hidden;
+}
+.vcard .v-answer .katex-display {
+    margin: 4px 0;
+}
+.vcard .v-summary {
+    margin: 10px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 16px;
+}
+.vcard .v-muted {
+    font-size: 13px;
+    color: var(--text-3);
+}
+.vcard .v-made {
+    margin: 18px 0 0;
+    font-size: 12px;
+    color: var(--text-3);
+}
+
+.present-ctrl .video-chip {
+    gap: 6px;
+    font-weight: 600;
+}
+.video-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(15, 22, 38, 0.42);
+    backdrop-filter: blur(4px);
+    animation: fade 0.15s;
+}
+.video-dialog {
+    width: min(880px, 100%);
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    border-radius: 22px;
+    background: var(--surface-solid);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-3);
+    padding: 16px 20px 20px;
+    animation: pop 0.16s ease-out;
+}
+.video-dialog header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    color: var(--accent);
+}
+.video-dialog header h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 18px;
+    color: var(--text);
+}
+.video-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(240px, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+.video-dialog.portrait .video-body {
+    grid-template-columns: minmax(0, 0.8fr) minmax(240px, 1fr);
+}
+.video-preview {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    aspect-ratio: 16 / 9;
+}
+.video-preview.portrait {
+    aspect-ratio: 9 / 16;
+    max-height: 62dvh;
+    margin: 0 auto;
+}
+.video-preview canvas,
+.video-preview video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+}
+.video-preview canvas {
+    background: transparent;
+}
+.video-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--text-3);
+    font-size: 13px;
+}
+.video-side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+.video-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+}
+.video-label.ok {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ok);
+}
+.video-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.video-choices button {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    align-items: center;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line-2);
+    background: var(--surface-solid);
+    color: var(--text);
+    cursor: pointer;
+}
+.video-choices button svg {
+    grid-row: span 2;
+    color: var(--text-3);
+}
+.video-choices button b {
+    font-size: 13.5px;
+}
+.video-choices button span {
+    font-size: 11.5px;
+    color: var(--text-3);
+}
+.video-choices button.on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+.video-choices button.on svg {
+    color: var(--accent);
+}
+.video-side .seg {
+    align-self: flex-start;
+}
+.video-note {
+    margin: 2px 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-2);
+}
+.video-note.warn {
+    color: #c2410c;
+}
+:root.dark .video-note.warn {
+    color: #fdba74;
+}
+.video-progress {
+    height: 10px;
+    border-radius: 99px;
+    background: var(--line-2);
+    overflow: hidden;
+}
+.video-progress span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), #4fb79a);
+    transition: width 0.15s linear;
+}
+.video-go {
+    justify-content: center;
+    margin-top: 4px;
+    text-decoration: none;
+}
+@media (max-width: 700px) {
+    .video-backdrop {
+        padding: 10px;
+    }
+    .video-dialog {
+        max-height: calc(100dvh - 20px);
+        padding: 12px 14px 14px;
+    }
+    .video-dialog header {
+        margin-bottom: 10px;
+    }
+    .video-dialog header h2 {
+        font-size: 16px;
+    }
+    .video-body,
+    .video-dialog.portrait .video-body {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    .video-preview.portrait {
+        height: 34dvh;
+        max-height: none;
+    }
+    .video-preview:not(.portrait) {
+        max-height: 30dvh;
+    }
+    .video-side {
+        gap: 8px;
+    }
+    .video-choices button {
+        padding: 8px 10px;
+    }
+    .video-choices button span {
+        font-size: 11px;
+    }
+    .video-note {
+        font-size: 12px;
+    }
+    /* nút chính luôn nhìn thấy, không phải cuộn tìm */
+    .video-side .video-go {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        box-shadow: 0 -8px 16px var(--surface-solid);
+    }
+}
