@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { DocDraft, addTemplateSolid } from '../src/geometry-core/doc';
+import { evaluateDoc } from '../src/geometry-core/evaluate';
+import { emptyDoc } from '../src/geometry-core/types';
+import { buildProblem } from '../src/natural-language/build';
+import { parseProblem } from '../src/natural-language/parser';
+import { applyFrame, partialPolyline, progressAt } from '../src/present/frame';
+import { buildScript, timeline, visibleThrough } from '../src/present/script';
+import { buildScene, DEFAULT_DISPLAY } from '../src/renderer-2d/scene';
+
+const pyramid = () => {
+    const { doc } = buildProblem(parseProblem('Cho hình chóp S.ABCD có đáy là hình vuông cạnh a, SA vuông góc với đáy, SA = a√2. Tính góc giữa SC và (ABCD) và khoảng cách từ A đến (SBD). Tính thể tích khối chóp.'));
+    return { doc, computed: evaluateDoc(doc).computed };
+};
+
+describe('kịch bản trình chiếu', () => {
+    it('hình chóp từ đề: đề bài → đáy → đỉnh → 3 câu → tổng kết', () => {
+        const { doc, computed } = pyramid();
+        const shots = buildScript(doc, computed);
+        expect(shots.map((s) => s.kicker)).toEqual(['Đề bài', 'Bước 1', 'Bước 2', 'Câu 1', 'Câu 2', 'Câu 3', 'Tổng kết']);
+        expect(shots[1].title).toBe('Dựng đáy ABCD');
+        expect(shots[2].title).toBe('Dựng đỉnh S và các cạnh bên');
+        // giả thiết SA ⟂ (ABCD) được tô sáng kèm ký hiệu góc vuông
+        expect(shots[2].highlights.some((h) => h.type === 'right')).toBe(true);
+        expect(shots[2].lines?.join(' ')).toContain('SA');
+        expect(shots[3].title).toBe('Góc giữa đường thẳng SC và mặt phẳng (ABCD)');
+        expect(shots[6].summary).toHaveLength(3);
+        // mọi đối tượng nhìn thấy đều có mặt ở cảnh cuối
+        const all = visibleThrough(shots, shots.length - 1, doc);
+        for (const id of doc.order) if (doc.objects[id].visible) expect(all.has(id)).toBe(true);
+        expect(timeline(shots).total).toBeGreaterThan(30);
+    });
+
+    it('khung hình: đầu cảnh đáy chưa có cạnh, cuối cảnh có đủ 4 cạnh đáy; mặt chỉ hiện ở cảnh 2', () => {
+        const { doc, computed } = pyramid();
+        const shots = buildScript(doc, computed);
+        const vis = visibleThrough(shots, 1, doc);
+        const scene = buildScene({ ...doc, order: doc.order.filter((id) => vis.has(id)) }, computed, DEFAULT_DISPLAY);
+        const o = { accent: '#f80', markSize: 0.1 };
+        const start = applyFrame(scene, progressAt(shots, 1, 0), shots[1].highlights, 0, o);
+        expect(start.lines.filter((l) => l.role === 'edge' || l.role === 'line').length).toBe(0);
+        expect(start.faces.length).toBe(0);
+        const end = applyFrame(scene, progressAt(shots, 1, shots[1].dur), shots[1].highlights, shots[1].dur, o);
+        const names = new Set(end.lines.map((l) => doc.objects[l.id]?.name).filter(Boolean));
+        for (const n of ['AB', 'BC', 'CD', 'AD']) expect(names.has(n)).toBe(true);
+        expect(names.has('SA')).toBe(false);
+        expect(end.faces.filter((f) => f.role === 'solid').length).toBe(0);
+        const vis2 = visibleThrough(shots, 2, doc);
+        const scene2 = buildScene({ ...doc, order: doc.order.filter((id) => vis2.has(id)) }, computed, DEFAULT_DISPLAY);
+        const end2 = applyFrame(scene2, progressAt(shots, 2, shots[2].dur), shots[2].highlights, shots[2].dur, o);
+        expect(end2.faces.filter((f) => f.role === 'solid').length).toBe(5);
+    });
+
+    it('lăng trụ / lập phương: đáy dưới rồi cạnh bên, mặt trên', () => {
+        const dr = new DocDraft(emptyDoc('Lập phương'));
+        addTemplateSolid(dr, 'cube', { a: 2 });
+        const doc = dr.done();
+        const computed = evaluateDoc(doc).computed;
+        const shots = buildScript(doc, computed);
+        expect(shots[1].title).toBe('Dựng đáy ABCD');
+        expect(shots[2].title).toContain('cạnh còn lại');
+        const drawn = shots[2].beats.filter((b) => b.kind === 'draw').map((b) => doc.objects[b.ids[0]].name);
+        expect(drawn).toHaveLength(8);
+        // cạnh bên (từ đáy lên) vẽ trước các cạnh mặt trên
+        expect(drawn.slice(0, 4).every((n) => /'/.test(n) && /[ABCD]/.test(n.replace(/[A-D]'/g, '')))).toBe(true);
+    });
+
+    it('cắt đường gấp khúc theo độ dài', () => {
+        expect(partialPolyline([[0, 0, 0], [2, 0, 0]], 0.25)).toEqual([[0, 0, 0], [0.5, 0, 0]]);
+        expect(partialPolyline([[0, 0, 0], [1, 0, 0], [1, 1, 0]], 0.75)).toEqual([[0, 0, 0], [1, 0, 0], [1, 0.5, 0]]);
+    });
+});

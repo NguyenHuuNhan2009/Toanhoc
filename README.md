@@ -29,13 +29,14 @@ siliconcore/               SiliconCore Lab: trang khám phá vi mạch bán dẫ
 ky-yeu-12a3/               Thanh Xuân Của Chúng Ta — kỷ yếu lớp 12A3 (một file HTML: Tailwind CDN + Three.js, dữ liệu Supabase), ảnh xem trước
 thi-vsat/                  Hệ thống thi thử VSAT Toán trên máy tính (CBT): tải đề PDF/ảnh/Word/TXT/JSON, nhận diện câu hỏi và đáp án, phòng thi tính giờ ở máy chủ, chấm điểm tự động (React + Node.js; cần máy chủ Node, không chạy trên GitHub Pages — xem thi-vsat/README.md)
 nova-music/                NOVA MUSIC — nghe nhạc trong thế giới voxel 3D phản ứng theo âm thanh (bản dựng sẵn), ảnh xem trước; mã nguồn React + TypeScript + Three.js trong nova-music/nguon/ (xem README ở đó)
+master-geometry/           MASTER GEOMETRY 3D — phòng dựng hình không gian THPT: thư viện hình, dán đề dựng hình, thiết diện, quỹ tích, lời giải từng bước (bản dựng sẵn), ảnh xem trước; mã nguồn React + TypeScript + Three.js trong master-geometry/nguon/ (xem README ở đó)
 render.yaml                Cấu hình triển khai thi-vsat lên Render (Blueprint)
 sw.js, manifest.webmanifest  Cài trang như ứng dụng (PWA)
 ```
 
 Không cần build: mở trực tiếp bằng GitHub Pages hoặc bất kỳ máy chủ tĩnh nào.
 Riêng `thi-vsat/` là ứng dụng có máy chủ (cơ sở dữ liệu, chấm điểm phía máy chủ): chạy bằng Node.js hoặc Docker theo hướng dẫn trong `thi-vsat/README.md`.
-Riêng NOVA MUSIC đã được dựng sẵn vào `nova-music/`; khi sửa mã nguồn trong `nova-music/nguon/` thì chạy `npm install && npm run publish-site` ở thư mục đó để dựng lại.
+Riêng NOVA MUSIC và MASTER GEOMETRY 3D đã được dựng sẵn vào `nova-music/` và `master-geometry/`; khi sửa mã nguồn trong thư mục `nguon/` của chúng thì chạy `npm install && npm run publish-site` ở thư mục đó để dựng lại.
 
 ## Chạy thử trên máy
 
