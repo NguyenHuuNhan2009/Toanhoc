@@ -207,7 +207,7 @@ function unitText(t: string, u: string): string {
     const m = /^(−?)(\d*)(π?)(√\d+)?(π?)(?:\/(\d+))?$/.exec(t);
     if (m) {
         const [, sg, k, pi1, rad, pi2, q] = m;
-        return `${sg}${k === '1' && (rad || pi1 || pi2) ? '' : k}${pi1}${pi2}${u}${rad ?? ''}${q ? '/' + q : ''}`;
+        return `${sg}${k === '1' ? '' : k}${pi1}${pi2}${u}${rad ?? ''}${q ? '/' + q : ''}`;
     }
     const f = /^(−?\(.*\))\/(\d+)$/.exec(t);
     if (f) return `${f[1]}${u}/${f[2]}`;

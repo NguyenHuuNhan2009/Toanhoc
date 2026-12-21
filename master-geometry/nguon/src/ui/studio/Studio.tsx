@@ -104,6 +104,7 @@ export function Studio() {
     const rightOpen = useApp((s) => s.rightOpen);
     const presentOpen = useApp((s) => s.presentOpen);
     const shareOpen = useApp((s) => s.shareOpen);
+    const exProgress = useApp((s) => (s.doc.exercise ? `${s.doc.exercise.solved.length}/${s.doc.exercise.questions.length}` : ''));
 
     useEffect(() => {
         if (window.innerWidth <= 860) getApp().set({ rightOpen: false });
@@ -162,11 +163,16 @@ export function Studio() {
             <Viewport />
             {rightOpen && <RightPanel />}
             <StatusBar />
-            {!rightOpen && (
-                <button className="sheet-open mobile-only glass" onClick={() => getApp().set({ rightOpen: true })}>
-                    <Icon name="sliders-horizontal" size={16} /> Thuộc tính & lời giải
-                </button>
-            )}
+            {!rightOpen &&
+                (exProgress ? (
+                    <button className="sheet-open mobile-only glass ex" onClick={() => getApp().setRightTab('problem')}>
+                        <Icon name="target" size={16} /> Đề bài & trả lời · {exProgress}
+                    </button>
+                ) : (
+                    <button className="sheet-open mobile-only glass" onClick={() => getApp().set({ rightOpen: true })}>
+                        <Icon name="sliders-horizontal" size={16} /> Thuộc tính & lời giải
+                    </button>
+                ))}
             <Suspense fallback={null}>
                 {presentOpen && <Presenter />}
                 {shareOpen && <ShareDialog />}

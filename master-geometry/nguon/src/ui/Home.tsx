@@ -3,9 +3,10 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { listProjects, type ProjectMeta } from '../persistence/db';
-import { peekThumb, thumbSvg } from '../renderer-2d/thumb';
+import { bankThumbSvg, peekBankThumb, peekThumb, thumbSvg } from '../renderer-2d/thumb';
+import { BANK, TOPICS, type BankItem, type Level, type Topic } from '../problems/bank';
 import { CATEGORIES, searchCatalog, type CatalogCategory, type CatalogEntry } from '../solids/catalog';
-import { copyProject, importJSONText, newBlank, openProject, openTemplate, removeProject } from '../store/actions';
+import { copyProject, importJSONText, newBlank, openBankItem, openProject, openTemplate, removeProject } from '../store/actions';
 import { useApp } from '../store/store';
 import { Brand } from './Brand';
 import { Icon } from './icons';
@@ -28,8 +29,8 @@ function queueThumb(fn: () => void) {
     if (!thumbFrame) thumbFrame = requestAnimationFrame(drainThumbs);
 }
 
-const Card = memo(function Card({ e, dark, i }: { e: CatalogEntry; dark: boolean; i: number }) {
-    const eager = i < EAGER_THUMBS;
+/** vẽ hình xem trước khi thẻ sắp hiện trên màn hình (vài thẻ đầu vẽ ngay) */
+function useLazyThumb(eager: boolean, peek: () => string | undefined, draw: () => string, deps: unknown[]) {
     const ref = useRef<HTMLDivElement>(null);
     const [near, setNear] = useState(eager);
     const [, redraw] = useState(0);
@@ -42,18 +43,54 @@ const Card = memo(function Card({ e, dark, i }: { e: CatalogEntry; dark: boolean
         return () => io.disconnect();
     }, [near]);
     useEffect(() => {
-        if (!near || peekThumb(e, dark)) return;
+        if (!near || peek()) return;
         let live = true;
         queueThumb(() => {
             if (!live) return;
-            thumbSvg(e, dark);
+            draw();
             redraw((x) => x + 1);
         });
         return () => {
             live = false;
         };
-    }, [near, e, dark]);
-    const svg = peekThumb(e, dark) ?? (eager ? thumbSvg(e, dark) : '');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [near, ...deps]);
+    return { ref, svg: peek() ?? (eager ? draw() : '') };
+}
+
+const strip = (s: string) =>
+    s
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd');
+
+const BankCard = memo(function BankCard({ b, dark, i }: { b: BankItem; dark: boolean; i: number }) {
+    const { ref, svg } = useLazyThumb(i < EAGER_THUMBS, () => peekBankThumb(b, dark), () => bankThumbSvg(b, dark), [b, dark]);
+    return (
+        <button className="card bank-card" style={{ animationDelay: `${Math.min(i, 12) * 28}ms` }} onClick={() => openBankItem(b)} aria-label={`Làm bài: ${b.title}`}>
+            <div className="thumb" ref={ref} dangerouslySetInnerHTML={{ __html: svg }} />
+            <span className={`lvl ${b.level === 'VDC' ? 'vdc' : 'vd'}`}>{b.level}</span>
+            <div className="meta">
+                <div className="title">{b.title}</div>
+                <p className="stmt">{b.statement}</p>
+                <div className="ex-tags">
+                    {b.topics.map((t) => (
+                        <span key={t} className="topic">
+                            {TOPICS.find((x) => x.key === t)?.label}
+                        </span>
+                    ))}
+                </div>
+            </div>
+            <span className="open-pill btn sm primary" aria-hidden="true">
+                Thử sức <Icon name="arrow-right" size={14} />
+            </span>
+        </button>
+    );
+});
+
+const Card = memo(function Card({ e, dark, i }: { e: CatalogEntry; dark: boolean; i: number }) {
+    const { ref, svg } = useLazyThumb(i < EAGER_THUMBS, () => peekThumb(e, dark), () => thumbSvg(e, dark), [e, dark]);
     return (
         <button className="card" style={{ animationDelay: `${Math.min(i, 12) * 28}ms` }} onClick={() => openTemplate({ ...e, axes: e.axes })} aria-label={`Mở ${e.title}`}>
             <div className="thumb" ref={ref} dangerouslySetInnerHTML={{ __html: svg }} />
@@ -104,6 +141,7 @@ function Recent({ items, refresh }: { items: ProjectMeta[]; refresh: () => void 
 }
 
 const FEATURES: { icon: string; title: string; text: string }[] = [
+    { icon: 'target', title: 'Bài VD–VDC, tự chấm', text: `${BANK.length} mô hình hay gặp trong đề thi: tự nhập đáp số (căn, phân số, độ, tan φ…) và được chấm ngay, có mấu chốt và lời giải từng bước.` },
     { icon: 'move-3d', title: 'Xoay, kéo, đổi tham số', text: 'Kéo đỉnh S để đổi chiều cao, kéo điểm trên cạnh — mọi quan hệ (trung điểm, vuông góc…) được giữ nguyên.' },
     { icon: 'ruler-dimension-line', title: 'Khoảng cách & góc có lời giải', text: 'Dựng chân đường vuông góc, ký hiệu góc, công thức, các bước thay số và dạng chính xác như √6/6.' },
     { icon: 'scissors-line-dashed', title: 'Thiết diện, cắt, khai triển', text: 'Thiết diện qua ba điểm, cắt khối thành hai phần, khai triển hình chóp – lăng trụ – lập phương có hoạt ảnh.' },
@@ -117,6 +155,16 @@ export function Home() {
     const setTheme = useApp((s) => s.setTheme);
     const [q, setQ] = useState('');
     const [cat, setCat] = useState<CatalogCategory | 'all'>('all');
+    const [tab, setTabState] = useState<'lib' | 'bank'>(() => (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('mg-home-tab') === 'bank' ? 'bank' : 'lib'));
+    const setTab = (t: 'lib' | 'bank') => {
+        setTabState(t);
+        try {
+            sessionStorage.setItem('mg-home-tab', t);
+        } catch {
+            /* chế độ riêng tư: bỏ qua */
+        }
+    };
+    const [bf, setBf] = useState<Level | Topic | 'all'>('all');
     const [recent, setRecent] = useState<ProjectMeta[]>([]);
     const [problem, setProblem] = useState<string | null>(null);
     const [builder, setBuilder] = useState(false);
@@ -126,6 +174,16 @@ export function Home() {
     useEffect(refresh, []);
     useEffect(prefetchWhenIdle, []);
     const isProblem = looksLikeProblem(q);
+    const bankItems = useMemo(() => {
+        const words = strip(isProblem ? '' : q).split(/\s+/).filter(Boolean);
+        return BANK.filter((b) => {
+            if (bf === 'VD' || bf === 'VDC') {
+                if (b.level !== bf) return false;
+            } else if (bf !== 'all' && !b.topics.includes(bf)) return false;
+            const hay = strip(`${b.title} ${b.statement} ${b.topics.map((t) => TOPICS.find((x) => x.key === t)?.label).join(' ')}`);
+            return words.every((w) => hay.includes(w));
+        });
+    }, [q, bf, isProblem]);
 
     return (
         <div className="home">
@@ -181,11 +239,12 @@ export function Home() {
                     onSubmit={(e) => {
                         e.preventDefault();
                         if (isProblem) setProblem(q);
-                        else if (items.length === 1) openTemplate(items[0]);
+                        else if (tab === 'bank' && bankItems.length === 1) openBankItem(bankItems[0]);
+                        else if (tab === 'lib' && items.length === 1) openTemplate(items[0]);
                     }}
                 >
                     <Icon name={isProblem ? 'wand-sparkles' : 'search'} className="muted" />
-                    <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm hình (chóp, lăng trụ, nón…) hoặc dán đề bài để dựng tự động" aria-label="Tìm hình hoặc dán đề bài" />
+                    <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tab === 'bank' ? 'Tìm bài (mặt cầu, khoảng cách, lăng trụ…) hoặc dán đề bài' : 'Tìm hình (chóp, lăng trụ, nón…) hoặc dán đề bài để dựng tự động'} aria-label="Tìm hình hoặc dán đề bài" />
                     {q && (
                         <button type="button" className="icon-btn" onClick={() => setQ('')} aria-label="Xoá">
                             <Icon name="x" size={16} />
@@ -201,26 +260,72 @@ export function Home() {
                         </button>
                     )}
                 </form>
-                <nav className="cats" aria-label="Nhóm hình">
-                    {CATEGORIES.map((c) => (
-                        <button key={c.key} className={`chip ${cat === c.key ? 'on' : ''}`} onClick={() => setCat(c.key)}>
-                            {c.label}
-                        </button>
-                    ))}
-                </nav>
-                {items.length ? (
-                    <div className="grid-cards">
-                        {items.map((e, i) => (
-                            <Card key={e.id} e={e} dark={dark} i={i} />
-                        ))}
-                    </div>
+                <div className="home-tabs" role="tablist" aria-label="Chọn mục">
+                    <button role="tab" aria-selected={tab === 'lib'} className={tab === 'lib' ? 'on' : ''} onClick={() => setTab('lib')}>
+                        <Icon name="shapes" size={16} /> Thư viện hình <span className="count">{searchCatalog('', 'all').length}</span>
+                    </button>
+                    <button role="tab" aria-selected={tab === 'bank'} className={tab === 'bank' ? 'on' : ''} onClick={() => setTab('bank')}>
+                        <Icon name="target" size={16} /> Bài VD–VDC <span className="count">{BANK.length}</span>
+                    </button>
+                </div>
+                {tab === 'lib' ? (
+                    <>
+                        <nav className="cats" aria-label="Nhóm hình">
+                            {CATEGORIES.map((c) => (
+                                <button key={c.key} className={`chip ${cat === c.key ? 'on' : ''}`} onClick={() => setCat(c.key)}>
+                                    {c.label}
+                                </button>
+                            ))}
+                        </nav>
+                        {items.length ? (
+                            <div className="grid-cards">
+                                {items.map((e, i) => (
+                                    <Card key={e.id} e={e} dark={dark} i={i} />
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="group" style={{ textAlign: 'center', padding: 24 }}>
+                                <p style={{ margin: 0 }}>Không có hình phù hợp với “{q}”.</p>
+                                <button className="btn sm" style={{ marginTop: 10 }} onClick={() => setProblem(q)}>
+                                    <Icon name="wand-sparkles" size={15} /> Thử đọc như một đề bài
+                                </button>
+                            </div>
+                        )}
+                    </>
                 ) : (
-                    <div className="group" style={{ textAlign: 'center', padding: 24 }}>
-                        <p style={{ margin: 0 }}>Không có hình phù hợp với “{q}”.</p>
-                        <button className="btn sm" style={{ marginTop: 10 }} onClick={() => setProblem(q)}>
-                            <Icon name="wand-sparkles" size={15} /> Thử đọc như một đề bài
-                        </button>
-                    </div>
+                    <>
+                        <p className="bank-intro">
+                            Các mô hình hay gặp trong đề thi THPT ở mức <b>vận dụng</b> và <b>vận dụng cao</b>. Mở một bài để <b>tự giải</b>: nhập đáp số và được chấm ngay; bí thì mở “Mấu chốt” hoặc xem lời giải từng bước trên hình 3D.
+                        </p>
+                        <nav className="cats" aria-label="Lọc bài">
+                            {(
+                                [
+                                    { key: 'all', label: 'Tất cả' },
+                                    { key: 'VD', label: 'Vận dụng' },
+                                    { key: 'VDC', label: 'Vận dụng cao' },
+                                    ...TOPICS
+                                ] as { key: Level | Topic | 'all'; label: string }[]
+                            ).map((c) => (
+                                <button key={c.key} className={`chip ${bf === c.key ? 'on' : ''}`} onClick={() => setBf(c.key)}>
+                                    {c.label}
+                                </button>
+                            ))}
+                        </nav>
+                        {bankItems.length ? (
+                            <div className="grid-cards">
+                                {bankItems.map((b, i) => (
+                                    <BankCard key={b.id} b={b} dark={dark} i={i} />
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="group" style={{ textAlign: 'center', padding: 24 }}>
+                                <p style={{ margin: 0 }}>Không có bài phù hợp.</p>
+                                <button className="btn sm" style={{ marginTop: 10 }} onClick={() => (setBf('all'), setQ(''))}>
+                                    Xem tất cả bài
+                                </button>
+                            </div>
+                        )}
+                    </>
                 )}
                 <Recent items={recent} refresh={refresh} />
                 <div className="section-head">

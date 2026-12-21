@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { STANDARD_VIEWS } from '../renderer-2d/camera';
 import { CATALOG } from '../solids/catalog';
-import { exportJSON, newBlank, openTemplate } from '../store/actions';
+import { BANK } from '../problems/bank';
+import { exportJSON, newBlank, openBankItem, openTemplate } from '../store/actions';
 import { getApp, useApp } from '../store/store';
 import { TOOLS } from '../tools/tools';
 import { Icon } from './icons';
@@ -86,6 +87,7 @@ export function CommandPalette() {
             );
         } else {
             for (const e of CATALOG) out.push({ id: `open:${e.id}`, label: e.title, hint: e.subtitle, icon: 'box', group: 'Mở hình', run: () => openTemplate(e) });
+            for (const b of BANK) out.push({ id: `bank:${b.id}`, label: `Thử sức: ${b.title}`, hint: `Bài ${b.level}`, icon: 'target', group: 'Bài VD–VDC', run: () => openBankItem(b) });
             out.push({ id: 'blank', label: 'Dự án trống', hint: '', icon: 'plus', group: 'Dự án', run: newBlank });
         }
         out.push(

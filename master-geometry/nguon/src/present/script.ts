@@ -2,6 +2,7 @@
 // mỗi cảnh vẽ dần một phần hình (cạnh đáy → đỉnh & cạnh bên → mặt) và hiện lời giải từng bước.
 // Không bịa nội dung: chữ trong cảnh lấy từ đề bài, giả thiết của mẫu và kết quả của Geometry Engine.
 
+import { answerHidden } from '../problems/exercise';
 import { describe } from '../geometry-core/doc';
 import type { ComputedMap, Fact, GeoDoc, Id } from '../geometry-core/types';
 import { centroid, cross, dot, len, norm, sub, type V3 } from '../geometry-core/vec3';
@@ -395,7 +396,7 @@ export function buildScript(doc: GeoDoc, computed: ComputedMap): Shot[] {
         }
         if (o.kind === 'measure') {
             const c = computed[id];
-            if (!o.visible || !c || c.k !== 'measure' || !c.result.ok) continue;
+            if (!o.visible || !c || c.k !== 'measure' || !c.result.ok || answerHidden(doc, id)) continue;
             flushGeneric();
             used.add(id);
             const r = c.result;
@@ -429,7 +430,7 @@ export function buildScript(doc: GeoDoc, computed: ComputedMap): Shot[] {
     }
     flushGeneric();
 
-    const measures = doc.order.filter((id) => doc.objects[id]?.kind === 'measure' && doc.objects[id].visible && computed[id]?.k === 'measure' && (computed[id] as { result: { ok: boolean } }).result.ok);
+    const measures = doc.order.filter((id) => doc.objects[id]?.kind === 'measure' && doc.objects[id].visible && !answerHidden(doc, id) && computed[id]?.k === 'measure' && (computed[id] as { result: { ok: boolean } }).result.ok);
     if (shots.length > 1)
         shots.push({
             key: 'summary',

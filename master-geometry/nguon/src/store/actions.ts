@@ -6,6 +6,9 @@ import { emptyDoc, type Computed, type GeoDoc, type Id } from '../geometry-core/
 import { add, addScaled, cross, dot, len, norm, scale, sub, type V3 } from '../geometry-core/vec3';
 import { deleteProject, duplicateProject, getProject, newProjectId, saveProject, setLastProject } from '../persistence/db';
 import { parseDoc, serializeDoc } from '../persistence/serialize';
+import { checkAnswer, type Verdict } from '../problems/answer';
+import { buildBankDoc, type BankItem } from '../problems/bank';
+import { recordTry, resetExercise, revealQuestion } from '../problems/exercise';
 import { DEFAULT_CAMERA } from '../renderer-2d/camera';
 import { renderDocSvg } from '../renderer-2d/thumb';
 import type { CatalogEntry } from '../solids/catalog';
@@ -37,6 +40,53 @@ export function openDoc(doc: GeoDoc, select?: Id[]) {
     st.go('studio');
     st.requestFit();
     void saveNow();
+}
+
+// ------------------------------------------------------------------ ngân hàng VD–VDC, chế độ Thử sức
+
+/** mở một bài trong ngân hàng ở chế độ Thử sức (đáp số ẩn, tab Đề bài) */
+export function openBankItem(item: BankItem) {
+    const doc = buildBankDoc(item);
+    const st = getApp();
+    st.load(doc, newProjectId());
+    st.set({ selection: [], rightTab: 'problem', cam: { ...DEFAULT_CAMERA, ...(item.yaw != null ? { yaw: item.yaw } : {}), ...(item.pitch != null ? { pitch: item.pitch } : {}) } });
+    st.go('studio');
+    st.requestFit();
+    void saveNow();
+}
+
+/** chấm đáp số học sinh nhập cho câu hỏi (phép đo) id */
+export function submitAnswer(id: Id, input: string): Verdict {
+    const st = getApp();
+    const ex = st.doc.exercise;
+    const c = st.computed[id];
+    if (!ex || c?.k !== 'measure' || !c.result.ok) return { status: 'invalid', message: 'Câu hỏi này chưa có đáp số để chấm' };
+    const v = checkAnswer(input, { value: c.result.value, dim: c.result.dim, unit: st.doc.settings.unitSymbol });
+    if (v.status === 'empty' || v.status === 'invalid') return v;
+    st.commit({ ...st.doc, exercise: recordTry(ex, id, v.status === 'correct') }, v.status === 'correct' ? 'Giải đúng một câu' : 'Thử đáp số', v.status === 'correct' ? undefined : `try:${id}`);
+    return v;
+}
+
+export function revealAnswers(ids: Id[]) {
+    const st = getApp();
+    const ex = st.doc.exercise;
+    if (!ex) return;
+    st.commit({ ...st.doc, exercise: revealQuestion(ex, ids) }, ids.length > 1 ? 'Xem toàn bộ lời giải' : 'Xem lời giải');
+}
+
+export function restartExercise() {
+    const st = getApp();
+    const ex = st.doc.exercise;
+    if (!ex) return;
+    st.commit({ ...st.doc, exercise: resetExercise(ex) }, 'Làm lại bài');
+    st.set({ selection: [] });
+}
+
+export function toggleExerciseHint() {
+    const st = getApp();
+    const ex = st.doc.exercise;
+    if (!ex) return;
+    st.commit({ ...st.doc, exercise: { ...ex, hintOpen: !ex.hintOpen } }, ex.hintOpen ? 'Ẩn mấu chốt' : 'Xem mấu chốt');
 }
 
 export function newBlank() {

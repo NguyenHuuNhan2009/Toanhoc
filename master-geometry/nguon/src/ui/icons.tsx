@@ -1,5 +1,12 @@
 // Bảng biểu tượng (chỉ nhập các biểu tượng dùng tới để gói nhỏ gọn).
 import {
+    Lightbulb,
+    Trophy,
+    CircleX,
+    PartyPopper,
+    ListOrdered,
+    Target,
+    Flame,
     Activity,
     Clapperboard,
     Link,
@@ -255,7 +262,14 @@ const MAP: Record<string, LucideIcon> = {
     'rotate-3d': Rotate3d,
     'share-2': Share2,
     'skip-back': SkipBack,
-    'skip-forward': SkipForward
+    'skip-forward': SkipForward,
+    lightbulb: Lightbulb,
+    trophy: Trophy,
+    'circle-x': CircleX,
+    'party-popper': PartyPopper,
+    'list-ordered': ListOrdered,
+    target: Target,
+    flame: Flame
 };
 
 export function Icon({ name, size = 18, className, strokeWidth = 1.8 }: { name: string; size?: number; className?: string; strokeWidth?: number }) {

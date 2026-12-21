@@ -17,6 +17,7 @@ import { Empty, KIND_ICON, KIND_LABEL, quickMeasure, Section, SWATCHES } from '.
 import { fmtName } from '../../renderer-2d/scene';
 import { valueLatex } from '../format';
 import { classifyPolygon } from '../../sections/classify';
+import { answerHidden } from '../../problems/exercise';
 
 const exactTex = (x: number) => recognize(x, { mixed: false })?.latex ?? fmtNum(x, 4).replace(',', '{,}');
 
@@ -210,7 +211,17 @@ function ObjectProps({ o }: { o: GeoObject }) {
             {o.kind === 'section' && <SectionExtras o={o} />}
             {o.kind === 'point' && <PointProps o={o} />}
             {o.kind === 'param' && o.def.type === 'param' && <ParamProps o={o} />}
-            {o.kind === 'measure' && c?.k === 'measure' && (
+            {o.kind === 'measure' && c?.k === 'measure' && answerHidden(doc, o.id) && (
+                <Section title="Kết quả">
+                    <p className="muted" style={{ marginTop: 0, fontSize: 13 }}>
+                        <Icon name="lock" size={13} /> Đáp số đang ẩn để bạn tự giải (chế độ Thử sức).
+                    </p>
+                    <button className="btn sm primary" onClick={() => st.setRightTab('problem')}>
+                        <Icon name="pencil" size={14} /> Trả lời ở tab Đề bài
+                    </button>
+                </Section>
+            )}
+            {o.kind === 'measure' && c?.k === 'measure' && !answerHidden(doc, o.id) && (
                 <Section title="Kết quả">
                     <div className="big">{c.result.ok ? <Tex>{`${c.result.label ? c.result.label.replace(/′/g, "'") + ' = ' : ''}${valueLatex(c.result.value, c.result.dim, unitSym, c.result.allowPi)}`}</Tex> : <span style={{ color: 'var(--warn)' }}>{c.result.reason}</span>}</div>
                     <button className="btn sm" onClick={() => st.setRightTab('inspector')}>

@@ -49,6 +49,21 @@ export function parseDoc(text: string): GeoDoc | { error: string } {
         problem: d.problem,
         camera: d.camera
     };
+    const ex = d.exercise;
+    if (ex && typeof ex === 'object' && typeof ex.id === 'string' && (ex.level === 'VD' || ex.level === 'VDC')) {
+        const ids = (xs: unknown) => (Array.isArray(xs) ? xs.filter((x): x is string => typeof x === 'string' && !!doc.objects[x]) : []);
+        doc.exercise = {
+            id: ex.id,
+            level: ex.level,
+            topics: Array.isArray(ex.topics) ? ex.topics.filter((t) => typeof t === 'string') : [],
+            hint: typeof ex.hint === 'string' ? ex.hint : '',
+            questions: ids(ex.questions).length ? ids(ex.questions) : ids(ex.hidden),
+            hidden: ids(ex.hidden),
+            solved: ids(ex.solved),
+            tries: ex.tries && typeof ex.tries === 'object' ? Object.fromEntries(Object.entries(ex.tries).filter(([k, v]) => doc.objects[k] && typeof v === 'number')) : {},
+            hintOpen: !!ex.hintOpen
+        };
+    }
     // đảm bảo nextId lớn hơn mọi id số
     for (const id of doc.order) {
         const m = id.match(/^o(\d+)$/);

@@ -19,6 +19,7 @@ import {
     sphereThrough4
 } from '../geometry-core/primitives';
 import { tolerance } from '../geometry-core/tolerance';
+import { classifyPolygon } from '../sections/classify';
 import type { Computed, GeoDoc, GeoObject, Id, LineVal, MeasureKind, PlaneVal, PolyhedronData, RoundData } from '../geometry-core/types';
 import { add, addScaled, angleBetween, centroid, cross, dist, dot, len, mid, norm, scale, sub, type V3 } from '../geometry-core/vec3';
 
@@ -57,6 +58,16 @@ export interface MeasureRef {
 /** tên điểm đã dựng trùng với một vị trí (để lời giải gọi đúng tên điểm trên hình) */
 export type NameAt = (p: V3) => string | undefined;
 let nameAt: NameAt = () => undefined;
+/** tên điểm đã có trong hình: điểm phụ của lời giải không được trùng (ví dụ đã có H là trung điểm AB) */
+let usedNames = new Set<string>();
+/** tên cho điểm phụ: dùng tên điểm có sẵn ở đúng vị trí đó, nếu không thì chọn chữ chưa dùng */
+function auxName(at: V3, prefs: string[]): { name: string; label?: string } {
+    const n = nameAt(at);
+    if (n) return { name: n };
+    const pick = prefs.find((x) => !usedNames.has(x)) ?? prefs.map((x) => `${x}_1`).find((x) => !usedNames.has(x)) ?? prefs[0];
+    usedNames.add(pick);
+    return { name: pick, label: pick };
+}
 
 const emptyAux = (): MeasureAux => ({ segments: [], points: [], rightAngles: [], arcs: [] });
 
@@ -202,7 +213,8 @@ function distanceMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
         const v = dist(p, h);
         if (v <= tolerance.eps * scaleOf(p)) return { ok: true, value: 0, dim: 1, label: `d(${A}, ${B})`, title, formula: '', steps: [], data: [], aux, note: `${A} thuộc đường thẳng ${B} nên khoảng cách bằng 0` };
         aux.segments.push({ a: p, b: h });
-        aux.points.push({ p: h, label: 'H' });
+        const hn = auxName(h, ['H', 'E', 'F', 'K']);
+        aux.points.push({ p: h, label: hn.label });
         aux.rightAngles.push({ at: h, u: norm(sub(p, h)), v: norm(l.d) });
         if (l.kind === 'segment' && l.a && l.b) {
             const t = dot(sub(h, l.a), l.d) / dot(l.d, l.d);
@@ -216,12 +228,12 @@ function distanceMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
             dim: 1,
             label: `d(${A}, ${B})`,
             title: `Khoảng cách từ ${A} đến đường thẳng ${B}`,
-            formula: `d(${A}, ${B}) = ${A}H = \\dfrac{\\left|[\\overrightarrow{M${A}}, \\vec u]\\right|}{|\\vec u|}`,
+            formula: `d(${A}, ${B}) = ${A}${hn.name} = \\dfrac{\\left|[\\overrightarrow{M${A}}, \\vec u]\\right|}{|\\vec u|}`,
             steps: [
                 `M${P3(M)} \\in ${B},\\ \\vec u = ${P3(l.d)}`,
                 `[\\overrightarrow{M${A}}, \\vec u] = ${P3(cr)}`,
                 `d = \\dfrac{${nx(len(cr))}}{${nx(len(l.d))}} = ${nx(v)}`,
-                `\\text{Chân đường vuông góc } H${P3(h)}`
+                `\\text{Chân đường vuông góc } ${hn.name}${P3(h)}`
             ],
             data: [`Tọa độ ${A}`, `Đường thẳng ${B}`],
             aux,
@@ -236,7 +248,8 @@ function distanceMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
         const v = Math.abs(sd);
         if (v <= tolerance.eps * scaleOf(p)) return { ok: true, value: 0, dim: 1, label: `d(${A}, ${B})`, title, formula: '', steps: [], data: [], aux, note: `${A} thuộc mặt phẳng ${B} nên khoảng cách bằng 0` };
         aux.segments.push({ a: p, b: h });
-        aux.points.push({ p: h, label: 'H' });
+        const hn = auxName(h, ['H', 'E', 'F', 'K']);
+        aux.points.push({ p: h, label: hn.label });
         aux.rightAngles.push({ at: h, u: norm(sub(p, h)), v: P.e1 });
         // nếu chân đường vuông góc nằm ngoài đa giác (mặt của khối) → kéo dài nét đứt tới mặt
         if (P.pts && P.pts.length >= 3) {
@@ -251,7 +264,7 @@ function distanceMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
             label: `d(${A}, ${B})`,
             title: `Khoảng cách từ ${A} đến mặt phẳng ${B}`,
             formula: `d(${A}, (P)) = \\dfrac{|ax_0 + by_0 + cz_0 + d|}{\\sqrt{a^2 + b^2 + c^2}}`,
-            steps: [`${B}:\\ ${eq}`, `${A}${P3(p)}`, `d = ${nx(v)}`, `\\text{Hình chiếu vuông góc } H${P3(h)}`],
+            steps: [`${B}:\\ ${eq}`, `${A}${P3(p)}`, `d = ${nx(v)}`, `\\text{Hình chiếu vuông góc } ${hn.name}${P3(h)}`],
             data: [`Tọa độ ${A}`, `Phương trình mặt phẳng ${B}`],
             aux,
             anchor: mid(p, h)
@@ -283,7 +296,9 @@ function distanceMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
         const n = cross(l1.d, l2.d);
         const w = sub(l2.p, l1.p);
         aux.segments.push({ a: r.pa, b: r.pb });
-        aux.points.push({ p: r.pa, label: 'I' }, { p: r.pb, label: 'J' });
+        const ia = auxName(r.pa, ['I', 'E', 'M']),
+            jb = auxName(r.pb, ['J', 'F', 'N']);
+        aux.points.push({ p: r.pa, label: ia.label }, { p: r.pb, label: jb.label });
         aux.rightAngles.push({ at: r.pa, u: norm(sub(r.pb, r.pa)), v: norm(l1.d) }, { at: r.pb, u: norm(sub(r.pa, r.pb)), v: norm(l2.d) });
         // kéo dài nét đứt nếu chân vuông góc chung nằm ngoài đoạn
         for (const [l, q] of [
@@ -306,7 +321,7 @@ function distanceMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
                 `\\vec u = ${P3(l1.d)},\\ \\vec v = ${P3(l2.d)}`,
                 `[\\vec u, \\vec v] = ${P3(n)},\\ \\overrightarrow{MN} = ${P3(w)}`,
                 `d = \\dfrac{${nx(Math.abs(dot(n, w)))}}{${nx(len(n))}} = ${nx(r.dist)}`,
-                `\\text{Đoạn vuông góc chung } IJ,\\ I${P3(r.pa)},\\ J${P3(r.pb)}`
+                `\\text{Đoạn vuông góc chung } ${ia.name}${jb.name},\\ ${ia.name}${P3(r.pa)},\\ ${jb.name}${P3(r.pb)}`
             ],
             data: [`${A}, ${B} chéo nhau`],
             aux,
@@ -477,7 +492,8 @@ function angleMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
             const nO = nameAt(O),
                 nM = nameAt(M),
                 nH = nameAt(H);
-            const hName = nH ?? 'H';
+            const hAux = nH ? null : auxName(H, ['H', 'E', 'F', 'K']);
+            const hName = nH ?? hAux!.name;
             const oName = nO ?? 'O';
             const projStep =
                 nM && dist(O, H) > 1e-9
@@ -485,8 +501,8 @@ function angleMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
                     : `\\text{Góc giữa } ${A} \\text{ và hình chiếu của nó trên } ${B}`;
             const projData = nM
                 ? `${hName} là hình chiếu vuông góc của ${nM} lên ${B}${nO ? `; ${A} cắt ${B} tại ${nO}` : ''}`
-                : `H là hình chiếu vuông góc của một điểm của ${A} lên ${B}`;
-            aux.points.push({ p: O }, { p: H, label: nH ? undefined : 'H' });
+                : `${hName} là hình chiếu vuông góc của một điểm của ${A} lên ${B}`;
+            aux.points.push({ p: O }, { p: H, label: hAux?.label });
             aux.segments.push({ a: M, b: H, dashed: false });
             if (dist(O, H) > 1e-9) {
                 aux.segments.push({ a: O, b: H });
@@ -550,7 +566,7 @@ function angleMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
                 label: `(${A}, ${B})`,
                 title: `Góc giữa hai mặt phẳng ${A} và ${B}`,
                 formula: `\\cos\\varphi = \\dfrac{|\\vec{n_1} \\cdot \\vec{n_2}|}{|\\vec{n_1}|\\,|\\vec{n_2}|}`,
-                steps: [`${A}: ${planeEquationLatex(P)}`, `${B}: ${planeEquationLatex(Q)}`, `\\cos\\varphi = ${nx(c)}`, `\\text{Hai đường cùng vuông góc với giao tuyến tại } M`],
+                steps: [`${A}: ${planeEquationLatex(P)}`, `${B}: ${planeEquationLatex(Q)}`, `\\cos\\varphi = ${nx(c)}`, `\\text{Hai đường (nét phụ) cùng vuông góc với giao tuyến tại một điểm}`],
                 data: ['Giao tuyến của hai mặt phẳng'],
                 aux,
                 note: c < 1e-12 ? `${A} ⟂ ${B}` : undefined,
@@ -652,7 +668,11 @@ function lengthMeasure(r: MeasureRef): MeasureResult {
 }
 
 function areaMeasure(r: MeasureRef): MeasureResult {
-    const N = r.obj.kind === 'section' ? r.obj.name.replace(/^Thiết diện\s*/, '') || r.obj.name : r.obj.name;
+    const isSec = r.obj.kind === 'section';
+    const N = isSec ? r.obj.name.replace(/^Thiết diện\s*/, '') || r.obj.name.trim() : r.obj.name;
+    // thiết diện: kí hiệu S_td như sách giáo khoa, tên mặt cắt nằm ở tiêu đề
+    const SL = isSec ? 'S_{\\text{td}}' : `S_{${N}}`;
+    const secTitle = isSec ? `Diện tích thiết diện${N && N !== 'Thiết diện' ? ` ${N.startsWith('(') ? `cắt bởi mặt phẳng ${N}` : N}` : ''}` : '';
     const c = r.c;
     const aux = emptyAux();
     if (c.k === 'polygon' || (c.k === 'section' && c.pts.length >= 3 && !c.curve)) {
@@ -664,10 +684,10 @@ function areaMeasure(r: MeasureRef): MeasureResult {
                 ok: true,
                 value: A,
                 dim: 2,
-                label: `S_{${N}}`,
-                title: `Diện tích tam giác ${N}`,
+                label: SL,
+                title: isSec ? secTitle : `Diện tích tam giác ${N}`,
                 formula: 'S = \\tfrac12 \\left|[\\overrightarrow{AB}, \\overrightarrow{AC}]\\right|',
-                steps: [`[\\overrightarrow{AB}, \\overrightarrow{AC}] = ${P3(cr)}`, `S = \\tfrac12 \\cdot ${nx(len(cr))} = ${nx(A)}`],
+                steps: [...(isSec ? [`\\text{Thiết diện là ${classifyPolygon(pts)}}`] : []), `[\\overrightarrow{AB}, \\overrightarrow{AC}] = ${P3(cr)}`, `S = \\tfrac12 \\cdot ${nx(len(cr))} = ${nx(A)}`],
                 data: [],
                 aux,
                 anchor: centroid(pts)
@@ -677,10 +697,10 @@ function areaMeasure(r: MeasureRef): MeasureResult {
             ok: true,
             value: A,
             dim: 2,
-            label: `S_{${N}}`,
-            title: `Diện tích ${c.k === 'section' ? 'thiết diện' : 'đa giác'} ${N}`,
+            label: SL,
+            title: isSec ? secTitle : `Diện tích đa giác ${N}`,
             formula: 'S = \\tfrac12 \\left| \\sum_i \\overrightarrow{OP_i} \\times \\overrightarrow{OP_{i+1}} \\right| \\ \\text{(công thức Newell)}',
-            steps: [`S = ${nx(A)}`],
+            steps: isSec ? [`\\text{Thiết diện là ${classifyPolygon(pts)} (${pts.length} đỉnh)}`, `S = ${nx(A)}`] : [`S = ${nx(A)}`],
             data: [`${pts.length} đỉnh`],
             aux,
             note: c.k === 'polygon' && !c.planar ? 'Các đỉnh không đồng phẳng: diện tích chỉ có nghĩa với đa giác phẳng' : undefined,
@@ -692,8 +712,8 @@ function areaMeasure(r: MeasureRef): MeasureResult {
             ok: true,
             value: c.curve.area,
             dim: 2,
-            label: `S_{${N}}`,
-            title: `Diện tích thiết diện ${N}`,
+            label: SL,
+            title: secTitle,
             formula: c.curve.kind === 'circle' ? 'S = \\pi r^2' : c.curve.kind === 'ellipse' ? 'S = \\pi a b' : c.curve.kind === 'rect' ? 'S = \\text{dài} \\times \\text{rộng}' : 'S \\approx \\text{diện tích đa giác lấy mẫu}',
             steps: [`S ${c.curve.exact ? '=' : '\\approx'} ${nx(c.curve.area, true)}`],
             data: [c.curve.name],
@@ -936,7 +956,7 @@ function polyVolume(P: PolyhedronData, N: string): MeasureResult {
         label: `V_{${N}}`,
         title: `Thể tích khối đa diện ${N}`,
         formula: 'V = \\tfrac16 \\left|\\sum_{\\text{mặt}} \\sum_k [\\overrightarrow{OP_0}, \\overrightarrow{OP_k}] \\cdot \\overrightarrow{OP_{k+1}}\\right|',
-        steps: [`\\text{Chia khối thành các tứ diện chung đỉnh } O`, `V = ${nx(V)}`],
+        steps: [`\\text{Chia khối thành các tứ diện chung một đỉnh rồi cộng thể tích}`, `V = ${nx(V)}`],
         data: [`${P.faces.length} mặt, ${P.pts.length} đỉnh`],
         aux,
         anchor: centroid(P.pts)
@@ -1013,15 +1033,17 @@ function radiusMeasure(r: MeasureRef, which: string): MeasureResult {
         const ok = P.pts.every((p) => Math.abs(dist(p, s.c) - s.r) <= 1e-7 * Math.max(1, s.r));
         if (!ok) return fail(`Bán kính mặt cầu ngoại tiếp ${N}`, 'Các đỉnh không cùng nằm trên một mặt cầu: khối không có mặt cầu ngoại tiếp');
         const aux = emptyAux();
-        aux.points.push({ p: s.c, label: 'I' });
+        const ic = auxName(s.c, ['I', 'J', 'K']);
+        aux.points.push({ p: s.c, label: ic.label });
         aux.segments.push({ a: s.c, b: P.pts[0], dashed: true });
-        return { ok: true, value: s.r, dim: 1, label: 'R', title: `Bán kính mặt cầu ngoại tiếp ${N}`, formula: 'IA = IB = IC = \\dots = R', steps: [`I${P3(s.c)}`, `R = ${nx(s.r)}`], data: ['Tâm cách đều mọi đỉnh'], aux, anchor: s.c };
+        return { ok: true, value: s.r, dim: 1, label: 'R', title: `Bán kính mặt cầu ngoại tiếp ${N}`, formula: `${ic.name}A = ${ic.name}B = ${ic.name}C = \\dots = R`, steps: [`${ic.name}${P3(s.c)}`, `R = ${nx(s.r)}`], data: ['Tâm cách đều mọi đỉnh'], aux, anchor: s.c };
     }
     return fail(`Bán kính ${N}`, 'Đối tượng này không có bán kính');
 }
 
 export function computeMeasure(what: MeasureKind, refs: MeasureRef[], _doc: GeoDoc, opts?: Record<string, unknown>, names?: NameAt): MeasureResult {
     nameAt = names ?? (() => undefined);
+    usedNames = new Set(Object.values(_doc.objects ?? {}).filter((o) => o.kind === 'point').map((o) => o.name));
     try {
         switch (what) {
             case 'distance':

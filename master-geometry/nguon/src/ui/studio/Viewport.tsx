@@ -111,6 +111,15 @@ export function Viewport() {
         if (size.w && three.current) three.current.setSize(size.w, size.h, window.devicePixelRatio || 1);
     }, [size, glGen]);
 
+    // ---- điện thoại: mở / đóng bảng trượt thì căn lại hình vào phần còn thấy
+    const rightOpen = useApp((s) => s.rightOpen);
+    const sheetSeen = useRef(rightOpen);
+    useEffect(() => {
+        if (sheetSeen.current === rightOpen) return;
+        sheetSeen.current = rightOpen;
+        if (window.innerWidth <= 860) getApp().requestFit();
+    }, [rightOpen]);
+
     // ---- căn khung khi được yêu cầu
     const lastFit = useRef(-1);
     const fitAnim = useRef<number | null>(null);
@@ -120,7 +129,11 @@ export function Viewport() {
         lastFit.current = fitTick;
         const st = getApp();
         const from = st.cam;
-        const to = fitToPoints(from, scenePointsForFit(scene, display.axes), size.w, size.h, size.w < 600 ? 0.17 : 0.16);
+        // điện thoại: bảng trượt che phần dưới khung nhìn → căn hình vào phần còn thấy
+        let inset = 0;
+        const panel = st.rightOpen && window.innerWidth <= 860 ? document.querySelector<HTMLElement>('.s-panel') : null;
+        if (panel && wrap.current) inset = Math.max(0, wrap.current.getBoundingClientRect().bottom - (window.innerHeight - panel.offsetHeight));
+        const to = fitToPoints(from, scenePointsForFit(scene, display.axes), size.w, size.h, size.w < 600 ? 0.17 : 0.16, inset);
         if (fitAnim.current) cancelAnimationFrame(fitAnim.current);
         const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (first || still) {
