@@ -309,6 +309,25 @@ export interface DocSettings {
     angleUnit: 'deg' | 'rad';
 }
 
+export interface ExerciseInfo {
+    /** mã bài trong ngân hàng */
+    id: string;
+    level: 'VD' | 'VDC';
+    topics: string[];
+    /** ý chính của lời giải ($…$ là LaTeX) */
+    hint: string;
+    /** các câu hỏi của bài (phép đo), theo thứ tự */
+    questions: Id[];
+    /** phép đo đang ẩn đáp số (chế độ Thử sức) */
+    hidden: Id[];
+    /** phép đo đã trả lời đúng */
+    solved: Id[];
+    /** số lần thử của từng phép đo */
+    tries: Record<Id, number>;
+    /** đã mở mấu chốt */
+    hintOpen?: boolean;
+}
+
 export interface GeoDoc {
     version: 1;
     name: string;
@@ -320,6 +339,8 @@ export interface GeoDoc {
     settings: DocSettings;
     /** đề bài gốc (nếu dựng từ trợ lý nhập đề) */
     problem?: string;
+    /** bài tập từ ngân hàng VD–VDC (mức độ, mấu chốt, đáp số đang ẩn ở chế độ Thử sức) */
+    exercise?: ExerciseInfo;
     camera?: { pos: V3; target: V3; ortho: boolean; zoom: number };
 }
 

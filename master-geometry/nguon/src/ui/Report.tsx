@@ -4,6 +4,7 @@
 import { useMemo } from 'react';
 import { describe } from '../geometry-core/doc';
 import { checkFact } from '../relations/relations';
+import { answerHidden } from '../problems/exercise';
 import { renderDocSvg } from '../renderer-2d/thumb';
 import { getApp, useApp } from '../store/store';
 import { BrandMark } from './Brand';
@@ -119,6 +120,15 @@ export function Report() {
                             const c = computed[id];
                             if (c?.k !== 'measure') return null;
                             const r = c.result;
+                            if (answerHidden(doc, id))
+                                return (
+                                    <div className="report-measure" key={id}>
+                                        <h3>
+                                            {k + 1}. {doc.objects[id].caption ?? r.title}
+                                        </h3>
+                                        <p className="report-answer">Đáp số: ……………………………… (đang ẩn — chế độ Thử sức)</p>
+                                    </div>
+                                );
                             return (
                                 <div className="report-measure" key={id}>
                                     <h3>

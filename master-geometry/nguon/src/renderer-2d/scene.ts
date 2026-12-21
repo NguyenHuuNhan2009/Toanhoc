@@ -1,6 +1,7 @@
 // Mô hình cảnh (độc lập camera): chuyển tài liệu + giá trị tính được thành các phần tử vẽ trong không gian.
 // Dùng chung cho lớp WebGL (mặt, khối tròn xoay), lớp SVG (nét, điểm, nhãn), ảnh xem trước và xuất SVG.
 
+import { answerHidden } from '../problems/exercise';
 import { COLORS } from '../geometry-core/doc';
 import { recognize, fmtNum, withUnit } from '../geometry-core/exact';
 import { planNet, netAt } from '../solids/net';
@@ -551,7 +552,8 @@ export function buildScene(doc: GeoDoc, computed: ComputedMap, opts: DisplayOpts
                 break;
             }
             case 'measure': {
-                if (!opts.measures || !v.result.ok) break;
+                // chế độ Thử sức: chưa giải thì không lộ đáp số hay nét dựng của lời giải
+                if (!opts.measures || !v.result.ok || answerHidden(doc, id)) break;
                 const r = v.result;
                 const mc = pal.measure;
                 for (const s of r.aux.segments) S.lines.push({ id, pts: [s.a, s.b], color: mc, width: 1.4, dashed: s.dashed, role: 'measure', selected: sel(id) });

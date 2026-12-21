@@ -6,12 +6,14 @@ import { Icon } from '../icons';
 import { RichText } from '../Katex';
 import { ProblemDialog } from '../ProblemDialog';
 import { Section } from './common';
+import { ExercisePanel } from './ExercisePanel';
 
 export function ProblemPanel() {
     const doc = useApp((s) => s.doc);
     const [open, setOpen] = useState<string | null>(null);
     const facts = doc.facts.filter((f) => f.source === 'problem');
     const st = getApp();
+    if (doc.exercise) return <ExercisePanel />;
     return (
         <>
             {doc.problem ? (

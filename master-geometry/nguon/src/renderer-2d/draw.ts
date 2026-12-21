@@ -394,6 +394,33 @@ function roundSurfaceSamples(R: RoundData): V3[] {
 
 // ------------------------------------------------------------------ vẽ
 
+/** các vị trí thử cho chữ kết quả đo, tính theo bước ngang/dọc quanh điểm neo (thứ tự = ưu tiên khi điểm số bằng nhau) */
+const TEXT_SPOTS: [number, number][] = [
+    [0, 0], [0, -1], [0, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1],
+    [0, -2], [0, 2], [2, 0], [-2, 0], [2, -1], [-2, -1], [2, 1], [-2, 1], [0, -3], [0, 3],
+];
+
+/** đoạn thẳng (x1,y1,x2,y2) có cắt hoặc nằm trong hộp [x0,y0,x1,y1] không (Liang–Barsky) */
+export function segHitsBox(s: [number, number, number, number], b: [number, number, number, number]): boolean {
+    const dx = s[2] - s[0],
+        dy = s[3] - s[1];
+    let t0 = 0,
+        t1 = 1;
+    const clip = (p: number, q: number) => {
+        if (Math.abs(p) < 1e-12) return q >= 0;
+        const r = q / p;
+        if (p < 0) {
+            if (r > t1) return false;
+            if (r > t0) t0 = r;
+        } else {
+            if (r < t0) return false;
+            if (r < t1) t1 = r;
+        }
+        return true;
+    };
+    return clip(-dx, s[0] - b[0]) && clip(dx, b[2] - s[0]) && clip(-dy, s[1] - b[1]) && clip(dy, b[3] - s[1]) && t0 <= t1;
+}
+
 export function drawScene(scene: SceneModel, view: View, opts: DrawOpts): DrawList {
     const P = (p: V3): Pt => {
         const [x, y] = view.project(p);
@@ -598,9 +625,12 @@ export function drawScene(scene: SceneModel, view: View, opts: DrawOpts): DrawLi
         placed.push(best);
         out.labels.push({ id: p.id, at: best, text: p.name, color: p.aux ? p.color : pal.label, size: labelSize, italic: true, role: 'point', hidden, selected: p.selected });
     });
-    // chữ (kết quả đo, tên mặt phẳng…): tránh chồng lên nhau và lên nhãn điểm bằng cách dịch theo phương đứng
-    const boxes: [number, number, number, number][] = out.labels.map((l) => [l.at[0] - l.size * 0.45, l.at[1] - l.size * 0.6, l.at[0] + l.size * 0.45, l.at[1] + l.size * 0.6]);
-    const hits = (b: [number, number, number, number]) => boxes.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
+    // chữ (kết quả đo, tên mặt phẳng…): thử các vị trí quanh điểm neo, chọn chỗ không đè lên nhãn khác,
+    // không che chấm điểm và cắt ít nét nhất, càng gần điểm neo càng tốt
+    type Box = [number, number, number, number];
+    const boxes: Box[] = out.labels.map((l) => [l.at[0] - l.size * 0.45, l.at[1] - l.size * 0.6, l.at[0] + l.size * 0.45, l.at[1] + l.size * 0.6]);
+    const dotBoxes: Box[] = out.dots.filter((d) => d.show).map((d) => [d.at[0] - d.r - 3, d.at[1] - d.r - 3, d.at[0] + d.r + 3, d.at[1] + d.r + 3]);
+    const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
     for (const t of scene.texts) {
         const size = t.role === 'measure' ? labelSize * 0.86 : t.role === 'axis' ? labelSize * 0.9 : labelSize * 0.92;
         const base = P(t.at);
@@ -608,11 +638,27 @@ export function drawScene(scene: SceneModel, view: View, opts: DrawOpts): DrawLi
             hh = size * 0.62;
         let at: Pt = base;
         if (t.role !== 'axis') {
-            for (const k of [0, -1, 1, -2, 2, -3, 3]) {
-                const c: Pt = [base[0], base[1] + k * hh * 2.1];
-                if (!hits([c[0] - hw, c[1] - hh, c[0] + hw, c[1] + hh])) {
+            const sx = hw * 0.6 + 6,
+                sy = hh * 2.1;
+            let bestScore = Infinity;
+            for (const [dx, dy] of TEXT_SPOTS) {
+                const c: Pt = [base[0] + dx * sx, base[1] + dy * sy];
+                const b: Box = [c[0] - hw, c[1] - hh, c[0] + hw, c[1] + hh];
+                let sc = Math.hypot(c[0] - base[0], c[1] - base[1]) * 0.12;
+                // đè lên chữ hay chấm điểm: phạt nặng (kể cả chạm nhẹ), cắt nét chỉ phạt nhẹ vì chữ có viền trắng
+                for (const q of boxes) {
+                    const a = overlap(b, q);
+                    if (a > 0) sc += 40 + a * 2;
+                }
+                for (const q of dotBoxes) {
+                    const a = overlap(b, q);
+                    if (a > 0) sc += 30 + a * 2;
+                }
+                for (const sg of segs) if (segHitsBox(sg, b)) sc += 6;
+                if (b[0] < 4 || b[1] < 4 || b[2] > out.w - 4 || b[3] > out.h - 4) sc += 400;
+                if (sc < bestScore - 1e-9) {
+                    bestScore = sc;
                     at = c;
-                    break;
                 }
             }
             boxes.push([at[0] - hw, at[1] - hh, at[0] + hw, at[1] + hh]);

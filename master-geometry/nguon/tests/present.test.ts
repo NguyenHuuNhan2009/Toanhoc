@@ -7,6 +7,9 @@ import { parseProblem } from '../src/natural-language/parser';
 import { applyFrame, partialPolyline, progressAt } from '../src/present/frame';
 import { buildScript, timeline, visibleThrough } from '../src/present/script';
 import { buildScene, DEFAULT_DISPLAY } from '../src/renderer-2d/scene';
+import { DEFAULT_CAMERA, makeView } from '../src/renderer-2d/camera';
+import { drawScene } from '../src/renderer-2d/draw';
+import { fitToPoints, scenePointsForFit } from '../src/renderer-2d/fit';
 
 const pyramid = () => {
     const { doc } = buildProblem(parseProblem('Cho hình chóp S.ABCD có đáy là hình vuông cạnh a, SA vuông góc với đáy, SA = a√2. Tính góc giữa SC và (ABCD) và khoảng cách từ A đến (SBD). Tính thể tích khối chóp.'));
@@ -49,6 +52,12 @@ describe('kịch bản trình chiếu', () => {
         const scene2 = buildScene({ ...doc, order: doc.order.filter((id) => vis2.has(id)) }, computed, DEFAULT_DISPLAY);
         const end2 = applyFrame(scene2, progressAt(shots, 2, shots[2].dur), shots[2].highlights, shots[2].dur, o);
         expect(end2.faces.filter((f) => f.role === 'solid').length).toBe(5);
+        // nét khuất chỉ xuất hiện khi khối đã hiện: cuối cảnh đáy không có nét đứt, cuối cảnh 2 có
+        const cam = fitToPoints(DEFAULT_CAMERA, scenePointsForFit(scene2, false), 600, 400, 0.12);
+        const view = makeView(cam, 600, 400);
+        expect(end.occ).toHaveLength(0);
+        expect(drawScene(end, view, { hidden: 'dash', fills: true, grid: false }).strokes.some((st) => st.hidden)).toBe(false);
+        expect(drawScene(end2, view, { hidden: 'dash', fills: true, grid: false }).strokes.some((st) => st.hidden)).toBe(true);
     });
 
     it('lăng trụ / lập phương: đáy dưới rồi cạnh bên, mặt trên', () => {

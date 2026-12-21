@@ -54,6 +54,8 @@ describe('nhãn kết quả theo đơn vị', () => {
         expect(t(2 * Math.sqrt(3), 1)).toBe('2a√3');
         expect(t(Math.PI / 3, 3, true)).toBe('πa³/3');
         expect(t(1, 2)).toBe('a²');
+        expect(t(1 / 9, 3)).toBe('a³/9');
+        expect(t(1 / 2, 1)).toBe('a/2');
     });
     it('lời giải góc SC với (ABCD) gọi đúng tên điểm trên hình', () => {
         const P = parseProblem('Cho hình chóp S.ABCD có đáy là hình vuông cạnh a, SA vuông góc với đáy, SA = a√2. Tính góc giữa SC và (ABCD).');

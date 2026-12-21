@@ -119,7 +119,7 @@ export const projects = [
     {
         title: 'MASTER GEOMETRY 3D',
         kind: 'Phòng dựng hình không gian THPT',
-        description: 'Không chỉ nhìn hình — hãy tương tác với hình. 35 hình mẫu kiểu SGK, dán đề tiếng Việt để dựng tự động, kéo đỉnh vẫn giữ ràng buộc, thiết diện, quỹ tích, trải phẳng; tính góc, khoảng cách, thể tích ra giá trị đúng kèm lời giải từng bước.',
+        description: 'Không chỉ nhìn hình — hãy tương tác với hình. 35 hình mẫu kiểu SGK và 17 bài VD–VDC có chế độ Thử sức: tự nhập đáp số, được chấm ngay, xem mấu chốt và lời giải từng bước. Dán đề tiếng Việt để dựng tự động, kéo đỉnh vẫn giữ ràng buộc, thiết diện, quỹ tích, trải phẳng.',
         image: 'master-geometry/master-geometry-xem-truoc.jpg',
         imageAlt: 'Ảnh xem trước MASTER GEOMETRY 3D: hình chóp S.ABCD đáy hình vuông, SA vuông góc đáy, góc giữa SC và (ABCD) bằng 45°, bảng Inspector bên phải hiện công thức và lời giải từng bước',
         href: 'master-geometry/',

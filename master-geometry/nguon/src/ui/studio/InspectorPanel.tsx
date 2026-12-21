@@ -1,11 +1,12 @@
 // Geometry Inspector: giả thiết + mức độ chắc chắn, kết quả đo có lời giải, các bước dựng (xem từng bước), cảnh báo.
 
+import { answerHidden } from '../../problems/exercise';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { describe } from '../../geometry-core/doc';
 import type { Id } from '../../geometry-core/types';
 import { checkFact } from '../../relations/relations';
 import { fmtName } from '../../renderer-2d/scene';
-import { deleteObjects } from '../../store/actions';
+import { deleteObjects, revealAnswers } from '../../store/actions';
 import { getApp, useApp } from '../../store/store';
 import { valueLatex } from '../format';
 import { Icon } from '../icons';
@@ -180,11 +181,36 @@ function MeasureCard({ id, on }: { id: Id; on: boolean }) {
     const o = useApp((s) => s.doc.objects[id]);
     const c = useApp((s) => s.computed[id]);
     const unit = useApp((s) => s.doc.settings.unitSymbol);
+    const hidden = useApp((s) => answerHidden(s.doc, id));
     const st = getApp();
     const [open, setOpen] = useState(true);
     if (!o) return null;
     if (c?.k !== 'measure') return null;
     const r = c.result;
+    if (hidden) {
+        // chế độ Thử sức: chưa lộ đáp số
+        return (
+            <div className={`measure-card locked ${on ? 'on' : ''}`}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Icon name="lock" size={14} />
+                    <b style={{ flex: 1, fontSize: 13.5, cursor: 'pointer' }} onClick={() => st.select([id])}>
+                        {o.caption ?? r.title}
+                    </b>
+                </div>
+                <p className="muted" style={{ margin: '6px 0 8px', fontSize: 12.5 }}>
+                    Đáp số đang ẩn để bạn tự giải (chế độ Thử sức).
+                </p>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    <button className="btn sm primary" onClick={() => st.setRightTab('problem')}>
+                        <Icon name="pencil" size={13} /> Trả lời
+                    </button>
+                    <button className="btn sm" onClick={() => revealAnswers([id])}>
+                        <Icon name="eye" size={13} /> Xem lời giải
+                    </button>
+                </div>
+            </div>
+        );
+    }
     return (
         <div className={`measure-card ${on ? 'on' : ''}`}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

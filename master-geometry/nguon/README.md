@@ -39,6 +39,20 @@ vì mạng xã hội không đọc đường dẫn tương đối: đổi tên m
   Hình xem trước được vẽ bằng chính lõi hình học theo kiểu SGK (nét khuất đứt, tên đỉnh in nghiêng), không phải ảnh vẽ tay.
 - Tìm kiếm theo tên, thẻ, hoặc dán nguyên đề bài vào ô tìm kiếm để dựng tự động. Trên điện thoại thẻ xếp 2 cột.
 
+**Bài VD–VDC & chế độ Thử sức** (mục *Bài VD–VDC* ở màn hình đầu)
+
+- 17 mô hình hình học không gian hay gặp trong đề thi THPT ở mức vận dụng (VD) và vận dụng cao (VDC): mặt bên vuông góc
+  đáy, cạnh bên bằng nhau, lăng trụ xiên, tứ diện vuông, tứ diện đều, thiết diện lục giác của hình lập phương, tỉ số thể tích,
+  mặt cầu ngoại tiếp… Lọc theo mức độ và chủ đề (khoảng cách, góc, thể tích, mặt cầu, thiết diện & tỉ số).
+- Hình được dựng bằng phép dựng thật của lõi (trung điểm, giao điểm, hình chiếu, đường song song…); câu hỏi là các phép đo
+  có lời giải từng bước. Đáp số của mọi câu được kiểm thử với giá trị tính tay (`tests/bank.test.ts`).
+- **Thử sức**: đáp số và nét dựng của lời giải được ẩn. Học sinh nhập đáp số — hiểu căn, phân số, số thập phân dấu phẩy,
+  đơn vị `a`, `a²`, `a³`, góc theo độ hoặc radian, `tan φ = …`, `cos φ = …`, cả LaTeX `\dfrac{a\sqrt{3}}{2}` — và được chấm ngay:
+  đúng, gần đúng (làm tròn chưa đủ, góc lệch dưới 1°), sai, hoặc *chưa đọc được* (không chấm bừa).
+- Nút **Mấu chốt** hiện ý chính của lời giải; **Xem lời giải** mở đáp số, hình dựng phụ và lời giải từng bước;
+  hoàn thành bài thì xem lại bằng **Trình chiếu**. Tiến độ, số lần thử được lưu cùng dự án; *Làm lại* để giải lại từ đầu.
+- Báo cáo in ra của bài chưa giải để trống đáp số — dùng như phiếu bài tập.
+
 **Nhập đề bài tiếng Việt → dựng hình**
 
 - Bộ đọc đề chạy hoàn toàn trên máy (không gửi đề đi đâu): nhận dạng loại khối, đáy, cạnh, chân đường cao, các giả thiết

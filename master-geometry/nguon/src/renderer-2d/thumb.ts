@@ -4,6 +4,7 @@ import { addTemplateSolid, DocDraft } from '../geometry-core/doc';
 import { evaluateDoc } from '../geometry-core/evaluate';
 import { emptyDoc, type ComputedMap, type GeoDoc } from '../geometry-core/types';
 import type { CatalogEntry } from '../solids/catalog';
+import { buildBankDoc, type BankItem } from '../problems/bank';
 import { DEFAULT_CAMERA, type CameraState } from './camera';
 import { drawScene } from './draw';
 import { fitToPoints, scenePointsForFit } from './fit';
@@ -33,6 +34,11 @@ export function renderDocSvg(
     return svgDocument(list, { pal: scene.pal, uid: o.uid, strokeScale: o.strokeScale, background: o.background ?? undefined });
 }
 
+/** hình xem trước đã vẽ sẵn (không vẽ mới) */
+export function peekThumb(e: CatalogEntry, dark = false): string | undefined {
+    return cache.get(`${e.id}:${dark ? 1 : 0}`);
+}
+
 export function thumbSvg(e: CatalogEntry, dark = false): string {
     const key = `${e.id}:${dark ? 1 : 0}`;
     const hit = cache.get(key);
@@ -43,4 +49,22 @@ export function thumbSvg(e: CatalogEntry, dark = false): string {
     const svg = renderDocSvg(doc, computed, { w: 320, h: 240, dark, tint, grid: e.grid, axes: e.axes, cam: { yaw: e.yaw ?? DEFAULT_CAMERA.yaw, pitch: e.pitch ?? DEFAULT_CAMERA.pitch }, uid: `t-${e.id}`, labelSize: 17, strokeScale: 1.05, thumb: true, maxLabels: 10 });
     cache.set(key, svg);
     return svg;
+}
+
+// ------------------------------------------------------------------ ngân hàng VD–VDC
+
+/** hình xem trước của một bài VD–VDC (dựng đúng như khi mở bài, đáp số ẩn) */
+export function bankThumbSvg(item: BankItem, dark = false): string {
+    const key = `bank:${item.id}:${dark ? 1 : 0}`;
+    const hit = cache.get(key);
+    if (hit) return hit;
+    const doc = buildBankDoc(item);
+    const { computed } = evaluateDoc(doc);
+    const svg = renderDocSvg(doc, computed, { w: 320, h: 240, dark, cam: { yaw: item.yaw ?? DEFAULT_CAMERA.yaw, pitch: item.pitch ?? DEFAULT_CAMERA.pitch }, uid: `b-${item.id}`, labelSize: 17, strokeScale: 1.05, thumb: true, maxLabels: 12 });
+    cache.set(key, svg);
+    return svg;
+}
+
+export function peekBankThumb(item: BankItem, dark = false): string | undefined {
+    return cache.get(`bank:${item.id}:${dark ? 1 : 0}`);
 }

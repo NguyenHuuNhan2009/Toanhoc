@@ -8,6 +8,20 @@ const r1 = (x: number) => (Math.round(x * 10) / 10).toString();
 const pts = (p: Pt[]) => p.map((q) => `${r1(q[0])},${r1(q[1])}`).join(' ');
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** pha màu c về phía màu nền bg theo tỉ lệ t (0 = giữ nguyên); màu không phải dạng #rgb/#rrggbb thì giữ nguyên */
+export function mixHex(c: string, bg: string, t: number): string | null {
+    const parse = (h: string) => {
+        const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(h.trim());
+        if (!m) return null;
+        const x = m[1].length === 3 ? m[1].replace(/./g, (d) => d + d) : m[1];
+        return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16));
+    };
+    const a = parse(c),
+        b = parse(bg);
+    if (!a || !b) return null;
+    return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+
 export interface SvgOpts {
     pal: Palette;
     /** thêm vùng bắt sự kiện vô hình */
@@ -109,9 +123,18 @@ export function svgInner(list: DrawList, o: SvgOpts): { defs: string; body: stri
         const fam = l.role === 'measure' || l.role === 'locus' || l.role === 'note' ? VALUE_FONT : LABEL_FONT;
         const weight = l.role === 'measure' ? ' font-weight="600"' : '';
         const style = l.italic ? ' font-style="italic"' : '';
-        const halo = `stroke="${o.pal.paper}" stroke-width="${r1(3.2 * k)}" stroke-linejoin="round" paint-order="stroke"`;
-        const op = l.hidden ? ' fill-opacity="0.8"' : '';
-        body += `<text x="${r1(l.at[0])}" y="${r1(l.at[1])}" font-family="${esc(fam)}" font-size="${r1(l.size * k)}"${style}${weight} fill="${l.color}"${op} ${halo} text-anchor="middle" dominant-baseline="central"${o.interactive && l.role !== 'axis' ? ` data-id="${esc(l.id)}" class="lbl"` : ''}>${labelText(l.text, l.role)}</text>`;
+        const math = fam === LABEL_FONT;
+        // viền trắng của chữ nghiêng mảnh hơn để không lấp kín lòng chữ (H, A, B trông như chữ rỗng)
+        const halo = `stroke="${o.pal.paper}" stroke-width="${r1((math ? 2.6 : 3.2) * k)}" stroke-linejoin="round" paint-order="stroke"`;
+        // nhãn khuất: pha nhạt màu (đặc) thay vì làm trong suốt, để viền trắng bên dưới không lộ qua chữ
+        const soft = l.hidden ? mixHex(l.color, o.pal.paper, 0.28) : null;
+        const color = soft ?? l.color;
+        const op = l.hidden && !soft ? ' fill-opacity="0.8"' : '';
+        const head = `<text x="${r1(l.at[0])}" y="${r1(l.at[1])}" font-family="${esc(fam)}" font-size="${r1(l.size * k)}"${style}${weight} fill="${color}"${op}`;
+        const inner = labelText(l.text, l.role);
+        body += `${head} ${halo} text-anchor="middle" dominant-baseline="central"${o.interactive && l.role !== 'axis' ? ` data-id="${esc(l.id)}" class="lbl"` : ''}>${inner}</text>`;
+        // phông KaTeX_Math có các nét chồng nhau tạo khe hở trong thân chữ: phủ thêm một lớp chữ có nét mảnh cùng màu để lấp khe
+        if (math) body += `${head} stroke="${color}" stroke-width="${r1(0.25 * k)}" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central" pointer-events="none">${inner}</text>`;
     }
     if (o.interactive) {
         body += `<g class="hits">`;
