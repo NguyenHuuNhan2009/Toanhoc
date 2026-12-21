@@ -1,0 +1,981 @@
+// Mẫu hình khối có tham số: tứ diện, hình chóp, chóp cụt, lăng trụ, hộp, đa diện đều, khối tròn xoay.
+// Mỗi mẫu sinh tọa độ đỉnh từ tham số → ràng buộc (đều, vuông góc, song song…) luôn được bảo toàn
+// khi đổi tham số. Dữ kiện (facts) đi kèm được kiểm tra lại bằng tọa độ trong Geometry Inspector.
+
+import { convexHull, orientOutward } from '../geometry-core/polyhedron';
+import type { Fact, PolyhedronData, RoundData, SolidMeta } from '../geometry-core/types';
+import type { V3 } from '../geometry-core/vec3';
+import { BASE, BASE_OPTIONS, baseLabel, baseParamLabel, baseShape, fmt, isTriangleBase, usesAng, usesB, usesBh } from './bases';
+
+export interface ParamSpec {
+    key: string;
+    label: string | ((p: Record<string, number>) => string);
+    min: number;
+    max: number;
+    step: number;
+    def: number;
+    group: string;
+    kind?: 'num' | 'int' | 'choice' | 'deg';
+    options?: { value: number; label: string }[];
+    show?: (p: Record<string, number>) => boolean;
+    /** đổi tham số này làm thay đổi số đỉnh → phải dựng lại khối */
+    structural?: boolean;
+}
+
+export type AuxSpec =
+    | { op: 'segment'; a: string; b: string }
+    | { op: 'foot'; from: string; plane: [string, string, string]; name: string }
+    | { op: 'diagInter'; d1: [string, string]; d2: [string, string]; name: string }
+    | { op: 'midpoint'; a: string; b: string; name: string; segFrom?: string };
+
+export interface HandleSpec {
+    label: string;
+    param: string;
+    dir: V3;
+    factor?: number;
+}
+
+export interface TemplateOut {
+    pts: V3[];
+    faces?: number[][];
+    bases?: number[];
+    meta?: SolidMeta;
+    round?: RoundData;
+    error?: string;
+}
+
+export interface Template {
+    key: string;
+    name: string;
+    params: ParamSpec[];
+    labels: (p: Record<string, number>) => string[];
+    build: (p: Record<string, number>) => TemplateOut;
+    facts: (p: Record<string, number>, L: string[]) => Fact[];
+    aux?: (p: Record<string, number>, L: string[]) => AuxSpec[];
+    handles?: (p: Record<string, number>, L: string[]) => HandleSpec[];
+    describe: (p: Record<string, number>, L: string[]) => string;
+}
+
+const deg = Math.PI / 180;
+const S3 = Math.sqrt(3);
+
+export function defaults(t: Template): Record<string, number> {
+    const p: Record<string, number> = {};
+    for (const s of t.params) p[s.key] = s.def;
+    return p;
+}
+
+export function paramLabel(s: ParamSpec, p: Record<string, number>): string {
+    return typeof s.label === 'function' ? s.label(p) : s.label;
+}
+
+function poly(pts: V3[], faces: number[][], bases: number[] | undefined, meta: SolidMeta): TemplateOut {
+    const o = orientOutward({ pts, faces, bases } as PolyhedronData);
+    return { pts, faces: o.faces, bases, meta };
+}
+
+// ------------------------------------------------------------------ tham số đáy dùng chung
+
+const g = { base: 'Đáy', size: 'Kích thước đáy', apex: 'Đỉnh & chân đường cao', height: 'Chiều cao', side: 'Cạnh bên', coord: 'Tọa độ' };
+
+function baseParams(defBase: number = BASE.SQUARE): ParamSpec[] {
+    return [
+        { key: 'base', label: 'Loại đáy', min: 0, max: 11, step: 1, def: defBase, group: g.base, kind: 'choice', options: BASE_OPTIONS, structural: true },
+        { key: 'n', label: 'Số cạnh đáy n', min: 3, max: 12, step: 1, def: 6, group: g.base, kind: 'int', show: (p) => p.base === BASE.REGULAR, structural: true },
+        { key: 'a', label: (p) => baseParamLabel(p.base, 'a'), min: 0.5, max: 12, step: 0.5, def: 4, group: g.size },
+        { key: 'b', label: (p) => baseParamLabel(p.base, 'b'), min: 0.5, max: 12, step: 0.5, def: 3, group: g.size, show: (p) => usesB(p.base) },
+        { key: 'ang', label: (p) => baseParamLabel(p.base, 'ang'), min: 10, max: 170, step: 1, def: 60, group: g.size, kind: 'deg', show: (p) => usesAng(p.base) },
+        { key: 'bh', label: (p) => baseParamLabel(p.base, 'bh'), min: 0.5, max: 12, step: 0.5, def: 3, group: g.size, show: (p) => usesBh(p.base) },
+        {
+            key: 'tc',
+            label: 'Tâm của tam giác đáy',
+            min: 0,
+            max: 3,
+            step: 1,
+            def: 0,
+            group: g.apex,
+            kind: 'choice',
+            options: [
+                { value: 0, label: 'Trọng tâm G' },
+                { value: 1, label: 'Tâm ngoại tiếp O' },
+                { value: 2, label: 'Tâm nội tiếp I' },
+                { value: 3, label: 'Trực tâm H' }
+            ],
+            show: (p) => isTriangleBase(p.base) && p.base !== BASE.TRI_EQUI && (p.foot === 0 || p.lat === 2)
+        }
+    ];
+}
+
+function baseCount(p: Record<string, number>): number {
+    if (isTriangleBase(p.base)) return 3;
+    if (p.base === BASE.REGULAR) return Math.max(3, Math.min(12, Math.round(p.n)));
+    return 4;
+}
+
+/** Hệ đáy có tâm ở gốc (đa giác đều) hay đỉnh A ở gốc */
+const regularBase = (b: number) => b === BASE.TRI_EQUI || b === BASE.SQUARE || b === BASE.REGULAR;
+
+// ------------------------------------------------------------------ HÌNH CHÓP
+
+const FOOT_OPTIONS = [
+    { value: 0, label: 'Tâm đáy' },
+    { value: 1, label: 'Đỉnh A (SA ⊥ đáy)' },
+    { value: 2, label: 'Trung điểm cạnh AB' },
+    { value: 3, label: 'Điểm tùy chọn' }
+];
+
+function pyramidCore(p: Record<string, number>) {
+    const B = baseShape(p);
+    // đặt gốc tọa độ: chóp đều → tâm đáy ở O; còn lại → A ở O (thuận tiện tọa độ hóa)
+    const off = regularBase(p.base) ? B.center : [0, 0];
+    const base: V3[] = B.pts.map((q) => [q[0] - off[0], q[1] - off[1], 0]);
+    let fx: number, fy: number;
+    if (p.foot === 1) [fx, fy] = [base[0][0], base[0][1]];
+    else if (p.foot === 2) [fx, fy] = [(base[0][0] + base[1][0]) / 2, (base[0][1] + base[1][1]) / 2];
+    else if (p.foot === 3) [fx, fy] = [p.fx ?? 1, p.fy ?? 1];
+    else [fx, fy] = [B.center[0] - off[0], B.center[1] - off[1]];
+    return { B, base, foot: [fx, fy, 0] as V3 };
+}
+
+const pyramid: Template = {
+    key: 'pyramid',
+    name: 'Hình chóp',
+    params: [
+        ...baseParams(BASE.SQUARE),
+        { key: 'foot', label: 'Chân đường cao H', min: 0, max: 3, step: 1, def: 0, group: g.apex, kind: 'choice', options: FOOT_OPTIONS },
+        { key: 'fx', label: 'Hoành độ chân H', min: -10, max: 10, step: 0.25, def: 1, group: g.apex, show: (p) => p.foot === 3 },
+        { key: 'fy', label: 'Tung độ chân H', min: -10, max: 10, step: 0.25, def: 1, group: g.apex, show: (p) => p.foot === 3 },
+        { key: 'h', label: 'Chiều cao SH', min: 0.5, max: 15, step: 0.5, def: 5, group: g.height }
+    ],
+    labels: (p) => ['S', ...Array.from({ length: baseCount(p) }, (_, i) => baseLabel(i))],
+    build: (p) => {
+        const { B, base, foot } = pyramidCore(p);
+        const n = base.length;
+        const S: V3 = [foot[0], foot[1], p.h];
+        const faces = [Array.from({ length: n }, (_, i) => n - i), ...Array.from({ length: n }, (_, i) => [0, 1 + i, 1 + ((i + 1) % n)])];
+        const out = poly([S, ...base], faces, [0], { kind: 'pyramid', apex: 0, base: Array.from({ length: n }, (_, i) => i + 1) });
+        if (B.error) out.error = B.error;
+        if (!(p.h > 0)) out.error = 'Chiều cao phải dương';
+        return out;
+    },
+    facts: (p, L) => {
+        const { B } = pyramidCore(p);
+        const base = L.slice(1);
+        const bs = base.join('');
+        const out: Fact[] = [{ text: `Đáy $${bs}$ là ${B.name}`, source: 'template' }, ...B.facts(base)];
+        const plane: [string, string, string] = [base[0], base[1], base[2]];
+        if (p.foot === 1) {
+            out.push({ text: `$S${base[0]} \\perp (${bs})$`, check: { rel: 'perpLinePlane', line: ['S', base[0]], plane }, source: 'template' });
+            out.push({ text: `$S${base[0]} = ${fmt(p.h)}$`, check: { rel: 'len', seg: ['S', base[0]], value: p.h }, source: 'template' });
+        } else {
+            const H = p.foot === 0 ? 'O' : 'H';
+            const where = p.foot === 0 ? B.centerName + ' của đáy' : p.foot === 2 ? `trung điểm $${base[0]}${base[1]}$` : 'điểm tùy chọn trên mặt đáy';
+            out.push({ text: `$S${H} \\perp (${bs})$ với $${H}$ là ${where}`, check: { rel: 'perpLinePlane', line: ['S', H], plane }, source: 'template' });
+            out.push({ text: `Chiều cao $S${H} = ${fmt(p.h)}$`, check: { rel: 'len', seg: ['S', H], value: p.h }, source: 'template' });
+            if (p.foot === 2) out.push({ text: `$H$ là trung điểm $${base[0]}${base[1]}$`, check: { rel: 'midpoint', m: 'H', a: base[0], b: base[1] }, source: 'template' });
+            const eqLat = p.foot === 0 && (regularBase(p.base) || p.base === BASE.RECT || (isTriangleBase(p.base) && p.tc === 1));
+            if (eqLat) {
+                out.push({
+                    text: regularBase(p.base) ? `$S.${bs}$ là hình chóp đều: các cạnh bên bằng nhau` : 'Chân đường cao là tâm đường tròn ngoại tiếp đáy ⇒ các cạnh bên bằng nhau',
+                    check: { rel: 'equalLen', segs: base.map((x) => ['S', x] as [string, string]) },
+                    source: 'template'
+                });
+            }
+        }
+        return out;
+    },
+    aux: (p, L) => {
+        const base = L.slice(1);
+        const out: AuxSpec[] = [];
+        if (p.foot === 1) return out;
+        if (p.foot === 0 && base.length === 4) {
+            out.push({ op: 'diagInter', d1: [base[0], base[2]], d2: [base[1], base[3]], name: 'O' }, { op: 'segment', a: 'S', b: 'O' });
+        } else if (p.foot === 2) {
+            out.push({ op: 'midpoint', a: base[0], b: base[1], name: 'H', segFrom: 'S' });
+        } else {
+            out.push({ op: 'foot', from: 'S', plane: [base[0], base[1], base[2]], name: p.foot === 0 ? 'O' : 'H' });
+        }
+        return out;
+    },
+    handles: () => [{ label: 'S', param: 'h', dir: [0, 0, 1] }],
+    describe: (p, L) => `Hình chóp $S.${L.slice(1).join('')}$, đáy là ${baseShape(p).name}, chiều cao ${fmt(p.h)}`
+};
+
+// ------------------------------------------------------------------ HÌNH CHÓP CỤT
+
+const frustum: Template = {
+    key: 'frustum',
+    name: 'Hình chóp cụt',
+    params: [
+        ...baseParams(BASE.SQUARE),
+        { key: 'foot', label: 'Hình chiếu đỉnh chóp gốc', min: 0, max: 3, step: 1, def: 0, group: g.apex, kind: 'choice', options: FOOT_OPTIONS },
+        { key: 'fx', label: 'Hoành độ', min: -10, max: 10, step: 0.25, def: 1, group: g.apex, show: (p) => p.foot === 3 },
+        { key: 'fy', label: 'Tung độ', min: -10, max: 10, step: 0.25, def: 1, group: g.apex, show: (p) => p.foot === 3 },
+        { key: 'h', label: 'Chiều cao chóp cụt', min: 0.5, max: 12, step: 0.5, def: 3, group: g.height },
+        { key: 'k', label: 'Tỉ số đáy nhỏ / đáy lớn', min: 0.1, max: 0.9, step: 0.05, def: 0.5, group: g.height }
+    ],
+    labels: (p) => {
+        const n = baseCount(p);
+        const b = Array.from({ length: n }, (_, i) => baseLabel(i));
+        return [...b, ...b.map((x) => x + "'")];
+    },
+    build: (p) => {
+        const { B, base, foot } = pyramidCore(p);
+        const n = base.length;
+        const k = Math.min(0.95, Math.max(0.05, p.k));
+        const H = p.h / (1 - k);
+        const S: V3 = [foot[0], foot[1], H];
+        const top = base.map((q) => [S[0] + k * (q[0] - S[0]), S[1] + k * (q[1] - S[1]), S[2] + k * (q[2] - S[2])] as V3);
+        const faces = [
+            Array.from({ length: n }, (_, i) => n - 1 - i),
+            Array.from({ length: n }, (_, i) => n + i),
+            ...Array.from({ length: n }, (_, i) => [i, (i + 1) % n, n + ((i + 1) % n), n + i])
+        ];
+        const out = poly([...base, ...top], faces, [0, 1], { kind: 'frustum', bottom: [...Array(n).keys()], top: [...Array(n).keys()].map((i) => i + n) });
+        if (B.error) out.error = B.error;
+        return out;
+    },
+    facts: (p, L) => {
+        const n = L.length / 2;
+        const b = L.slice(0, n),
+            t = L.slice(n);
+        const B = baseShape(p);
+        return [
+            { text: `Đáy lớn $${b.join('')}$ là ${B.name}`, source: 'template' },
+            ...B.facts(b),
+            { text: `Hai đáy song song: $(${b.slice(0, 3).join('')}) \\parallel (${t.slice(0, 3).join('')})$`, check: { rel: 'parallelPlanes', a: [b[0], b[1], b[2]], b: [t[0], t[1], t[2]] }, source: 'template' },
+            { text: `Đáy nhỏ đồng dạng đáy lớn với tỉ số $k = ${fmt(p.k)}$`, check: { rel: 'parallel', a: [b[0], b[1]], b: [t[0], t[1]] }, source: 'template' },
+            { text: `Chiều cao chóp cụt $h = ${fmt(p.h)}$`, source: 'template' }
+        ];
+    },
+    describe: (p, L) => `Hình chóp cụt $${L.slice(0, L.length / 2).join('')}.${L.slice(L.length / 2).join('')}$, chiều cao ${fmt(p.h)}, tỉ số ${fmt(p.k)}`
+};
+
+// ------------------------------------------------------------------ LĂNG TRỤ
+
+const LAT_OPTIONS = [
+    { value: 0, label: 'Lăng trụ đứng (cạnh bên ⊥ đáy)' },
+    { value: 1, label: 'Xiên: cho góc với đáy' },
+    { value: 2, label: "Xiên: A' chiếu xuống tâm đáy" },
+    { value: 3, label: "Xiên: A' chiếu xuống trung điểm BC" }
+];
+
+function prismCore(p: Record<string, number>) {
+    const B = baseShape(p);
+    const off = regularBase(p.base) ? B.center : [0, 0];
+    const base: V3[] = B.pts.map((q) => [q[0] - off[0], q[1] - off[1], 0]);
+    let v: V3;
+    const h = p.h;
+    if (p.lat === 1) {
+        const t = Math.max(5, Math.min(90, p.tilt ?? 60)) * deg;
+        const az = (p.az ?? 30) * deg;
+        const r = h / Math.tan(t);
+        v = [r * Math.cos(az), r * Math.sin(az), h];
+    } else if (p.lat === 2) {
+        v = [B.center[0] - off[0] - base[0][0], B.center[1] - off[1] - base[0][1], h];
+    } else if (p.lat === 3) {
+        v = [(base[1][0] + base[2][0]) / 2 - base[0][0], (base[1][1] + base[2][1]) / 2 - base[0][1], h];
+    } else v = [0, 0, h];
+    return { B, base, v };
+}
+
+function prismLabels(n: number): string[] {
+    const b = Array.from({ length: n }, (_, i) => baseLabel(i));
+    return [...b, ...b.map((x) => x + "'")];
+}
+
+function prismBuild(base: V3[], v: V3, right: boolean): TemplateOut {
+    const n = base.length;
+    const top = base.map((q) => [q[0] + v[0], q[1] + v[1], q[2] + v[2]] as V3);
+    const faces = [
+        Array.from({ length: n }, (_, i) => n - 1 - i),
+        Array.from({ length: n }, (_, i) => n + i),
+        ...Array.from({ length: n }, (_, i) => [i, (i + 1) % n, n + ((i + 1) % n), n + i])
+    ];
+    return poly([...base, ...top], faces, [0, 1], { kind: 'prism', bottom: [...Array(n).keys()], top: [...Array(n).keys()].map((i) => i + n), right });
+}
+
+function prismFacts(L: string[], right: boolean, extra: Fact[] = []): Fact[] {
+    const n = L.length / 2;
+    const b = L.slice(0, n),
+        t = L.slice(n);
+    const out: Fact[] = [];
+    if (right) out.push({ text: `Lăng trụ đứng: $${b[0]}${t[0]} \\perp (${b.join('')})$`, check: { rel: 'perpLinePlane', line: [b[0], t[0]], plane: [b[0], b[1], b[2]] }, source: 'template' });
+    out.push({ text: `Hai đáy song song: $(${b.slice(0, 3).join('')}) \\parallel (${t.slice(0, 3).join('')})$`, check: { rel: 'parallelPlanes', a: [b[0], b[1], b[2]], b: [t[0], t[1], t[2]] }, source: 'template' });
+    out.push({
+        text: 'Hai đáy bằng nhau (các cạnh tương ứng bằng nhau)',
+        check: { rel: 'equalLen', segs: b.flatMap((x, i) => [[x, b[(i + 1) % n]] as [string, string], [t[i], t[(i + 1) % n]] as [string, string]]).slice(0, 2) },
+        source: 'template'
+    });
+    out.push({ text: `Các cạnh bên song song và bằng nhau: $${b[0]}${t[0]} \\parallel ${b[1]}${t[1]}$`, check: { rel: 'parallel', a: [b[0], t[0]], b: [b[1], t[1]] }, source: 'template' });
+    out.push({ text: `$${b[0]}${t[0]} = ${b[1]}${t[1]}$`, check: { rel: 'equalLen', segs: b.map((x, i) => [x, t[i]] as [string, string]) }, source: 'template' });
+    return [...out, ...extra];
+}
+
+const prism: Template = {
+    key: 'prism',
+    name: 'Hình lăng trụ',
+    params: [
+        ...baseParams(BASE.TRI_EQUI),
+        { key: 'lat', label: 'Cạnh bên', min: 0, max: 3, step: 1, def: 0, group: g.side, kind: 'choice', options: LAT_OPTIONS },
+        { key: 'h', label: 'Chiều cao', min: 0.5, max: 15, step: 0.5, def: 5, group: g.height },
+        { key: 'tilt', label: 'Góc giữa cạnh bên và đáy (°)', min: 10, max: 89, step: 1, def: 60, group: g.side, kind: 'deg', show: (p) => p.lat === 1 },
+        { key: 'az', label: 'Hướng nghiêng (°)', min: 0, max: 359, step: 1, def: 30, group: g.side, kind: 'deg', show: (p) => p.lat === 1 }
+    ],
+    labels: (p) => prismLabels(baseCount(p)),
+    build: (p) => {
+        const { B, base, v } = prismCore(p);
+        const out = prismBuild(base, v, p.lat === 0);
+        if (B.error) out.error = B.error;
+        if (p.lat === 3 && base.length < 3) out.error = 'Cần đáy có ít nhất 3 đỉnh';
+        return out;
+    },
+    facts: (p, L) => {
+        const n = L.length / 2;
+        const B = baseShape(p);
+        const b = L.slice(0, n);
+        const extra: Fact[] = [];
+        if (p.lat === 1) extra.push({ text: `Góc giữa cạnh bên $${b[0]}${L[n]}$ và đáy bằng $${fmt(p.tilt)}^\\circ$`, source: 'template' });
+        if (p.lat === 2 || p.lat === 3) {
+            extra.push({
+                text: `Hình chiếu vuông góc của $${L[n]}$ lên $(${b.join('')})$ là $H$ — ${p.lat === 2 ? B.centerName + ' của đáy' : `trung điểm $${b[1]}${b[2]}$`}`,
+                check: { rel: 'perpLinePlane', line: [L[n], 'H'], plane: [b[0], b[1], b[2]] },
+                source: 'template'
+            });
+        }
+        return [{ text: `Đáy $${b.join('')}$ là ${B.name}`, source: 'template' }, ...B.facts(b), ...prismFacts(L, p.lat === 0, extra)];
+    },
+    aux: (p, L) => {
+        const n = L.length / 2;
+        if (p.lat === 2 || p.lat === 3) return [{ op: 'foot', from: L[n], plane: [L[0], L[1], L[2]], name: 'H' }];
+        return [];
+    },
+    handles: (p, L) => (p.lat === 0 ? [{ label: L[L.length / 2], param: 'h', dir: [0, 0, 1] }] : []),
+    describe: (p, L) => `${p.lat === 0 ? 'Lăng trụ đứng' : 'Lăng trụ'} $${L.slice(0, L.length / 2).join('')}.${L.slice(L.length / 2).join('')}$, đáy là ${baseShape(p).name}, chiều cao ${fmt(p.h)}`
+};
+
+const prismTrunc: Template = {
+    key: 'prism-trunc',
+    name: 'Lăng trụ cụt',
+    params: [
+        { key: 'base', label: 'Loại đáy', min: 0, max: 4, step: 1, def: BASE.TRI_EQUI, group: g.base, kind: 'choice', options: BASE_OPTIONS.slice(0, 5), structural: true },
+        { key: 'a', label: (p) => baseParamLabel(p.base, 'a'), min: 0.5, max: 12, step: 0.5, def: 4, group: g.size },
+        { key: 'b', label: (p) => baseParamLabel(p.base, 'b'), min: 0.5, max: 12, step: 0.5, def: 3, group: g.size, show: (p) => usesB(p.base) },
+        { key: 'ang', label: (p) => baseParamLabel(p.base, 'ang'), min: 10, max: 170, step: 1, def: 60, group: g.size, kind: 'deg', show: (p) => usesAng(p.base) },
+        { key: 'h1', label: "Cạnh bên AA'", min: 0.5, max: 12, step: 0.5, def: 3, group: g.side },
+        { key: 'h2', label: "Cạnh bên BB'", min: 0.5, max: 12, step: 0.5, def: 5, group: g.side },
+        { key: 'h3', label: "Cạnh bên CC'", min: 0.5, max: 12, step: 0.5, def: 4, group: g.side }
+    ],
+    labels: () => prismLabels(3),
+    build: (p) => {
+        const B = baseShape(p);
+        const base: V3[] = B.pts.map((q) => [q[0], q[1], 0]);
+        const hs = [p.h1, p.h2, p.h3];
+        const top = base.map((q, i) => [q[0], q[1], hs[i]] as V3);
+        const faces = [
+            [2, 1, 0],
+            [3, 4, 5],
+            [0, 1, 4, 3],
+            [1, 2, 5, 4],
+            [2, 0, 3, 5]
+        ];
+        const out = poly([...base, ...top], faces, [0, 1], { kind: 'truncPrism', bottom: [0, 1, 2], top: [3, 4, 5] });
+        if (B.error) out.error = B.error;
+        return out;
+    },
+    facts: (p, L) => [
+        { text: `Đáy $ABC$ là ${baseShape(p).name}`, source: 'template' },
+        { text: "Các cạnh bên $AA', BB', CC'$ cùng vuông góc với $(ABC)$", check: { rel: 'perpLinePlane', line: [L[0], L[3]], plane: [L[0], L[1], L[2]] }, source: 'template' },
+        { text: `$AA' = ${fmt(p.h1)},\\ BB' = ${fmt(p.h2)},\\ CC' = ${fmt(p.h3)}$`, source: 'template' }
+    ],
+    describe: (p) => `Lăng trụ đứng cụt ABC.A'B'C', cạnh bên ${fmt(p.h1)}, ${fmt(p.h2)}, ${fmt(p.h3)}`
+};
+
+// ------------------------------------------------------------------ HỘP
+
+const cube: Template = {
+    key: 'cube',
+    name: 'Hình lập phương',
+    params: [{ key: 'a', label: 'Cạnh a', min: 0.5, max: 12, step: 0.5, def: 4, group: g.size }],
+    labels: () => prismLabels(4),
+    build: (p) => {
+        const a = p.a;
+        const out = prismBuild(
+            [
+                [0, 0, 0],
+                [a, 0, 0],
+                [a, a, 0],
+                [0, a, 0]
+            ],
+            [0, 0, a],
+            true
+        );
+        out.meta = { kind: 'box', a, b: a, c: a };
+        return out;
+    },
+    facts: (p, L) => [
+        { text: `Hình lập phương $${L.slice(0, 4).join('')}.${L.slice(4).join('')}$ cạnh ${fmt(p.a)}`, source: 'template' },
+        {
+            text: 'Mười hai cạnh bằng nhau',
+            check: {
+                rel: 'equalLen',
+                segs: [
+                    [L[0], L[1]],
+                    [L[1], L[2]],
+                    [L[2], L[3]],
+                    [L[3], L[0]],
+                    [L[0], L[4]],
+                    [L[1], L[5]],
+                    [L[2], L[6]],
+                    [L[3], L[7]],
+                    [L[4], L[5]],
+                    [L[5], L[6]],
+                    [L[6], L[7]],
+                    [L[7], L[4]]
+                ]
+            },
+            source: 'template'
+        },
+        { text: `$${L[0]}${L[4]} \\perp (${L[0]}${L[1]}${L[2]}${L[3]})$`, check: { rel: 'perpLinePlane', line: [L[0], L[4]], plane: [L[0], L[1], L[2]] }, source: 'template' },
+        { text: `$${L[0]}${L[1]} \\perp ${L[0]}${L[3]}$`, check: { rel: 'perp', a: [L[0], L[1]], b: [L[0], L[3]] }, source: 'template' }
+    ],
+    handles: (_p, L) => [{ label: L[1], param: 'a', dir: [1, 0, 0] }],
+    describe: (p, L) => `Hình lập phương $${L.slice(0, 4).join('')}.${L.slice(4).join('')}$ cạnh ${fmt(p.a)}`
+};
+
+const cuboid: Template = {
+    key: 'cuboid',
+    name: 'Hình hộp chữ nhật',
+    params: [
+        { key: 'a', label: 'Chiều dài AB', min: 0.5, max: 12, step: 0.5, def: 5, group: g.size },
+        { key: 'b', label: 'Chiều rộng AD', min: 0.5, max: 12, step: 0.5, def: 3, group: g.size },
+        { key: 'c', label: "Chiều cao AA'", min: 0.5, max: 12, step: 0.5, def: 4, group: g.height }
+    ],
+    labels: () => prismLabels(4),
+    build: (p) => {
+        const out = prismBuild(
+            [
+                [0, 0, 0],
+                [p.a, 0, 0],
+                [p.a, p.b, 0],
+                [0, p.b, 0]
+            ],
+            [0, 0, p.c],
+            true
+        );
+        out.meta = { kind: 'box', a: p.a, b: p.b, c: p.c };
+        return out;
+    },
+    facts: (p, L) => [
+        { text: `Hình hộp chữ nhật, $${L[0]}${L[1]} = ${fmt(p.a)},\\ ${L[0]}${L[3]} = ${fmt(p.b)},\\ ${L[0]}${L[4]} = ${fmt(p.c)}$`, source: 'template' },
+        { text: `$${L[0]}${L[1]} \\perp ${L[0]}${L[3]}$`, check: { rel: 'perp', a: [L[0], L[1]], b: [L[0], L[3]] }, source: 'template' },
+        { text: `$${L[0]}${L[4]} \\perp (${L[0]}${L[1]}${L[2]}${L[3]})$`, check: { rel: 'perpLinePlane', line: [L[0], L[4]], plane: [L[0], L[1], L[2]] }, source: 'template' },
+        { text: `Đường chéo $${L[0]}${L[6]} = \\sqrt{a^2+b^2+c^2}$`, check: { rel: 'len', seg: [L[0], L[6]], value: Math.hypot(p.a, p.b, p.c) }, source: 'template' }
+    ],
+    handles: (_p, L) => [
+        { label: L[1], param: 'a', dir: [1, 0, 0] },
+        { label: L[3], param: 'b', dir: [0, 1, 0] },
+        { label: L[4], param: 'c', dir: [0, 0, 1] }
+    ],
+    describe: (p, L) => `Hình hộp chữ nhật $${L.slice(0, 4).join('')}.${L.slice(4).join('')}$ với kích thước ${fmt(p.a)} × ${fmt(p.b)} × ${fmt(p.c)}`
+};
+
+const boxVectors: Template = {
+    key: 'box-vectors',
+    name: 'Hình hộp từ ba vectơ',
+    params: [
+        { key: 'ux', label: 'u = AB: x', min: -10, max: 10, step: 0.5, def: 4, group: g.coord },
+        { key: 'uy', label: 'u: y', min: -10, max: 10, step: 0.5, def: 0, group: g.coord },
+        { key: 'uz', label: 'u: z', min: -10, max: 10, step: 0.5, def: 0, group: g.coord },
+        { key: 'vx', label: 'v = AD: x', min: -10, max: 10, step: 0.5, def: 1.5, group: g.coord },
+        { key: 'vy', label: 'v: y', min: -10, max: 10, step: 0.5, def: 3, group: g.coord },
+        { key: 'vz', label: 'v: z', min: -10, max: 10, step: 0.5, def: 0, group: g.coord },
+        { key: 'wx', label: "w = AA': x", min: -10, max: 10, step: 0.5, def: 1, group: g.coord },
+        { key: 'wy', label: 'w: y', min: -10, max: 10, step: 0.5, def: 1, group: g.coord },
+        { key: 'wz', label: 'w: z', min: -10, max: 10, step: 0.5, def: 3.5, group: g.coord }
+    ],
+    labels: () => prismLabels(4),
+    build: (p) => {
+        const u: V3 = [p.ux, p.uy, p.uz],
+            v: V3 = [p.vx, p.vy, p.vz],
+            w: V3 = [p.wx, p.wy, p.wz];
+        const base: V3[] = [[0, 0, 0], u, [u[0] + v[0], u[1] + v[1], u[2] + v[2]], v];
+        const det = u[0] * (v[1] * w[2] - v[2] * w[1]) - u[1] * (v[0] * w[2] - v[2] * w[0]) + u[2] * (v[0] * w[1] - v[1] * w[0]);
+        const out = prismBuild(base, w, false);
+        if (Math.abs(det) < 1e-9) out.error = 'Ba vectơ đồng phẳng: không tạo thành hình hộp';
+        return out;
+    },
+    facts: (p, L) => [
+        { text: `$\\vec u = \\overrightarrow{${L[0]}${L[1]}} = (${fmt(p.ux)}; ${fmt(p.uy)}; ${fmt(p.uz)})$`, source: 'template' },
+        { text: `$\\vec v = \\overrightarrow{${L[0]}${L[3]}} = (${fmt(p.vx)}; ${fmt(p.vy)}; ${fmt(p.vz)})$`, source: 'template' },
+        { text: `$\\vec w = \\overrightarrow{${L[0]}${L[4]}} = (${fmt(p.wx)}; ${fmt(p.wy)}; ${fmt(p.wz)})$`, source: 'template' },
+        { text: 'Các mặt đối diện song song', check: { rel: 'parallelPlanes', a: [L[0], L[1], L[2]], b: [L[4], L[5], L[6]] }, source: 'template' }
+    ],
+    describe: () => 'Hình hộp xác định bởi ba vectơ cạnh u, v, w'
+};
+
+const rangeBox: Template = {
+    key: 'range-box',
+    name: 'Miền a ≤ x ≤ b, c ≤ y ≤ d, e ≤ z ≤ f',
+    params: [
+        { key: 'x0', label: 'x ≥', min: -10, max: 10, step: 0.5, def: 0, group: g.coord },
+        { key: 'x1', label: 'x ≤', min: -10, max: 10, step: 0.5, def: 3, group: g.coord },
+        { key: 'y0', label: 'y ≥', min: -10, max: 10, step: 0.5, def: 0, group: g.coord },
+        { key: 'y1', label: 'y ≤', min: -10, max: 10, step: 0.5, def: 4, group: g.coord },
+        { key: 'z0', label: 'z ≥', min: -10, max: 10, step: 0.5, def: 0, group: g.coord },
+        { key: 'z1', label: 'z ≤', min: -10, max: 10, step: 0.5, def: 2, group: g.coord }
+    ],
+    labels: () => prismLabels(4),
+    build: (p) => {
+        const [x0, x1] = [Math.min(p.x0, p.x1), Math.max(p.x0, p.x1)];
+        const [y0, y1] = [Math.min(p.y0, p.y1), Math.max(p.y0, p.y1)];
+        const [z0, z1] = [Math.min(p.z0, p.z1), Math.max(p.z0, p.z1)];
+        const out = prismBuild(
+            [
+                [x0, y0, z0],
+                [x1, y0, z0],
+                [x1, y1, z0],
+                [x0, y1, z0]
+            ],
+            [0, 0, z1 - z0],
+            true
+        );
+        out.meta = { kind: 'box', a: x1 - x0, b: y1 - y0, c: z1 - z0 };
+        if (x1 - x0 < 1e-9 || y1 - y0 < 1e-9 || z1 - z0 < 1e-9) out.error = 'Miền suy biến: cần a < b, c < d, e < f';
+        return out;
+    },
+    facts: (p) => [{ text: `Miền $${fmt(p.x0)} \\le x \\le ${fmt(p.x1)},\\ ${fmt(p.y0)} \\le y \\le ${fmt(p.y1)},\\ ${fmt(p.z0)} \\le z \\le ${fmt(p.z1)}$`, source: 'template' }],
+    describe: (p) => `Khối hộp giới hạn bởi ${fmt(p.x0)} ≤ x ≤ ${fmt(p.x1)}, ${fmt(p.y0)} ≤ y ≤ ${fmt(p.y1)}, ${fmt(p.z0)} ≤ z ≤ ${fmt(p.z1)}`
+};
+
+// ------------------------------------------------------------------ TỨ DIỆN
+
+const tetraRegular: Template = {
+    key: 'tetra-regular',
+    name: 'Tứ diện đều',
+    params: [{ key: 'a', label: 'Cạnh a', min: 0.5, max: 12, step: 0.5, def: 4, group: g.size }],
+    labels: () => ['A', 'B', 'C', 'D'],
+    build: (p) => {
+        const a = p.a;
+        const R = a / S3;
+        const pts: V3[] = [0, 1, 2].map((i) => {
+            const t = -Math.PI / 2 - Math.PI / 3 + (2 * Math.PI * i) / 3;
+            return [R * Math.cos(t), R * Math.sin(t), 0] as V3;
+        });
+        pts.push([0, 0, a * Math.sqrt(2 / 3)]);
+        return poly(
+            pts,
+            [
+                [0, 1, 2],
+                [0, 1, 3],
+                [1, 2, 3],
+                [2, 0, 3]
+            ],
+            [0],
+            { kind: 'tetra' }
+        );
+    },
+    facts: (p, L) => [
+        {
+            text: `Tứ diện đều $${L.join('')}$: sáu cạnh bằng ${fmt(p.a)}`,
+            check: {
+                rel: 'equalLen',
+                segs: [
+                    [L[0], L[1]],
+                    [L[0], L[2]],
+                    [L[0], L[3]],
+                    [L[1], L[2]],
+                    [L[1], L[3]],
+                    [L[2], L[3]]
+                ]
+            },
+            source: 'template'
+        },
+        { text: `$${L[0]}${L[1]} = ${fmt(p.a)}$`, check: { rel: 'len', seg: [L[0], L[1]], value: p.a }, source: 'template' },
+        { text: `Bốn mặt là tam giác đều; chân đường cao từ $${L[3]}$ là tâm $G$ của $${L[0]}${L[1]}${L[2]}$`, check: { rel: 'perpLinePlane', line: [L[3], 'G'], plane: [L[0], L[1], L[2]] }, source: 'template' }
+    ],
+    aux: (_p, L) => [{ op: 'foot', from: L[3], plane: [L[0], L[1], L[2]], name: 'G' }],
+    describe: (p, L) => `Tứ diện đều $${L.join('')}$ cạnh ${fmt(p.a)}`
+};
+
+const tetraTrirect: Template = {
+    key: 'tetra-trirect',
+    name: 'Tứ diện vuông',
+    params: [
+        { key: 'a', label: 'Cạnh thứ nhất (trên Ox)', min: 0.5, max: 12, step: 0.5, def: 4, group: g.size },
+        { key: 'b', label: 'Cạnh thứ hai (trên Oy)', min: 0.5, max: 12, step: 0.5, def: 3, group: g.size },
+        { key: 'c', label: 'Cạnh thứ ba (trên Oz)', min: 0.5, max: 12, step: 0.5, def: 5, group: g.size },
+        {
+            key: 'lbl',
+            label: 'Cách gọi tên',
+            min: 0,
+            max: 1,
+            step: 1,
+            def: 0,
+            group: g.base,
+            kind: 'choice',
+            options: [
+                { value: 0, label: 'O.ABC (vuông tại O)' },
+                { value: 1, label: 'ABCD (AB, AC, AD đôi một vuông góc)' }
+            ]
+        }
+    ],
+    labels: (p) => (p.lbl === 1 ? ['A', 'B', 'C', 'D'] : ['O', 'A', 'B', 'C']),
+    build: (p) =>
+        poly(
+            [
+                [0, 0, 0],
+                [p.a, 0, 0],
+                [0, p.b, 0],
+                [0, 0, p.c]
+            ],
+            [
+                [0, 1, 2],
+                [0, 1, 3],
+                [0, 2, 3],
+                [1, 2, 3]
+            ],
+            [3],
+            { kind: 'tetra' }
+        ),
+    facts: (p, L) => [
+        { text: `$${L[0]}${L[1]}, ${L[0]}${L[2]}, ${L[0]}${L[3]}$ đôi một vuông góc`, check: { rel: 'perp', a: [L[0], L[1]], b: [L[0], L[2]] }, source: 'template' },
+        { text: `$${L[0]}${L[2]} \\perp ${L[0]}${L[3]}$`, check: { rel: 'perp', a: [L[0], L[2]], b: [L[0], L[3]] }, source: 'template' },
+        { text: `$${L[0]}${L[3]} \\perp ${L[0]}${L[1]}$`, check: { rel: 'perp', a: [L[0], L[3]], b: [L[0], L[1]] }, source: 'template' },
+        { text: `$${L[0]}${L[1]} = ${fmt(p.a)},\\ ${L[0]}${L[2]} = ${fmt(p.b)},\\ ${L[0]}${L[3]} = ${fmt(p.c)}$`, source: 'template' }
+    ],
+    handles: (_p, L) => [
+        { label: L[1], param: 'a', dir: [1, 0, 0] },
+        { label: L[2], param: 'b', dir: [0, 1, 0] },
+        { label: L[3], param: 'c', dir: [0, 0, 1] }
+    ],
+    describe: (p, L) => `Tứ diện $${L.join('')}$ có ba cạnh tại $${L[0]}$ đôi một vuông góc (${fmt(p.a)}, ${fmt(p.b)}, ${fmt(p.c)})`
+};
+
+const COORD_DEF = [0, 0, 0, 4, 0, 0, 1.2, 3.4, 0, 1.6, 1.3, 3.8];
+const tetraCoords: Template = {
+    key: 'tetra-coords',
+    name: 'Tứ diện bất kỳ (bốn tọa độ)',
+    params: ['A', 'B', 'C', 'D'].flatMap((P, i) =>
+        ['x', 'y', 'z'].map((c, j) => ({ key: `${c}${P}`, label: `${P}: ${c}`, min: -10, max: 10, step: 0.25, def: COORD_DEF[i * 3 + j], group: g.coord }))
+    ),
+    labels: () => ['A', 'B', 'C', 'D'],
+    build: (p) => {
+        const pts: V3[] = ['A', 'B', 'C', 'D'].map((P) => [p[`x${P}`], p[`y${P}`], p[`z${P}`]] as V3);
+        const [a, b, c, d] = pts;
+        const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
+            v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]],
+            w = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+        const det = u[0] * (v[1] * w[2] - v[2] * w[1]) - u[1] * (v[0] * w[2] - v[2] * w[0]) + u[2] * (v[0] * w[1] - v[1] * w[0]);
+        const out = poly(
+            pts,
+            [
+                [0, 1, 2],
+                [0, 1, 3],
+                [1, 2, 3],
+                [2, 0, 3]
+            ],
+            [0],
+            { kind: 'tetra' }
+        );
+        if (Math.abs(det) < 1e-9) out.error = 'Bốn điểm đồng phẳng: không tạo thành tứ diện';
+        return out;
+    },
+    facts: (_p, L) => [{ text: `Tứ diện $${L.join('')}$ xác định bởi tọa độ bốn đỉnh`, check: { rel: 'info' }, source: 'template' }],
+    describe: (_p, L) => `Tứ diện $${L.join('')}$ cho bởi bốn tọa độ`
+};
+
+const tetraEdges: Template = {
+    key: 'tetra-edges',
+    name: 'Tứ diện cho bởi sáu cạnh',
+    params: [
+        { key: 'ab', label: 'AB', min: 0.5, max: 12, step: 0.25, def: 4, group: g.size },
+        { key: 'ac', label: 'AC', min: 0.5, max: 12, step: 0.25, def: 4, group: g.size },
+        { key: 'ad', label: 'AD', min: 0.5, max: 12, step: 0.25, def: 4.5, group: g.size },
+        { key: 'bc', label: 'BC', min: 0.5, max: 12, step: 0.25, def: 3.5, group: g.size },
+        { key: 'bd', label: 'BD', min: 0.5, max: 12, step: 0.25, def: 4, group: g.size },
+        { key: 'cd', label: 'CD', min: 0.5, max: 12, step: 0.25, def: 4, group: g.size }
+    ],
+    labels: () => ['A', 'B', 'C', 'D'],
+    build: (p) => {
+        const { ab, ac, ad, bc, bd, cd } = p;
+        const xc = (ab * ab + ac * ac - bc * bc) / (2 * ab);
+        const yc = Math.sqrt(ac * ac - xc * xc);
+        const xd = (ab * ab + ad * ad - bd * bd) / (2 * ab);
+        const yd = (ad * ad + ac * ac - cd * cd - 2 * xd * xc) / (2 * yc);
+        const zd2 = ad * ad - xd * xd - yd * yd;
+        const ok = Number.isFinite(yc) && yc > 1e-9 && zd2 > 1e-9;
+        const zd = Math.sqrt(Math.max(zd2, 1e-6));
+        const pts: V3[] = [
+            [0, 0, 0],
+            [ab, 0, 0],
+            [xc, Number.isFinite(yc) ? yc : 1, 0],
+            [xd, Number.isFinite(yd) ? yd : 0.5, zd]
+        ];
+        const out = poly(
+            pts,
+            [
+                [0, 1, 2],
+                [0, 1, 3],
+                [1, 2, 3],
+                [2, 0, 3]
+            ],
+            [0],
+            { kind: 'tetra' }
+        );
+        if (!ok) out.error = 'Sáu độ dài này không tạo thành một tứ diện (vi phạm bất đẳng thức tam giác hoặc định thức Cayley–Menger ≤ 0)';
+        return out;
+    },
+    facts: (p) => [
+        { text: `$AB = ${fmt(p.ab)},\\ AC = ${fmt(p.ac)},\\ AD = ${fmt(p.ad)}$`, check: { rel: 'len', seg: ['A', 'D'], value: p.ad }, source: 'template' },
+        { text: `$BC = ${fmt(p.bc)},\\ BD = ${fmt(p.bd)},\\ CD = ${fmt(p.cd)}$`, check: { rel: 'len', seg: ['C', 'D'], value: p.cd }, source: 'template' }
+    ],
+    describe: () => 'Tứ diện ABCD dựng từ sáu độ dài cạnh'
+};
+
+// ------------------------------------------------------------------ ĐA DIỆN ĐỀU & KHỐI GHÉP
+
+const PHI = (1 + Math.sqrt(5)) / 2;
+function hullTemplate(key: string, name: string, raw: V3[], edgeRaw: number, letters: string): Template {
+    return {
+        key,
+        name,
+        params: [{ key: 'a', label: 'Cạnh a', min: 0.5, max: 12, step: 0.5, def: key === 'dodecahedron' ? 2 : 3, group: g.size }],
+        labels: () => raw.map((_, i) => letters[i] ?? `P${i + 1}`),
+        build: (p) => {
+            const k = p.a / edgeRaw;
+            const pts = raw.map((q) => [q[0] * k, q[1] * k, q[2] * k] as V3);
+            const h = convexHull(pts);
+            if ('err' in h) return { pts, error: h.err };
+            // giữ thứ tự đỉnh ban đầu
+            const remap = h.pts.map((q) => pts.findIndex((r) => Math.hypot(r[0] - q[0], r[1] - q[1], r[2] - q[2]) < 1e-9));
+            return { pts, faces: h.faces.map((f) => f.map((i) => remap[i])), meta: { kind: 'poly' } };
+        },
+        facts: (p) => [{ text: `${name} cạnh ${fmt(p.a)}: mọi cạnh bằng nhau, mọi mặt là đa giác đều bằng nhau`, check: { rel: 'info' }, source: 'template' }],
+        describe: (p) => `${name} cạnh ${fmt(p.a)}`
+    };
+}
+
+const octa = hullTemplate(
+    'octahedron',
+    'Bát diện đều',
+    [
+        [1, 0, 0],
+        [0, 1, 0],
+        [-1, 0, 0],
+        [0, -1, 0],
+        [0, 0, 1],
+        [0, 0, -1]
+    ].map((q) => [q[0], q[1], q[2] + 1] as V3),
+    Math.SQRT2,
+    'ABCDEF'
+);
+const icosaRaw: V3[] = [];
+for (const s1 of [-1, 1]) for (const s2 of [-1, 1]) icosaRaw.push([0, s1, s2 * PHI], [s1, s2 * PHI, 0], [s2 * PHI, 0, s1]);
+const icosa = hullTemplate(
+    'icosahedron',
+    'Hai mươi mặt đều',
+    icosaRaw.map((q) => [q[0], q[1], q[2] + PHI] as V3),
+    2,
+    'ABCDEFGJKLMN'
+);
+const dodRaw: V3[] = [];
+for (const a of [-1, 1]) for (const b of [-1, 1]) for (const c of [-1, 1]) dodRaw.push([a, b, c]);
+for (const a of [-1, 1])
+    for (const b of [-1, 1]) {
+        dodRaw.push([0, a / PHI, b * PHI], [a / PHI, b * PHI, 0], [b * PHI, 0, a / PHI]);
+    }
+const dodeca = hullTemplate(
+    'dodecahedron',
+    'Mười hai mặt đều',
+    dodRaw.map((q) => [q[0], q[1], q[2] + PHI] as V3),
+    2 / PHI,
+    'ABCDEFGJKLMNPQRTUVWX'
+);
+
+const house: Template = {
+    key: 'house',
+    name: 'Khối ghép: lập phương + chóp đều',
+    params: [
+        { key: 'a', label: 'Cạnh lập phương a', min: 0.5, max: 12, step: 0.5, def: 4, group: g.size },
+        { key: 'h', label: 'Chiều cao khối chóp', min: 0.5, max: 12, step: 0.5, def: 2.5, group: g.height }
+    ],
+    labels: () => [...prismLabels(4), 'S'],
+    build: (p) => {
+        const a = p.a;
+        const pts: V3[] = [
+            [0, 0, 0],
+            [a, 0, 0],
+            [a, a, 0],
+            [0, a, 0],
+            [0, 0, a],
+            [a, 0, a],
+            [a, a, a],
+            [0, a, a],
+            [a / 2, a / 2, a + p.h]
+        ];
+        return poly(
+            pts,
+            [
+                [3, 2, 1, 0],
+                [0, 1, 5, 4],
+                [1, 2, 6, 5],
+                [2, 3, 7, 6],
+                [3, 0, 4, 7],
+                [4, 5, 8],
+                [5, 6, 8],
+                [6, 7, 8],
+                [7, 4, 8]
+            ],
+            undefined,
+            { kind: 'poly' }
+        );
+    },
+    facts: (p) => [
+        { text: `Khối ghép từ lập phương $ABCD.A'B'C'D'$ cạnh ${fmt(p.a)} và khối chóp đều $S.A'B'C'D'$ cao ${fmt(p.h)}`, source: 'template' },
+        { text: '$V = a^3 + \\tfrac13 a^2 h$ (hai khối chỉ chung mặt $A\'B\'C\'D\'$)', check: { rel: 'info' }, source: 'template' }
+    ],
+    handles: () => [{ label: 'S', param: 'h', dir: [0, 0, 1] }],
+    describe: (p) => `Khối ghép lập phương cạnh ${fmt(p.a)} và chóp cao ${fmt(p.h)}`
+};
+
+// ------------------------------------------------------------------ KHỐI TRÒN XOAY
+
+function roundTemplate(key: string, name: string, params: ParamSpec[], labels: string[], mk: (p: Record<string, number>) => { pts: V3[]; round: RoundData; error?: string }, facts: (p: Record<string, number>) => Fact[]): Template {
+    return {
+        key,
+        name,
+        params,
+        labels: () => labels,
+        build: (p) => mk(p),
+        facts: (p) => facts(p),
+        describe: (p) => `${name} (${params.map((s) => `${typeof s.label === 'string' ? s.label.split(' ')[0] : s.key} = ${fmt(p[s.key])}`).join(', ')})`
+    };
+}
+
+const cylinder = roundTemplate(
+    'cylinder',
+    'Hình trụ',
+    [
+        { key: 'r', label: 'Bán kính đáy r', min: 0.25, max: 10, step: 0.25, def: 2, group: g.size },
+        { key: 'h', label: 'Chiều cao h', min: 0.25, max: 15, step: 0.25, def: 5, group: g.height }
+    ],
+    ['O', "O'", 'A', "A'"],
+    (p) => ({
+        pts: [
+            [0, 0, 0],
+            [0, 0, p.h],
+            [p.r, 0, 0],
+            [p.r, 0, p.h]
+        ],
+        round: { shape: 'cylinder', c: [0, 0, 0], axis: [0, 0, 1], h: p.h, r0: p.r, r1: p.r }
+    }),
+    (p) => [
+        { text: `Hình trụ trục $OO'$, bán kính đáy $r = ${fmt(p.r)}$, chiều cao $h = ${fmt(p.h)}$`, source: 'template' },
+        { text: "$OO' \\perp$ hai đáy; đường sinh $AA' \\parallel OO'$", check: { rel: 'parallel', a: ['O', "O'"], b: ['A', "A'"] }, source: 'template' }
+    ]
+);
+
+const cone = roundTemplate(
+    'cone',
+    'Hình nón',
+    [
+        { key: 'r', label: 'Bán kính đáy r', min: 0.25, max: 10, step: 0.25, def: 3, group: g.size },
+        { key: 'h', label: 'Chiều cao h', min: 0.25, max: 15, step: 0.25, def: 4, group: g.height }
+    ],
+    ['O', 'S', 'A'],
+    (p) => ({
+        pts: [
+            [0, 0, 0],
+            [0, 0, p.h],
+            [p.r, 0, 0]
+        ],
+        round: { shape: 'cone', c: [0, 0, 0], axis: [0, 0, 1], h: p.h, r0: p.r, r1: 0 }
+    }),
+    (p) => [
+        { text: `Hình nón đỉnh $S$, tâm đáy $O$, $r = ${fmt(p.r)}$, $h = ${fmt(p.h)}$`, source: 'template' },
+        { text: `Đường sinh $l = SA = \\sqrt{r^2 + h^2}$`, check: { rel: 'len', seg: ['S', 'A'], value: Math.hypot(p.r, p.h) }, source: 'template' },
+        { text: '$SO \\perp OA$', check: { rel: 'perp', a: ['O', 'S'], b: ['O', 'A'] }, source: 'template' }
+    ]
+);
+
+const coneFrustum = roundTemplate(
+    'cone-frustum',
+    'Hình nón cụt',
+    [
+        { key: 'R', label: 'Bán kính đáy lớn R', min: 0.5, max: 10, step: 0.25, def: 3, group: g.size },
+        { key: 'r', label: 'Bán kính đáy nhỏ r', min: 0.25, max: 10, step: 0.25, def: 1.5, group: g.size },
+        { key: 'h', label: 'Chiều cao h', min: 0.25, max: 15, step: 0.25, def: 3, group: g.height }
+    ],
+    ['O', "O'", 'A', "A'"],
+    (p) => ({
+        pts: [
+            [0, 0, 0],
+            [0, 0, p.h],
+            [p.R, 0, 0],
+            [p.r, 0, p.h]
+        ],
+        round: { shape: 'frustum', c: [0, 0, 0], axis: [0, 0, 1], h: p.h, r0: p.R, r1: p.r },
+        error: p.r >= p.R ? 'Bán kính đáy nhỏ phải nhỏ hơn bán kính đáy lớn' : undefined
+    }),
+    (p) => [{ text: `Nón cụt: $R = ${fmt(p.R)},\\ r = ${fmt(p.r)},\\ h = ${fmt(p.h)}$`, source: 'template' }]
+);
+
+const sphere = roundTemplate(
+    'sphere',
+    'Hình cầu',
+    [{ key: 'R', label: 'Bán kính R', min: 0.25, max: 10, step: 0.25, def: 3, group: g.size }],
+    ['O', 'A'],
+    (p) => ({
+        pts: [
+            [0, 0, p.R],
+            [p.R, 0, p.R]
+        ],
+        round: { shape: 'sphere', c: [0, 0, p.R], axis: [0, 0, 1], h: 0, r0: p.R, r1: p.R }
+    }),
+    (p) => [{ text: `Mặt cầu tâm $O$, bán kính $R = OA = ${fmt(p.R)}$`, check: { rel: 'len', seg: ['O', 'A'], value: p.R }, source: 'template' }]
+);
+
+const hemisphere = roundTemplate(
+    'hemisphere',
+    'Bán cầu',
+    [{ key: 'R', label: 'Bán kính R', min: 0.25, max: 10, step: 0.25, def: 3, group: g.size }],
+    ['O', 'A'],
+    (p) => ({
+        pts: [
+            [0, 0, 0],
+            [p.R, 0, 0]
+        ],
+        round: { shape: 'hemisphere', c: [0, 0, 0], axis: [0, 0, 1], h: p.R, r0: p.R, r1: p.R }
+    }),
+    (p) => [{ text: `Nửa khối cầu tâm $O$, bán kính $R = ${fmt(p.R)}$`, source: 'template' }]
+);
+
+const tube = roundTemplate(
+    'tube',
+    'Hình trụ rỗng',
+    [
+        { key: 'R', label: 'Bán kính ngoài R', min: 0.5, max: 10, step: 0.25, def: 3, group: g.size },
+        { key: 'r', label: 'Bán kính trong r', min: 0.25, max: 10, step: 0.25, def: 2, group: g.size },
+        { key: 'h', label: 'Chiều cao h', min: 0.25, max: 15, step: 0.25, def: 4, group: g.height }
+    ],
+    ['O', "O'"],
+    (p) => ({
+        pts: [
+            [0, 0, 0],
+            [0, 0, p.h]
+        ],
+        round: { shape: 'tube', c: [0, 0, 0], axis: [0, 0, 1], h: p.h, r0: p.R, r1: p.r },
+        error: p.r >= p.R ? 'Bán kính trong phải nhỏ hơn bán kính ngoài' : undefined
+    }),
+    (p) => [{ text: `Ống trụ: $R = ${fmt(p.R)},\\ r = ${fmt(p.r)},\\ h = ${fmt(p.h)}$`, source: 'template' }]
+);
+
+export const TEMPLATES: Record<string, Template> = Object.fromEntries(
+    [pyramid, frustum, prism, prismTrunc, cube, cuboid, boxVectors, rangeBox, tetraRegular, tetraTrirect, tetraCoords, tetraEdges, octa, icosa, dodeca, house, cylinder, cone, coneFrustum, sphere, hemisphere, tube].map((t) => [t.key, t])
+);
+
+export function templateLabels(key: string, params: Record<string, number>): string[] {
+    const t = TEMPLATES[key];
+    return t ? t.labels({ ...defaults(t), ...params }) : [];
+}
