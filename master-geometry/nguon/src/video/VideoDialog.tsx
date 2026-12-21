@@ -63,14 +63,16 @@ export default function VideoDialog({ onClose }: { onClose: () => void }) {
         };
     }, [doc, computed, display, dark, cam, aspect, quality]);
 
-    // ảnh xem trước: lúc đã hiện kết quả câu hỏi đầu tiên (hoặc giữa video)
+    // ảnh xem trước: lúc đã hiện kết quả câu hỏi đầu tiên; không có kết quả nào (chưa có phép đo, hoặc bài Thử sức còn ẩn
+    // đáp số) thì cuối cảnh dựng hình cuối cùng, khi hình đã đủ
     useEffect(() => {
         const cv = preview.current;
         if (!comp || !cv || phase.k !== 'setup') return;
         cv.width = comp.width;
         cv.height = comp.height;
         const q = comp.shots.findIndex((s) => s.resultAt != null);
-        const T = q >= 0 ? comp.starts[q] + (comp.shots[q].resultAt ?? 0) + 1 : comp.total * 0.45;
+        const last = Math.max(0, comp.shots.length - (comp.shots.at(-1)?.key === 'summary' ? 2 : 1));
+        const T = q >= 0 ? comp.starts[q] + (comp.shots[q].resultAt ?? 0) + 1 : comp.shots[last] ? comp.starts[last] + comp.shots[last].dur - 0.2 : 0;
         comp.draw(cv.getContext('2d', { alpha: false })!, T);
     }, [comp, phase.k]);
 

@@ -52,6 +52,8 @@ vì mạng xã hội không đọc đường dẫn tương đối: đổi tên m
 - Nút **Mấu chốt** hiện ý chính của lời giải; **Xem lời giải** mở đáp số, hình dựng phụ và lời giải từng bước;
   hoàn thành bài thì xem lại bằng **Trình chiếu**. Tiến độ, số lần thử được lưu cùng dự án; *Làm lại* để giải lại từ đầu.
 - Báo cáo in ra của bài chưa giải để trống đáp số — dùng như phiếu bài tập.
+- Thẻ bài ở trang đầu được đánh dấu **Đã giải**, *Đang làm x/y* hoặc *Đã xem lời giải*; đầu mục có thanh tiến độ theo mức
+  VD/VDC và bộ lọc *Chưa giải*. Kết quả chỉ lưu trên máy này (localStorage), không cần tài khoản.
 
 **Nhập đề bài tiếng Việt → dựng hình**
 
@@ -88,9 +90,25 @@ vì mạng xã hội không đọc đường dẫn tương đối: đổi tên m
 - Tạm dừng / tua bằng thanh tiến độ, tốc độ 0,75×–2×, tự xoay chậm, toàn màn hình; phím `Space`, `←` `→`, `F`, `Esc`.
 - Dùng được trên điện thoại (hình ở trên, thẻ lời giải ở dưới) và ở giao diện tối.
 
+**Tải video trình chiếu** (nút *Tải video* trong trình chiếu)
+
+- Dựng toàn bộ trình chiếu thành tệp video để gửi qua Zalo, Facebook hoặc chèn vào bài giảng: khổ ngang 16:9 (máy chiếu,
+  YouTube) hoặc dọc 9:16 (TikTok, Reels, điện thoại), HD 720p hoặc Full HD 1080p, 30 khung hình/giây, không có tiếng.
+- Video được dựng ngay trong trình duyệt bằng WebCodecs (thư viện Mediabunny ghép thành MP4 H.264, hoặc WebM khi trình duyệt
+  không mã hoá được H.264), nhanh hơn thời gian thực và không tải lên máy chủ nào. Trình duyệt không có WebCodecs thì quay theo
+  thời gian thực bằng MediaRecorder.
+- Mỗi khung hình được vẽ lại trên Canvas: hình theo kiểu SGK, thẻ lời giải (cả công thức KaTeX), tên bài và thanh tiến độ theo cảnh.
+- Có hình xem trước, ước lượng thời lượng và dung lượng, nút huỷ giữa chừng, xem lại, tải xuống hoặc chia sẻ thẳng tệp trên điện thoại.
+
 **Chia sẻ bằng liên kết hoặc mã QR**
 
-- Toàn bộ hình (đề bài, đối tượng, phép đo) được nén ngay trong liên kết `#/s/…`: không tải lên máy chủ nào.
+- Toàn bộ hình (đề bài, đối tượng, phép đo) nằm ngay trong liên kết `#/s/…`: không tải lên máy chủ nào.
+- Liên kết ngắn: thay vì chứa cả hình, liên kết chỉ ghi hình gốc (hình mẫu trong thư viện, bài VD–VDC hoặc đề bài) và phần
+  đã đổi so với nó; ứng dụng dựng lại hình gốc rồi áp phần đổi. Liên kết của một hình mẫu hay một bài VD–VDC chỉ khoảng
+  120–130 kí tự, bài đã làm dở khoảng 200 (trước đây 700–2700) nên mã QR thưa, dễ quét từ cuối lớp. Hình không có gốc vẫn dùng
+  liên kết nén đầy đủ.
+- Liên kết mang dấu kiểm tra của hình gốc: nếu bản ứng dụng khác đi khiến hình gốc không còn như lúc tạo liên kết, ứng dụng
+  báo rõ để người gửi tạo liên kết mới, không mở ra hình sai.
 - Mã QR phóng to toàn màn hình để chiếu lên bảng cho cả lớp quét; người mở có bản riêng để xoay, kéo, đo tiếp.
 - Liên kết hỏng hoặc bị cắt được báo lỗi rõ ràng, không mở hình sai.
 
@@ -117,15 +135,27 @@ src/
   store/           trạng thái (Zustand), hoàn tác, tự lưu
   persistence/     IndexedDB, đọc/ghi tệp dự án, liên kết chia sẻ
   present/         trình chiếu lời giải: kịch bản cảnh, khung hình theo thời gian
+  video/           xuất video trình chiếu: vẽ khung hình trên Canvas, mã hoá WebCodecs / MediaRecorder
+  problems/        ngân hàng bài VD–VDC, chấm đáp số, tiến độ luyện tập
   tools/           các công cụ dựng hình
   ui/              giao diện React
 tests/             kiểm thử Vitest
 ```
 
-Công nghệ: React 19, TypeScript, Vite, Three.js, Zustand, KaTeX, Tailwind CSS 4, IndexedDB, Vitest.
+Công nghệ: React 19, TypeScript, Vite, Three.js, Zustand, KaTeX, Tailwind CSS 4, IndexedDB, WebCodecs + Mediabunny, Vitest.
 
 ## Giới hạn hiện tại
 
 - Bộ đọc đề dùng luật, chỉ hiểu các dạng đề thường gặp; đề lạ cần dựng bằng Smart Builder hoặc công cụ.
 - Thiết diện tổng quát chỉ hỗ trợ khối lồi; khối tròn xoay hỗ trợ cắt bởi mặt phẳng.
 - Các bước tính trên tọa độ dùng a = 1; kết quả cuối ghi kèm đơn vị a.
+- Video trình chiếu không có tiếng. Trình duyệt cũ chưa có WebCodecs thì video được quay theo thời gian thực
+  (mất bằng thời lượng video và phải để thẻ trình duyệt mở trong lúc quay).
+- Tiến độ luyện tập chỉ lưu trên trình duyệt đang dùng; đổi máy hoặc xoá dữ liệu trang thì mất đánh dấu.
+
+## Giấy phép bên thứ ba
+
+Thư viện ghép tệp video [Mediabunny](https://github.com/Vanilagy/mediabunny) dùng giấy phép
+[MPL-2.0](https://mozilla.org/MPL/2.0/); mã nguồn của nó có ở kho trên và trên npm (`mediabunny`). Ứng dụng dùng nguyên bản,
+không sửa đổi. Các thư viện còn lại (React, Three.js, Zustand, KaTeX, lucide, qrcode-generator…) dùng giấy phép MIT hoặc ISC;
+phông chữ Be Vietnam Pro dùng giấy phép SIL OFL 1.1.
