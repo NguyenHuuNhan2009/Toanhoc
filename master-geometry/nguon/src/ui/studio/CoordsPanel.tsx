@@ -29,15 +29,12 @@ export function CoordsPanel() {
     if (!rows.length) return <Empty icon="axis-3d" title="Chưa có đối tượng" text="Tọa độ, phương trình mặt phẳng, đường thẳng và mặt cầu sẽ hiện ở đây." />;
     return (
         <>
-            <p className="muted" style={{ fontSize: 12.5, marginTop: 0 }}>
-                Hệ trục Oxyz: Oz hướng lên. {doc.settings.unitSymbol ? `Đơn vị: ${doc.settings.unitSymbol}.` : ''} Dạng chính xác được nhận dạng từ giá trị số (sai số &lt; 10⁻⁹).
-            </p>
             {points.length > 0 && (
-                <Section title={`Điểm (${points.length})`}>
+                <Section title="Điểm">
                     <div className="coord-table">
                         {points.map(({ id, o, c }) =>
                             c.k === 'point' ? (
-                                <button key={id} className="coord-line" onClick={() => st.select([id])}>
+                                <button key={id} className="coord-line" onClick={() => st.select([id])} title="Tô sáng trên hình">
                                     <Tex>{`${nm(o.name)}\\left(${c.p.map(ex).join(';\\ ')}\\right)`}</Tex>
                                 </button>
                             ) : null
@@ -89,6 +86,9 @@ export function CoordsPanel() {
                     )}
                 </Section>
             )}
+            <p className="hint">
+                Trục Oz hướng lên. {doc.settings.unitSymbol ? `Đơn vị: ${doc.settings.unitSymbol}. ` : ''}Dạng căn, phân số được nhận ra từ giá trị số (sai số dưới 10⁻⁹).
+            </p>
         </>
     );
 }

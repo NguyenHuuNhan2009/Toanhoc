@@ -2,9 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { addTemplateSolid, DocDraft, freeSolid } from '../geometry-core/doc';
-import { evaluateDoc } from '../geometry-core/evaluate';
 import { emptyDoc, type Id } from '../geometry-core/types';
-import { renderDocSvg } from '../renderer-2d/thumb';
 import { thumbSvg } from '../renderer-2d/thumb';
 import { CATALOG } from '../solids/catalog';
 import { defaults, TEMPLATES } from '../solids/templates';
@@ -13,10 +11,12 @@ import { openDoc, setTemplateParams } from '../store/actions';
 import { getApp, useApp } from '../store/store';
 import { Icon } from './icons';
 import { RichText } from './Katex';
-import { Modal } from './Overlays';
+import { Notation } from './Notation';
+import { Modal, ModalHead } from './Overlays';
 import { ParamControls } from './ParamControls';
+import { Preview } from './Preview';
 
-const STEPS = ['Loại hình', 'Đáy', 'Kích thước', 'Đỉnh & chiều cao', 'Chế độ', 'Xem lại'];
+const STEPS = ['Loại hình', 'Đáy', 'Kích thước', 'Đỉnh, chiều cao', 'Chế độ', 'Xem lại'];
 const STEP_GROUPS: string[][] = [[], ['Đáy'], ['Kích thước đáy', 'Tọa độ'], ['Đỉnh & chân đường cao', 'Chiều cao', 'Cạnh bên'], [], []];
 
 /** một mẫu đại diện cho mỗi loại khối */
@@ -52,11 +52,10 @@ export function BuilderDialog({ onClose, editSolid }: { onClose: () => void; edi
         try {
             addTemplateSolid(dr, key, values, own ? { labels: own.labels, names: own.names } : undefined);
         } catch {
-            return '';
+            return null;
         }
-        const d = dr.done();
-        return renderDocSvg(d, evaluateDoc(d).computed, { w: 420, h: 330, dark, grid: true, axes, mode: 'sgk', uid: 'builder', labelSize: 16 });
-    }, [key, values, dark, axes, own]);
+        return dr.done();
+    }, [key, values, own]);
 
     const groupsOf = (i: number) => T.params.filter((s) => STEP_GROUPS[i].includes(s.group));
     const hasStep = (i: number) => i === 0 || i >= 4 || groupsOf(i).some((s) => !s.show || s.show(values));
@@ -82,29 +81,20 @@ export function BuilderDialog({ onClose, editSolid }: { onClose: () => void; edi
         const { solid } = addTemplateSolid(dr, key, values, own ? { labels: own.labels, names: own.names } : undefined);
         let d = dr.done();
         if (mode === 'free') d = { ...freeSolid(d, solid), settings: { ...d.settings, mode: 'free' } };
-        openDoc(d, [solid]);
+        openDoc(d);
         getApp().setDisplay({ axes });
+        getApp().set({ rightTab: 'props' });
         onClose();
     };
 
     return (
         <Modal onClose={onClose} label="Smart Builder" className="builder-modal">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ flex: 1 }}>
-                    <h3 style={{ margin: 0 }}>{editDef ? `Sửa ${editing!.name}` : 'Smart Builder'}</h3>
-                    <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>
-                        Bước {step + 1}/6 · {STEPS[step]}
-                    </p>
-                </div>
-                <button className="icon-btn" onClick={onClose} aria-label="Đóng">
-                    <Icon name="x" />
-                </button>
-            </div>
+            <ModalHead title={editDef ? `Sửa ${editing!.name}` : 'Smart Builder'} sub={editDef ? 'Đổi số đo, hình cập nhật ngay.' : 'Chọn khối, chỉnh số đo, hình bên cạnh đổi theo. Muốn tạo lúc nào cũng được.'} onClose={onClose} />
             <ol className="wizard-steps">
                 {STEPS.map((s, i) => (
                     <li key={s} className={`${i === step ? 'on' : ''} ${i < step ? 'done' : ''} ${!hasStep(i) ? 'skip' : ''}`}>
                         <button disabled={(editDef && i === 0) || !hasStep(i)} onClick={() => setStep(i)}>
-                            <span>{i < step ? <Icon name="check" size={12} /> : i + 1}</span>
+                            <span>{i < step ? <Icon name="check" size={13} /> : i + 1}</span>
                             {s}
                         </button>
                     </li>
@@ -123,7 +113,7 @@ export function BuilderDialog({ onClose, editSolid }: { onClose: () => void; edi
                                         setParams({ ...c.params });
                                     }}
                                 >
-                                    <span dangerouslySetInnerHTML={{ __html: thumbSvg(c, dark) }} />
+                                    <span className="fig" dangerouslySetInnerHTML={{ __html: thumbSvg(c, dark) }} />
                                     <b>{TEMPLATES[c.template].name}</b>
                                 </button>
                             ))}
@@ -133,7 +123,7 @@ export function BuilderDialog({ onClose, editSolid }: { onClose: () => void; edi
                         (groupsOf(step).length ? (
                             <ParamControls specs={groupsOf(step)} values={values} labels={own?.labels} onChange={(k, v) => setParams((p) => ({ ...p, [k]: v }))} />
                         ) : (
-                            <p className="muted">Hình này không có tùy chọn ở bước này.</p>
+                            <p className="hint">Hình này không có gì để chọn ở bước này.</p>
                         ))}
                     {step === 4 && (
                         <>
@@ -145,13 +135,13 @@ export function BuilderDialog({ onClose, editSolid }: { onClose: () => void; edi
                                     <label className="radio-row">
                                         <input type="radio" checked={mode === 'constraint'} onChange={() => setMode('constraint')} />
                                         <span>
-                                            <b>Theo dữ kiện</b> — giữ mọi ràng buộc (đều, vuông góc, song song…). Kéo đỉnh = đổi tham số.
+                                            <b>Theo dữ kiện.</b> Giữ mọi ràng buộc: đều, vuông góc, song song… Kéo đỉnh là đổi số đo.
                                         </span>
                                     </label>
                                     <label className="radio-row">
                                         <input type="radio" checked={mode === 'free'} onChange={() => setMode('free')} />
                                         <span>
-                                            <b>Tự do</b> — đỉnh là điểm tự do, kéo tùy ý. <span style={{ color: 'var(--warn)' }}>Ràng buộc sẽ không được bảo toàn; giả thiết bị phá vỡ được cảnh báo.</span>
+                                            <b>Tự do.</b> Đỉnh kéo tùy ý, ràng buộc không được giữ. Giả thiết nào bị phá vỡ sẽ có cảnh báo.
                                         </span>
                                     </label>
                                 </div>
@@ -162,7 +152,9 @@ export function BuilderDialog({ onClose, editSolid }: { onClose: () => void; edi
                                 </div>
                                 <label className="radio-row">
                                     <input type="checkbox" checked={unitA} onChange={(e) => setUnitA(e.target.checked)} />
-                                    <span>Kết quả theo đơn vị chữ <b>a</b> (hiểu 1 đơn vị = a; diện tích theo a², thể tích theo a³)</span>
+                                    <span>
+                                        Kết quả theo chữ <b>a</b> (1 đơn vị = a, diện tích theo a², thể tích theo a³)
+                                    </span>
                                 </label>
                                 {!editDef && (
                                     <label className="radio-row">
@@ -178,12 +170,12 @@ export function BuilderDialog({ onClose, editSolid }: { onClose: () => void; edi
                             <div className="gh">
                                 <b>Giả thiết sẽ được bảo toàn</b>
                             </div>
-                            <p style={{ margin: '0 0 6px', fontSize: 13 }}>
+                            <p className="desc">
                                 <RichText text={withLengthUnit(unitA ? 'a' : '', () => T.describe(values, own?.labels ?? labels, own?.names))} />
                             </p>
                             {withLengthUnit(unitA ? 'a' : '', () => T.facts(values, own?.labels ?? labels, own?.names)).map((f, i) => (
                                 <div className="fact" key={i}>
-                                    <Icon className="ic" name="circle-check" size={15} />
+                                    <Icon className="ic ok" name="circle-check" size={17} />
                                     <RichText text={f.text} />
                                 </div>
                             ))}
@@ -191,17 +183,24 @@ export function BuilderDialog({ onClose, editSolid }: { onClose: () => void; edi
                     )}
                     {out.error && (
                         <div className="fact">
-                            <Icon className="ic" name="triangle-alert" size={16} />
+                            <Icon className="ic err" name="triangle-alert" size={17} />
                             <span style={{ color: 'var(--err)' }}>{out.error}</span>
                         </div>
                     )}
                 </div>
-                <div className="builder-preview" dangerouslySetInnerHTML={{ __html: preview }} />
+                <div className="builder-preview">
+                    {preview && <Preview doc={preview} axes={axes} label={`${T.name}: hình xem trước, kéo để xoay`} viewKey={key} />}
+                    <b className="bp-name">
+                        <Notation text={T.name} />
+                    </b>
+                </div>
             </div>
             <div className="actions">
-                <button className="btn ghost" onClick={() => next(-1)} disabled={step === (editDef ? 1 : 0)}>
-                    <Icon name="chevron-left" size={16} /> Quay lại
-                </button>
+                {step > (editDef ? 1 : 0) && (
+                    <button className="btn ghost" onClick={() => next(-1)}>
+                        <Icon name="chevron-left" size={16} /> Quay lại
+                    </button>
+                )}
                 <div style={{ flex: 1 }} />
                 {step < STEPS.length - 1 ? (
                     <>
@@ -213,8 +212,8 @@ export function BuilderDialog({ onClose, editSolid }: { onClose: () => void; edi
                         </button>
                     </>
                 ) : (
-                    <button className="btn primary" onClick={create} disabled={!!out.error}>
-                        <Icon name="check" size={16} /> {editDef ? 'Cập nhật khối' : 'Tạo hình'}
+                    <button className="btn primary big-btn" onClick={create} disabled={!!out.error}>
+                        <Icon name="check" size={17} /> {editDef ? 'Cập nhật khối' : 'Tạo hình'}
                     </button>
                 )}
             </div>

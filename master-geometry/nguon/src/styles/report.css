@@ -1,0 +1,197 @@
+/* ------------------------------------------------------------------ báo cáo để in: một tờ giấy trắng trên nền kem */
+.report {
+    min-height: 100%;
+    padding-bottom: 48px;
+}
+.report-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px var(--gutter);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+.report-bar .tip {
+    margin: 0 4px 0 auto;
+    font-size: 13.5px;
+    color: var(--text-3);
+}
+.report-page {
+    --text-3: #65718d;
+    width: min(880px, calc(100% - 24px));
+    margin: 14px auto;
+    padding: clamp(22px, 5vw, 56px) clamp(18px, 5.4vw, 60px);
+    background: #fff;
+    color: #1d2a4a;
+    border-radius: 6px;
+    box-shadow:
+        0 0 0 1px rgba(29, 42, 74, 0.06),
+        var(--shadow-2);
+    font-size: 15px;
+    line-height: 1.65;
+}
+.report-page h2 {
+    margin: 30px 0 8px;
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.012em;
+    line-height: 1.35;
+}
+.report-page h3 {
+    margin: 14px 0 4px;
+    font-size: 15.5px;
+    font-weight: 650;
+}
+.report-page ul,
+.report-page ol {
+    padding-left: 22px;
+    margin: 4px 0;
+}
+.report-page li {
+    padding: 2px 0;
+}
+.report-page li::marker {
+    color: #8794b0;
+}
+.report-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.report-head h1 {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+}
+.report-head p {
+    margin: 3px 0 0;
+    color: #65718d;
+    font-size: 13.5px;
+}
+.report-problem {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+}
+.report-figure {
+    margin: 20px 0 8px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 0 0 1px #e2e8f1;
+}
+.report-figure svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+.report-measure {
+    break-inside: avoid;
+    padding: 8px 0 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+.report-measure + .report-measure {
+    border-top: 1px solid #e2e8f1;
+}
+.report-measure .katex-display {
+    margin: 8px 0;
+}
+.report-step {
+    margin: 5px 0;
+    padding-left: 18px;
+}
+.report-answer {
+    display: inline-block;
+    margin: 8px 0 4px;
+    padding: 7px 16px;
+    border-radius: 12px;
+    background: #ddf3ea;
+    font-size: 16px;
+    font-weight: 600;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}
+.report-answer.blank {
+    display: block;
+    padding: 4px 0;
+    background: none;
+    font-weight: 500;
+}
+.report-page .report-goals {
+    list-style: none;
+    padding: 0;
+}
+.report-goals li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    break-inside: avoid;
+}
+.report-goals li + li {
+    border-top: 1px solid #e2e8f1;
+}
+.report-goals b {
+    flex: none;
+    font-weight: 650;
+}
+.report-goals .good {
+    color: #14795a;
+}
+.report-goals .bad {
+    color: #b3263f;
+}
+.report-foot {
+    margin-top: 34px;
+    font-size: 12.5px;
+    color: #65718d;
+}
+.report-page .muted {
+    color: #65718d;
+}
+.warn {
+    color: var(--warn);
+}
+.report-page .warn {
+    color: #9a5b06;
+}
+@media (max-width: 860px) {
+    .report-bar {
+        padding: 10px 12px;
+    }
+    .report-bar .tip {
+        display: none;
+    }
+    .report-bar .btn.primary {
+        margin-left: auto;
+    }
+    .report-head h1 {
+        font-size: 22px;
+    }
+}
+/* ------------------------------------------------------------------ in ra giấy */
+@media print {
+    body {
+        background: #fff !important;
+    }
+    .no-print,
+    .toasts {
+        display: none !important;
+    }
+    .report-page {
+        box-shadow: none;
+        margin: 0;
+        width: 100%;
+        padding: 0;
+        border-radius: 0;
+    }
+}

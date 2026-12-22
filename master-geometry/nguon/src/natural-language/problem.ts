@@ -71,8 +71,17 @@ export type PQuestion = { at?: number; text: string; round?: number } & (
     | { kind: 'sphere'; which: 'circum' | 'in'; what: 'radius' | 'area' | 'volume'; of: PRef | null }
     | { kind: 'planeEq'; plane: PRef });
 
+/** một đoạn của đề đã đọc: dữ kiện, điều được hỏi, hay phần chưa hiểu */
+export interface PMark {
+    at: number;
+    end: number;
+    kind: 'given' | 'ask' | 'left';
+}
+
 export interface ParsedProblem {
     raw: string;
+    /** đề đã gỡ LaTeX và viết lại kí hiệu, kèm vị trí các đoạn đã đọc: để tô ngay trên đề */
+    read?: { text: string; marks: PMark[] };
     template: string | null;
     params: Record<string, number>;
     /** tham số đọc từ đề, để biết người dùng đã chỉnh những gì */

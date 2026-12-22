@@ -33,24 +33,65 @@ export interface SvgOpts {
     uid?: string;
     /** điểm đang được kéo */
     dragging?: string | null;
+    /** độ nhoè của bóng trên sàn */
+    shadowBlur?: number;
 }
 
 export const LABEL_FONT = "'KaTeX_Math', 'Cambria Math', 'Times New Roman', serif";
-export const VALUE_FONT = "'Be Vietnam Pro', system-ui, sans-serif";
+const MAIN_FONT = "'KaTeX_Main', 'Cambria Math', 'Times New Roman', serif";
+const VALUE_FONT = "'Be Vietnam Pro', system-ui, sans-serif";
 
-function labelText(text: string, role: string): string {
-    if (role === 'point' || role === 'name' || role === 'plane' || role === 'axis') {
-        // chữ cái nghiêng (KaTeX_Math), dấu phẩy trên và chỉ số dùng phông thường
-        const t = fmtName(text);
-        // dấu phẩy trên kiểu TeX: chữ nhỏ, nâng lên như số mũ (chỉ khi đứng cuối tên để không lệch chỉ số)
-        const e = esc(t);
-        const primeEnd = /^[^′]*[^′\d]′+$/.test(e);
-        const sub = e.replace(/(\d+)/g, '<tspan font-size="0.72em" dy="0.25em" font-style="normal">$1</tspan>');
-        return primeEnd
-            ? sub.replace(/(′+)$/, '<tspan font-family="KaTeX_Main, serif" font-style="normal" font-size="0.78em" dy="-0.42em" dx="0.04em">$1</tspan>')
-            : sub.replace(/(′+)/g, '<tspan font-family="KaTeX_Main, serif" font-style="normal">$1</tspan>');
+/** một đoạn chữ của nhãn: kiểu chữ, cỡ (tỉ lệ so với cỡ nhãn), độ lệch so với đường chân chữ và khe trước nó (theo cỡ nhãn) */
+export interface Run {
+    s: string;
+    italic: boolean;
+    family: string;
+    k: number;
+    dy: number;
+    dx: number;
+}
+/** đường chân chữ nằm dưới tâm nhãn chừng này (nửa chiều cao chữ hoa) */
+export const BASELINE = 0.345;
+const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+/** nhãn viết như trong sách: chữ cái nghiêng, số thẳng, chỉ số nhỏ hạ xuống, số mũ và dấu phẩy trên nhỏ nâng lên */
+export function labelRuns(l: { text: string; role: string; italic?: boolean }): Run[] {
+    const main = (s: string, k = 1, dy = 0, dx = 0): Run => ({ s, italic: false, family: MAIN_FONT, k, dy, dx });
+    const letters = (s: string): Run => ({ s, italic: true, family: LABEL_FONT, k: 1, dy: 0, dx: 0 });
+    if (l.role === 'measure' && !/[a-zà-ỹ]{3}/i.test(l.text)) {
+        const out: Run[] = [];
+        for (const m of l.text.matchAll(/([⁰¹²³⁴-⁹]+)|([A-Za-zα-ωΑ-Ω]+)|([^⁰¹²³⁴-⁹A-Za-zα-ωΑ-Ω]+)/g)) {
+            // đơn vị đứng sau số (3 cm) để thẳng, mọi chữ khác là đại lượng nên nghiêng
+            const unit = /^(?:cm|dm|mm|km|m)$/.test(m[2] ?? '') && /[\d√] ?$/.test(l.text.slice(0, m.index));
+            if (m[1]) out.push(main([...m[1]].map((c) => SUPS.indexOf(c)).join(''), 0.7, -0.38, 0.03));
+            else if (m[2]) out.push(unit ? main(m[2]) : letters(m[2]));
+            // chữ hoa nghiêng ngả sang phải: chừa thêm khe trước dấu = để không dính
+            else out.push(main(m[3], 1, 0, m[3][0] === ' ' && out.at(-1)?.italic ? 0.12 : 0));
+        }
+        return out;
     }
-    return esc(text);
+    if (l.role === 'measure' || l.role === 'locus' || l.role === 'note') return [{ s: l.text, italic: !!l.italic, family: VALUE_FONT, k: 0.92, dy: 0, dx: 0 }];
+    return [...fmtName(l.text).matchAll(/(\d+)|(′+)|([^\d′]+)/g)].map((m) => (m[1] ? main(m[1], 0.72, 0.18) : m[2] ? main(m[2], 0.8, -0.32, 0.03) : l.italic ? letters(m[3]) : main(m[3])));
+}
+
+/** bề rộng ước lượng của nhãn (theo cỡ chữ), dùng khi tìm chỗ đặt */
+export function labelWidth(l: { text: string; role: string }): number {
+    const w = (c: string) => (/[ ,.;:']/.test(c) ? 0.28 : /[A-Z]/.test(c) ? 0.74 : /[=≈√−+<>]/.test(c) ? 0.8 : /[()°]/.test(c) ? 0.4 : 0.52);
+    return labelRuns(l).reduce((t, r) => t + r.dx + r.k * [...r.s].reduce((a, c) => a + w(c), 0), 0);
+}
+
+const r2 = (x: number) => (Math.round(x * 100) / 100).toString();
+function labelText(l: DrawList['labels'][number], size: number): string {
+    const runs = labelRuns(l);
+    let at = 0;
+    return runs
+        .map((r, i) => {
+            const dy = (r.dy - at) * size;
+            at = r.dy;
+            const attr = (i || r.family !== runs[0].family ? ` font-family="${esc(r.family)}" font-style="${r.italic ? 'italic' : 'normal'}"` : '') + (r.k !== 1 ? ` font-size="${r1(size * r.k)}"` : '') + (Math.abs(dy) > 0.01 ? ` dy="${r2(dy)}"` : '') + (r.dx ? ` dx="${r2(r.dx * size)}"` : '');
+            return attr ? `<tspan${attr}>${esc(r.s)}</tspan>` : esc(r.s);
+        })
+        .join('');
 }
 
 export function svgInner(list: DrawList, o: SvgOpts): { defs: string; body: string } {
@@ -64,17 +105,29 @@ export function svgInner(list: DrawList, o: SvgOpts): { defs: string; body: stri
         for (const g of list.grid) body += `<polyline points="${pts(g.pts)}" fill="none" stroke="${g.color}" stroke-width="${r1(g.width * k)}"/>`;
         body += `</g>`;
     }
+    // bóng màu trên sàn
+    if (list.shadows?.length) {
+        const blur = r1((o.shadowBlur ?? 6) * k);
+        defs += `<filter id="${uid}-sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${blur}"/></filter>`;
+        body += `<g class="shadows" filter="url(#${uid}-sh)">`;
+        for (const s of list.shadows) if (s.pts.length > 2) body += `<polygon points="${pts(s.pts)}" fill="${s.color}" fill-opacity="${s.opacity.toFixed(2)}"/>`;
+        body += `</g>`;
+    }
     // mặt
     list.fills.forEach((f, i) => {
         let fill = f.color;
         if (f.grad) {
             const id = `${uid}-gr${i}`;
-            if (f.grad.kind === 'linear') defs += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(f.grad.from[0])}" y1="${r1(f.grad.from[1])}" x2="${r1(f.grad.to[0])}" y2="${r1(f.grad.to[1])}"><stop offset="0" stop-color="${f.grad.c0}"/><stop offset="1" stop-color="${f.grad.c1}"/></linearGradient>`;
-            else defs += `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${r1(f.grad.to[0])}" cy="${r1(f.grad.to[1])}" fx="${r1(f.grad.from[0])}" fy="${r1(f.grad.from[1])}" r="${r1(f.grad.r ?? 50)}"><stop offset="0" stop-color="${f.grad.c0}"/><stop offset="1" stop-color="${f.grad.c1}"/></radialGradient>`;
+            const stops = f.grad.stops
+                ? f.grad.stops.map(([t, c, op]) => `<stop offset="${t}" stop-color="${c}" stop-opacity="${op}"/>`).join('')
+                : `<stop offset="0" stop-color="${f.grad.c0}"/><stop offset="1" stop-color="${f.grad.c1}"/>`;
+            if (f.grad.kind === 'linear') defs += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(f.grad.from[0])}" y1="${r1(f.grad.from[1])}" x2="${r1(f.grad.to[0])}" y2="${r1(f.grad.to[1])}">${stops}</linearGradient>`;
+            else defs += `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${r1(f.grad.to[0])}" cy="${r1(f.grad.to[1])}" fx="${r1(f.grad.from[0])}" fy="${r1(f.grad.from[1])}" r="${r1(f.grad.r ?? 50)}">${stops}</radialGradient>`;
             fill = `url(#${id})`;
         }
         const sel = f.selected ? ` stroke="${o.pal.select}" stroke-width="${2 * k}" stroke-opacity="0.6"` : '';
         body += `<polygon points="${pts(f.pts)}" fill="${fill}" fill-opacity="${f.opacity.toFixed(3)}"${sel}${o.interactive ? ` data-id="${esc(f.id)}" class="face"` : ''}/>`;
+        if (f.rim) body += `<polygon points="${pts(f.rim.pts)}" fill="none" stroke="${f.rim.color}" stroke-opacity="${f.rim.opacity}" stroke-width="${r1(1.5 * k)}" stroke-linejoin="round"/>`;
     });
     // quầng chọn / di chuột
     for (const s of list.strokes) {
@@ -120,21 +173,21 @@ export function svgInner(list: DrawList, o: SvgOpts): { defs: string; body: stri
     }
     // nhãn
     for (const l of list.labels) {
-        const fam = l.role === 'measure' || l.role === 'locus' || l.role === 'note' ? VALUE_FONT : LABEL_FONT;
-        const weight = l.role === 'measure' ? ' font-weight="600"' : '';
-        const style = l.italic ? ' font-style="italic"' : '';
-        const math = fam === LABEL_FONT;
-        // viền trắng của chữ nghiêng mảnh hơn để không lấp kín lòng chữ (H, A, B trông như chữ rỗng)
-        const halo = `stroke="${o.pal.paper}" stroke-width="${r1((math ? 2.6 : 3.2) * k)}" stroke-linejoin="round" paint-order="stroke"`;
+        const size = l.size * k;
+        const [lead] = labelRuns(l);
+        if (!lead) continue;
+        const math = lead.family !== VALUE_FONT;
+        // viền trắng của chữ toán mảnh hơn để không lấp kín lòng chữ (H, A, B trông như chữ rỗng)
+        const halo = `stroke="${o.pal.paper}" stroke-width="${r1((math ? 2.7 : 3.2) * k)}" stroke-linejoin="round" paint-order="stroke"`;
         // nhãn khuất: pha nhạt màu (đặc) thay vì làm trong suốt, để viền trắng bên dưới không lộ qua chữ
         const soft = l.hidden ? mixHex(l.color, o.pal.paper, 0.28) : null;
         const color = soft ?? l.color;
         const op = l.hidden && !soft ? ' fill-opacity="0.8"' : '';
-        const head = `<text x="${r1(l.at[0])}" y="${r1(l.at[1])}" font-family="${esc(fam)}" font-size="${r1(l.size * k)}"${style}${weight} fill="${color}"${op}`;
-        const inner = labelText(l.text, l.role);
-        body += `${head} ${halo} text-anchor="middle" dominant-baseline="central"${o.interactive && l.role !== 'axis' ? ` data-id="${esc(l.id)}" class="lbl"` : ''}>${inner}</text>`;
-        // phông KaTeX_Math có các nét chồng nhau tạo khe hở trong thân chữ: phủ thêm một lớp chữ có nét mảnh cùng màu để lấp khe
-        if (math) body += `${head} stroke="${color}" stroke-width="${r1(0.25 * k)}" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central" pointer-events="none">${inner}</text>`;
+        const head = `<text x="${r1(l.at[0])}" y="${r1(l.at[1] + BASELINE * size)}" text-anchor="middle" font-family="${esc(lead.family)}" font-size="${r1(size)}"${lead.italic ? ' font-style="italic"' : ''} fill="${color}"${op}`;
+        const inner = labelText(l, size);
+        body += `${head} ${halo}${o.interactive && l.role !== 'axis' ? ` data-id="${esc(l.id)}" class="lbl"` : ''}>${inner}</text>`;
+        // chữ toán có các nét chồng nhau tạo khe hở trong thân chữ: phủ thêm một lớp nét mảnh cùng màu; số đo phủ dày hơn cho đậm
+        if (math) body += `${head} stroke="${color}" stroke-width="${r2((l.role === 'measure' ? 0.5 : 0.25) * k)}" stroke-linejoin="round" pointer-events="none">${inner}</text>`;
     }
     if (o.interactive) {
         body += `<g class="hits">`;

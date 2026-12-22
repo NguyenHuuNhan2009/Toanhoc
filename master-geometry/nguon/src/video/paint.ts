@@ -3,8 +3,8 @@
 // Dùng để dựng từng khung hình của video trình chiếu (nhanh hơn nhiều so với vẽ SVG thành ảnh).
 
 import type { DLabel, DrawList, Pt } from '../renderer-2d/draw';
-import { fmtName, type Palette } from '../renderer-2d/scene';
-import { LABEL_FONT, mixHex, VALUE_FONT } from '../renderer-2d/svg';
+import type { Palette } from '../renderer-2d/scene';
+import { BASELINE, labelRuns, mixHex, type Run } from '../renderer-2d/svg';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -14,39 +14,12 @@ function polyline(g: Ctx, pts: Pt[], close = false) {
     if (close) g.closePath();
 }
 
-/** một đoạn chữ của nhãn: kiểu chữ, cỡ (tỉ lệ so với cỡ nhãn), độ lệch dọc (em) */
-interface Run {
-    s: string;
-    italic: boolean;
-    bold: boolean;
-    family: string;
-    k: number;
-    dy: number;
-    dx: number;
-}
-
-const fontOf = (r: Run, size: number) => `${r.italic ? 'italic ' : ''}${r.bold ? '600 ' : ''}${(size * r.k).toFixed(2)}px ${r.family}`;
-
-/** tách tên điểm thành các đoạn như bản SVG: chữ nghiêng, chỉ số dưới thẳng và nhỏ, dấu phẩy trên kiểu TeX */
-function labelRuns(l: DLabel): Run[] {
-    const math = l.role === 'point' || l.role === 'name' || l.role === 'plane' || l.role === 'axis';
-    if (!math) return [{ s: l.text, italic: l.italic, bold: l.role === 'measure', family: VALUE_FONT, k: 1, dy: 0, dx: 0 }];
-    const t = fmtName(l.text);
-    const primeEnd = /^[^′]*[^′\d]′+$/.test(t);
-    const out: Run[] = [];
-    const plain = { italic: false, bold: false };
-    for (const m of t.matchAll(/(\d+)|(′+)|([^\d′]+)/g)) {
-        if (m[1]) out.push({ s: m[1], ...plain, family: LABEL_FONT, k: 0.72, dy: 0.25, dx: 0 });
-        else if (m[2]) out.push({ s: m[2], ...plain, family: 'KaTeX_Main, serif', ...(primeEnd ? { k: 0.78, dy: -0.42, dx: 0.04 } : { k: 1, dy: 0, dx: 0 }) });
-        else out.push({ s: m[3], italic: l.italic, bold: false, family: LABEL_FONT, k: 1, dy: 0, dx: 0 });
-    }
-    return out;
-}
+const fontOf = (r: Run, size: number) => `${r.italic ? 'italic ' : ''}${(size * r.k).toFixed(2)}px ${r.family}`;
 
 function drawLabel(g: Ctx, l: DLabel, pal: Palette, k: number) {
     const runs = labelRuns(l);
     const size = l.size * k;
-    const math = !(l.role === 'measure' || l.role === 'locus' || l.role === 'note');
+    const math = !runs[0]?.family.includes('Vietnam');
     // đo chiều rộng cả nhãn để căn giữa
     const widths = runs.map((r) => {
         g.font = fontOf(r, size);
@@ -57,7 +30,7 @@ function drawLabel(g: Ctx, l: DLabel, pal: Palette, k: number) {
     const color = soft ?? l.color;
     g.save();
     if (l.hidden && !soft) g.globalAlpha *= 0.8;
-    g.textBaseline = 'middle';
+    g.textBaseline = 'alphabetic';
     g.textAlign = 'left';
     g.lineJoin = 'round';
     for (const pass of math ? ['halo', 'fill', 'seal'] : ['halo', 'fill']) {
@@ -65,18 +38,18 @@ function drawLabel(g: Ctx, l: DLabel, pal: Palette, k: number) {
         runs.forEach((r, i) => {
             g.font = fontOf(r, size);
             const px = x + r.dx * size;
-            const py = l.at[1] + r.dy * size;
+            const py = l.at[1] + (BASELINE + r.dy) * size;
             if (pass === 'halo') {
                 g.strokeStyle = pal.paper;
-                g.lineWidth = (math ? 2.6 : 3.2) * k;
+                g.lineWidth = (math ? 2.7 : 3.2) * k;
                 g.strokeText(r.s, px, py);
             } else if (pass === 'fill') {
                 g.fillStyle = color;
                 g.fillText(r.s, px, py);
             } else {
-                // phông KaTeX_Math có khe giữa các nét chồng nhau: phủ một nét mảnh cùng màu để chữ đặc
+                // chữ toán có khe giữa các nét chồng nhau: phủ một nét mảnh cùng màu để chữ đặc
                 g.strokeStyle = color;
-                g.lineWidth = 0.25 * k;
+                g.lineWidth = (l.role === 'measure' ? 0.5 : 0.25) * k;
                 g.strokeText(r.s, px, py);
             }
             x += widths[i];

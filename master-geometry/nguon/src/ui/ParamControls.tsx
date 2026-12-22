@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { paramLabel, paramOptions, type ParamSpec } from '../solids/templates';
 
-const fmt = (x: number) => (Math.round(x * 1000) / 1000).toString();
+const fmt = (x: number) => (Math.round(x * 1000) / 1000).toString().replace('.', ',');
 
 export function NumField({ value, onChange, min, max, className }: { value: number; onChange: (v: number) => void; min?: number; max?: number; className?: string }) {
     const [text, setText] = useState(fmt(value));
@@ -68,7 +68,7 @@ export function ParamControls({ specs, values, onChange, compact, labels }: { sp
     return (
         <>
             {groups.map((g) => (
-                <div className="group" key={g.name} style={compact ? { margin: '6px 0' } : undefined}>
+                <div className={`group ${compact ? 'compact' : ''}`} key={g.name}>
                     <div className="gh">
                         <b>{g.name}</b>
                     </div>

@@ -316,7 +316,7 @@ export function normalizeStatement(raw: string): string {
 
 /** vị trí các chữ "xấp xỉ", "gần bằng", "khoảng 4,2", "≈" trong đề */
 export function approxAt(S: string): [number, number][] {
-    const re = /[≈≃]|(?<![a-z])(?:(?:xap xi|gan (?:bang|dung))(?: (?:la|bang))?(?![a-z])(?! nhau)|(?:vao )?khoang(?= ?\d))/g;
+    const re = /[≈≃]|\b(?:(?:xap xi|gan (?:bang|dung))(?: (?:la|bang))?(?![a-z])(?! nhau)|(?:vao )?khoang(?= ?\d))/g;
     return [...strip(S).toLowerCase().matchAll(re)].map((m) => [m.index, m.index + m[0].length]);
 }
 

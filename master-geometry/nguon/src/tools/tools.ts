@@ -39,16 +39,17 @@ export interface ToolSpec {
 
 export type ToolGroup = 'select' | 'point' | 'line' | 'plane' | 'vector' | 'round' | 'solid' | 'measure' | 'check';
 
-export const GROUPS: { key: ToolGroup; label: string; icon: string }[] = [
-    { key: 'select', label: 'Chọn & kéo', icon: 'mouse-pointer-2' },
-    { key: 'point', label: 'Điểm', icon: 'circle-dot' },
-    { key: 'line', label: 'Đường thẳng', icon: 'slash' },
-    { key: 'plane', label: 'Mặt phẳng', icon: 'square-dashed' },
-    { key: 'vector', label: 'Vectơ', icon: 'move-up-right' },
-    { key: 'round', label: 'Đường tròn & mặt cầu', icon: 'circle' },
-    { key: 'solid', label: 'Đa giác, khối & thiết diện', icon: 'box' },
-    { key: 'measure', label: 'Đo đạc', icon: 'ruler' },
-    { key: 'check', label: 'Kiểm tra quan hệ', icon: 'list-checks' }
+/** short: chữ dưới biểu tượng ở thanh công cụ */
+export const GROUPS: { key: ToolGroup; label: string; short: string; icon: string }[] = [
+    { key: 'select', label: 'Chọn & kéo', short: 'Chọn', icon: 'mouse-pointer-2' },
+    { key: 'point', label: 'Điểm', short: 'Điểm', icon: 'circle-dot' },
+    { key: 'line', label: 'Đường thẳng', short: 'Đường', icon: 'slash' },
+    { key: 'plane', label: 'Mặt phẳng', short: 'Mặt', icon: 'square-dashed' },
+    { key: 'vector', label: 'Vectơ', short: 'Vectơ', icon: 'move-up-right' },
+    { key: 'round', label: 'Đường tròn & mặt cầu', short: 'Tròn', icon: 'circle' },
+    { key: 'solid', label: 'Đa giác, khối & thiết diện', short: 'Khối', icon: 'box' },
+    { key: 'measure', label: 'Đo đạc', short: 'Đo', icon: 'ruler' },
+    { key: 'check', label: 'Kiểm tra quan hệ', short: 'Quan hệ', icon: 'list-checks' }
 ];
 
 export function category(c: Computed | undefined): string {

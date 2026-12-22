@@ -3,9 +3,10 @@
 
 import * as THREE from 'three';
 import type { V3 } from '../geometry-core/vec3';
-import { cross, norm, planeBasis } from '../geometry-core/vec3';
+import { add, cross, norm, planeBasis, scale } from '../geometry-core/vec3';
 import type { View } from '../renderer-2d/camera';
-import type { DisplayMode, SceneModel } from '../renderer-2d/scene';
+import type { DisplayMode, SceneModel, SFace } from '../renderer-2d/scene';
+import { GlassFaces, glassMaterial, gridMaterial, type GlassKind } from './glass';
 
 export type Quality = 'low' | 'medium' | 'high';
 
@@ -43,6 +44,10 @@ export class ThreeLayer {
     private disposables: { dispose(): void }[] = [];
     private gridDisposables: { dispose(): void }[] = [];
     private gridKey = '';
+    /** chất kính: phần phải tính lại theo góc nhìn trước mỗi lần vẽ */
+    private glassFaces: GlassFaces[] = [];
+    private glassRounds: { mat: THREE.ShaderMaterial; axis: V3 }[] = [];
+    private px = 1;
 
     constructor(canvas: HTMLCanvasElement, quality: Quality = 'high') {
         this.quality = quality;
@@ -57,7 +62,12 @@ export class ThreeLayer {
 
     setSize(w: number, h: number, dpr: number) {
         const cap = this.quality === 'low' ? 1 : this.quality === 'medium' ? 1.5 : 2;
-        this.renderer.setPixelRatio(Math.min(dpr, cap));
+        this.px = Math.min(dpr, cap);
+        this.renderer.setPixelRatio(this.px);
+        for (const c of this.content.children) {
+            const m = (c as THREE.Mesh).material as THREE.ShaderMaterial;
+            if (m.uniforms?.uPx) m.uniforms.uPx.value = this.px;
+        }
         this.renderer.setSize(w, h, false);
     }
 
@@ -68,19 +78,21 @@ export class ThreeLayer {
     private clear() {
         for (const d of this.disposables) d.dispose();
         this.disposables = [];
+        this.glassFaces = [];
+        this.glassRounds = [];
         this.content.clear();
     }
 
     private mat(color: string, opacity: number, opts: { selected?: boolean; flat?: boolean; plane?: boolean; mode: DisplayMode; side?: THREE.Side } ): THREE.Material {
         const transparent = opacity < 0.999;
         const c = new THREE.Color(color);
-        if (opts.selected) c.lerp(new THREE.Color('#8b7cf6'), 0.32);
+        if (opts.selected) c.lerp(new THREE.Color('#8d7df0'), 0.2);
         const m = new THREE.MeshStandardMaterial({
             color: c,
             roughness: opts.plane ? 0.9 : 0.55,
             metalness: 0.0,
             transparent,
-            opacity: opts.selected ? Math.min(1, opacity + 0.12) : opacity,
+            opacity: opts.selected ? Math.min(1, opacity + 0.06) : opacity,
             side: opts.side ?? THREE.DoubleSide,
             depthWrite: !transparent,
             flatShading: !!opts.flat,
@@ -109,14 +121,41 @@ export class ThreeLayer {
         return mesh;
     }
 
+    /** chế độ Kính: mặt khối và mặt phẳng dùng chất kính màu; các mặt cong khác vẫn đổ bóng thường */
+    private glass(kind: GlassKind, o: { color: string; opacity: number; dark: boolean; selected?: boolean; flat?: boolean }) {
+        const m = glassMaterial(kind, { ...o, px: this.px });
+        this.disposables.push(m);
+        return m;
+    }
+
+    private updateGlass(model: SceneModel, dark: boolean) {
+        const groups = new Map<string, SFace[]>();
+        for (const f of model.faces) {
+            if (f.opacity <= 0.001 || f.pts.length < 3) continue;
+            const key = `${f.id}|${f.role}|${f.color}|${f.opacity}`;
+            const g = groups.get(key);
+            if (g) g.push(f);
+            else groups.set(key, [f]);
+        }
+        for (const g of groups.values()) {
+            const { id, role, color, opacity, selected } = g[0];
+            const body = role === 'solid' || role === 'net';
+            const faces = new GlassFaces(g);
+            this.glassFaces.push(faces);
+            this.addMesh(faces.geo, this.glass(0, { color, opacity, dark, selected, flat: !body }), id, undefined, role === 'section' ? 3 : role === 'polygon' ? 2 : role === 'plane' ? 1 : 0);
+        }
+    }
+
     update(model: SceneModel, o: { mode: DisplayMode; dark: boolean; grid: boolean }) {
         this.clear();
         const segs = this.segs();
+        const glass = o.mode === 'glass';
         this.hemi.groundColor = new THREE.Color(o.dark ? '#26324a' : '#b9c6dc');
         this.hemi.intensity = o.dark ? 0.95 : 1.15;
         // mặt phẳng / đa giác / khối đa diện: gộp theo đối tượng
         const byId = new Map<string, { role: string; color: string; opacity: number; selected?: boolean; tris: number[] }>();
-        for (const f of model.faces) {
+        if (glass) this.updateGlass(model, o.dark);
+        else for (const f of model.faces) {
             if (f.opacity <= 0.001 || f.pts.length < 3) continue;
             const key = `${f.id}|${f.role}|${f.color}|${f.opacity}`;
             let g = byId.get(key);
@@ -143,7 +182,12 @@ export class ThreeLayer {
         for (const r of model.rounds) {
             if (r.opacity <= 0.001) continue;
             const R = r.data;
-            const mat = this.mat(r.color, r.opacity, { selected: r.selected, mode: o.mode });
+            let mat: THREE.Material;
+            if (glass) {
+                const g = this.glass(R.shape === 'sphere' || R.shape === 'hemisphere' ? 2 : 1, { color: r.color, opacity: r.opacity, dark: o.dark, selected: r.selected });
+                this.glassRounds.push({ mat: g, axis: R.axis });
+                mat = g;
+            } else mat = this.mat(r.color, r.opacity, { selected: r.selected, mode: o.mode });
             const M = yToAxis(R.axis, R.c);
             const shift = (h: number) => new THREE.Matrix4().makeTranslation(0, h, 0);
             switch (R.shape) {
@@ -177,7 +221,7 @@ export class ThreeLayer {
         }
         for (const s of model.spheres) {
             if (s.opacity <= 0.001) continue;
-            const mat = this.mat(s.color, s.opacity, { selected: s.selected, mode: o.mode });
+            const mat = glass ? this.glass(3, { color: s.color, opacity: s.opacity, dark: o.dark, selected: s.selected }) : this.mat(s.color, s.opacity, { selected: s.selected, mode: o.mode });
             this.addMesh(new THREE.SphereGeometry(s.r, segs, Math.round(segs / 2)), mat, s.id, new THREE.Matrix4().makeTranslation(s.c[0], s.c[1], s.c[2]), 4);
         }
         for (const sf of model.surfaces) {
@@ -244,25 +288,25 @@ export class ThreeLayer {
                 const mk = (arr: number[], color: string, opacity: number) => {
                     const g = new THREE.BufferGeometry();
                     g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
-                    const m = new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+                    const m = gridMaterial(color, opacity, half);
                     this.gridDisposables.push(g, m);
                     const l = new THREE.LineSegments(g, m);
                     l.renderOrder = -1;
                     this.gridGroup.add(l);
                 };
-                mk(minor, o.dark ? '#3a4866' : '#c9d4e4', o.dark ? 0.55 : 0.7);
-                mk(major, o.dark ? '#5b6c8e' : '#9fb0c9', 0.8);
+                mk(minor, o.dark ? '#5a6c9c' : '#a9bdd8', o.dark ? 0.42 : 0.62);
+                mk(major, o.dark ? '#7f93c4' : '#7d98bd', o.dark ? 0.6 : 0.75);
             }
         }
     }
 
     private syncCamera(view: View): THREE.Camera {
-        const { cam, w, h } = view;
-        const aspect = w / Math.max(1, h);
+        const { cam, w, h, frame } = view;
+        const aspect = frame.w / Math.max(1, frame.h);
         const far = cam.dist * 4 + 2000;
         let c: THREE.OrthographicCamera | THREE.PerspectiveCamera;
         if (cam.ortho) {
-            const halfH = h / 2 / view.s;
+            const halfH = frame.h / 2 / view.s;
             const halfW = halfH * aspect;
             this.camO.left = -halfW;
             this.camO.right = halfW;
@@ -281,6 +325,8 @@ export class ThreeLayer {
         c.position.set(view.eye[0], view.eye[1], view.eye[2]);
         c.up.set(0, 0, 1);
         c.lookAt(cam.target[0], cam.target[1], cam.target[2]);
+        // vùng nhìn nằm lọt trong khung vẽ: phần ngoài vùng vẫn được vẽ, chỉ lệch tâm
+        c.setViewOffset(frame.w, frame.h, -frame.x, -frame.y, w, h);
         c.updateProjectionMatrix();
         c.updateMatrixWorld(true);
         // ánh sáng theo camera: từ trên-trái-trước
@@ -295,6 +341,17 @@ export class ThreeLayer {
 
     render(view: View) {
         const c = this.syncCamera(view);
+        if (this.glassFaces.length) {
+            const light = norm(add(scale(view.f, -0.6), add(scale(view.u, 0.7), scale(view.r, -0.35))));
+            for (const f of this.glassFaces) f.sync(view, light);
+        }
+        for (const g of this.glassRounds) {
+            const inv = c.matrixWorldInverse;
+            const side = cross(g.axis, view.f);
+            g.mat.uniforms.uAxis.value.set(...g.axis).transformDirection(inv);
+            // nhìn dọc trục: hai bên là trái, phải của màn hình
+            g.mat.uniforms.uSide.value.set(...(Math.hypot(...side) < 1e-3 ? view.r : norm(side))).transformDirection(inv);
+        }
         this.renderer.render(this.scene, c);
     }
 

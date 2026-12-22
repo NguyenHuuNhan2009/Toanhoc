@@ -1,0 +1,277 @@
+/* ------------------------------------------------------------------ chế độ Thử sức (bảng Đề bài của bài VD–VDC) */
+.ex-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-3);
+}
+.ex-title {
+    margin: 10px 0 6px;
+    font-size: 18px;
+    line-height: 1.35;
+}
+.ex-statement {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+}
+.ex-given {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-2);
+}
+.ex-given li {
+    position: relative;
+    margin: 3px 0;
+    padding-left: 16px;
+}
+.ex-given li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.62em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--mist-blue);
+}
+.ex-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-2);
+}
+.ex-progress .bp-cells {
+    flex: 1;
+}
+.ex-hint-toggle {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 34px;
+    padding: 0;
+    font-size: 15px;
+    font-weight: 650;
+    background: none;
+    border: 0;
+}
+.ex-hint-toggle > span {
+    flex: 1;
+    text-align: left;
+}
+.ex-hint-toggle svg:first-child {
+    color: var(--warn);
+}
+.ex-hint {
+    margin-top: 6px;
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: var(--text-2);
+}
+
+/* mỗi câu hỏi một hàng, ngăn bằng đường kẻ */
+.q-card {
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+}
+.q-card:first-of-type {
+    border-top: 0;
+    padding-top: 4px;
+}
+.q-card.on .q-no {
+    background: var(--accent);
+    color: #fff;
+}
+:root.dark .q-card.on .q-no {
+    color: #1a2543;
+}
+.q-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 15px;
+}
+.q-no {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+.q-card.solved .q-no {
+    color: #12302a;
+    background: var(--mint);
+}
+.q-text {
+    flex: 1;
+    font-weight: 600;
+    line-height: 1.55;
+}
+.q-head .badge {
+    flex: none;
+    margin-top: 1px;
+}
+.q-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 11px;
+}
+.q-form .input {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    font-size: 15.5px;
+}
+.q-form .btn {
+    height: 42px;
+}
+.input.v-correct {
+    border-color: var(--ok);
+}
+.input.v-close {
+    border-color: var(--warn);
+}
+.input.v-wrong {
+    border-color: var(--err);
+    animation: q-shake 0.32s ease;
+}
+@keyframes q-shake {
+    25% {
+        transform: translateX(-4px);
+    }
+    75% {
+        transform: translateX(4px);
+    }
+}
+.q-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+.q-keys .key {
+    min-width: 36px;
+    height: 34px;
+    padding: 0 9px;
+    border-radius: 9px;
+    border: 0;
+    background: var(--surface-3);
+    font-size: 14px;
+    font-weight: 550;
+    transition: background 0.14s;
+}
+.q-keys .key:hover {
+    background: var(--mist-2);
+}
+.q-keys .key:active {
+    transform: translateY(1px);
+}
+.q-verdict {
+    margin: 10px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.55;
+    /* chừa chỗ cho hàng "Xem lời giải" khi tự cuộn tới kết quả chấm */
+    scroll-margin: 60px 0 56px;
+}
+.q-verdict svg {
+    display: inline;
+    margin-right: 5px;
+    vertical-align: -2px;
+}
+.q-verdict.v-correct {
+    color: var(--ok);
+}
+.q-verdict.v-close {
+    color: var(--warn);
+}
+.q-verdict.v-wrong {
+    color: var(--err);
+}
+.q-verdict.v-invalid,
+.q-verdict.v-empty {
+    color: var(--text-2);
+}
+.q-verdict .muted {
+    font-weight: 500;
+}
+.q-preview {
+    margin: 8px 0 0;
+    font-size: 13.5px;
+}
+.q-answer {
+    font-size: 22px;
+    margin: 10px 0 2px 34px;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+.q-foot {
+    display: flex;
+    margin-top: 8px;
+}
+.q-card.solved .q-foot,
+.q-card.revealed .q-foot,
+.q-card .extra-row {
+    margin-left: 34px;
+}
+.link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 13.5px;
+    font-weight: 600;
+}
+.link-btn:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.ex-done {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin: 6px 0 14px;
+    padding: 14px 16px;
+    border-radius: var(--r-l);
+    font-size: 15px;
+    line-height: 1.5;
+    background: var(--surface-3);
+}
+.ex-done > svg {
+    flex: none;
+    margin-top: 1px;
+    color: var(--ok);
+}
+.ex-done.perfect {
+    background: var(--mint-soft);
+}
+.ex-done .muted {
+    margin-top: 2px;
+    font-size: 14px;
+    color: var(--text-2);
+}
+.ex-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.measure-card.locked {
+    opacity: 0.85;
+}

@@ -11,7 +11,7 @@ import { bankById, buildBankDoc, type BankItem } from '../problems/bank';
 import { recordTry, resetExercise, revealQuestion } from '../problems/exercise';
 import { loadBankRecords, recordBankProgress, resumeProjectId } from '../problems/progress';
 import { DEFAULT_CAMERA } from '../renderer-2d/camera';
-import { renderDocSvg } from '../renderer-2d/thumb';
+import { projectThumbs } from '../renderer-2d/thumb';
 import type { CatalogEntry } from '../solids/catalog';
 import { defaults, TEMPLATES } from '../solids/templates';
 import { accepts, TOOL_BY_ID, type ToolSpec } from '../tools/tools';
@@ -23,11 +23,11 @@ export type Ray = { o: V3; d: V3 };
 
 export function openTemplate(e: Pick<CatalogEntry, 'template' | 'params' | 'title'> & { axes?: boolean; grid?: boolean }) {
     const dr = new DocDraft(emptyDoc(e.title));
-    const { solid } = addTemplateSolid(dr, e.template, e.params);
+    addTemplateSolid(dr, e.template, e.params);
     const doc = dr.done();
     const st = getApp();
     st.load(doc, newProjectId());
-    st.set({ selection: [solid], rightTab: 'props', cam: { ...DEFAULT_CAMERA } });
+    st.set({ selection: [], rightTab: 'props', cam: { ...DEFAULT_CAMERA } });
     if (e.axes != null) st.setDisplay({ axes: e.axes });
     st.go('studio');
     st.requestFit();
@@ -48,7 +48,7 @@ export function openSharedDoc(doc: GeoDoc) {
     openDoc(doc);
     if (!doc.exercise && !doc.problem) return;
     const item = doc.exercise ? bankById(doc.exercise.id) : undefined;
-    getApp().set({ rightTab: 'problem', cam: { ...DEFAULT_CAMERA, ...(item?.yaw != null ? { yaw: item.yaw } : {}), ...(item?.pitch != null ? { pitch: item.pitch } : {}) } });
+    getApp().set({ rightTab: 'problem', rightOpen: true, cam: { ...DEFAULT_CAMERA, ...(item?.yaw != null ? { yaw: item.yaw } : {}), ...(item?.pitch != null ? { pitch: item.pitch } : {}) } });
 }
 
 // ------------------------------------------------------------------ ngân hàng VD–VDC, chế độ Thử sức
@@ -60,14 +60,14 @@ export async function openBankItem(item: BankItem) {
         const p = await getProject(resume).catch(() => undefined);
         if (p && p.doc.exercise?.id === item.id) {
             loadProject(p);
-            getApp().set({ rightTab: 'problem' });
+            getApp().set({ rightTab: 'problem', rightOpen: true });
             return;
         }
     }
     const doc = buildBankDoc(item);
     const st = getApp();
     st.load(doc, newProjectId());
-    st.set({ selection: [], rightTab: 'problem', cam: { ...DEFAULT_CAMERA, ...(item.yaw != null ? { yaw: item.yaw } : {}), ...(item.pitch != null ? { pitch: item.pitch } : {}) } });
+    st.set({ selection: [], rightTab: 'problem', rightOpen: true, cam: { ...DEFAULT_CAMERA, ...(item.yaw != null ? { yaw: item.yaw } : {}), ...(item.pitch != null ? { pitch: item.pitch } : {}) } });
     st.go('studio');
     st.requestFit();
     void saveNow();
@@ -154,14 +154,14 @@ export async function saveNow(): Promise<void> {
     const doc: GeoDoc = { ...st.doc, camera: { pos: addScaled(cam.target, dirv, cam.dist), target: cam.target, ortho: cam.ortho, zoom: 1 } };
     try {
         useApp.setState({ saveState: 'saving' });
-        let thumb: string | undefined;
+        let thumbs: Partial<ReturnType<typeof projectThumbs>> = {};
         try {
-            thumb = renderDocSvg(doc, st.computed, { w: 240, h: 170, mode: 'sgk', uid: `p-${st.projectId}`, labelSize: 14, maxLabels: 10, thumb: true });
+            thumbs = projectThumbs(doc, st.computed, st.projectId, { yaw: cam.yaw, pitch: cam.pitch });
         } catch {
-            thumb = undefined;
+            /* không vẽ được hình xem trước: vẫn lưu dự án */
         }
         const prev = await getProject(st.projectId);
-        await saveProject({ id: st.projectId, name: doc.name, doc, createdAt: prev?.createdAt ?? Date.now(), updatedAt: Date.now(), thumb });
+        await saveProject({ id: st.projectId, name: doc.name, doc, createdAt: prev?.createdAt ?? Date.now(), updatedAt: Date.now(), ...thumbs });
         setLastProject(st.projectId);
         if (getApp().doc === st.doc) useApp.setState({ saveState: 'saved' });
         else useApp.setState({ saveState: 'dirty' });

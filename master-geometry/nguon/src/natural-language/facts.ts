@@ -2,7 +2,7 @@
 // Mỗi mẫu câu đọc được thì đánh dấu đoạn chữ tương ứng; đoạn còn lại có nội dung toán học được trả về ở "unread"
 // để giao diện ghi "chưa đọc được" — không đoán, không bỏ qua trong im lặng.
 
-import type { Eq, FactStatus, Geo, PConstruction, PPlaneDef, PProof, PQuestion, PRef, Trig } from './problem';
+import type { Eq, FactStatus, Geo, PConstruction, PMark, PPlaneDef, PProof, PQuestion, PRef, Trig } from './problem';
 import { namesOf } from './solve';
 import { approxAt, ITEM, itemName, readDegrees, readValue, roundDigits, sentenceStart, type Val } from './text';
 
@@ -105,6 +105,8 @@ export interface Statement {
     names: string[];
     /** tên do ứng dụng đặt cho điểm đề chỉ mô tả ("trung điểm của SA") */
     given: string[];
+    /** các đoạn của đề đã đọc và chưa đọc được, không chồng lên nhau */
+    marks: PMark[];
     /** thiết diện của khối tròn xoay */
     faces: string[][];
     circles: string[];
@@ -141,8 +143,15 @@ function axisNames(T: string, key: SolidKey): [string, string] {
 function rimOf(T: string, key: SolidKey, O: string, S: string): RimInfo | null {
     if (key !== 'cone' && key !== 'cylinder') return null;
     const own = [O, S];
+    // chỗ khớp phải ở đầu một tên (AB trong SAB, B trong A'B thì không tính)
     const find = (src: string, n = 2): { p: string[]; m: RegExpExecArray } | null => {
-        for (const m of T.matchAll(new RegExp(`(?<![A-Za-z'\\d])${src}`, 'g'))) {
+        const re = new RegExp(src, 'g');
+        for (let m = re.exec(T); m; m = re.exec(T)) {
+            re.lastIndex = Math.max(re.lastIndex, m.index + 1);
+            if (m.index && /[A-Za-z'\d]/.test(T[m.index - 1])) {
+                re.lastIndex = m.index + 1;
+                continue;
+            }
             const p = namesOf(m.slice(1).filter(Boolean).join(''));
             if (p.length === n && new Set(p).size === n && !p.some((x) => own.includes(x))) return { p, m };
         }
@@ -154,7 +163,7 @@ function rimOf(T: string, key: SolidKey, O: string, S: string): RimInfo | null {
         O2 = `\\(?${S}(?:; ?[^)]*)?\\)?`;
     const TAIL = new RegExp(`^(?: (?:day|tam))*(?: ${O1}(?:, va |, | va )(?:(?:duong|hinh) tron |tam )?${O2})?(?: (?:cua )?(?:hinh|khoi) (?:non|tru))?(?: (?:da cho|nay|do|tren))?`);
     const span = (m: RegExpExecArray, p: string[]) => {
-        const from = m.index + Math.max(0, m[0].search(new RegExp(`(?<![A-Za-z'\\d])${p[0]}(?![\\d'])`)));
+        const from = m.index + Math.max(0, m[0].search(new RegExp(`\\b${p[0]}(?![\\d'])`)));
         const lead = /^(?:tren|thuoc|day|hai|2|\(|cat)/.test(m[0]);
         const end = m.index + m[0].length;
         return { at: lead ? m.index : from, end: end + TAIL.exec(T.slice(end))![0].length };
@@ -464,6 +473,8 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
     /** mặt phẳng, đường thẳng vừa nhắc tới: chủ ngữ ẩn của "… cắt SA tại M" */
     const cutters: { at: number; end: number; ref: GRef }[] = [];
     let usesA = false;
+    /** đoạn chữ của các câu hỏi, điều cần chứng minh, mệnh đề */
+    const asked: [number, number][] = [];
 
     const mark = (a: number, b: number) => void seen.fill(1, a, Math.max(a, b));
     const busy = (i: number) => seen[i] === 1;
@@ -850,6 +861,7 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
         const claim = inClaim(at);
         if (claim || inProof(at)) {
             const r = rounded(at, end, eqs);
+            asked.push([at, r.end]);
             const tol = r.tol === undefined ? {} : { tol: r.tol };
             const f = eqs.some((x) => 'deg' in x) ? new RegExp(FN).exec(T.slice(at, end)) : null;
             const fn = f ? { fn: fnOf(f[0]) } : {};
@@ -864,6 +876,7 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
     };
     const ask = (at: number, end: number, q: Omit<PQuestion, 'at' | 'text'> & { kind: PQuestion['kind'] }) => {
         mark(at, end);
+        asked.push([at, end]);
         if (inClaim(at)) {
             loose.push({ q: { ...q, at, text: orig(at, end) } as PQuestion, at, end });
             return;
@@ -1896,7 +1909,7 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
 
     // ------------------------------------------------------------ 9. khối tròn xoay: thiết diện qua trục, góc ở đỉnh
     if (solid && isRound) {
-        const ax = /(?:thiet dien[^.;]{0,30}?|mat phang[^.;]{0,20}?)(?<!khong (?:di )?)qua truc/.exec(T);
+        const ax = [...T.matchAll(/(?:thiet dien[^.;]{0,30}?|mat phang[^.;]{0,20}?)(khong (?:di )?)?qua truc/g)].find((m) => !m[1]);
         if (ax && !busy(ax.index)) {
             const from = ax.index + ax[0].length;
             const m = new RegExp(`(?:la|duoc|thu duoc)[^.;]{0,40}?(tam giac deu|tam giac vuong can|tam giac vuong|hinh vuong|hinh chu nhat)(?![a-z])`).exec(T.slice(from, from + 120));
@@ -2721,8 +2734,9 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
         for (const q of own.length ? own : near.length || b ? near : questions) q.round ??= r.digits;
     }
     items.sort((x, y) => x.at - y.at);
+    const left = leftovers(S, T, seen);
     const proofs = goals.map(({ at: _at, ...g }): PProof => g);
-    return { solid, baseShapes, items, cons, planeDefs, questions, proofs, faces: cutPts.length ? [cutPts] : [], circles: ringAt ? planeDefs.filter((d) => d.def.kind === 'perpLine' && d.def.p === ringAt).map((d) => d.name) : [], unread: [...vague, ...leftovers(S, T, seen)], usesA, metric: [...new Set([...T.matchAll(/(?:\d|\)) ?(cm|dm|mm|km|m)(?:²|³|\d)?(?![a-z\d])/g)].map((m) => m[1]))], solidText: solid?.say ?? (solid && solid.end > solid.at ? orig(solid.at, solid.end) : ''), names: [...new Set(namesOf(T))], given };
+    return { solid, baseShapes, items, cons, planeDefs, questions, proofs, faces: cutPts.length ? [cutPts] : [], circles: ringAt ? planeDefs.filter((d) => d.def.kind === 'perpLine' && d.def.p === ringAt).map((d) => d.name) : [], unread: [...vague, ...left.map((x) => x.text)], marks: spans(S, T, [...done, ...items.map((x): [number, number] => [x.at, x.end]), ...cons.map((x): [number, number] => [x.at, x.end]), ...(solid && solid.end > solid.at ? [[solid.at, solid.end] as [number, number]] : [])], asked, left), usesA, metric: [...new Set([...T.matchAll(/(?:\d|\)) ?(cm|dm|mm|km|m)(?:²|³|\d)?(?![a-z\d])/g)].map((m) => m[1]))], solidText: solid?.say ?? (solid && solid.end > solid.at ? orig(solid.at, solid.end) : ''), names: [...new Set(namesOf(T))], given };
 }
 
 // ------------------------------------------------------------------ phần chưa đọc được
@@ -2745,8 +2759,32 @@ function saysMore(S: string, T: string, i: number, j: number): boolean {
     return /(?:[A-Z]'?\d?){3,}\)?(?: (?:la|deu|cung|mot|tam giac|co))*(?: (?:vuong|can|deu))(?![a-z])|(?:tam giac|hinh) (?:vuong|can|deu|chu nhat|thoi|binh hanh|thang)[^.;]*[A-Z]{3,}/.test(T.slice(i, j));
 }
 
-function leftovers(S: string, T: string, seen: Uint8Array): string[] {
-    const out: string[] = [];
+/** Các đoạn để tô trên đề. Câu hỏi đè lên dữ kiện; đoạn chưa đọc chỉ là chỗ không ai nhận. */
+function spans(S: string, T: string, given: [number, number][], asked: [number, number][], left: { at: number; end: number }[]): PMark[] {
+    const KIND = ['', 'given', 'ask', 'left'] as const;
+    const on = new Uint8Array(S.length);
+    for (const x of left) on.fill(3, x.at, x.end);
+    for (const [a, b] of given) on.fill(1, a, b);
+    for (const [a, b] of asked) on.fill(2, a, b);
+    const out: PMark[] = [];
+    for (let i = 0; i < S.length; ) {
+        let j = i;
+        while (j < S.length && on[j] === on[i]) j++;
+        // dấu cách, dấu câu và nhãn ý ở hai đầu không tô
+        let a = i,
+            b = j;
+        while (a < b && (/[\s,.;:?!]/.test(S[a]) || ITEM.test(S[a]))) a++;
+        while (b > a && /[\s,.;:?!]/.test(S[b - 1])) b--;
+        const w = /^(?:cho|co|biet|goi|voi|va|khi do|gia su|rang)(?![a-z])\s*/.exec(T.slice(a, b));
+        if (w && on[i] === 1) a += w[0].length;
+        if (on[i] && b > a) out.push({ at: a, end: b, kind: KIND[on[i]] as PMark['kind'] });
+        i = j;
+    }
+    return out;
+}
+
+function leftovers(S: string, T: string, seen: Uint8Array): { text: string; at: number; end: number }[] {
+    const out: { text: string; at: number; end: number }[] = [];
     let a = 0;
     const flush = (b: number) => {
         // các đoạn liền nhau chưa đọc trong một mệnh đề
@@ -2765,7 +2803,7 @@ function leftovers(S: string, T: string, seen: Uint8Array): string[] {
                         .trim()
                         .replace(/^(?:(?:[,.;:)]|(?:và|có|biết|rằng|với|cho|gọi|thì|khi đó)(?=\s))\s*)+/i, '')
                         .replace(/[\s,.;:(]+$/, '');
-                    if (s.length > 2) out.push(s);
+                    if (s.length > 2 && !out.some((x) => x.text === s)) out.push({ text: s, at: i, end: j });
                 }
             }
             i = j;
@@ -2774,5 +2812,5 @@ function leftovers(S: string, T: string, seen: Uint8Array): string[] {
     };
     for (let i = 0; i < T.length; i++) if (/[.;?!]/.test(T[i]) && (T[i + 1] === ' ' || i === T.length - 1) && !seen[i]) flush(i + 1);
     flush(T.length);
-    return [...new Set(out)];
+    return out;
 }

@@ -18,9 +18,18 @@ export interface CameraState {
 /** Góc nhìn mặc định kiểu sách giáo khoa: Ox hướng về phía người xem (lệch trái), Oy sang phải, Oz lên trên. */
 export const DEFAULT_CAMERA: CameraState = { yaw: 28, pitch: 19, dist: 18, target: [0, 0, 0], ortho: true, fov: 32 };
 
+/** vùng nhìn: phần khung vẽ không bị các bảng nổi che. Tâm nhìn và độ phóng tính theo vùng này, nét vẽ vẫn tràn ra cả khung */
+export interface Frame {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+}
+
 export interface View {
     w: number;
     h: number;
+    frame: Frame;
     cam: CameraState;
     eye: V3;
     /** hướng nhìn (từ mắt vào cảnh) */
@@ -49,19 +58,22 @@ export function camDir(cam: CameraState): V3 {
     return [cp * cy, cp * sy, sp];
 }
 
-export function makeView(cam: CameraState, w: number, h: number): View {
+export function makeView(cam: CameraState, w: number, h: number, frame: Frame = { x: 0, y: 0, w, h }): View {
+    const mx = frame.x + frame.w / 2,
+        my = frame.y + frame.h / 2;
     const d = camDir(cam);
     const eye = addScaled(cam.target, d, cam.dist);
     const f = scale(d, -1);
     const r: V3 = [-Math.sin(cam.yaw * rad), Math.cos(cam.yaw * rad), 0];
     const u = cross(r, f);
     const halfH = cam.dist * Math.tan((cam.fov * rad) / 2);
-    const s = h / 2 / halfH;
-    const focal = h / 2 / Math.tan((cam.fov * rad) / 2);
+    const s = frame.h / 2 / halfH;
+    const focal = frame.h / 2 / Math.tan((cam.fov * rad) / 2);
     const near = Math.max(0.05, cam.dist * 0.01);
     const view: View = {
         w,
         h,
+        frame,
         cam,
         eye,
         f,
@@ -75,18 +87,18 @@ export function makeView(cam: CameraState, w: number, h: number): View {
             const xc = dot(q, r),
                 yc = dot(q, u),
                 zc = dot(q, f);
-            if (cam.ortho) return [w / 2 + xc * s, h / 2 - yc * s, zc];
+            if (cam.ortho) return [mx + xc * s, my - yc * s, zc];
             const z = Math.max(zc, near);
-            return [w / 2 + (xc / z) * focal, h / 2 - (yc / z) * focal, zc];
+            return [mx + (xc / z) * focal, my - (yc / z) * focal, zc];
         },
         ray(x, y) {
             if (cam.ortho) {
-                const X = (x - w / 2) / s,
-                    Y = -(y - h / 2) / s;
+                const X = (x - mx) / s,
+                    Y = -(y - my) / s;
                 return { o: add(addScaled(eye, r, X), scale(u, Y)), d: f };
             }
-            const X = (x - w / 2) / focal,
-                Y = -(y - h / 2) / focal;
+            const X = (x - mx) / focal,
+                Y = -(y - my) / focal;
             return { o: eye, d: norm(add(f, add(scale(r, X), scale(u, Y)))) };
         },
         dirTo(p) {

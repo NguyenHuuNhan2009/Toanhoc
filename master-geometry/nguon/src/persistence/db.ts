@@ -1,6 +1,7 @@
 // Lưu dự án vào IndexedDB của trình duyệt (không gửi lên máy chủ).
 
 import type { GeoDoc } from '../geometry-core/types';
+import type { CatalogCategory } from '../solids/catalog';
 
 export interface ProjectRecord {
     id: string;
@@ -8,8 +9,11 @@ export interface ProjectRecord {
     doc: GeoDoc;
     createdAt: number;
     updatedAt: number;
-    /** ảnh xem trước SVG */
+    /** ảnh xem trước SVG cho giao diện sáng và tối (dự án lưu từ bản cũ chỉ có bản sáng) */
     thumb?: string;
+    thumbDark?: string;
+    /** nhóm hình, để tô thẻ cùng màu với thư viện */
+    cat?: CatalogCategory;
 }
 
 export type ProjectMeta = Omit<ProjectRecord, 'doc'> & { objects: number };

@@ -1,5 +1,6 @@
 import katex from 'katex';
 import { memo, useMemo } from 'react';
+import { Notation } from './Notation';
 
 export const Tex = memo(function Tex({ children, display = false, className }: { children: string; display?: boolean; className?: string }) {
     const html = useMemo(() => {
@@ -37,7 +38,7 @@ export const RichText = memo(function RichText({ text, className }: { text: stri
     }, [text]);
     return (
         <span className={className}>
-            {parts.map((p, i) => (p.tex ? <Tex key={i} className="k-inline">{p.s}</Tex> : <span key={i}>{p.s}</span>))}
+            {parts.map((p, i) => (p.tex ? <Tex key={i} className="k-inline">{p.s}</Tex> : <Notation key={i} text={p.s} />))}
         </span>
     );
 });
@@ -87,7 +88,7 @@ export const StepTex = memo(function StepTex({ children }: { children: string })
     if (parts.length === 1 && parts[0].tex) return <Tex className="k-inline">{children}</Tex>;
     return (
         <span className="step-tex">
-            {parts.map((p, i) => (p.tex ? <Tex key={i} className="k-inline">{p.s}</Tex> : <span key={i}>{p.s}</span>))}
+            {parts.map((p, i) => (p.tex ? <Tex key={i} className="k-inline">{p.s}</Tex> : <span key={i}><Notation text={p.s} /></span>))}
         </span>
     );
 });

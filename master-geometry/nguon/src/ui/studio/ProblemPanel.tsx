@@ -22,28 +22,30 @@ export function ProblemPanel() {
                     title="Đề bài"
                     right={
                         <button className="btn sm" onClick={() => setOpen(doc.problem ?? '')}>
-                            <Icon name="pencil" size={14} /> Sửa & dựng lại
+                            <Icon name="pencil" size={15} /> Sửa đề
                         </button>
                     }
                 >
-                    <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{doc.problem}</p>
+                    <p className="ex-statement">{doc.problem}</p>
                 </Section>
             ) : (
-                <Section title="Đề bài">
-                    <p className="hint" style={{ marginTop: 0 }}>
-                        Dự án này không dựng từ đề bài. Dán một đề tiếng Việt để trợ lý đọc dữ kiện và dựng hình mới (dự án hiện tại vẫn được giữ trong danh sách dự án).
-                    </p>
-                    <button className="btn sm primary" onClick={() => setOpen('')}>
-                        <Icon name="wand-sparkles" size={14} /> Nhập đề bài
+                <div className="empty-state">
+                    <span className="swatch">
+                        <Icon name="file-text" size={22} />
+                    </span>
+                    <b>Dự án này chưa có đề bài</b>
+                    <p>Dán một đề tiếng Việt, ứng dụng đọc dữ kiện rồi dựng hình thành dự án mới. Hình đang mở vẫn được giữ lại.</p>
+                    <button className="btn primary" style={{ marginTop: 10 }} onClick={() => setOpen('')}>
+                        <Icon name="wand-sparkles" size={17} /> Nhập đề bài
                     </button>
-                </Section>
+                </div>
             )}
             <GoalSections />
             {facts.length > 0 && (
                 <Section title="Dữ kiện đọc được">
                     {facts.map((f, i) => (
                         <div className="fact" key={i}>
-                            <Icon className="ic" name={f.text.startsWith('Minh họa') ? 'triangle-alert' : f.text.startsWith('Suy ra') ? 'git-commit-horizontal' : 'circle-check'} size={15} />
+                            <Icon className={`ic ${f.text.startsWith('Minh họa') ? 'warn' : f.text.startsWith('Suy ra') ? '' : 'ok'}`} name={f.text.startsWith('Minh họa') ? 'triangle-alert' : f.text.startsWith('Suy ra') ? 'git-commit-horizontal' : 'circle-check'} size={17} />
                             <RichText text={f.text} />
                         </div>
                     ))}
@@ -52,11 +54,13 @@ export function ProblemPanel() {
             {facts.some((f) => f.text.startsWith('Minh họa')) && (
                 <Section title="Ghi chú">
                     <p className="hint" style={{ marginTop: 0 }}>
-                        Dữ kiện <b>Minh họa</b> là giá trị đề chưa cho — hình chỉ để quan sát, không dùng làm kết luận. Đổi tham số ở tab Thuộc tính để khớp đề.
+                        Dữ kiện <b>Minh họa</b> là giá trị đề chưa cho: hình chỉ để quan sát, không dùng làm kết luận. Đổi số đo trong bảng Thuộc tính cho khớp đề.
                     </p>
-                    <button className="btn sm" onClick={() => st.setRightTab('inspector')}>
-                        <Icon name="list-checks" size={14} /> Mở Inspector
-                    </button>
+                    <div className="btn-row">
+                        <button className="btn sm" onClick={() => st.setRightTab('props')}>
+                            <Icon name="sliders-horizontal" size={15} /> Mở Thuộc tính
+                        </button>
+                    </div>
                 </Section>
             )}
             {open != null && <ProblemDialog initial={open} onClose={() => setOpen(null)} />}

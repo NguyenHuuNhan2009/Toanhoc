@@ -133,7 +133,7 @@ export function cardHtml(shot: Shot, r: Reveal, computed: ComputedMap, unit: str
                         : `<div class="v-sum"><span class="v-n">${++n}.</span><div><div class="v-muted">${esc(v.title)}</div>${tex(v.tex)}</div></div>`
                 )
                 .join('')}</div>`;
-        h += `<p class="v-made">Dựng bằng MASTER GEOMETRY 3D — Không chỉ nhìn hình, hãy tương tác với hình.</p>`;
+        h += `<p class="v-made">Dựng bằng MASTER GEOMETRY 3D. Không chỉ nhìn hình, hãy tương tác với hình.</p>`;
     }
     return h;
 }

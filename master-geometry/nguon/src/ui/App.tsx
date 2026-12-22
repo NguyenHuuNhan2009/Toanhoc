@@ -64,7 +64,7 @@ export function App() {
 
     useEffect(() => {
         document.documentElement.classList.toggle('dark', theme === 'dark');
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0e1422' : '#fbfaf6');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#131b31' : '#faf8f2');
     }, [theme]);
 
     // khởi động: mở lại dự án gần nhất nếu địa chỉ là studio/report

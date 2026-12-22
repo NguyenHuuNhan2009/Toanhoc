@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { encodeShare, shareUrl } from '../persistence/share';
 import { getApp, useApp } from '../store/store';
 import { Icon } from './icons';
-import { Modal } from './Overlays';
+import { Modal, ModalHead } from './Overlays';
 
 /** dung lượng tối đa của mã QR phiên bản 40 (byte, mức sửa lỗi L) */
 const QR_MAX = 2953;
@@ -92,22 +92,15 @@ export function ShareDialog() {
             <div className="qr-big" role="dialog" aria-modal="true" aria-label="Mã QR phóng to" onClick={() => setBig(false)}>
                 <QrSvg qr={qr} size="min(78vh, 86vw)" label={`Mã QR mở hình ${doc.name}`} />
                 <p>
-                    <b>{doc.name}</b> — quét bằng camera điện thoại để mở hình · nhấn để đóng
+                    <b>{doc.name}</b>
+                    Quét bằng camera điện thoại để mở hình. Nhấn vào đây để đóng.
                 </p>
             </div>
         );
 
     return (
         <Modal onClose={close} label="Chia sẻ hình" className="share-modal">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <h3>Chia sẻ hình</h3>
-                <button className="icon-btn" onClick={close} aria-label="Đóng">
-                    <Icon name="x" />
-                </button>
-            </div>
-            <p className="muted" style={{ margin: '0 0 12px', fontSize: 13 }}>
-                Ai mở liên kết hoặc quét mã sẽ thấy đúng hình này (kèm đề bài và các phép đo) và có bản riêng để xoay, kéo, đo tiếp.
-            </p>
+            <ModalHead title="Chia sẻ hình" sub="Quét mã hoặc mở liên kết là có đúng hình này, kèm đề bài và các phép đo. Mỗi người có một bản riêng để xoay, kéo, đo tiếp." onClose={close} />
             <div className="share-qr">
                 {!url ? (
                     <span className="spinner" />
@@ -115,31 +108,27 @@ export function ShareDialog() {
                     <button className="qr-wrap" onClick={() => setBig(true)} title="Phóng to để chiếu lên bảng" aria-label="Phóng to mã QR">
                         <QrSvg qr={qr} size={232} label={`Mã QR mở hình ${doc.name}`} />
                         <span>
-                            <Icon name="maximize-2" size={14} /> Phóng to để chiếu lên bảng
+                            <Icon name="maximize-2" size={15} /> Phóng to để chiếu lên bảng
                         </span>
                     </button>
                 ) : (
-                    <p className="warn" style={{ margin: 0 }}>
-                        Hình có quá nhiều đối tượng để vừa một mã QR — hãy gửi liên kết bên dưới.
-                    </p>
+                    <p className="modal-text">Hình có quá nhiều đối tượng, không vừa một mã QR. Hãy gửi liên kết bên dưới.</p>
                 )}
             </div>
             <div className="share-link">
-                <input readOnly value={url ?? ''} aria-label="Liên kết chia sẻ" onFocus={(e) => e.target.select()} />
-                <button className="btn primary sm" onClick={() => void copy()} disabled={!url}>
-                    <Icon name={copied ? 'check' : 'copy'} size={15} /> {copied ? 'Đã chép' : 'Sao chép'}
+                <input className="input" readOnly value={url ?? ''} aria-label="Liên kết chia sẻ" onFocus={(e) => e.target.select()} />
+                <button className="btn primary" onClick={() => void copy()} disabled={!url}>
+                    <Icon name={copied ? 'check' : 'copy'} size={16} /> {copied ? 'Đã chép' : 'Sao chép'}
                 </button>
             </div>
-            <div className="actions" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="muted" style={{ fontSize: 12 }}>
-                    <Icon name="lock" size={12} /> Hình nằm ngay trong liên kết ({url ? url.length.toLocaleString('vi-VN') : '…'} ký tự), không tải lên máy chủ nào.
-                </span>
-                {canShare && (
-                    <button className="btn sm" onClick={() => void nativeShare()} disabled={!url}>
-                        <Icon name="share-2" size={15} /> Gửi…
-                    </button>
-                )}
-            </div>
+            {canShare && (
+                <button className="btn share-send" onClick={() => void nativeShare()} disabled={!url}>
+                    <Icon name="share-2" size={16} /> Gửi qua ứng dụng khác…
+                </button>
+            )}
+            <p className="hint">
+                <Icon name="lock" size={14} /> Hình nằm ngay trong liên kết ({url ? url.length.toLocaleString('vi-VN') : '…'} ký tự), không tải lên máy chủ nào.
+            </p>
         </Modal>
     );
 }

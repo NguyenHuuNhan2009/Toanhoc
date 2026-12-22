@@ -11,6 +11,7 @@ import { deleteObjects, revealAnswers } from '../../store/actions';
 import { getApp, useApp } from '../../store/store';
 import { answerLatex, valueLatex } from '../format';
 import { Icon } from '../icons';
+import { Notation } from '../Notation';
 import { RichText, Tex, StepTex } from '../Katex';
 import { Empty, Section } from './common';
 import { GoalSections } from './Goals';
@@ -84,23 +85,23 @@ export function InspectorPanel() {
                 <Section title="Cảnh báo" right={<span className="badge warn">{cycle.length + undef.length + broken.length}</span>}>
                     {cycle.length > 0 && (
                         <div className="fact">
-                            <Icon className="ic" name="triangle-alert" size={15} />
+                            <Icon className="ic warn" name="triangle-alert" size={16} />
                             <span>Phát hiện phụ thuộc vòng: {cycle.map((id) => doc.objects[id]?.name).join(' → ')}</span>
                         </div>
                     )}
                     {undef.map((id) => (
-                        <div className="fact" key={id} onClick={() => st.select([id])} style={{ cursor: 'pointer' }}>
-                            <Icon className="ic" name="circle-dot-dashed" size={15} />
+                        <button className="fact" key={id} onClick={() => st.select([id])}>
+                            <Icon className="ic warn" name="circle-dot-dashed" size={16} />
                             <span>
                                 <b>{fmtName(doc.objects[id].name)}</b> không xác định: {(computed[id] as { reason: string }).reason}
                             </span>
-                        </div>
+                        </button>
                     ))}
                     {broken.map(({ f, chk }, i) => (
                         <div className="fact" key={`b${i}`}>
-                            <Icon className="ic" name="triangle-alert" size={15} />
+                            <Icon className="ic warn" name="triangle-alert" size={16} />
                             <span>
-                                Giả thiết {chk.status === 'near' ? 'chỉ gần đúng' : 'bị phá vỡ'}: <RichText text={f.text} /> <span className="muted mono">({chk.detail})</span>
+                                Giả thiết {chk.status === 'near' ? 'chỉ gần đúng' : 'bị phá vỡ'}: <RichText text={f.text} /> <span className="muted">({chk.detail})</span>
                             </span>
                         </div>
                     ))}
@@ -109,32 +110,35 @@ export function InspectorPanel() {
 
             <GoalSections />
 
-            <Section title={`Kết quả tính (${measures.length})`}>
-                {measures.length > 0 && isLetterUnit(doc.settings.unitSymbol) && (
-                    <p className="hint" style={{ margin: '0 0 6px' }}>
-                        Các bước tính trên tọa độ với {doc.settings.unitSymbol} = 1; kết quả cuối ghi kèm đơn vị {doc.settings.unitSymbol}.
+            <Section title="Kết quả tính">
+                {measures.length === 0 && (
+                    <p className="hint">
+                        Chưa có phép tính nào. Chọn <b>Đo</b> ở thanh công cụ, hoặc chọn khối rồi dùng <b>Đo nhanh</b> trong bảng Thuộc tính.
                     </p>
                 )}
-                {measures.length === 0 && <p className="muted" style={{ margin: 0, fontSize: 13 }}>Chưa có phép đo. Dùng nhóm công cụ <b>Đo đạc</b> hoặc nút <b>Đo nhanh</b> ở bảng Thuộc tính của khối.</p>}
-                {measures.map((id) => (
-                    <MeasureCard key={id} id={id} on={selection.includes(id)} />
+                {measures.map((id, i) => (
+                    <MeasureCard key={id} id={id} on={selection.includes(id)} first={i === 0} />
                 ))}
+                {measures.length > 0 && isLetterUnit(doc.settings.unitSymbol) && (
+                    <p className="hint">
+                        Các bước tính trên tọa độ với {doc.settings.unitSymbol} = 1; kết quả ghi kèm đơn vị {doc.settings.unitSymbol}.
+                    </p>
+                )}
             </Section>
 
-            <Section title="Giả thiết & quan hệ">
-                {facts.length === 0 && <p className="muted" style={{ margin: 0, fontSize: 13 }}>Không có giả thiết ràng buộc.</p>}
+            <Section title="Giả thiết và quan hệ">
+                {facts.length === 0 && <p className="hint">Không có giả thiết ràng buộc.</p>}
                 {facts.map(({ f, chk }, i) => {
                     const ui = FACT_UI[chk.status];
                     return (
                         <div className="fact" key={i} title={chk.detail}>
-                            <span className={`badge ${ui.cls}`} style={{ flex: 'none' }}>
-                                <Icon name={ui.icon} size={12} /> {ui.label}
-                            </span>
-                            <span style={{ minWidth: 0 }}>
+                            <Icon className={`ic ${ui.cls}`} name={ui.icon} size={17} />
+                            <span>
                                 <RichText text={f.text} />
-                                <span className="muted" style={{ display: 'block', fontSize: 11.5 }}>
-                                    {f.source === 'template' ? (chk.status === 'ok' ? (doc.settings.mode === 'free' ? 'Kiểm tra từ tọa độ' : 'Đảm bảo bởi phép dựng · kiểm lại từ tọa độ') : chk.detail) : f.source === 'problem' ? 'Từ đề bài' : 'Người dùng thêm'}
-                                </span>
+                                <small>
+                                    {chk.status !== 'info' && `${ui.label} · `}
+                                    {f.source === 'template' ? (chk.status === 'ok' ? (doc.settings.mode === 'free' ? 'kiểm tra bằng tọa độ' : 'có sẵn từ phép dựng') : chk.detail) : f.source === 'problem' ? 'từ đề bài' : 'bạn thêm vào'}
+                                </small>
                             </span>
                         </div>
                     );
@@ -142,26 +146,22 @@ export function InspectorPanel() {
             </Section>
 
             <Section
-                title={`Các bước dựng (${steps.length})`}
+                title="Các bước dựng"
                 right={
-                    <span style={{ display: 'flex', gap: 4 }}>
-                        <button className="btn sm" onClick={() => setPlaying(!playing)} disabled={steps.length < 2}>
-                            <Icon name={playing ? 'pause' : 'play'} size={14} /> {playing ? 'Dừng' : 'Xem từng bước'}
-                        </button>
-                    </span>
+                    <button className="btn sm" onClick={() => setPlaying(!playing)} disabled={steps.length < 2}>
+                        <Icon name={playing ? 'pause' : 'play'} size={15} /> {playing ? 'Dừng' : 'Xem dựng'}
+                    </button>
                 }
             >
                 {steps.length > 1 && (
-                    <div className="param" style={{ gridTemplateColumns: '1fr auto' }}>
+                    <div className="param" style={{ gridTemplateColumns: '1fr auto', marginBottom: 4 }}>
                         <label>
                             Bước {curStep}/{steps.length}
                         </label>
-                        {stepLimit != null ? (
-                            <button className="btn sm ghost" onClick={() => st.setDisplay({ stepLimit: undefined })}>
+                        {stepLimit != null && (
+                            <button className="link-btn" onClick={() => st.setDisplay({ stepLimit: undefined })}>
                                 Hiện tất cả
                             </button>
-                        ) : (
-                            <span />
                         )}
                         <input type="range" min={1} max={steps.length} step={1} value={curStep} style={{ ['--p' as string]: `${((curStep - 1) / Math.max(1, steps.length - 1)) * 100}%` }} onChange={(e) => setStep(Number(e.target.value))} aria-label="Bước dựng" />
                     </div>
@@ -169,7 +169,7 @@ export function InspectorPanel() {
                 {steps.map((s, k) => {
                     const o = doc.objects[s.id];
                     return (
-                        <div key={s.id} className={`step ${k + 1 > curStep ? 'future' : ''}`} onClick={() => st.select([s.id])} style={{ cursor: 'pointer' }}>
+                        <div key={s.id} className={`step ${k === 0 ? 'first' : ''} ${k + 1 === steps.length ? 'last' : ''} ${stepLimit != null && k + 1 === curStep ? 'now' : ''} ${k + 1 > curStep ? 'future' : ''}`} onClick={() => st.select([s.id])}>
                             <span className="n">{k + 1}</span>
                             <span>
                                 <RichText text={describe(doc, o)} />
@@ -182,17 +182,27 @@ export function InspectorPanel() {
     );
 }
 
-function MeasureCard({ id, on }: { id: Id; on: boolean }) {
+/** "Góc giữa SC và (ABCD)" và "Góc giữa đường thẳng SC và mặt phẳng (ABCD)" là một: khỏi ghi hai lần */
+const bare = (t: string) =>
+    t
+        .toLowerCase()
+        .replace(/đường thẳng|mặt phẳng|đoạn thẳng|khối đa diện|khối chóp|khối lăng trụ|hình chóp|khối|hình|điểm|hai|số đo|tính|của/g, ' ')
+        .replace(/[\s,.]+/g, ' ')
+        .trim();
+
+function MeasureCard({ id, on, first }: { id: Id; on: boolean; first: boolean }) {
     const o = useApp((s) => s.doc.objects[id]);
     const c = useApp((s) => s.computed[id]);
     const unit = useApp((s) => s.doc.settings.unitSymbol);
     const hidden = useApp((s) => answerHidden(s.doc, id));
     const st = getApp();
-    const [open, setOpen] = useState(true);
-    const card = useRef<HTMLDivElement>(null);
-    // chọn phép đo trên hình hoặc bấm "Cách tính": đưa lời giải của nó vào tầm nhìn
+    const [open, setOpen] = useState(first || on);
+    const card = useRef<HTMLElement>(null);
+    // chọn phép đo trên hình hoặc bấm "Cách tính": mở lời giải của nó và đưa vào tầm nhìn
     useEffect(() => {
-        if (on) card.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        if (!on) return;
+        setOpen(true);
+        requestAnimationFrame(() => card.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
     }, [on]);
     if (!o) return null;
     if (c?.k !== 'measure') return null;
@@ -200,47 +210,42 @@ function MeasureCard({ id, on }: { id: Id; on: boolean }) {
     if (hidden) {
         // chế độ Thử sức: chưa lộ đáp số
         return (
-            <div className={`measure-card locked ${on ? 'on' : ''}`} ref={card}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Icon name="lock" size={14} />
-                    <b style={{ flex: 1, fontSize: 13.5, cursor: 'pointer' }} onClick={() => st.select([id])}>
-                        {o.caption ?? r.title}
-                    </b>
+            <article className={`measure-card locked ${on ? 'on' : ''}`} ref={card}>
+                <div className="mc-head">
+                    <button className="mc-title" onClick={() => st.select([id])}>
+                        <Notation text={o.caption ?? r.title} />
+                    </button>
                 </div>
-                <p className="muted" style={{ margin: '6px 0 8px', fontSize: 12.5 }}>
-                    Đáp số đang ẩn để bạn tự giải (chế độ Thử sức).
+                <p className="hint" style={{ margin: '2px 0 0' }}>
+                    <Icon name="lock" size={14} /> Đáp số đang ẩn để bạn tự giải.
                 </p>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <div className="btn-row">
                     <button className="btn sm primary" onClick={() => st.setRightTab('problem')}>
-                        <Icon name="pencil" size={13} /> Trả lời
+                        <Icon name="pencil" size={15} /> Trả lời
                     </button>
                     <button className="btn sm" onClick={() => revealAnswers([id])}>
-                        <Icon name="eye" size={13} /> Xem lời giải
+                        <Icon name="eye" size={15} /> Xem lời giải
                     </button>
                 </div>
-            </div>
+            </article>
         );
     }
+    const work = r.ok && (r.formula || r.steps.length > 0 || r.check || r.data.length > 0);
     return (
-        <div className={`measure-card ${on ? 'on' : ''}`} ref={card}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <b style={{ flex: 1, fontSize: 13.5, cursor: 'pointer' }} onClick={() => st.select([id])}>
-                    {r.title}
-                </b>
-                <button className="icon-btn" style={{ width: 26, height: 26 }} onClick={() => setOpen(!open)} aria-label={open ? 'Thu gọn' : 'Mở rộng'}>
-                    <Icon name={open ? 'chevron-down' : 'chevron-right'} size={15} />
+        <article className={`measure-card ${on ? 'on' : ''}`} ref={card}>
+            <div className="mc-head">
+                <button className="mc-title" onClick={() => st.select(on ? [] : [id])} title="Tô sáng trên hình">
+                    <Notation text={r.title} />
                 </button>
-                <button className="icon-btn" style={{ width: 26, height: 26 }} onClick={() => deleteObjects([id])} aria-label="Xoá phép đo">
-                    <Icon name="trash-2" size={14} />
+                <button className="icon-btn" onClick={() => deleteObjects([id])} aria-label={`Xoá phép đo ${r.title}`} title="Xoá phép đo">
+                    <Icon name="trash-2" size={15} />
                 </button>
             </div>
-            {o.caption && o.caption.toLowerCase() !== r.title.toLowerCase() && (
-                <div className="muted" style={{ fontSize: 12 }}>
-                    {o.caption}
-                </div>
-            )}
+            {o.caption && bare(o.caption) !== bare(r.title) && <p className="hint" style={{ margin: '0 0 2px' }}>{o.caption}</p>}
             {!r.ok ? (
-                <p style={{ color: 'var(--warn)', margin: '6px 0 0', fontSize: 13 }}>{r.reason}</p>
+                <p className="hint" style={{ margin: '4px 0 0', color: 'var(--warn)' }}>
+                    {r.reason}
+                </p>
             ) : (
                 <>
                     <div className="big">
@@ -255,12 +260,16 @@ function MeasureCard({ id, on }: { id: Id; on: boolean }) {
                             ))}
                         </div>
                     )}
-                    {r.note && <p className="muted" style={{ margin: '4px 0 0', fontSize: 12.5 }}>{r.note}</p>}
-                    {open && (
-                        <>
+                    {r.note && <p className="hint">{r.note}</p>}
+                    {work && (
+                        <button className="mc-more" aria-expanded={open} onClick={() => setOpen(!open)}>
+                            <Icon name="chevron-right" size={15} /> Các bước tính
+                        </button>
+                    )}
+                    {work && open && (
+                        <div className="mc-work">
                             {r.formula && (
                                 <div className="formula">
-                                    <span className="label">Công thức</span>
                                     <Tex display>{r.formula}</Tex>
                                 </div>
                             )}
@@ -275,7 +284,7 @@ function MeasureCard({ id, on }: { id: Id; on: boolean }) {
                             )}
                             {r.check && (
                                 <p className="recheck">
-                                    <Icon name="circle-check" size={13} />
+                                    <Icon name="circle-check" size={14} />
                                     <span>
                                         Tính lại bằng cách chia khối thành các tứ diện: <Tex className="k-inline">{r.check}</Tex>
                                     </span>
@@ -283,7 +292,7 @@ function MeasureCard({ id, on }: { id: Id; on: boolean }) {
                             )}
                             {r.data.length > 0 && (
                                 <div className="data-used">
-                                    <span className="label">Dữ kiện đã dùng</span>
+                                    <b>Dữ kiện đã dùng</b>
                                     <ul>
                                         {r.data.map((d, i) => (
                                             <li key={i}>
@@ -293,10 +302,10 @@ function MeasureCard({ id, on }: { id: Id; on: boolean }) {
                                     </ul>
                                 </div>
                             )}
-                        </>
+                        </div>
                     )}
                 </>
             )}
-        </div>
+        </article>
     );
 }

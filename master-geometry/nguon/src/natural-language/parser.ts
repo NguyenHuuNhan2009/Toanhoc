@@ -10,7 +10,7 @@ import { normalizeStatement, skeleton } from './text';
 import { constructionText } from './words';
 
 export { lengthValue, strip } from './text';
-export type { FactStatus, ParsedProblem, PConstruction, PFact, PPlaneDef, PProof, PQuestion, PRef } from './problem';
+export type { FactStatus, ParsedProblem, PConstruction, PFact, PMark, PPlaneDef, PProof, PQuestion, PRef } from './problem';
 
 const num = (s: string) => Number(s.replace(',', '.'));
 
@@ -50,6 +50,7 @@ export function parseProblem(raw: string): ParsedProblem {
     P.questions = st.questions;
     P.proofs = st.proofs;
     P.planeDefs = st.planeDefs;
+    P.read = { text: S, marks: st.marks };
     if (st.faces.length) P.faces = st.faces;
     if (st.circles.length) P.circles = st.circles;
     if (st.usesA) P.unit = 'a';

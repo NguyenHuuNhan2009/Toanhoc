@@ -24,7 +24,7 @@ export function GoalSections() {
                 <Section
                     title="Mệnh đề đúng hay sai"
                     right={
-                        <span className="muted" style={{ fontSize: 12.5 }}>
+                        <span className="muted">
                             {claims.filter((g) => g.verdict === 'true').length}/{claims.length} đúng
                         </span>
                     }
@@ -39,7 +39,7 @@ export function GoalSections() {
                     {proofs.map((g, i) => (
                         <GoalRow key={i} g={g} />
                     ))}
-                    <p className="hint" style={{ margin: '8px 0 0' }}>
+                    <p className="hint">
                         Ứng dụng kiểm tra bằng tọa độ trên hình; bài làm vẫn cần lập luận chứng minh.
                     </p>
                 </Section>

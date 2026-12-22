@@ -3,7 +3,7 @@
 
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Id } from '../geometry-core/types';
-import { makeView, type CameraState } from '../renderer-2d/camera';
+import { makeView, type CameraState, type Frame } from '../renderer-2d/camera';
 import { drawScene } from '../renderer-2d/draw';
 import { fitToPoints, scenePointsForFit } from '../renderer-2d/fit';
 import { buildScene, type SceneModel } from '../renderer-2d/scene';
@@ -12,7 +12,9 @@ import { ThreeLayer } from '../renderer-3d/threeLayer';
 import { isLetterUnit } from '../geometry-core/exact';
 import { getApp, useApp } from '../store/store';
 import { answerLatex } from '../ui/format';
+import { BrandMark } from '../ui/Brand';
 import { Icon } from '../ui/icons';
+import { Notation } from '../ui/Notation';
 import { RichText, StepTex, Tex } from '../ui/Katex';
 import { applyFrame, progressAt } from './frame';
 import { buildScript, timeline, visibleThrough, type Shot } from './script';
@@ -47,7 +49,7 @@ export function Presenter() {
     const [ended, setEnded] = useState(false);
     const [reveal, setReveal] = useState<Reveal>(START);
     const [full, setFull] = useState(false);
-    const [size, setSize] = useState({ w: 0, h: 0 });
+    const [size, setSize] = useState<{ w: number; h: number; frame: Frame }>({ w: 0, h: 0, frame: { x: 0, y: 0, w: 1, h: 1 } });
     const [gl, setGl] = useState(true);
     const [video, setVideo] = useState(false);
     const videoOpen = useRef(false);
@@ -55,6 +57,7 @@ export function Presenter() {
 
     const root = useRef<HTMLDivElement>(null);
     const stage = useRef<HTMLDivElement>(null);
+    const free = useRef<HTMLDivElement>(null);
     const canvas = useRef<HTMLCanvasElement>(null);
     const svg = useRef<SVGSVGElement>(null);
     const fill = useRef<HTMLSpanElement>(null);
@@ -84,17 +87,20 @@ export function Presenter() {
     const cam0 = useMemo<CameraState | null>(() => {
         if (!size.w) return null;
         const base: CameraState = { ...startCam, pitch: clamp(startCam.pitch, 14, 40) };
-        return fitToPoints(base, scenePointsForFit(fullScene, display.axes), size.w, size.h, size.w < 600 ? 0.12 : 0.15);
+        return fitToPoints(base, scenePointsForFit(fullScene, display.axes), size.frame.w, size.frame.h, size.w < 600 ? 0.09 : 0.12);
     }, [size, fullScene, startCam, display.axes]);
 
     // ---- kích thước & lớp WebGL
     useLayoutEffect(() => {
-        const el = stage.current!;
+        const el = stage.current!,
+            fr = free.current!;
         const ro = new ResizeObserver(() => {
-            const r = el.getBoundingClientRect();
-            setSize({ w: Math.round(r.width), h: Math.round(r.height) });
+            const a = el.getBoundingClientRect(),
+                b = fr.getBoundingClientRect();
+            setSize({ w: Math.round(a.width), h: Math.round(a.height), frame: { x: b.left - a.left, y: b.top - a.top, w: Math.max(80, b.width), h: Math.max(80, b.height) } });
         });
         ro.observe(el);
+        ro.observe(fr);
         try {
             three.current = new ThreeLayer(canvas.current!, quality);
             setGl(true);
@@ -118,7 +124,7 @@ export function Presenter() {
         if (!cam0) return;
         let raf = 0;
         let last = performance.now();
-        const accent = dark ? '#ffb547' : '#f08a24';
+        const accent = dark ? '#ffb547' : '#ee8420';
         const draw = (now: number) => {
             const dt = Math.min(0.1, (now - last) / 1000);
             last = now;
@@ -147,7 +153,7 @@ export function Presenter() {
                 const scene = sceneFor(k);
                 const frame = applyFrame(scene, progressAt(shots, k, t), cur.highlights, t, { accent, plane: dark ? '#4fd1a5' : '#2fae84', markSize: scene.bounds.R * 0.08 });
                 const cam: CameraState = { ...cam0, yaw: cam0.yaw + U.orbit + U.yaw, pitch: clamp(cam0.pitch + U.pitch, -85, 85), dist: cam0.dist * U.zoom };
-                const view = makeView(cam, size.w, size.h);
+                const view = makeView(cam, size.w, size.h, size.frame);
                 if (three.current) {
                     const key = `${k}|` + frame.faces.map((f) => `${f.id}:${f.opacity.toFixed(3)}`).join(',') + frame.rounds.map((r) => r.opacity.toFixed(3)).join(',') + frame.spheres.length + frame.surfaces.map((s) => s.opacity.toFixed(3)).join(',');
                     if (key !== frameKey.current) {
@@ -271,10 +277,16 @@ export function Presenter() {
                 <canvas ref={canvas} aria-hidden="true" style={{ display: gl ? 'block' : 'none' }} />
                 <svg ref={svg} className="overlay" width={size.w} height={size.h} viewBox={`0 0 ${size.w || 1} ${size.h || 1}`} role="img" aria-label={`Hình ${doc.name}`} />
                 <div className="present-brand">
-                    <b>MASTER GEOMETRY 3D</b>
-                    <span>{doc.name}</span>
+                    <BrandMark size={34} />
+                    <span>
+                        <b>
+                            <Notation text={doc.name} />
+                        </b>
+                        <small>MASTER GEOMETRY 3D</small>
+                    </span>
                 </div>
             </div>
+            <div className="present-free" ref={free} aria-hidden="true" />
 
             <aside className="present-card" aria-live="polite">
                 {shot && <ShotCard key={shot.key} shot={shot} reveal={reveal} onReplay={restart} onClose={close} />}
@@ -289,7 +301,7 @@ export function Presenter() {
                     ))}
                 </div>
                 <div className="present-ctrl">
-                    <button className="icon-btn" onClick={restart} title="Xem lại từ đầu (Home)" aria-label="Xem lại từ đầu">
+                    <button className="icon-btn restart" onClick={restart} title="Xem lại từ đầu (Home)" aria-label="Xem lại từ đầu">
                         <Icon name="skip-back" />
                     </button>
                     <button className="icon-btn" onClick={prev} title="Cảnh trước (←)" aria-label="Cảnh trước">
@@ -302,7 +314,7 @@ export function Presenter() {
                         <Icon name="chevron-right" />
                     </button>
                     <span className="present-count">
-                        {shot?.kicker} · {idx + 1}/{shots.length}
+                        <span className="of-kind">{shot?.kicker} · </span>cảnh {idx + 1}/{shots.length}
                     </span>
                     <span ref={clock} className="present-clock mono" />
                     <span style={{ flex: 1 }} />
@@ -315,13 +327,13 @@ export function Presenter() {
                         title="Tải video trình chiếu (MP4)"
                         aria-label="Tải video trình chiếu"
                     >
-                        <Icon name="film" size={15} />
+                        <Icon name="film" size={18} />
                         <span className="desktop-only">Tải video</span>
                     </button>
                     <button className="chip" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])} title="Tốc độ" aria-label={`Tốc độ ${speed}×`}>
                         {String(speed).replace('.', ',')}×
                     </button>
-                    <button className={`icon-btn ${orbit ? 'on' : ''}`} onClick={() => setOrbit(!orbit)} title={orbit ? 'Đang tự xoay — nhấn để giữ yên' : 'Tự xoay hình'} aria-label="Tự xoay hình" aria-pressed={orbit}>
+                    <button className={`icon-btn ${orbit ? 'on' : ''}`} onClick={() => setOrbit(!orbit)} title={orbit ? 'Đang tự xoay, nhấn để giữ yên' : 'Tự xoay hình'} aria-label="Tự xoay hình" aria-pressed={orbit}>
                         <Icon name="rotate-3d" />
                     </button>
                     <button className="icon-btn desktop-only" onClick={toggleFull} title="Toàn màn hình (F)" aria-label="Toàn màn hình">
@@ -372,13 +384,19 @@ function ShotCard({ shot, reveal, onReplay, onClose }: { shot: Shot; reveal: Rev
     return (
         <div className="shot" ref={body}>
             <div className="kicker">{shot.kicker}</div>
-            <h2>{shot.title}</h2>
-            {shot.text && <p className={shot.key === 'intro' ? 'quote' : 'lead'}>{shot.text}</p>}
+            <h2>
+                <Notation text={shot.title} />
+            </h2>
+            {shot.text && (
+                <p className={shot.key === 'intro' ? 'quote' : 'lead'}>
+                    <Notation text={shot.text} />
+                </p>
+            )}
             {shot.lines && (
                 <ul className="facts">
                     {shot.lines.map((l, i) => (
                         <li key={i} style={{ animationDelay: `${0.5 + i * 0.6}s` }}>
-                            <Icon name="check" size={15} />
+                            <Icon name="check" size={17} />
                             <RichText text={l} />
                         </li>
                     ))}
@@ -458,14 +476,16 @@ function ShotCard({ shot, reveal, onReplay, onClose }: { shot: Shot; reveal: Rev
                                 if (!v) return null;
                                 return (
                                     <li key={id} style={{ animationDelay: `${0.3 + ((shot.goals?.length ?? 0) + i) * 0.5}s` }}>
-                                        <span className="muted">{v.title}</span>
+                                        <span className="muted">
+                                            <Notation text={v.title} />
+                                        </span>
                                         <Tex>{v.tex}</Tex>
                                     </li>
                                 );
                             })}
                         </ol>
                     )}
-                    <div className="btn-row" style={{ marginTop: 16 }}>
+                    <div className="btn-row">
                         <button className="btn primary" onClick={onReplay}>
                             <Icon name="rotate-ccw" size={16} /> Xem lại
                         </button>
@@ -473,7 +493,7 @@ function ShotCard({ shot, reveal, onReplay, onClose }: { shot: Shot; reveal: Rev
                             <Icon name="arrow-left" size={16} /> Về phòng dựng
                         </button>
                     </div>
-                    <p className="made">Dựng bằng MASTER GEOMETRY 3D — Không chỉ nhìn hình, hãy tương tác với hình.</p>
+                    <p className="made">Dựng bằng MASTER GEOMETRY 3D. Không chỉ nhìn hình, hãy tương tác với hình.</p>
                 </>
             )}
         </div>

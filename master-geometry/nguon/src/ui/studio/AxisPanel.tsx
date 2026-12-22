@@ -185,18 +185,20 @@ export function AxisPanel() {
 
     return (
         <>
-            <div className="btn-row" style={{ marginTop: 0, alignItems: 'center', justifyContent: 'space-between' }}>
-                <label className="menu-check" style={{ paddingLeft: 2 }}>
+            <div className="group">
+                <label className="menu-check">
                     <input type="checkbox" checked={display.axes} onChange={(e) => st.setDisplay({ axes: e.target.checked })} />
                     <span>Hiện trục Oxyz</span>
                 </label>
-                <div className="seg" role="group" aria-label="Nhìn dọc trục">
-                    {AX.map((a) => (
-                        <button key={a.k} onClick={() => view(a.k)} title={`Nhìn dọc trục ${a.label}`}>
-                            <Icon name="scan-eye" size={13} />
-                            {a.label}
-                        </button>
-                    ))}
+                <div className="menu-row">
+                    <span>Nhìn dọc trục</span>
+                    <div className="seg" role="group" aria-label="Nhìn dọc trục">
+                        {AX.map((a) => (
+                            <button key={a.k} onClick={() => view(a.k)} title={`Nhìn dọc trục ${a.label}`}>
+                                {a.label}
+                            </button>
+                        ))}
+                    </div>
                 </div>
             </div>
 
@@ -209,13 +211,13 @@ export function AxisPanel() {
                             </button>
                         ))}
                     </div>
-                    <input className="input mono" style={{ width: 90 }} value={pVal} onChange={(e) => setPVal(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Tọa độ trên trục" />
+                    <input className="input mono" style={{ width: 82, flex: '1 1 60px' }} value={pVal} onChange={(e) => setPVal(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Tọa độ trên trục" />
                     <button className="btn sm primary" onClick={addAxisPoint}>
                         Tạo
                     </button>
                 </div>
                 <p className="hint">
-                    Ví dụ <span className="mono">t</span> → điểm {pAxis === 'x' ? 'A(t; 0; 0)' : pAxis === 'y' ? 'A(0; t; 0)' : 'A(0; 0; t)'} điều khiển bằng thanh trượt t (tự tạo nếu chưa có).
+                    Nhập số, hoặc một chữ như <b>t</b> để có điểm {pAxis === 'x' ? '(t; 0; 0)' : pAxis === 'y' ? '(0; t; 0)' : '(0; 0; t)'} chạy theo thanh trượt.
                 </p>
             </Section>
 
@@ -228,13 +230,13 @@ export function AxisPanel() {
                             </button>
                         ))}
                     </div>
-                    <input className="input mono" style={{ width: 80 }} value={plK} onChange={(e) => setPlK(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Giá trị k" />
+                    <input className="input mono" style={{ width: 82, flex: '1 1 60px' }} value={plK} onChange={(e) => setPlK(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Giá trị k" />
                     <button className="btn sm primary" onClick={addPlane}>
                         Tạo
                     </button>
                 </div>
                 <p className="hint">
-                    {plAxis} = k song song với mặt {plAxis === 'x' ? '(Oyz)' : plAxis === 'y' ? '(Oxz)' : '(Oxy)'}; k = 0 chính là mặt tọa độ. Nhập tên (ví dụ k) để có mặt phẳng di động.
+                    Song song với mặt {plAxis === 'x' ? '(Oyz)' : plAxis === 'y' ? '(Oxz)' : '(Oxy)'}. Nhập một chữ, ví dụ <b>k</b>, để có mặt phẳng di động.
                 </p>
             </Section>
 
@@ -281,21 +283,23 @@ export function AxisPanel() {
                         <NumField value={sk} onChange={setSk} min={-50} max={50} />
                     </label>
                 </div>
-                <button className="btn sm primary" style={{ marginTop: 8 }} onClick={addShape}>
-                    <Icon name="plus" size={14} /> Tạo hình phẳng
-                </button>
+                <div className="btn-row">
+                    <button className="btn sm primary" onClick={addShape}>
+                        <Icon name="plus" size={15} /> Tạo hình phẳng
+                    </button>
+                </div>
             </Section>
 
-            <Section title="Kéo đùn · tịnh tiến · quay quanh trục">
+            <Section title="Kéo dài, tịnh tiến, quay quanh trục">
                 <div className="form-row">
-                    <span className="muted" style={{ fontSize: 12.5 }}>Hình:</span>
                     <select
                         className="input"
+                        style={{ flex: '1 1 100%' }}
                         value={target?.id ?? ''}
                         onChange={(e) => e.target.value && st.select([e.target.value])}
                         aria-label="Hình phẳng"
                     >
-                        <option value="">— chọn hình phẳng —</option>
+                        <option value="">Chọn hình phẳng…</option>
                         {polygons.map((p) => (
                             <option key={p.id} value={p.id}>
                                 {fmtName(p.name)}
@@ -303,7 +307,7 @@ export function AxisPanel() {
                         ))}
                     </select>
                 </div>
-                <div className="form-row">
+                <div className="form-row" style={{ marginTop: 8 }}>
                     <div className="seg">
                         {AX.map((a) => (
                             <button key={a.k} className={tAxis === a.k ? 'on' : ''} onClick={() => setTAxis(a.k)}>
@@ -319,33 +323,33 @@ export function AxisPanel() {
                             −
                         </button>
                     </div>
-                    <input className="input mono" style={{ width: 70 }} value={tLen} onChange={(e) => setTLen(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Độ dài" title="Độ dài (số hoặc tên tham số)" />
+                    <input className="input mono" style={{ width: 64, flex: '1 1 50px' }} value={tLen} onChange={(e) => setTLen(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Độ dài" title="Độ dài (số hoặc tên tham số)" />
                 </div>
                 <div className="btn-row">
                     <button className="btn sm" disabled={!target} onClick={() => target && extrude(target.id)}>
-                        <Icon name="arrow-down-to-line" size={14} /> Kéo đùn
+                        <Icon name="arrow-down-to-line" size={15} /> Kéo thành khối
                     </button>
                     <button className="btn sm" disabled={!target} onClick={() => target && translate(target.id)}>
-                        <Icon name="move" size={14} /> Tịnh tiến
+                        <Icon name="move" size={15} /> Tịnh tiến
                     </button>
                 </div>
-                <div className="form-row" style={{ marginTop: 8 }}>
-                    <span className="muted" style={{ fontSize: 12.5 }}>Góc quay</span>
-                    <NumField value={rAngle} onChange={(v) => setRAngle(Math.max(1, Math.min(360, v)))} min={1} max={360} />
+                <div className="form-row" style={{ marginTop: 10 }}>
+                    <span className="muted">Góc quay</span>
+                    <span style={{ width: 66 }}>
+                        <NumField value={rAngle} onChange={(v) => setRAngle(Math.max(1, Math.min(360, v)))} min={1} max={360} />
+                    </span>
                     <span className="muted">°</span>
                     <button className="btn sm" disabled={!target} onClick={() => target && revolve(target.id)}>
-                        <Icon name="orbit" size={14} /> Quay quanh O{tAxis}
+                        <Icon name="orbit" size={15} /> Quay quanh O{tAxis}
                     </button>
                 </div>
-                <p className="hint">
-                    Thể tích khối tròn xoay tính theo định lý Pappus chỉ khi hình phẳng và trục cùng một mặt phẳng và hình không cắt trục; ngược lại sẽ báo rõ là không áp dụng được.
-                </p>
+                <p className="hint">Thể tích khối tròn xoay dùng định lý Pappus khi hình phẳng nằm cùng mặt phẳng với trục và không cắt trục. Trường hợp khác, ứng dụng báo là không áp dụng được.</p>
             </Section>
 
             <Section title="Thiết diện di động song song (Oxy)">
                 <div className="form-row">
-                    <select className="input" value={secSolid || solid?.id || ''} onChange={(e) => setSecSolid(e.target.value)} aria-label="Khối bị cắt">
-                        <option value="">— chọn khối —</option>
+                    <select className="input" style={{ flex: '1 1 140px' }} value={secSolid || solid?.id || ''} onChange={(e) => setSecSolid(e.target.value)} aria-label="Khối bị cắt">
+                        <option value="">Chọn khối…</option>
                         {solids.map((s) => (
                             <option key={s.id} value={s.id}>
                                 {fmtName(s.name)}
@@ -357,14 +361,16 @@ export function AxisPanel() {
                     </button>
                 </div>
                 {movingParam && movingParam.def.type === 'param' && (
-                    <button className="btn sm" style={{ marginTop: 6 }} onClick={() => st.select([movingParam.id])}>
-                        <Icon name="sliders-horizontal" size={14} /> Điều khiển z0 = {Math.round(movingParam.def.value * 100) / 100}
-                    </button>
+                    <div className="btn-row">
+                        <button className="btn sm" onClick={() => st.select([movingParam.id])}>
+                            <Icon name="sliders-horizontal" size={15} /> Điều khiển z0 = {String(Math.round(movingParam.def.value * 100) / 100).replace('.', ',')}
+                        </button>
+                    </div>
                 )}
-                <p className="hint">Tạo tham số z0, mặt phẳng z = z0, thiết diện và phép đo diện tích — kéo thanh trượt để xem thiết diện thay đổi.</p>
+                <p className="hint">Tạo mặt phẳng z = z0 có thanh trượt, kèm diện tích thiết diện. Kéo z0 để xem thiết diện thay đổi.</p>
             </Section>
 
-            <Section title="Miền hình hộp a ≤ x ≤ b…">
+            <Section title="Miền hình hộp a ≤ x ≤ b, …">
                 <button
                     className="btn sm"
                     onClick={() => {
@@ -375,7 +381,7 @@ export function AxisPanel() {
                         st.requestFit();
                     }}
                 >
-                    <Icon name="box" size={14} /> Thêm miền và chỉnh giới hạn
+                    <Icon name="box" size={15} /> Thêm miền và chỉnh giới hạn
                 </button>
             </Section>
         </>

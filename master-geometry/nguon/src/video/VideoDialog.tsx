@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../store/store';
 import { Icon } from '../ui/icons';
+import { ModalHead } from '../ui/Overlays';
 import { VideoComposer, type Aspect } from './compose';
 import { encodeVideo, videoSupport, type VideoFile } from './encode';
 
@@ -127,7 +128,7 @@ export default function VideoDialog({ onClose }: { onClose: () => void }) {
     };
     const share = async (f: VideoFile) => {
         try {
-            await navigator.share({ files: [new File([f.blob], fileName(f), { type: f.blob.type })], title: doc.name, text: `Lời giải: ${doc.name} — dựng bằng MASTER GEOMETRY 3D` });
+            await navigator.share({ files: [new File([f.blob], fileName(f), { type: f.blob.type })], title: doc.name, text: `Lời giải: ${doc.name}. Dựng bằng MASTER GEOMETRY 3D` });
         } catch {
             /* người dùng đóng bảng chia sẻ */
         }
@@ -156,15 +157,9 @@ export default function VideoDialog({ onClose }: { onClose: () => void }) {
     const estimate = (duration * (quality === 1080 ? 3e6 : 1.6e6)) / 8;
 
     return (
-        <div className="video-backdrop" onPointerDown={(e) => e.target === e.currentTarget && !working && close()}>
-            <div className={`video-dialog ${aspect}`} role="dialog" aria-modal="true" aria-labelledby="video-title">
-                <header>
-                    <Icon name="film" size={20} />
-                    <h2 id="video-title">Tải video trình chiếu</h2>
-                    <button className="icon-btn" onClick={close} aria-label="Đóng" title="Đóng (Esc)">
-                        <Icon name="x" />
-                    </button>
-                </header>
+        <div className="modal-back video-backdrop" onPointerDown={(e) => e.target === e.currentTarget && !working && close()}>
+            <div className={`modal video-dialog ${aspect}`} role="dialog" aria-modal="true" aria-label="Tải video trình chiếu">
+                <ModalHead title="Tải video trình chiếu" sub="Dựng ngay trên máy của bạn, không tải lên máy chủ nào." onClose={close} />
 
                 {!support ? (
                     <p className="video-note warn">Trình duyệt này chưa hỗ trợ dựng video. Hãy mở bằng Chrome, Edge hoặc Safari bản mới (iOS 16.4 trở lên).</p>
@@ -215,8 +210,6 @@ export default function VideoDialog({ onClose }: { onClose: () => void }) {
                                             ) : (
                                                 'Đang chuẩn bị…'
                                             )}
-                                            <br />
-                                            Video được dựng ngay trên máy này, không tải lên máy chủ nào.
                                         </p>
                                         <button className="btn primary video-go" onClick={start} disabled={!comp}>
                                             <Icon name="clapperboard" size={17} /> Tạo video
@@ -234,7 +227,7 @@ export default function VideoDialog({ onClose }: { onClose: () => void }) {
                                             <b>{Math.round(phase.done * 100)}%</b> · khung {Math.round(phase.done * Math.ceil(duration * FPS))}/{Math.ceil(duration * FPS)}
                                             {remaining != null && <> · còn khoảng {fmtTime(remaining)}</>}
                                             <br />
-                                            {videoSupport() === 'recorder' ? 'Trình duyệt này chỉ ghi được theo thời gian thực — hãy giữ trang này mở.' : 'Giữ trang này mở cho tới khi xong.'}
+                                            {videoSupport() === 'recorder' ? 'Trình duyệt này chỉ ghi được theo thời gian thực. Hãy giữ trang này mở.' : 'Giữ trang này mở cho tới khi xong.'}
                                         </p>
                                         <button className="btn" onClick={() => abort.current?.abort()}>
                                             <Icon name="x" size={16} /> Huỷ
@@ -245,7 +238,7 @@ export default function VideoDialog({ onClose }: { onClose: () => void }) {
                                 {phase.k === 'done' && (
                                     <>
                                         <div className="video-label ok">
-                                            <Icon name="check" size={15} /> Xong!
+                                            <Icon name="circle-check" size={19} /> Video đã xong
                                         </div>
                                         <p className="video-note">
                                             {phase.file.ext.toUpperCase()} · {fmtSize(phase.file.blob.size)} · dài {fmtTime(duration)} · dựng trong {fmtTime(phase.secs)}.
@@ -259,7 +252,7 @@ export default function VideoDialog({ onClose }: { onClose: () => void }) {
                                             </button>
                                         )}
                                         <button className="btn ghost" onClick={() => setPhase({ k: 'setup' })}>
-                                            <Icon name="rotate-ccw" size={16} /> Dựng lại khổ khác
+                                            <Icon name="rotate-ccw" size={16} /> Dựng khổ khác
                                         </button>
                                     </>
                                 )}

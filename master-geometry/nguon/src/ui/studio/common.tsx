@@ -44,7 +44,7 @@ export const KIND_LABEL: Record<Kind, string> = {
     note: 'Ghi chú'
 };
 
-export const SWATCHES = ['#1f2a44', '#7c6ce0', '#3d8bd9', '#22a889', '#e8890c', '#d9577a', '#8fb8de', '#8be0c3', '#c7b8f5', '#f2b8c6'];
+export const SWATCHES = ['#1d2a4a', '#6857d2', '#3d8bd9', '#1f9e83', '#d9890c', '#d9577a', '#8fb8de', '#7fd8bb', '#b9adfb', '#f2b8c6'];
 
 /** tạo phép đo nhanh và chuyển sang Inspector */
 export function quickMeasure(what: MeasureKind, refs: Id[], opts?: Record<string, unknown>) {
@@ -76,7 +76,7 @@ export function Empty({ icon, title, text }: { icon: string; title: string; text
     return (
         <div className="empty-state">
             <span className="swatch">
-                <Icon name={icon} />
+                <Icon name={icon} size={22} />
             </span>
             <b>{title}</b>
             <p>{text}</p>

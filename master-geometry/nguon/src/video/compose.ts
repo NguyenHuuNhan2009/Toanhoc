@@ -65,14 +65,6 @@ function roundRectPath(g: CanvasRenderingContext2D, b: Box, r: number) {
     g.closePath();
 }
 
-/** chữ giãn ký tự (không phải trình duyệt nào cũng có letterSpacing cho canvas) */
-function spacedText(g: CanvasRenderingContext2D, s: string, x: number, y: number, spacing: number) {
-    for (const ch of s) {
-        g.fillText(ch, x, y);
-        x += g.measureText(ch).width + spacing;
-    }
-}
-
 function ellipsize(g: CanvasRenderingContext2D, s: string, max: number): string {
     if (g.measureText(s).width <= max) return s;
     let lo = 0,
@@ -124,7 +116,7 @@ export class VideoComposer {
         this.colors = {
             text: v('--text', '#1f2a44'),
             text3: v('--text-3', '#7a86a1'),
-            accent: v('--accent', '#7c6ce0'),
+            accent: v('--mint-deep', '#14795a'),
             line: v('--line', 'rgba(31,42,68,0.1)'),
             track: v('--line-2', 'rgba(31,42,68,0.16)'),
             surface: v('--surface', 'rgba(255,255,255,0.78)')
@@ -258,13 +250,16 @@ export class VideoComposer {
         const { L, k } = this;
         const { dark } = this.input;
         g.setTransform(k, 0, 0, k, 0, 0);
-        // nền như trình chiếu
-        const bg = g.createRadialGradient(L.W * 0.3, L.H * 0.1, 0, L.W * 0.3, L.H * 0.1, Math.max(L.W, L.H) * 1.05);
-        const stops = dark ? ['#1a2438', '#121a2b', '#0e1422'] : ['#ffffff', '#f6f8fc', '#eef3fa'];
-        bg.addColorStop(0, stops[0]);
-        bg.addColorStop(0.58, stops[1]);
-        bg.addColorStop(1, stops[2]);
+        // nền như trình chiếu: trời sương phía trên, sàn kem phía dưới, một quầng sáng sau hình
+        const bg = g.createLinearGradient(0, 0, 0, L.H);
+        (dark ? ['#1a2443', '#161f3a', '#131a30'] : ['#dfe9f5', '#ebf1f8', '#f4f4f1']).forEach((c, i) => bg.addColorStop([0, 0.48, 1][i], c));
         g.fillStyle = bg;
+        g.fillRect(0, 0, L.W, L.H);
+        const [gx, gy, gr] = [L.fig.x + L.fig.w / 2, L.fig.y + L.fig.h * 0.42, Math.max(L.fig.w, L.fig.h) * 0.62];
+        const glow = g.createRadialGradient(gx, gy, 0, gx, gy, gr);
+        glow.addColorStop(0, dark ? 'rgba(94,124,190,0.3)' : 'rgba(255,255,255,1)');
+        glow.addColorStop(1, dark ? 'rgba(94,124,190,0)' : 'rgba(255,255,255,0)');
+        g.fillStyle = glow;
         g.fillRect(0, 0, L.W, L.H);
 
         const { k: idx, t } = this.at(T);
@@ -282,35 +277,36 @@ export class VideoComposer {
         const shot = this.shots[idx];
         const scene = this.sceneFor(idx);
         const frame = applyFrame(scene, progressAt(this.shots, idx, t), shot.highlights, t, {
-            accent: this.input.dark ? '#ffb547' : '#f08a24',
+            accent: this.input.dark ? '#ffb547' : '#ee8420',
             plane: this.input.dark ? '#4fd1a5' : '#2fae84',
             markSize: scene.bounds.R * 0.08
         });
         const cam: CameraState = { ...this.cam0, yaw: this.cam0.yaw + ORBIT * T };
-        const view = makeView(cam, fig.w, fig.h);
+        const view = makeView(cam, this.L.W, this.L.H, fig);
         const list = drawScene(frame, view, { hidden: this.opts.hidden, fills: true, grid: this.opts.grid, labelSize: fig.w < 600 ? 16 : 19, solid: this.opts.mode === 'solid' });
-        g.save();
-        g.beginPath();
-        g.rect(fig.x, fig.y, fig.w, fig.h);
-        g.clip();
-        g.translate(fig.x, fig.y);
         paintDrawList(g, list, frame.pal);
-        g.restore();
+    }
+
+    /** thẻ cao vừa đủ nội dung của cả cảnh (video ngang: nằm giữa theo chiều dọc) */
+    private cardBox(shot: Shot): Box {
+        const { card, W, H } = this.L;
+        const h = Math.min(card.h, Math.ceil(this.heightOf(shot, this.finalReveal(shot))));
+        return { ...card, h, y: W > H ? card.y + (card.h - h) / 2 : card.y };
     }
 
     private drawCard(g: CanvasRenderingContext2D, shot: Shot, t: number) {
-        const { card } = this.L;
+        const card = this.cardBox(shot);
         const c = this.colors;
         // khung thẻ
         g.save();
         g.shadowColor = this.input.dark ? 'rgba(0,0,0,0.45)' : 'rgba(31,42,68,0.14)';
         g.shadowBlur = 36 * this.k;
         g.shadowOffsetY = 12 * this.k;
-        roundRectPath(g, card, 22);
-        g.fillStyle = this.input.dark ? '#161e30' : '#ffffff';
+        roundRectPath(g, card, 26);
+        g.fillStyle = this.input.dark ? '#1b2542' : '#ffffff';
         g.fill();
         g.restore();
-        roundRectPath(g, card, 22);
+        roundRectPath(g, card, 26);
         g.strokeStyle = c.line;
         g.lineWidth = 1;
         g.stroke();
@@ -333,7 +329,7 @@ export class VideoComposer {
             g.globalAlpha = 1;
         };
         g.save();
-        roundRectPath(g, card, 22);
+        roundRectPath(g, card, 26);
         g.clip();
         if (!prev) part(0, raster.h, 14 * (1 - e), e);
         else {
@@ -342,7 +338,7 @@ export class VideoComposer {
         }
         if (scroll > 1) {
             // nội dung đã cuộn: chữ mờ dần ở mép trên thay vì bị cắt ngang
-            const back = this.input.dark ? '22,30,48' : '255,255,255';
+            const back = this.input.dark ? '27,37,66' : '255,255,255';
             const fade = g.createLinearGradient(0, card.y, 0, card.y + 46);
             fade.addColorStop(0, `rgba(${back},1)`);
             fade.addColorStop(0.35, `rgba(${back},0.92)`);
@@ -361,11 +357,11 @@ export class VideoComposer {
         g.textBaseline = 'alphabetic';
         g.textAlign = 'left';
         g.fillStyle = c.text3;
-        g.font = '700 12px "Be Vietnam Pro", system-ui, sans-serif';
-        spacedText(g, 'MASTER GEOMETRY 3D', brand.x, brand.y - 24, 12 * 0.14);
+        g.font = '500 13px "Be Vietnam Pro", system-ui, sans-serif';
+        g.fillText('MASTER GEOMETRY 3D', brand.x, brand.y);
         g.fillStyle = c.text;
-        g.font = '700 19px "Be Vietnam Pro", system-ui, sans-serif';
-        g.fillText(ellipsize(g, this.input.doc.name, fig.w - brand.x * 2), brand.x, brand.y);
+        g.font = '600 20px "Be Vietnam Pro", system-ui, sans-serif';
+        g.fillText(ellipsize(g, this.input.doc.name, fig.w - brand.x * 2), brand.x, brand.y - 21);
     }
 
     private drawBar(g: CanvasRenderingContext2D, idx: number, t: number) {
@@ -388,12 +384,7 @@ export class VideoComposer {
                 g.save();
                 roundRectPath(g, seg, bar.h / 2);
                 g.clip();
-                if (i === idx) {
-                    const gr = g.createLinearGradient(seg.x, 0, seg.x + seg.w * p, 0);
-                    gr.addColorStop(0, c.accent);
-                    gr.addColorStop(1, '#4fb79a');
-                    g.fillStyle = gr;
-                } else g.fillStyle = c.accent;
+                g.fillStyle = c.accent;
                 g.fillRect(seg.x, seg.y, seg.w * p, seg.h);
                 g.restore();
             }
