@@ -6,7 +6,7 @@ import { DEFAULT_SETTINGS, type GeoDoc, type GeoObject, type Kind } from '../geo
 
 export const FILE_KIND = 'master-geometry-3d';
 
-const KINDS: Kind[] = ['param', 'point', 'segment', 'line', 'ray', 'vector', 'plane', 'polygon', 'circle', 'sphere', 'solid', 'curve', 'section', 'locus', 'measure', 'note'];
+export const KINDS: Kind[] = ['param', 'point', 'segment', 'line', 'ray', 'vector', 'plane', 'polygon', 'circle', 'sphere', 'solid', 'curve', 'section', 'locus', 'measure', 'note'];
 
 const DEF_TYPES = new Set([
     'param', 'free', 'coords', 'vertex', 'midpoint', 'ratio', 'centroid', 'triCenter', 'onPath', 'onSurface', 'project', 'reflect', 'intersect', 'intersect3', 'translate', 'rotate', 'centerOf',

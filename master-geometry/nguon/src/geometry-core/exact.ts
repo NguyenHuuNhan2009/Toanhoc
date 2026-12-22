@@ -55,7 +55,7 @@ function asRational(x: number, maxDen = 1000): [number, number] | null {
 }
 
 /** k√m với m không chính phương: tách thừa số chính phương của n. */
-function simplifySqrt(n: number): [number, number] {
+export function simplifySqrt(n: number): [number, number] {
     let k = 1,
         m = n;
     for (let f = 2; f * f <= m; f++) {
@@ -191,19 +191,43 @@ export function fmtNum(x: number, digits = 4): string {
     return s.replace('.', ',').replace('-', '−');
 }
 
+/** số gần đúng: tối đa `digits` chữ số thập phân; đề yêu cầu làm tròn (round) thì đúng số chữ số đó, kể cả số 0 ở cuối */
+export function fmtApprox(x: number, digits: number, round?: number): string {
+    if (round === undefined || !Number.isFinite(x)) return fmtNum(x, digits);
+    // nhích một chút để 1,005 làm tròn thành 1,01 dù máy lưu là 1,00499…
+    const y = x * (1 + 1e-12);
+    const s = round >= 0 ? y.toFixed(round) : String(Math.round(y * 10 ** round) * 10 ** -round);
+    return s.replace('.', ',').replace('-', '−');
+}
+
+/** đơn vị chữ (a, x…) viết liền với số; cm, dm, m là đơn vị đo, viết sau một khoảng cách */
+export const isLetterUnit = (sym: string) => sym.length === 1 && sym !== 'm';
+
+/** "a", "a^2", "\text{cm}^3" */
+export function unitLatex(sym: string, dim: number): string {
+    const s = isLetterUnit(sym) ? sym : `\\text{${sym}}`;
+    return dim === 1 ? s : `${s}^${dim}`;
+}
+
+/** "a", "a²", "cm³" */
+export const unitText = (sym: string, dim: number) => (dim === 1 ? sym : `${sym}${dim === 2 ? '²' : dim === 3 ? '³' : '^' + dim}`);
+
+/** số gần đúng kèm đơn vị: "0,632a", "4,5 cm²" */
+export const numWithUnit = (x: string, sym: string, dim: number) => (!sym || dim === 0 ? x : `${x}${isLetterUnit(sym) ? '' : ' '}${unitText(sym, dim)}`);
+
 /** Gắn đơn vị ký hiệu a^dim vào dạng chính xác: "√3/2" + a → "\frac{\sqrt3}{2}a". */
 export function withUnit(form: ExactForm, sym: string, dim: number): ExactForm {
-    if (!sym || dim === 0) return form;
-    const pw = dim === 1 ? sym : `${sym}^${dim}`;
-    const pwT = dim === 1 ? sym : `${sym}${dim === 2 ? '²' : dim === 3 ? '³' : '^' + dim}`;
-    if (form.latex === '0') return form;
+    if (!sym || dim === 0 || form.latex === '0') return form;
+    const pw = unitLatex(sym, dim);
+    const pwT = unitText(sym, dim);
+    if (!isLetterUnit(sym)) return { ...form, latex: `${form.latex}\\,${pw}`, text: `${form.text} ${pwT}` };
     if (form.latex === '1') return { ...form, latex: pw, text: pwT };
     if (form.latex === '-1') return { ...form, latex: '-' + pw, text: '−' + pwT };
-    return { ...form, latex: `${form.latex}\\,${pw}`, text: unitText(form.text, pwT) };
+    return { ...form, latex: `${form.latex}\\,${pw}`, text: joinUnit(form.text, pwT) };
 }
 
 /** Ghi đơn vị kiểu SGK: √10/5 → a√10/5, 3/2 → 3a/2, π/3 → πa³/3, (1 + √2)/2 → (1 + √2)a/2. */
-function unitText(t: string, u: string): string {
+function joinUnit(t: string, u: string): string {
     const m = /^(−?)(\d*)(π?)(√\d+)?(π?)(?:\/(\d+))?$/.exec(t);
     if (m) {
         const [, sg, k, pi1, rad, pi2, q] = m;

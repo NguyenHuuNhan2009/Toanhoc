@@ -6,6 +6,7 @@ import type { Id, RevolveData, RoundData } from '../geometry-core/types';
 import { add, addScaled, cross, dot, len, norm, planeBasis, scale, sub, type V3 } from '../geometry-core/vec3';
 import type { View } from './camera';
 import { shade, type HiddenStyle, type LineRole, type SceneModel } from './scene';
+import { labelWidth } from './svg';
 
 export type Pt = [number, number];
 
@@ -16,8 +17,17 @@ export interface DFill {
     opacity: number;
     depth: number;
     role: string;
-    grad?: { kind: 'linear' | 'radial'; from: Pt; to: Pt; r?: number; c0: string; c1: string };
+    /** stops: [vị trí, màu, độ đục] — có thì dùng thay cho c0, c1 */
+    grad?: { kind: 'linear' | 'radial'; from: Pt; to: Pt; r?: number; c0: string; c1: string; stops?: [number, string, number][] };
+    /** gờ sáng bên trong mép mặt kính */
+    rim?: { pts: Pt[]; color: string; opacity: number };
     selected?: boolean;
+}
+/** bóng màu của khối trên sàn: hình chiếu song song của khối (hoặc từng mặt) lên mặt phẳng đáy */
+export interface DShadow {
+    pts: Pt[];
+    color: string;
+    opacity: number;
 }
 export interface DStroke {
     id: Id;
@@ -68,6 +78,7 @@ export interface DMark {
 export interface DrawList {
     w: number;
     h: number;
+    shadows?: DShadow[];
     fills: DFill[];
     grid: DStroke[];
     strokes: DStroke[];
@@ -88,6 +99,10 @@ export interface DrawOpts {
     solid?: boolean;
     /** không ghi nhãn điểm khi số điểm vượt quá */
     maxLabels?: number;
+    /** tô khối như kính màu: mặt chuyển sắc theo hướng sáng, gờ sáng ở mép (ảnh xem trước, trang đầu) */
+    glass?: 'light' | 'dark';
+    /** đổ bóng màu xuống sàn; 'faces' = mỗi mặt một bóng theo màu của mặt đó */
+    shadow?: boolean | 'faces';
 }
 
 // ------------------------------------------------------------------ phép thử che khuất
@@ -392,13 +407,111 @@ function roundSurfaceSamples(R: RoundData): V3[] {
     return out;
 }
 
+// ------------------------------------------------------------------ chất kính (ảnh xem trước, trang đầu)
+
+/** hướng ánh sáng trên màn hình: từ trên, lệch trái */
+const LIT: Pt = [-0.42, -0.9];
+
+/** chuyển sắc của một mặt kính: sáng ở phía gần nguồn sáng, đậm màu dần về phía xa */
+function glassGrad(pts: Pt[], color: string, front: boolean, lam: number, dark: boolean): DFill['grad'] {
+    let a = pts[0],
+        da = Infinity,
+        db = -Infinity;
+    for (const p of pts) {
+        const t = -(p[0] * LIT[0] + p[1] * LIT[1]);
+        if (t < da) [da, a] = [t, p];
+        db = Math.max(db, t);
+    }
+    // trục chuyển sắc song song hướng sáng, dài vừa khít mặt
+    const to: Pt = [a[0] - LIT[0] * (db - da), a[1] - LIT[1] * (db - da)];
+    const k = lam * 0.3;
+    const stops: [number, string, number][] = dark
+        ? front
+            ? [[0, shade(color, 0.42 + k), 0.46], [0.5, shade(color, 0.12), 0.26], [1, shade(color, -0.1), 0.34]]
+            : [[0, shade(color, 0.1), 0.3], [1, shade(color, -0.3), 0.4]]
+        : front
+          ? [[0, shade(color, 0.62 + k), 0.62], [0.55, shade(color, 0.3 + k), 0.4], [1, shade(color, 0.02), 0.5]]
+          : [[0, shade(color, 0.34), 0.42], [1, shade(color, -0.05), 0.6]];
+    return { kind: 'linear', from: a, to, c0: stops[0][1], c1: stops[stops.length - 1][1], stops };
+}
+
+/** thu đa giác lồi vào trong d điểm ảnh (null nếu mặt quá hẹp) */
+export function insetPoly(pts: Pt[], d: number): Pt[] | null {
+    const n = pts.length;
+    if (n < 3) return null;
+    let area = 0;
+    for (let i = 0; i < n; i++) {
+        const p = pts[i],
+            q = pts[(i + 1) % n];
+        area += p[0] * q[1] - q[0] * p[1];
+    }
+    if (Math.abs(area) < 40 * d) return null;
+    const sg = area > 0 ? 1 : -1;
+    const lines = pts.map((p, i) => {
+        const q = pts[(i + 1) % n];
+        const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+        const nx = (-(q[1] - p[1]) / L) * sg,
+            ny = ((q[0] - p[0]) / L) * sg;
+        return { x: p[0] + nx * d, y: p[1] + ny * d, dx: (q[0] - p[0]) / L, dy: (q[1] - p[1]) / L };
+    });
+    const out: Pt[] = [];
+    for (let i = 0; i < n; i++) {
+        const A = lines[(i + n - 1) % n],
+            B = lines[i];
+        const den = A.dx * B.dy - A.dy * B.dx;
+        if (Math.abs(den) < 1e-6) {
+            out.push([B.x, B.y]);
+            continue;
+        }
+        const t = ((B.x - A.x) * B.dy - (B.y - A.y) * B.dx) / den;
+        const q: Pt = [A.x + A.dx * t, A.y + A.dy * t];
+        // góc rất nhọn: không cho gờ chạy quá xa đỉnh
+        if (Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]) > 14 * d) return null;
+        out.push(q);
+    }
+    return out;
+}
+
+/** hình chiếu của khối lên sàn z = z₀ theo hướng sáng (nguồn sáng ở sau, bên trái người xem) */
+function floorShadows(scene: SceneModel, view: View, perFace: boolean): DShadow[] {
+    const z0 = scene.bounds.min[2];
+    const fl = Math.hypot(view.f[0], view.f[1]) || 1;
+    // mặt trời thấp hay cao tuỳ khối, để bóng của đỉnh luôn ngả sang phải khoảng 0,8 bán kính hình
+    const k = scene.bounds.R / Math.max(scene.bounds.max[2] - z0, scene.bounds.R * 0.5);
+    const lx = ((-view.f[0] / fl) * 0.36 + view.r[0] * 0.8) * k,
+        ly = ((-view.f[1] / fl) * 0.36 + view.r[1] * 0.8) * k;
+    const drop = (p: V3): Pt => {
+        const h = p[2] - z0;
+        const [x, y] = view.project([p[0] + lx * h, p[1] + ly * h, z0]);
+        return [x, y];
+    };
+    const out: DShadow[] = [];
+    if (perFace) {
+        for (const f of scene.faces) if (f.role === 'solid') out.push({ pts: hull2(f.pts.map(drop)), color: f.color, opacity: 0.34 });
+    } else {
+        const by = new Map<Id, { pts: Pt[]; color: string }>();
+        for (const f of scene.faces) {
+            if (f.role !== 'solid') continue;
+            const g = by.get(f.id) ?? { pts: [], color: f.color };
+            g.pts.push(...f.pts.map(drop));
+            by.set(f.id, g);
+        }
+        for (const g of by.values()) out.push({ pts: hull2(g.pts), color: g.color, opacity: 0.4 });
+    }
+    for (const r of scene.rounds) out.push({ pts: hull2(roundSurfaceSamples(r.data).map(drop)), color: r.color, opacity: 0.4 });
+    return out;
+}
+
 // ------------------------------------------------------------------ vẽ
 
 /** các vị trí thử cho chữ kết quả đo, tính theo bước ngang/dọc quanh điểm neo (thứ tự = ưu tiên khi điểm số bằng nhau) */
 const TEXT_SPOTS: [number, number][] = [
     [0, 0], [0, -1], [0, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1],
     [0, -2], [0, 2], [2, 0], [-2, 0], [2, -1], [-2, -1], [2, 1], [-2, 1], [0, -3], [0, 3],
+    [1, -2], [-1, -2], [1, 2], [-1, 2], [2, -2], [-2, -2], [2, 2], [-2, 2], [3, 0], [-3, 0], [1, -3], [-1, -3], [1, 3], [-1, 3], [0, -4], [0, 4],
 ];
+/** chữ đo độ dài nằm trên chính đoạn nó đo: chấp nhận được, nhưng đứng cạnh thì tốt hơn */
+const OWN_LINE = 4;
 
 /** đoạn thẳng (x1,y1,x2,y2) có cắt hoặc nằm trong hộp [x0,y0,x1,y1] không (Liang–Barsky) */
 export function segHitsBox(s: [number, number, number, number], b: [number, number, number, number]): boolean {
@@ -451,8 +564,19 @@ export function drawScene(scene: SceneModel, view: View, opts: DrawOpts): DrawLi
             const facing = dot(f.n, view.dirTo(f.pts[0]));
             if (opts.solid && f.role === 'solid' && facing > 1e-9) continue;
             const lam = Math.abs(dot(f.n, light));
+            const pts = f.pts.map(P);
+            if (opts.glass && (f.role === 'solid' || f.role === 'net')) {
+                const front = facing < 0;
+                const rim = front ? insetPoly(pts, 1.7) : null;
+                out.fills.push({
+                    id: f.id, pts, color: f.color, opacity: 1, depth, role: f.role, selected: f.selected,
+                    grad: glassGrad(pts, f.color, front, lam, opts.glass === 'dark'),
+                    ...(rim ? { rim: { pts: rim, color: opts.glass === 'dark' ? shade(f.color, 0.6) : '#ffffff', opacity: opts.glass === 'dark' ? 0.32 : 0.75 } } : {})
+                });
+                continue;
+            }
             const color = f.role === 'solid' || f.role === 'net' ? shade(f.color, 0.28 * lam - 0.12) : f.color;
-            out.fills.push({ id: f.id, pts: f.pts.map(P), color, opacity: f.opacity, depth, role: f.role, selected: f.selected });
+            out.fills.push({ id: f.id, pts, color, opacity: f.opacity, depth, role: f.role, selected: f.selected });
         }
         for (const r of scene.rounds) {
             if (r.opacity <= 0.001) continue;
@@ -470,7 +594,19 @@ export function drawScene(scene: SceneModel, view: View, opts: DrawOpts): DrawLi
                           b = P(addScaled(center, side, r.data.r0));
                       return { kind: 'linear' as const, from: a, to: b, c0: shade(r.color, 0.5), c1: shade(r.color, -0.2) };
                   })();
-            out.fills.push({ id: r.id, pts: h, color: r.color, opacity: Math.min(0.95, r.opacity + 0.12), depth: view.project(center)[2], role: 'round', grad, selected: r.selected });
+            if (opts.glass) {
+                const dk = opts.glass === 'dark';
+                Object.assign(grad, {
+                    stops: isBall
+                        ? dk
+                            ? [[0, shade(r.color, 0.75), 0.6], [0.4, shade(r.color, 0.2), 0.34], [1, shade(r.color, -0.2), 0.42]]
+                            : [[0, '#ffffff', 0.95], [0.4, shade(r.color, 0.45), 0.5], [1, shade(r.color, -0.04), 0.62]]
+                        : dk
+                          ? [[0, shade(r.color, 0.05), 0.42], [0.24, shade(r.color, 0.62), 0.48], [0.6, shade(r.color, 0.1), 0.24], [1, shade(r.color, -0.1), 0.46]]
+                          : [[0, shade(r.color, 0.12), 0.62], [0.24, shade(r.color, 0.86), 0.66], [0.6, shade(r.color, 0.4), 0.4], [1, shade(r.color, 0), 0.66]]
+                });
+            }
+            out.fills.push({ id: r.id, pts: h, color: r.color, opacity: opts.glass ? 1 : Math.min(0.95, r.opacity + 0.12), depth: view.project(center)[2], role: 'round', grad, selected: r.selected });
             if (r.data.shape === 'tube') {
                 const top = addScaled(r.data.c, r.data.axis, r.data.h);
                 const rimIn = roundSurfaceSamples({ ...r.data, shape: 'cylinder', r0: r.data.r1, h: 0, c: top }).slice(0, 48).map(P);
@@ -482,10 +618,14 @@ export function drawScene(scene: SceneModel, view: View, opts: DrawOpts): DrawLi
             const sil = sphereSilhouette(s.c, s.r, view).map(P);
             const cP = P(s.c);
             const w = sil.reduce((m, q) => Math.max(m, Math.hypot(q[0] - cP[0], q[1] - cP[1])), 1);
-            out.fills.push({ id: s.id, pts: sil, color: s.color, opacity: s.opacity + 0.05, depth: view.project(s.c)[2], role: 'sphere', grad: { kind: 'radial', from: [cP[0] - w * 0.35, cP[1] - w * 0.4], to: cP, r: w * 1.3, c0: shade(s.color, 0.7), c1: shade(s.color, -0.1) }, selected: s.selected });
+            // quả cầu kính bao quanh hình: gần như trong ở giữa, đậm màu dần ra mép
+            const stops: [number, string, number][] | undefined =
+                opts.glass === 'light' ? [[0, '#ffffff', 0.7], [0.5, shade(s.color, 0.55), 0.16], [1, shade(s.color, 0.1), 0.46]] : opts.glass === 'dark' ? [[0, shade(s.color, 0.6), 0.36], [0.5, s.color, 0.1], [1, s.color, 0.36]] : undefined;
+            out.fills.push({ id: s.id, pts: sil, color: s.color, opacity: stops ? 1 : s.opacity + 0.05, depth: view.project(s.c)[2], role: 'sphere', grad: { kind: 'radial', from: [cP[0] - w * 0.35, cP[1] - w * 0.4], to: cP, r: w * (stops ? 1.05 : 1.3), c0: shade(s.color, 0.7), c1: shade(s.color, -0.1), stops }, selected: s.selected });
         }
         out.fills.sort((a, b) => b.depth - a.depth);
     }
+    if (opts.shadow) out.shadows = floorShadows(scene, view, opts.shadow === 'faces');
 
     // ---- nét (tách thấy / khuất)
     const strokes: { id: Id; pts: V3[]; closed?: boolean; color: string; width: number; dashed?: boolean; role: LineRole; arrow?: boolean; noOcc?: boolean; skipOcc?: Id; selected?: boolean; pickable?: boolean }[] = [...scene.lines];
@@ -628,19 +768,24 @@ export function drawScene(scene: SceneModel, view: View, opts: DrawOpts): DrawLi
     // chữ (kết quả đo, tên mặt phẳng…): thử các vị trí quanh điểm neo, chọn chỗ không đè lên nhãn khác,
     // không che chấm điểm và cắt ít nét nhất, càng gần điểm neo càng tốt
     type Box = [number, number, number, number];
-    const boxes: Box[] = out.labels.map((l) => [l.at[0] - l.size * 0.45, l.at[1] - l.size * 0.6, l.at[0] + l.size * 0.45, l.at[1] + l.size * 0.6]);
+    // chừa thêm một khe nhỏ quanh tên điểm để "C" và "45°" không dính thành một chữ
+    const boxes: Box[] = out.labels.map((l) => [l.at[0] - l.size * 0.45 - 4, l.at[1] - l.size * 0.6, l.at[0] + l.size * 0.45 + 4, l.at[1] + l.size * 0.6]);
     const dotBoxes: Box[] = out.dots.filter((d) => d.show).map((d) => [d.at[0] - d.r - 3, d.at[1] - d.r - 3, d.at[0] + d.r + 3, d.at[1] + d.r + 3]);
+    // chữ nằm trong vùng nhìn (không chui xuống dưới bảng, thẻ hay thanh điều khiển)
+    const { frame } = view;
+    const room: Box = [Math.max(4, frame.x - 6), Math.max(4, frame.y - 10), Math.min(out.w - 4, frame.x + frame.w + 6), Math.min(out.h - 4, frame.y + frame.h - 2)];
     const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
     for (const t of scene.texts) {
-        const size = t.role === 'measure' ? labelSize * 0.86 : t.role === 'axis' ? labelSize * 0.9 : labelSize * 0.92;
+        const size = t.role === 'measure' ? labelSize * 1.04 : t.role === 'axis' ? labelSize * 0.9 : labelSize * 0.92;
         const base = P(t.at);
-        const hw = Math.max(1, t.text.length) * size * 0.29 + 3,
+        const hw = (labelWidth(t) * size) / 2 + 4,
             hh = size * 0.62;
         let at: Pt = base;
         if (t.role !== 'axis') {
             const sx = hw * 0.6 + 6,
                 sy = hh * 2.1;
             let bestScore = Infinity;
+            const own = segs.map((sg) => segDist(base[0], base[1], sg) < 1.2);
             for (const [dx, dy] of TEXT_SPOTS) {
                 const c: Pt = [base[0] + dx * sx, base[1] + dy * sy];
                 const b: Box = [c[0] - hw, c[1] - hh, c[0] + hw, c[1] + hh];
@@ -654,8 +799,15 @@ export function drawScene(scene: SceneModel, view: View, opts: DrawOpts): DrawLi
                     const a = overlap(b, q);
                     if (a > 0) sc += 30 + a * 2;
                 }
-                for (const sg of segs) if (segHitsBox(sg, b)) sc += 6;
-                if (b[0] < 4 || b[1] < 4 || b[2] > out.w - 4 || b[3] > out.h - 4) sc += 400;
+                // cạnh khác cắt ngang chữ thì dễ đọc nhầm là số đo của cạnh đó; nằm trên đúng đoạn được đo thì không
+                let onOwn = false;
+                segs.forEach((sg, i) => {
+                    if (!segHitsBox(sg, b)) return;
+                    if (own[i]) onOwn = true;
+                    else sc += 12;
+                });
+                if (onOwn) sc += OWN_LINE;
+                if (b[0] < room[0] || b[1] < room[1] || b[2] > room[2] || b[3] > room[3]) sc += 400;
                 if (sc < bestScore - 1e-9) {
                     bestScore = sc;
                     at = c;

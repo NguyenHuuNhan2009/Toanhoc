@@ -3,8 +3,9 @@
 // chuyển sang chế độ tự do, xoá theo quan hệ phụ thuộc, mô tả bước dựng.
 
 import { withLengthUnit } from '../solids/bases';
-import { defaults, TEMPLATES } from '../solids/templates';
+import { defaults, TEMPLATES, type AuxNames } from '../solids/templates';
 import { evaluateDoc } from './evaluate';
+import { fmtNum, rationalApprox } from './exact';
 import { descendants } from './graph';
 import { edges as polyEdges } from './polyhedron';
 import type { AxisKey, Def, Fact, GeoDoc, GeoObject, Id, Kind, NumExpr, Shape2DKey, Style, PlaneKey } from './types';
@@ -219,15 +220,20 @@ export interface TemplateResult {
     vertices: Record<string, Id>;
 }
 
-export function addTemplateSolid(dr: DocDraft, key: string, params: Record<string, number>, opts: { origin?: V3 } = {}): TemplateResult {
+/**
+ * Dựng khối theo mẫu. labels: tên các đỉnh theo đề (cùng thứ tự với mẫu); names: tên chân đường cao / tâm đáy (H, O, G)
+ * và tên khối ("solid": ABCD khi hình chóp là một tứ diện).
+ */
+export function addTemplateSolid(dr: DocDraft, key: string, params: Record<string, number>, opts: { labels?: string[]; names?: AuxNames } = {}): TemplateResult {
     const T = TEMPLATES[key];
     if (!T) throw new Error(`Không có mẫu ${key}`);
     const p = { ...defaults(T), ...params };
-    const labels = T.labels(p);
+    const own = T.labels(p);
+    const labels = opts.labels?.length === own.length && new Set(opts.labels).size === own.length ? opts.labels : own;
+    const names = opts.names && Object.keys(opts.names).length ? opts.names : undefined;
     const out = T.build(p);
-    void opts;
-    const nameBase = solidName(key, labels);
-    const solid = dr.add('solid', { type: 'template', key, params: p, labels }, { name: nameBase, caption: withLengthUnit(dr.doc.settings.unitSymbol, () => T.describe(p, labels)) });
+    const nameBase = names?.solid ?? solidName(key, labels);
+    const solid = dr.add('solid', { type: 'template', key, params: p, labels, ...(names ? { names } : {}) }, { name: nameBase, caption: withLengthUnit(dr.doc.settings.unitSymbol, () => T.describe(p, labels, names)) });
     const vertices: Record<string, Id> = {};
     labels.forEach((lab, i) => {
         const id = dr.add('point', { type: 'vertex', of: solid, index: i }, { name: lab, group: solid });
@@ -246,7 +252,7 @@ export function addTemplateSolid(dr: DocDraft, key: string, params: Record<strin
         if ((out.round.shape === 'cylinder' || out.round.shape === 'frustum') && labels.length >= 4) dr.segment(vertices[labels[2]], vertices[labels[3]], { group: solid });
     }
     // đối tượng phụ (chân đường cao, giao điểm đường chéo…) — đều là phép dựng thật
-    for (const ax of T.aux?.(p, labels) ?? []) {
+    for (const ax of T.aux?.(p, labels, names) ?? []) {
         const V = (lab: string) => vertices[lab] ?? dr.byName(lab)!;
         if (ax.op === 'segment') {
             const a = V(ax.a),
@@ -270,7 +276,7 @@ export function addTemplateSolid(dr: DocDraft, key: string, params: Record<strin
     }
     // dữ kiện (giả thiết) của mẫu — dùng tên thật
     const renamed = labels.map(real);
-    const facts = withLengthUnit(dr.doc.settings.unitSymbol, () => T.facts(p, renamed)).map((f) => ({ ...f, of: solid }));
+    const facts = withLengthUnit(dr.doc.settings.unitSymbol, () => T.facts(p, renamed, names)).map((f) => ({ ...f, of: solid }));
     dr.doc.facts.push(...facts);
     return { solid, vertices };
 }
@@ -278,7 +284,7 @@ export function addTemplateSolid(dr: DocDraft, key: string, params: Record<strin
 export function solidName(key: string, labels: string[]): string {
     const T = TEMPLATES[key];
     if (!T) return 'Khối';
-    if (key === 'pyramid') return `S.${labels.slice(1).join('')}`;
+    if (key === 'pyramid') return `${labels[0]}.${labels.slice(1).join('')}`;
     if (['prism', 'cube', 'cuboid', 'box-vectors', 'range-box', 'frustum', 'prism-trunc'].includes(key)) {
         const n = labels.length / 2;
         return `${labels.slice(0, n).join('')}.${labels.slice(n).join('')}`;
@@ -297,10 +303,14 @@ export function updateTemplate(doc: GeoDoc, solidId: Id, params: Record<string, 
     const newLabels = T.labels(p);
     const oldDef = o.def;
     const structural = T.params.some((s) => s.structural && p[s.key] !== oldDef.params[s.key]);
-    const auxChanged = JSON.stringify(T.aux?.(p, newLabels) ?? []) !== JSON.stringify(T.aux?.({ ...defaults(T), ...oldDef.params }, oldDef.labels) ?? []);
-    if (newLabels.length === oldDef.labels.length && !structural && !auxChanged) {
+    const sameCount = newLabels.length === oldDef.labels.length;
+    // tên đỉnh theo đề được giữ khi số đỉnh không đổi
+    const labels = sameCount && T.labels({ ...defaults(T), ...oldDef.params }).join() === newLabels.join() ? oldDef.labels : newLabels;
+    const auxOf = (q: Record<string, number>, L: string[]) => JSON.stringify(T.aux?.(q, L, oldDef.names) ?? []);
+    const auxChanged = auxOf(p, labels) !== auxOf({ ...defaults(T), ...oldDef.params }, oldDef.labels);
+    if (sameCount && !structural && !auxChanged) {
         const dr = new DocDraft(doc);
-        dr.set(solidId, { def: { ...oldDef, params: p }, caption: withLengthUnit(doc.settings.unitSymbol, () => T.describe(p, oldDef.labels)) });
+        dr.set(solidId, { def: { ...oldDef, params: p }, caption: withLengthUnit(doc.settings.unitSymbol, () => T.describe(p, oldDef.labels, oldDef.names)) });
         // cập nhật dữ kiện của mẫu
         const names = oldDef.labels.map((_, i) => {
             const vid = dr.doc.order.find((id) => {
@@ -309,13 +319,13 @@ export function updateTemplate(doc: GeoDoc, solidId: Id, params: Record<string, 
             });
             return vid ? dr.doc.objects[vid].name : oldDef.labels[i];
         });
-        dr.doc.facts = [...dr.doc.facts.filter((f) => f.of !== solidId), ...withLengthUnit(doc.settings.unitSymbol, () => T.facts(p, names)).map((f: Fact) => ({ ...f, of: solidId }))];
+        dr.doc.facts = [...dr.doc.facts.filter((f) => f.of !== solidId), ...withLengthUnit(doc.settings.unitSymbol, () => T.facts(p, names, oldDef.names)).map((f: Fact) => ({ ...f, of: solidId }))];
         return { doc: dr.done(), rebuilt: false, removed: 0 };
     }
     // dựng lại
     const dr = new DocDraft(doc);
     const removed = dr.remove([solidId]);
-    addTemplateSolid(dr, oldDef.key, p);
+    addTemplateSolid(dr, oldDef.key, p, { labels, names: sameCount ? oldDef.names : undefined });
     return { doc: dr.done(), rebuilt: true, removed: removed.length };
 }
 
@@ -391,6 +401,14 @@ export function addExtrude(dr: DocDraft, base: Id, dir: AxisKey | V3 | Id, lengt
 
 // ------------------------------------------------------------------ mô tả bước dựng
 
+/** "SB/3", "2SB/3", "SB", "0,35·SB" */
+function part(k: number, seg: string): string {
+    const r = rationalApprox(k, 12);
+    if (!r || Math.abs(r[0] / r[1] - k) > 1e-9) return `${fmtNum(k, 3)}·${seg}`;
+    const [p, q] = r;
+    return `${p === 1 ? '' : p}${seg}${q === 1 ? '' : `/${q}`}`;
+}
+
 export function describe(doc: GeoDoc, o: GeoObject): string {
     const N = (id: Id | string | undefined) => (id && doc.objects[id as Id] ? doc.objects[id as Id].name : id === 'x' ? 'Ox' : id === 'y' ? 'Oy' : id === 'z' ? 'Oz' : id === 'xy' ? '(Oxy)' : id === 'yz' ? '(Oyz)' : id === 'xz' ? '(Oxz)' : String(id ?? '?'));
     const d = o.def;
@@ -407,8 +425,12 @@ export function describe(doc: GeoDoc, o: GeoObject): string {
             return `${o.name} là đỉnh của ${N(d.of)}`;
         case 'midpoint':
             return `${o.name} là trung điểm của ${N(d.a)}${N(d.b)}`;
-        case 'ratio':
-            return `${o.name} thuộc ${N(d.a)}${N(d.b)} với ${N(d.a)}${o.name} = ${f(d.k)}·${N(d.a)}${N(d.b)}`;
+        case 'ratio': {
+            const [A, AB] = [N(d.a), `${N(d.a)}${N(d.b)}`];
+            const k = d.k;
+            if (typeof k !== 'number') return `${o.name} thuộc ${AB} với ${A}${o.name} = ${k}·${AB}`;
+            return `${o.name} thuộc ${k < 0 ? `tia đối của tia ${AB}` : k > 1 ? `tia ${AB}` : AB} với ${A}${o.name} = ${part(Math.abs(k), AB)}`;
+        }
         case 'centroid':
             return `${o.name} là trọng tâm của ${d.pts.map(N).join('')}`;
         case 'triCenter':
@@ -432,6 +454,7 @@ export function describe(doc: GeoDoc, o: GeoObject): string {
         case 'centerOf':
             return `${o.name} là tâm của ${N(d.obj)}`;
         case 'through':
+            if (o.kind !== 'line' && o.name === `${N(d.a)}${N(d.b)}`) return `${o.kind === 'segment' ? 'Đoạn thẳng' : 'Tia'} ${o.name}`;
             return `${o.kind === 'segment' ? 'Đoạn thẳng' : o.kind === 'ray' ? 'Tia' : 'Đường thẳng'} ${o.name} qua ${N(d.a)} và ${N(d.b)}`;
         case 'parallel':
             return `${o.name} qua ${N(d.p)} và song song với ${N(d.ref)}`;
@@ -498,7 +521,8 @@ export function describe(doc: GeoDoc, o: GeoObject): string {
         case 'polyhedron':
             return `Khối đa diện ${o.name} (đỉnh tự do)`;
         case 'hull':
-            return `Bao lồi của ${d.pts.map(N).join(', ')}`;
+            // khối con đọc từ đề (S.AMN, MBCD…): tên khối đã nói đủ
+            return /^Bao lồi/.test(o.name) ? `Bao lồi của ${d.pts.map(N).join(', ')}` : `${d.pts.length === 4 ? 'Khối tứ diện' : 'Khối'} ${o.name}`;
         case 'extrude':
             return `Kéo đùn ${N(d.base)}`;
         case 'pyramidOn':

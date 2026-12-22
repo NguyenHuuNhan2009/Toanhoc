@@ -11,11 +11,12 @@ import { deleteObjects, makeFree, patchObject, setTemplateParams } from '../../s
 import { getApp, useApp } from '../../store/store';
 import { BuilderDialog } from '../BuilderDialog';
 import { Icon } from '../icons';
+import { Notation } from '../Notation';
 import { RichText, Tex } from '../Katex';
 import { NumField, ParamControls, Slider } from '../ParamControls';
-import { Empty, KIND_ICON, KIND_LABEL, quickMeasure, Section, SWATCHES } from './common';
+import { KIND_ICON, KIND_LABEL, quickMeasure, Section, SWATCHES } from './common';
 import { fmtName } from '../../renderer-2d/scene';
-import { valueLatex } from '../format';
+import { answerLatex } from '../format';
 import { classifyPolygon } from '../../sections/classify';
 import { answerHidden } from '../../problems/exercise';
 
@@ -35,41 +36,56 @@ function ProjectProps() {
     const doc = useApp((s) => s.doc);
     const st = getApp();
     const solids = doc.order.map((id) => doc.objects[id]).filter((o) => o && o.kind === 'solid' && !o.aux);
+    // hình chỉ có một khối mẫu (mở từ thư viện, dựng từ đề): hiện luôn các thanh kéo; bài Thử sức thì giữ nguyên số đo của đề
+    const only = solids.length === 1 && solids[0].def.type === 'template' && !doc.exercise ? solids[0] : null;
     const setSettings = (p: Partial<typeof doc.settings>, label: string) => st.commit({ ...doc, settings: { ...doc.settings, ...p } }, label);
     return (
         <>
             <div className="prop-head">
                 <span className="swatch">
-                    <Icon name="layers-3" />
+                    <Icon name={only ? KIND_ICON.solid : 'layers-3'} size={21} />
                 </span>
                 <div>
-                    <h3>{doc.name}</h3>
+                    <h3>
+                        <Notation text={doc.name} />
+                    </h3>
                     <p>
-                        {doc.order.length} đối tượng · chế độ {doc.settings.mode === 'free' ? <b style={{ color: 'var(--warn)' }}>tự do</b> : <b>theo dữ kiện</b>}
+                        {doc.order.length} đối tượng · {doc.settings.mode === 'free' ? <b style={{ color: 'var(--warn)' }}>dựng tự do</b> : 'giữ đúng dữ kiện khi kéo'}
                     </p>
                 </div>
             </div>
-            {solids.length > 0 && (
+            {only && <TemplateControls key={only.id} o={only} />}
+            <p className="tip">
+                <Icon name="mouse-pointer-2" size={17} />
+                <span>Nhấn vào một điểm, cạnh hay mặt trên hình để xem và sửa riêng. Giữ Shift để chọn nhiều.</span>
+            </p>
+            {solids.length > 0 && !only && (
                 <Section title="Khối trong dự án">
                     {solids.map((s) => (
                         <div key={s.id} className="obj-row" onClick={() => st.select([s.id])}>
                             <Icon name="box" size={16} />
-                            <span className="nm">{fmtName(s.name)}</span>
+                            <span className="nm">
+                                <Notation text={s.name} />
+                            </span>
                             <span className="ds">{s.caption ? <RichText text={s.caption} /> : null}</span>
                         </div>
                     ))}
                 </Section>
             )}
             <Section title="Cài đặt tính toán">
-                <div className="param" style={{ gridTemplateColumns: '1fr 120px' }}>
+                <div className="param pair">
                     <label>Đơn vị độ dài</label>
                     <select className="input" value={doc.settings.unitSymbol} onChange={(e) => setSettings({ unitSymbol: e.target.value }, 'Đổi đơn vị')}>
-                        <option value="">Số (không đơn vị)</option>
+                        <option value="">Không đơn vị</option>
                         <option value="a">Theo a (1 = a)</option>
-                        <option value="cm">cm</option>
+                        {['cm', 'dm', 'm'].map((u) => (
+                            <option key={u} value={u}>
+                                {u}
+                            </option>
+                        ))}
                     </select>
                 </div>
-                <div className="param" style={{ gridTemplateColumns: '1fr 120px' }}>
+                <div className="param pair">
                     <label>Dung sai so sánh</label>
                     <select className="input" value={doc.settings.tolerance} onChange={(e) => setSettings({ tolerance: Number(e.target.value) }, 'Đổi dung sai')}>
                         <option value={1e-6}>10⁻⁶ (lỏng)</option>
@@ -77,11 +93,10 @@ function ProjectProps() {
                         <option value={1e-11}>10⁻¹¹ (chặt)</option>
                     </select>
                 </div>
-                <p className="muted" style={{ fontSize: 12, margin: '6px 0 0', lineHeight: 1.5 }}>
-                    Quan hệ chỉ được kết luận khi sai lệch nằm trong dung sai; sai lệch nhỏ hơn 10⁻³ nhưng vượt dung sai được báo là <b>gần đúng</b>.
+                <p className="hint">
+                    Hai số lệch nhau ít hơn dung sai thì coi là bằng nhau. Lệch dưới 10⁻³ nhưng vượt dung sai thì báo <b>gần đúng</b>.
                 </p>
             </Section>
-            <Empty icon="mouse-pointer-2" title="Chưa chọn đối tượng" text="Nhấn vào một điểm, cạnh hay mặt trên hình để xem và sửa thuộc tính. Giữ Shift để chọn nhiều." />
         </>
     );
 }
@@ -102,7 +117,7 @@ function MultiProps({ ids }: { ids: Id[] }) {
                     <p>{objs.map((o) => fmtName(o.name)).join(', ')}</p>
                 </div>
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <div className="btn-row">
                 {objs.length === 2 && (
                     <>
                         <button className="btn sm" onClick={() => st.set({ relationResult: { a: objs[0].id, b: objs[1].id } })}>
@@ -129,25 +144,54 @@ function MultiProps({ ids }: { ids: Id[] }) {
     );
 }
 
+/** các số đo của khối mẫu: kéo thanh trượt là hình đổi theo, mọi điều kiện vẫn giữ */
+function TemplateControls({ o }: { o: GeoObject }) {
+    const [builder, setBuilder] = useState(false);
+    if (o.def.type !== 'template') return null;
+    const { key, params, labels } = o.def;
+    const T = TEMPLATES[key];
+    if (!T) return null;
+    return (
+        <>
+            <ParamControls specs={T.params} values={{ ...defaults(T), ...params }} labels={labels} onChange={(k, v, final) => setTemplateParams(o.id, { [k]: v }, final ? undefined : `param:${o.id}:${k}`)} />
+            <div className="btn-row">
+                <button
+                    className="btn sm"
+                    onClick={() => {
+                        const cat = CATALOG.find((e) => e.template === key);
+                        setTemplateParams(o.id, { ...defaults(T), ...(cat?.params ?? {}) });
+                        getApp().toast('Đã đặt lại số đo mặc định', 'info');
+                    }}
+                >
+                    <Icon name="rotate-ccw" size={15} /> Đặt lại
+                </button>
+                <button className="btn sm" onClick={() => setBuilder(true)}>
+                    <Icon name="wand-sparkles" size={15} /> Smart Builder
+                </button>
+                <button className="btn sm" onClick={() => makeFree(o.id)} title="Đỉnh thành điểm tự do; ràng buộc không còn được bảo toàn">
+                    <Icon name="lock-open" size={15} /> Tự do
+                </button>
+            </div>
+            {builder && <BuilderDialog editSolid={o.id} onClose={() => setBuilder(false)} />}
+        </>
+    );
+}
+
 function ObjectProps({ o }: { o: GeoObject }) {
     const doc = useApp((s) => s.doc);
     const computed = useApp((s) => s.computed);
     const c = computed[o.id];
     const st = getApp();
-    const [builder, setBuilder] = useState(false);
     const [name, setName] = useState(o.name);
     useEffect(() => setName(o.name), [o.name]);
-    const isTemplate = o.def.type === 'template';
     const unitSym = doc.settings.unitSymbol;
-    const T = o.def.type === 'template' ? TEMPLATES[o.def.key] : null;
-    const values = T && o.def.type === 'template' ? { ...defaults(T), ...o.def.params } : {};
     const undef = c?.k === 'undef' ? c.reason : null;
 
     return (
         <>
             <div className="prop-head">
                 <span className="swatch" style={o.style.color ? { background: `color-mix(in srgb, ${o.style.color} 16%, transparent)`, color: o.style.color } : undefined}>
-                    <Icon name={KIND_ICON[o.kind]} />
+                    <Icon name={KIND_ICON[o.kind]} size={21} />
                 </span>
                 <div style={{ minWidth: 0, flex: 1 }}>
                     <input
@@ -179,58 +223,39 @@ function ObjectProps({ o }: { o: GeoObject }) {
             </p>
             {undef && (
                 <div className="fact">
-                    <Icon className="ic" name="triangle-alert" size={16} />
-                    <span style={{ color: 'var(--warn)' }}>Không xác định: {undef}</span>
+                    <Icon className="ic warn" name="triangle-alert" size={17} />
+                    <span>Không xác định: {undef}</span>
                 </div>
             )}
 
-            {isTemplate && T && (
-                <>
-                    <ParamControls specs={T.params} values={values} onChange={(k, v, final) => setTemplateParams(o.id, { [k]: v }, final ? undefined : `param:${o.id}:${k}`)} />
-                    <div className="btn-row">
-                        <button
-                            className="btn sm"
-                            onClick={() => {
-                                const cat = CATALOG.find((e) => e.template === (o.def.type === 'template' ? o.def.key : ''));
-                                setTemplateParams(o.id, { ...defaults(T), ...(cat?.params ?? {}) });
-                                st.toast('Đã đặt lại tham số mặc định', 'info');
-                            }}
-                        >
-                            <Icon name="rotate-ccw" size={15} /> Đặt lại
-                        </button>
-                        <button className="btn sm" onClick={() => setBuilder(true)}>
-                            <Icon name="wand-sparkles" size={15} /> Smart Builder
-                        </button>
-                        <button className="btn sm" onClick={() => makeFree(o.id)} title="Đỉnh thành điểm tự do; ràng buộc không còn được bảo toàn">
-                            <Icon name="lock-open" size={15} /> Tự do
-                        </button>
-                    </div>
-                </>
-            )}
+            {o.def.type === 'template' && <TemplateControls o={o} />}
             {o.kind === 'solid' && <SolidExtras o={o} />}
             {o.kind === 'section' && <SectionExtras o={o} />}
             {o.kind === 'point' && <PointProps o={o} />}
             {o.kind === 'param' && o.def.type === 'param' && <ParamProps o={o} />}
             {o.kind === 'measure' && c?.k === 'measure' && answerHidden(doc, o.id) && (
                 <Section title="Kết quả">
-                    <p className="muted" style={{ marginTop: 0, fontSize: 13 }}>
-                        <Icon name="lock" size={13} /> Đáp số đang ẩn để bạn tự giải (chế độ Thử sức).
+                    <p className="hint" style={{ marginTop: 0 }}>
+                        <Icon name="lock" size={14} /> Đáp số đang ẩn để bạn tự giải.
                     </p>
-                    <button className="btn sm primary" onClick={() => st.setRightTab('problem')}>
-                        <Icon name="pencil" size={14} /> Trả lời ở tab Đề bài
-                    </button>
+                    <div className="btn-row">
+                        <button className="btn sm primary" onClick={() => st.setRightTab('problem')}>
+                            <Icon name="pencil" size={15} /> Trả lời
+                        </button>
+                    </div>
                 </Section>
             )}
             {o.kind === 'measure' && c?.k === 'measure' && !answerHidden(doc, o.id) && (
                 <Section title="Kết quả">
-                    <div className="big">{c.result.ok ? <Tex>{`${c.result.label ? c.result.label.replace(/′/g, "'") + ' = ' : ''}${valueLatex(c.result.value, c.result.dim, unitSym, c.result.allowPi)}`}</Tex> : <span style={{ color: 'var(--warn)' }}>{c.result.reason}</span>}</div>
-                    <button className="btn sm" onClick={() => st.setRightTab('inspector')}>
-                        <Icon name="list-checks" size={15} /> Xem lời giải trong Inspector
-                    </button>
+                    <div className="big">{c.result.ok ? <Tex>{answerLatex(c.result, unitSym)}</Tex> : <span style={{ color: 'var(--warn)' }}>{c.result.reason}</span>}</div>
+                    <div className="btn-row">
+                        <button className="btn sm" onClick={() => st.setRightTab('inspector')}>
+                            <Icon name="list-checks" size={15} /> Xem các bước tính
+                        </button>
+                    </div>
                 </Section>
             )}
             <StyleProps o={o} />
-            {builder && <BuilderDialog editSolid={o.id} onClose={() => setBuilder(false)} />}
         </>
     );
 }
@@ -242,11 +267,11 @@ function SectionExtras({ o }: { o: GeoObject }) {
     return (
         <Section title="Thiết diện" right={c.status === 'ok' ? <span className="badge ok">{c.curve ? (c.curve.exact ? 'Chính xác' : 'Lấy mẫu') : `${c.pts.length} đỉnh`}</span> : <span className="badge warn">Suy biến</span>}>
             {shape && (
-                <p className="desc" style={{ marginBottom: 6 }}>
-                    Hình dạng: <b>{shape}</b> <span className="muted">— nhận dạng từ tọa độ (dung sai 10⁻⁶)</span>
+                <p className="desc">
+                    Hình dạng: <b>{shape}</b> <span className="muted">(nhận dạng từ tọa độ, dung sai 10⁻⁶)</span>
                 </p>
             )}
-            {c.message && <p className="muted" style={{ fontSize: 12.5, margin: '0 0 6px' }}>{c.message}</p>}
+            {c.message && <p className="hint" style={{ margin: '0 0 8px' }}>{c.message}</p>}
             {c.pts.length >= 3 || c.curve ? (
                 <button className="btn sm" onClick={() => quickMeasure('area', [o.id])}>
                     <Icon name="land-plot" size={15} /> Diện tích thiết diện
@@ -299,10 +324,10 @@ function SolidExtras({ o }: { o: GeoObject }) {
             </Section>
             {c.poly && c.convex !== false && (
                 <Section
-                    title="Khai triển (trải phẳng)"
+                    title="Trải phẳng"
                     right={
                         <button className="btn sm" onClick={play}>
-                            <Icon name={unfold > 0.5 ? 'rotate-ccw' : 'play'} size={14} /> {unfold > 0.5 ? 'Gấp lại' : 'Phát'}
+                            <Icon name={unfold > 0.5 ? 'rotate-ccw' : 'play'} size={15} /> {unfold > 0.5 ? 'Gấp lại' : 'Trải ra'}
                         </button>
                     }
                 >
@@ -310,17 +335,17 @@ function SolidExtras({ o }: { o: GeoObject }) {
                             patchObject(o.id, { style: { unfold: v } }, 'Khai triển', final ? undefined : `unfold:${o.id}`);
                             if (final) getApp().requestFit();
                         }} />
-                    {c.overlap ? <p className="muted" style={{ fontSize: 12, margin: 0 }}>Hình khai triển có mặt chồng lên nhau ở cách trải này.</p> : null}
+                    {c.overlap ? <p className="hint">Ở cách trải này có mặt chồng lên nhau.</p> : null}
                 </Section>
             )}
             {net && (
                 <Section title="Khai triển mặt tròn xoay">
-                    <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55 }}>
+                    <p className="desc">
                         <RichText text={net.text} />
                     </p>
                 </Section>
             )}
-            {c.note && <p className="muted" style={{ fontSize: 12.5 }}>{c.note}</p>}
+            {c.note && <p className="hint">{c.note}</p>}
         </>
     );
 }
@@ -371,16 +396,16 @@ function PointProps({ o }: { o: GeoObject }) {
                     ))}
                 </div>
             ) : (
-                <div className="k-inline" style={{ fontSize: 15 }}>
+                <div className="k-inline" style={{ fontSize: 16 }}>
                     <Tex>{`${fmtName(o.name).replace(/′/g, "'")}\\left(${c.p.map(exactTex).join(';\\ ')}\\right)`}</Tex>
                 </div>
             )}
-            {unit && <p className="muted" style={{ fontSize: 12, margin: '4px 0 0' }}>Đơn vị: {unit}</p>}
+            {unit && <p className="hint">Đơn vị: {unit}</p>}
             {d.type === 'ratio' && typeof d.k === 'number' && <Slider label="Tỉ số k" value={d.k} min={-1} max={2} step={0.05} onChange={(v, final) => patchObject(o.id, { def: { ...d, k: v } }, `Đổi tỉ số ${o.name}`, final ? undefined : `k:${o.id}`)} />}
             {d.type === 'onPath' && !d.expr && <Slider label="Vị trí t" value={d.t} min={0} max={1} step={0.01} onChange={(v, final) => patchObject(o.id, { def: { ...d, t: v } }, `Di chuyển ${o.name}`, final ? undefined : `t:${o.id}`)} />}
             <label className="menu-check" style={{ marginTop: 6 }}>
                 <input type="checkbox" checked={!!o.locked} onChange={(e) => patchObject(o.id, { locked: e.target.checked }, e.target.checked ? 'Khoá điểm' : 'Mở khoá điểm')} />
-                <span>Khoá (không kéo được)</span>
+                <span>Khoá điểm này (không kéo được)</span>
             </label>
         </Section>
     );
@@ -418,10 +443,15 @@ function StyleProps({ o }: { o: GeoObject }) {
         <Section title="Trình bày">
             <div className="swatches" role="radiogroup" aria-label="Màu">
                 {SWATCHES.map((c) => (
-                    <button key={c} className={`sw ${o.style.color === c ? 'on' : ''}`} style={{ background: c }} aria-label={`Màu ${c}`} onClick={() => patchObject(o.id, { style: { color: c } }, 'Đổi màu')} />
+                    <button key={c} role="radio" aria-checked={o.style.color === c} className={`sw ${o.style.color === c ? 'on' : ''}`} style={{ background: c }} aria-label={`Màu ${c}`} onClick={() => patchObject(o.id, { style: { color: c } }, 'Đổi màu')} />
                 ))}
+                {o.style.color && (
+                    <button className="sw auto" title="Về màu mặc định" aria-label="Về màu mặc định" onClick={() => patchObject(o.id, { style: { color: undefined } }, 'Về màu mặc định')}>
+                        <Icon name="rotate-ccw" size={14} />
+                    </button>
+                )}
             </div>
-            {hasFill && <Slider label="Độ đục mặt" value={o.style.opacity ?? 0.2} min={0} max={1} step={0.02} onChange={(v, final) => patchObject(o.id, { style: { opacity: v } }, 'Đổi độ đục', final ? undefined : `op:${o.id}`)} />}
+            {hasFill && <Slider label="Độ đậm của mặt" value={o.style.opacity ?? 0.2} min={0} max={1} step={0.02} onChange={(v, final) => patchObject(o.id, { style: { opacity: v } }, 'Đổi độ đậm', final ? undefined : `op:${o.id}`)} />}
             {isLine && <Slider label="Độ dày nét" value={o.style.width ?? 1.6} min={0.6} max={5} step={0.1} onChange={(v, final) => patchObject(o.id, { style: { width: v } }, 'Đổi độ dày', final ? undefined : `w:${o.id}`)} />}
             {o.kind === 'point' && <Slider label="Cỡ điểm" value={o.style.size ?? 5} min={2} max={10} step={0.5} onChange={(v, final) => patchObject(o.id, { style: { size: v } }, 'Đổi cỡ điểm', final ? undefined : `s:${o.id}`)} />}
             <div className="btn-row">

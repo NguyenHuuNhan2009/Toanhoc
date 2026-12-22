@@ -6,7 +6,7 @@ import { DEFAULT_CAMERA, makeView } from '../src/renderer-2d/camera';
 import { drawScene, segHitsBox } from '../src/renderer-2d/draw';
 import { fitToPoints, scenePointsForFit } from '../src/renderer-2d/fit';
 import { buildScene, DEFAULT_DISPLAY } from '../src/renderer-2d/scene';
-import { mixHex } from '../src/renderer-2d/svg';
+import { labelRuns, labelWidth, mixHex } from '../src/renderer-2d/svg';
 
 type Box = [number, number, number, number];
 const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
@@ -19,6 +19,18 @@ describe('đặt nhãn', () => {
         expect(segHitsBox([-5, -5, -1, 20], b)).toBe(false);
         expect(segHitsBox([11, -5, 20, 5], b)).toBe(false);
         expect(segHitsBox([-5, 20, 20, -5], b)).toBe(true);
+    });
+
+    it('chữ trên hình viết như trong sách: chữ cái nghiêng, số thẳng, số mũ và dấu phẩy trên nâng lên', () => {
+        const parts = (text: string, role = 'measure') => labelRuns({ text, role, italic: true }).map((r) => `${r.italic ? '/' : ''}${r.s}${r.dy < 0 ? '^' : r.dy > 0 ? '_' : ''}`);
+        expect(parts('V = a³√2/3')).toEqual(['/V', ' = ', '/a', '3^', '√2/3']);
+        expect(parts('a√10/5')).toEqual(['/a', '√10/5']);
+        expect(parts('2,5 cm')).toEqual(['2,5 ', 'cm']);
+        expect(parts("A'", 'point')).toEqual(['/A', '′^']);
+        expect(parts('M1', 'point')).toEqual(['/M', '1_']);
+        // có chữ tiếng Việt thì giữ phông chữ thường
+        expect(parts('không xác định')).toHaveLength(1);
+        expect(labelWidth({ text: 'V = a³√2/3', role: 'measure' })).toBeGreaterThan(labelWidth({ text: '45°', role: 'measure' }));
     });
 
     it('pha màu nhãn khuất về phía nền', () => {
@@ -38,7 +50,7 @@ describe('đặt nhãn', () => {
                 const meas = list.labels.filter((l) => l.role === 'measure');
                 expect(meas.length).toBe(3);
                 const box = (l: (typeof meas)[number]): Box => {
-                    const hw = l.text.length * l.size * 0.29 + 3,
+                    const hw = (labelWidth(l) * l.size) / 2 + 3,
                         hh = l.size * 0.62;
                     return [l.at[0] - hw, l.at[1] - hh, l.at[0] + hw, l.at[1] + hh];
                 };

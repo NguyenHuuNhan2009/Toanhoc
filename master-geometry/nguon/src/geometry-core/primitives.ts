@@ -295,6 +295,25 @@ export function sphereThrough4(a: V3, b: V3, c: V3, d: V3): Result<{ c: V3; r: n
     return { c: x, r: dist(x, a) };
 }
 
+/** mặt cầu qua mọi điểm (n ≥ 4): lấy bốn điểm không đồng phẳng rồi kiểm tra các điểm còn lại */
+export function sphereThrough(pts: V3[]): Result<{ c: V3; r: number }> {
+    if (pts.length < 4) return { err: 'Cần ít nhất 4 điểm' };
+    const [a, b] = pts;
+    // hai điểm còn lại cho thể tích lớn nhất: ổn định nhất về số
+    let best: [number, number] | null = null,
+        top = 0;
+    for (let i = 2; i < pts.length; i++)
+        for (let j = i + 1; j < pts.length; j++) {
+            const v = Math.abs(dot(sub(b, a), cross(sub(pts[i], a), sub(pts[j], a))));
+            if (v > top) [top, best] = [v, [i, j]];
+        }
+    if (!best) return { err: 'Các điểm đồng phẳng: không có mặt cầu ngoại tiếp duy nhất' };
+    const s = sphereThrough4(a, b, pts[best[0]], pts[best[1]]);
+    if ('err' in s) return s;
+    if (pts.some((p) => Math.abs(dist(p, s.c) - s.r) > 1e-7 * Math.max(1, scaleOf(p, s.c)))) return { err: 'Các đỉnh không cùng nằm trên một mặt cầu: khối không có mặt cầu ngoại tiếp' };
+    return s;
+}
+
 export function lineSphere(l: { p: V3; d: V3 }, c: V3, r: number): V3[] {
     const f = sub(l.p, c);
     const A = len2(l.d),

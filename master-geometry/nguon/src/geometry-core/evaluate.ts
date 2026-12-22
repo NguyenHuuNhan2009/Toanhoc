@@ -8,7 +8,7 @@ import { roundSection } from '../sections/round';
 import { defaults, TEMPLATES } from '../solids/templates';
 import { evaluate as evalNum } from './expr';
 import { parentsOf, topoSort } from './graph';
-import { clipConvex, convexHull, isConvex, orientOutward, sectionConvex, volume, intersectConvex } from './polyhedron';
+import { clipConvex, convexHull, inscribedSphere, isConvex, orientOutward, sectionConvex, volume, intersectConvex } from './polyhedron';
 import {
     circlePoint,
     circleThrough3,
@@ -36,7 +36,7 @@ import {
     reflectPointPlane,
     scaleOf,
     signedDistPlane,
-    sphereThrough4,
+    sphereThrough,
     triCircumcenter,
     triIncenter,
     triInradius,
@@ -490,8 +490,10 @@ function evalDef(ctx: EvalCtx, o: GeoObject): Computed {
         }
         case 'spherePlane': {
             const s = get(ctx, d.sphere);
-            if (s.k !== 'sphere') fail('Cần một mặt cầu');
-            const r = unwrap(planeSphere(getPlane(ctx, d.plane), (s as { c: V3 }).c, (s as { r: number }).r));
+            // khối cầu của thư viện cũng dùng được như một mặt cầu
+            const ball = s.k === 'sphere' ? s : s.k === 'solid' && s.round?.shape === 'sphere' ? { c: s.round.c, r: s.round.r0 } : null;
+            if (!ball) fail('Cần một mặt cầu');
+            const r = unwrap(planeSphere(getPlane(ctx, d.plane), ball!.c, ball!.r));
             if (r.r <= tolerance.eps) fail('Mặt phẳng tiếp xúc mặt cầu: giao là một điểm');
             return { k: 'circle', ...r };
         }
@@ -508,25 +510,12 @@ function evalDef(ctx: EvalCtx, o: GeoObject): Computed {
             return { k: 'sphere', c, r };
         }
         case 'circumsphere': {
-            const pts = d.pts.map(P);
-            if (pts.length < 4) fail('Cần ít nhất 4 điểm');
-            const s = unwrap(sphereThrough4(pts[0], pts[1], pts[2], pts[3]));
-            for (const p of pts.slice(4)) if (Math.abs(dist(p, s.c) - s.r) > tolerance.eps * 100 * scaleOf(p, s.c)) fail('Các điểm không cùng nằm trên một mặt cầu: khối không có mặt cầu ngoại tiếp');
-            return { k: 'sphere', ...s };
+            return { k: 'sphere', ...unwrap(sphereThrough(d.pts.map(P))) };
         }
         case 'insphere': {
-            const poly = getPoly(ctx, d.solid);
-            if (poly.pts.length !== 4) fail('Mặt cầu nội tiếp: hiện chỉ hỗ trợ tứ diện');
-            const [A, B, C, D] = poly.pts;
-            const area = (a: V3, b: V3, c: V3) => len(cross(sub(b, a), sub(c, a))) / 2;
-            const sA = area(B, C, D),
-                sB = area(A, C, D),
-                sC = area(A, B, D),
-                sD = area(A, B, C);
-            const S = sA + sB + sC + sD;
-            const V = volume(poly);
-            const c = scale(add(add(scale(A, sA), scale(B, sB)), add(scale(C, sC), scale(D, sD))), 1 / S);
-            return { k: 'sphere', c, r: (3 * V) / S };
+            const r = inscribedSphere(getPoly(ctx, d.solid));
+            if ('err' in r) return fail(r.err);
+            return { k: 'sphere', ...r };
         }
         // ------------------------------------------------ khối
         case 'template': {
@@ -649,6 +638,7 @@ function evalDef(ctx: EvalCtx, o: GeoObject): Computed {
                 const c = get(ctx, id);
                 return { id, obj: ctx.doc.objects[id], c };
             });
+            const solids = () => Object.values(ctx.doc.objects).flatMap((o) => (o.kind === 'solid' && ctx.c[o.id]?.k === 'solid' ? [{ id: o.id, obj: o, c: ctx.c[o.id] }] : []));
             const names: NameAt = (q) => {
                 for (const o of Object.values(ctx.doc.objects)) {
                     if (o.kind !== 'point' || o.aux || !o.visible || !o.name) continue;
@@ -657,7 +647,7 @@ function evalDef(ctx: EvalCtx, o: GeoObject): Computed {
                 }
                 return undefined;
             };
-            return { k: 'measure', result: computeMeasure(d.what, refs, ctx.doc, d.opts, names) };
+            return { k: 'measure', result: computeMeasure(d.what, refs, ctx.doc, d.opts, names, solids) };
         }
         case 'note':
             return { k: 'note', text: d.text, at: d.anchor ? anchorOf(get(ctx, d.anchor)) : undefined };

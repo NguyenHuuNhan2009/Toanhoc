@@ -1,9 +1,9 @@
 // Điều khiển tham số của mẫu khối: thanh trượt + ô số, lựa chọn, nhóm theo chủ đề.
 
 import { useEffect, useState } from 'react';
-import { paramLabel, type ParamSpec } from '../solids/templates';
+import { paramLabel, paramOptions, type ParamSpec } from '../solids/templates';
 
-const fmt = (x: number) => (Math.round(x * 1000) / 1000).toString();
+const fmt = (x: number) => (Math.round(x * 1000) / 1000).toString().replace('.', ',');
 
 export function NumField({ value, onChange, min, max, className }: { value: number; onChange: (v: number) => void; min?: number; max?: number; className?: string }) {
     const [text, setText] = useState(fmt(value));
@@ -56,7 +56,8 @@ export function Slider({ label, value, min, max, step, onChange, unit, hint }: {
     );
 }
 
-export function ParamControls({ specs, values, onChange, compact }: { specs: ParamSpec[]; values: Record<string, number>; onChange: (key: string, v: number, final: boolean) => void; compact?: boolean }) {
+/** labels: tên thật của các đỉnh, để gọi "Cạnh MN" thay vì "Cạnh AB" */
+export function ParamControls({ specs, values, onChange, compact, labels }: { specs: ParamSpec[]; values: Record<string, number>; onChange: (key: string, v: number, final: boolean) => void; compact?: boolean; labels?: string[] }) {
     const visible = specs.filter((s) => !s.show || s.show(values));
     const groups: { name: string; items: ParamSpec[] }[] = [];
     for (const s of visible) {
@@ -67,19 +68,19 @@ export function ParamControls({ specs, values, onChange, compact }: { specs: Par
     return (
         <>
             {groups.map((g) => (
-                <div className="group" key={g.name} style={compact ? { margin: '6px 0' } : undefined}>
+                <div className={`group ${compact ? 'compact' : ''}`} key={g.name}>
                     <div className="gh">
                         <b>{g.name}</b>
                     </div>
                     {g.items.map((s) => {
                         const v = values[s.key] ?? s.def;
-                        const label = paramLabel(s, values);
-                        if (s.kind === 'choice' && s.options)
+                        const label = paramLabel(s, values, labels);
+                        if (s.kind === 'choice')
                             return (
                                 <div className="param" key={s.key} style={{ gridTemplateColumns: '1fr' }}>
                                     <label>{label}</label>
                                     <select className="input" value={v} onChange={(e) => onChange(s.key, Number(e.target.value), true)}>
-                                        {s.options.map((o) => (
+                                        {paramOptions(s, values, labels).map((o) => (
                                             <option key={o.value} value={o.value}>
                                                 {o.label}
                                             </option>

@@ -30,6 +30,7 @@ const isTexy = (s: string) => !/[à-ỹÀ-Ỹđ]|Qua |chỉ phương/i.test(s);
 export function LocusPanel() {
     const doc = useApp((s) => s.doc);
     const computed = useApp((s) => s.computed);
+    const selection = useApp((s) => s.selection);
     const st = getApp();
     const [kind, setKind] = useState<K>('fixedDistance');
     const [a, setA] = useState<Id>('');
@@ -136,21 +137,23 @@ export function LocusPanel() {
                         const c = computed[o.id];
                         if (c?.k !== 'locus') return null;
                         return (
-                            <div key={o.id} className="measure-card" onClick={() => st.select([o.id])} style={{ cursor: 'pointer' }}>
-                                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                                    <b style={{ flex: 1 }}>{c.name}</b>
-                                    <span className={`badge ${c.sampled ? 'warn' : 'ok'}`}>{c.sampled ? 'Lấy mẫu số' : 'Phương trình chính xác'}</span>
+                            <article key={o.id} className={`measure-card ${selection.includes(o.id) ? 'on' : ''}`}>
+                                <div className="mc-head">
+                                    <button className="mc-title" onClick={() => st.select([o.id])} title="Tô sáng trên hình">
+                                        {c.name}
+                                    </button>
+                                    <span className={`badge ${c.sampled ? 'warn' : 'ok'}`}>{c.sampled ? 'Lấy mẫu số' : 'Chính xác'}</span>
                                 </div>
-                                {c.equation && c.equation !== '—' && <div className="k-inline" style={{ margin: '4px 0', overflowX: 'auto' }}>{isTexy(c.equation) ? <Tex>{c.equation}</Tex> : c.equation}</div>}
-                                {c.theorem && <p className="muted" style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5 }}>{c.theorem}</p>}
-                            </div>
+                                {c.equation && c.equation !== '—' && <div className="big">{isTexy(c.equation) ? <Tex>{c.equation}</Tex> : c.equation}</div>}
+                                {c.theorem && <p className="hint">{c.theorem}</p>}
+                            </article>
                         );
                     })}
                 </Section>
             )}
             <Section title="Quỹ tích theo điều kiện">
                 <div className="form-grid">
-                    <label style={{ gridColumn: '1 / -1' }}>
+                    <label className="full">
                         Điều kiện của điểm M
                         <select className="input" value={kind} onChange={(e) => setKind(e.target.value as K)}>
                             {(Object.keys(LOCUS_LABELS) as K[]).map((k) => (
@@ -170,15 +173,17 @@ export function LocusPanel() {
                     )}
                     {IN_PLANE.includes(kind) && pick('plane', plane, setPlane, 'Giới hạn trong mặt phẳng (tuỳ chọn)', true)}
                 </div>
-                <button className="btn sm primary" style={{ marginTop: 8 }} onClick={create}>
-                    <Icon name="route" size={14} /> Tạo quỹ tích
-                </button>
-                <p className="hint">Kết quả có tên hình, phương trình và định lý dùng để kết luận; được kiểm lại bằng cách thử điểm mẫu.</p>
+                <div className="btn-row">
+                    <button className="btn sm primary" onClick={create}>
+                        <Icon name="route" size={15} /> Tạo quỹ tích
+                    </button>
+                </div>
+                <p className="hint">Kết quả gồm tên hình, phương trình và định lý dùng để kết luận, đã thử lại bằng các điểm mẫu.</p>
             </Section>
             <Section title="Vệt điểm khi một điểm di chuyển">
                 {drivers.length === 0 ? (
                     <p className="hint" style={{ marginTop: 0 }}>
-                        Cần một <b>điểm di động trên đường</b> (công cụ Điểm, nhấn lên một cạnh/đường tròn). Sau đó dựng điểm phụ thuộc nó (trung điểm, hình chiếu…) và tạo vệt.
+                        Cần một <b>điểm chạy trên đường</b>: dùng công cụ Điểm, nhấn lên một cạnh hoặc đường tròn. Sau đó dựng điểm phụ thuộc nó (trung điểm, hình chiếu…) rồi quay lại đây.
                     </p>
                 ) : (
                     <>
@@ -198,11 +203,11 @@ export function LocusPanel() {
                         </div>
                         <div className="btn-row">
                             <button className="btn sm primary" onClick={createTrace}>
-                                <Icon name="spline" size={14} /> Tạo vệt
+                                <Icon name="spline" size={15} /> Tạo vệt
                             </button>
                             {drivers.map((d) => (
                                 <button key={d.id} className="btn sm" onClick={() => play(d.id)}>
-                                    <Icon name={playing === d.id ? 'pause' : 'play'} size={14} /> {playing === d.id ? 'Dừng' : `Chạy ${fmtName(d.name)}`}
+                                    <Icon name={playing === d.id ? 'pause' : 'play'} size={15} /> {playing === d.id ? 'Dừng' : `Chạy ${fmtName(d.name)}`}
                                 </button>
                             ))}
                         </div>

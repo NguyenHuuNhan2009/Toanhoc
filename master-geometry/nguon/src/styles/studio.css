@@ -1,0 +1,1314 @@
+/* ------------------------------------------------------------------ phòng dựng
+   Hình tràn cả cửa sổ. Các bảng kính nổi quanh mép; --free-* là phần còn trống ở giữa, nơi hình được căn vào. */
+.studio {
+    --gap: 12px;
+    --top-h: 52px;
+    --dock-w: 72px;
+    --panel-w: 352px;
+    --free-t: calc(var(--gap) + var(--top-h) + 8px);
+    --free-l: calc(var(--gap) + var(--dock-w));
+    --free-r: calc(var(--gap) + var(--dock-w));
+    --free-b: 0px;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--bg);
+}
+.studio.panel-open {
+    --free-r: calc(var(--gap) + var(--dock-w) + var(--panel-w));
+}
+/* đồ họa "Nhẹ": bỏ kính mờ cho máy yếu */
+.studio.plain .glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--surface-solid);
+}
+.pop {
+    background: var(--surface-solid);
+    border-radius: var(--r-l);
+    box-shadow:
+        0 0 0 1px var(--line),
+        var(--shadow-3);
+}
+
+/* ------------------------------------------------------------------ khung nhìn */
+.s-view {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--viewport-bg);
+    touch-action: none;
+}
+.s-view.sgk {
+    background: #fff;
+}
+:root.dark .s-view.sgk {
+    background: var(--paper);
+}
+.s-view canvas,
+.s-view .overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.s-view .overlay {
+    user-select: none;
+    -webkit-user-select: none;
+}
+.floor-shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    filter: blur(13px);
+    pointer-events: none;
+    will-change: transform;
+}
+:root.dark .floor-shadow {
+    opacity: 0.62;
+}
+.overlay .hit,
+.overlay .hit-pt,
+.overlay .face,
+.overlay .lbl {
+    cursor: pointer;
+}
+.overlay .hit-pt.drag {
+    cursor: grab;
+}
+.s-view.dragging,
+.s-view.dragging * {
+    cursor: grabbing !important;
+}
+.s-view.orbiting {
+    cursor: grabbing;
+}
+.s-view.tooling .overlay {
+    cursor: crosshair;
+}
+.vp-free {
+    position: absolute;
+    inset: var(--free-t) var(--free-r) var(--free-b) var(--free-l);
+    pointer-events: none;
+}
+.vp-free .vp-ui {
+    pointer-events: auto;
+}
+/* vùng căn hình: chừa hàng dưới cho con quay trục và nút phóng */
+.vp-frame {
+    position: absolute;
+    inset: 0 0 56px;
+}
+.prompt-pill {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 4px 5px 4px 15px;
+    border-radius: 15px;
+    font-size: 14px;
+    max-width: calc(100% - 32px);
+    animation: drop 0.24s var(--ease);
+}
+@keyframes drop {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -8px);
+    }
+}
+.prompt-pill > svg {
+    color: var(--accent);
+    flex: none;
+}
+.prompt-pill b {
+    white-space: nowrap;
+}
+.prompt-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-2);
+}
+.prompt-pill .dots {
+    display: flex;
+    gap: 5px;
+    flex: none;
+}
+.prompt-pill .dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--line-2);
+    transition: background 0.2s;
+}
+.prompt-pill .dots i.done {
+    background: var(--accent);
+}
+.prompt-pill .icon-btn {
+    width: 34px;
+    height: 34px;
+}
+.gizmo {
+    position: absolute;
+    left: 14px;
+    bottom: 10px;
+    width: 88px;
+    height: 88px;
+    opacity: 0.92;
+}
+.gizmo .axis-name {
+    font: italic 13px var(--math);
+    fill: #fff;
+}
+.view-ctrl {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 15px;
+}
+.view-ctrl .icon-btn {
+    width: 36px;
+    height: 36px;
+}
+.view-ctrl .sep {
+    width: 1px;
+    height: 20px;
+    background: var(--line-2);
+    margin: 0 4px;
+}
+.tx-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 12px 0 10px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    transition:
+        background 0.16s,
+        color 0.16s;
+}
+.tx-btn:hover {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    color: var(--text);
+}
+.floating-card {
+    position: absolute;
+    right: 14px;
+    top: 4px;
+    width: min(360px, calc(100% - 28px));
+    border-radius: var(--r-l);
+    padding: 12px 8px 8px 16px;
+    animation: pop 0.2s var(--ease);
+}
+.fc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14.5px;
+}
+.fc-head .icon-btn {
+    width: 32px;
+    height: 32px;
+}
+.floating-card .fact {
+    padding-right: 8px;
+}
+.vp-empty {
+    position: absolute;
+    inset: 0 0 56px;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 8px;
+    text-align: center;
+    padding: 24px;
+    color: var(--text-2);
+    font-size: 14.5px;
+    line-height: 1.6;
+}
+.vp-empty > svg {
+    color: var(--accent);
+}
+.vp-empty > b {
+    color: var(--text);
+    font-size: 17px;
+}
+.vp-empty > span {
+    max-width: 340px;
+}
+
+/* ------------------------------------------------------------------ thanh trên */
+.s-top {
+    position: absolute;
+    inset: var(--gap) var(--gap) auto;
+    height: var(--top-h);
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 30;
+}
+.s-top > * {
+    pointer-events: auto;
+}
+.bar,
+.undo-pair {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 7px;
+    border-radius: 16px;
+    min-width: 0;
+}
+.bar .sep {
+    width: 1px;
+    height: 22px;
+    background: var(--line-2);
+    margin: 0 5px;
+    flex: none;
+}
+.bar-doc {
+    flex: 0 1 auto;
+    padding-right: 10px;
+}
+.home-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 40px;
+    padding: 0 6px 0 7px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--text-2);
+    flex: none;
+    transition: background 0.16s;
+}
+.home-btn > svg:first-child {
+    transition: transform 0.2s var(--ease);
+}
+.home-btn:hover {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: var(--text);
+}
+.home-btn:hover > svg:first-child {
+    transform: translateX(-2px);
+}
+.s-top .name {
+    field-sizing: content;
+    min-width: 72px;
+    max-width: min(300px, 21vw);
+    height: 36px;
+    margin-left: 2px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    font-weight: 650;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    padding: 0 9px;
+    text-overflow: ellipsis;
+    transition:
+        background 0.16s,
+        box-shadow 0.16s;
+}
+.s-top .name:hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.s-top .name:focus {
+    outline: none;
+    background: var(--surface-solid);
+    box-shadow:
+        0 0 0 1px var(--accent),
+        0 0 0 4px var(--accent-soft);
+}
+.save-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    white-space: nowrap;
+    flex: none;
+}
+.save-pill:hover {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: var(--text);
+}
+.dot-status {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-3);
+}
+.dot-status.saved {
+    background: var(--ok);
+}
+.dot-status.dirty,
+.dot-status.saving {
+    background: var(--gold);
+}
+.dot-status.error {
+    background: var(--err);
+}
+.bar-modes {
+    flex: none;
+    margin: 0 auto;
+    padding: 0 6px;
+}
+.mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-2);
+    white-space: nowrap;
+    transition:
+        background 0.18s,
+        color 0.18s;
+}
+.mode-btn:hover {
+    color: var(--text);
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.mode-btn.on {
+    background: var(--primary);
+    color: var(--on-primary);
+}
+.bar-act {
+    flex: none;
+    gap: 3px;
+}
+.present-btn {
+    height: 38px;
+    border-radius: 11px;
+    margin-right: 3px;
+}
+.cmd-btn {
+    padding: 0 9px;
+    color: var(--text-2);
+}
+
+/* menu thả xuống */
+.menu-wrap {
+    position: relative;
+    display: flex;
+}
+.menu-pop {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 13px);
+    width: 268px;
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: 7px;
+    z-index: 50;
+    transform-origin: 90% 0;
+    animation: pop 0.18s var(--ease);
+}
+.view-menu {
+    width: 356px;
+    padding: 6px 14px 12px;
+}
+.menu-h {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-3);
+    padding: 12px 0 7px;
+}
+.menu-sep {
+    height: 1px;
+    background: var(--line);
+    margin: 6px 10px;
+}
+.view-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+.view-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-size: 13px;
+    font-weight: 550;
+    text-align: left;
+    line-height: 1.25;
+    color: var(--text-2);
+    transition:
+        background 0.16s,
+        color 0.16s;
+}
+.view-opt:hover {
+    background: var(--surface-3);
+    color: var(--text);
+}
+.view-opt.on {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+.menu-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    font-size: 13.5px;
+    color: var(--text-2);
+}
+.menu-row > span {
+    white-space: nowrap;
+}
+.menu-row .seg button {
+    height: 30px;
+    padding: 0 10px;
+}
+.menu-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    font-size: 13.5px;
+    color: var(--text-2);
+    cursor: pointer;
+}
+.menu-check input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--accent);
+    flex: none;
+}
+.menu-check span {
+    flex: 1;
+}
+.menu-check .kbd {
+    flex: none;
+}
+
+/* ------------------------------------------------------------------ thanh công cụ và các thẻ bên phải */
+.dock-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 60px;
+    height: 53px;
+    flex: none;
+    border: 0;
+    border-radius: 13px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 11px;
+    font-weight: 550;
+    line-height: 1;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    transition:
+        background 0.16s,
+        color 0.16s;
+}
+.dock-btn > svg {
+    transition: transform 0.2s var(--ease);
+}
+.dock-btn:hover {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: var(--text);
+}
+.dock-btn:active > svg {
+    transform: scale(0.88);
+}
+.dock-btn.open {
+    background: color-mix(in srgb, var(--text) 9%, transparent);
+    color: var(--text);
+}
+.dock-btn.on {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+.dock-btn .count {
+    position: absolute;
+    top: 3px;
+    right: 6px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font: 650 10.5px/1 var(--font);
+}
+.s-dock {
+    position: absolute;
+    left: var(--gap);
+    top: var(--free-t);
+    bottom: var(--gap);
+    z-index: 25;
+    pointer-events: none;
+}
+.s-dock > * {
+    pointer-events: auto;
+}
+.s-tools,
+.s-rail .tabs {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+.s-tools {
+    width: var(--dock-w);
+    max-height: 100%;
+    padding: 6px;
+    border-radius: 20px;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.s-tools::-webkit-scrollbar,
+.s-rail .tabs::-webkit-scrollbar {
+    display: none;
+}
+.s-tools .sep {
+    width: 32px;
+    height: 1px;
+    background: var(--line-2);
+    margin: 3px 0;
+    flex: none;
+}
+.flyout {
+    position: absolute;
+    left: calc(var(--dock-w) + 10px);
+    top: var(--at, 0px);
+    width: 326px;
+    max-height: 100%;
+    padding: 8px;
+    animation: slide 0.18s var(--ease);
+}
+@keyframes slide {
+    from {
+        opacity: 0;
+        transform: translateX(-8px);
+    }
+}
+.flyout h4 {
+    margin: 7px 10px 8px;
+    font-size: 14.5px;
+}
+.tool-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    background: transparent;
+    border-radius: 11px;
+    text-align: left;
+    color: var(--text);
+    transition: background 0.14s;
+}
+.tool-item > svg {
+    color: var(--text-2);
+}
+.tool-item:hover {
+    background: var(--surface-3);
+}
+.tool-item.on {
+    background: var(--accent-soft);
+}
+.tool-item.on > svg,
+.tool-item.on b {
+    color: var(--accent);
+}
+.ti-text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 1px;
+}
+.ti-text b {
+    font-size: 13.5px;
+    font-weight: 600;
+}
+.ti-text small {
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--text-3);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.flyout-wide {
+    width: 440px;
+    padding: 8px 10px 12px;
+}
+.mini-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+.mini-card {
+    display: flex;
+    flex-direction: column;
+    padding: 4px 6px 9px;
+    border-radius: 13px;
+    border: 0;
+    background: transparent;
+    font-size: 12.5px;
+    line-height: 1.3;
+    color: var(--text-2);
+    text-align: center;
+    transition:
+        background 0.16s,
+        color 0.16s;
+}
+.mini-card b {
+    font-weight: 600;
+}
+.mini-card:hover {
+    background: var(--surface-3);
+    color: var(--text);
+}
+.mini-card .fig {
+    display: block;
+    aspect-ratio: 320 / 248;
+}
+.mini-card svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform 0.24s var(--ease);
+}
+.mini-card:hover svg {
+    transform: scale(1.04);
+}
+
+/* cột phải: bảng nội dung và các thẻ nằm chung một tấm kính */
+.s-side {
+    position: absolute;
+    right: var(--gap);
+    top: var(--free-t);
+    max-height: calc(100% - var(--free-t) - var(--gap));
+    display: flex;
+    border-radius: 20px;
+    z-index: 20;
+    overflow: hidden;
+}
+.s-side.open {
+    bottom: var(--gap);
+    max-height: none;
+}
+.s-panel {
+    width: var(--panel-w);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--line);
+    animation: panel-in 0.28s var(--ease);
+}
+@keyframes panel-in {
+    from {
+        margin-right: calc(-1 * var(--panel-w));
+        opacity: 0;
+    }
+}
+.panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 10px 5px 20px;
+    flex: none;
+}
+.panel-head h2 {
+    margin: 0;
+    font-size: 17px;
+}
+.panel-head .icon-btn {
+    width: 34px;
+    height: 34px;
+}
+.panel-body {
+    flex: 1;
+    min-height: 0;
+    padding: 2px 20px 28px;
+}
+.s-rail {
+    width: var(--dock-w);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px;
+    flex: none;
+}
+.s-rail .tabs {
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.rail-toggle {
+    width: 60px;
+    height: 32px;
+    margin-top: 4px;
+    color: var(--text-3);
+}
+
+/* dòng trạng thái: giữa con quay trục và nút phóng */
+.s-status {
+    position: absolute;
+    left: calc(var(--free-l) + 112px);
+    right: calc(var(--free-r) + 268px);
+    bottom: 15px;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 10;
+}
+.s-status > div {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 4px;
+    border-radius: 11px;
+    font-size: 12.5px;
+    color: var(--text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 100%;
+}
+.s-status span {
+    padding: 0 10px;
+}
+.s-status span + span {
+    border-left: 1px solid var(--line-2);
+}
+.s-status .st-sel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.s-status b {
+    color: var(--accent);
+}
+.s-status .st-cam {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-3);
+}
+.s-status .warn {
+    color: var(--warn);
+    font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ cửa sổ hẹp dần */
+@media (max-width: 1439px) {
+    .save-pill .tl {
+        display: none;
+    }
+}
+@media (max-width: 1340px) {
+    .cmd-btn .tl {
+        display: none;
+    }
+}
+@media (max-width: 1180px) {
+    .studio {
+        --panel-w: 328px;
+    }
+    .mode-btn {
+        padding: 0 11px;
+    }
+    .mode-btn .tl {
+        display: none;
+    }
+    .s-top .name {
+        max-width: 18vw;
+    }
+    .studio.panel-open .s-status {
+        display: none;
+    }
+}
+@media (max-width: 960px) {
+    .cmd-btn .kbd {
+        display: none;
+    }
+}
+/* cửa sổ thấp: thanh công cụ chỉ còn biểu tượng */
+@media (min-width: 861px) and (max-height: 690px) {
+    .studio {
+        --dock-w: 58px;
+    }
+    .dock-btn {
+        width: 46px;
+        height: 43px;
+    }
+    .dock-btn > span {
+        display: none;
+    }
+    .dock-btn .count {
+        top: 2px;
+        right: 3px;
+    }
+    .rail-toggle {
+        width: 46px;
+    }
+}
+
+/* ------------------------------------------------------------------ điện thoại, máy tính bảng dựng đứng */
+@media (max-width: 860px) {
+    .studio {
+        --gap: 8px;
+        --top-h: 50px;
+        --dock-h: 62px;
+        --safe-b: env(safe-area-inset-bottom, 0px);
+        --free-t: calc(var(--gap) + env(safe-area-inset-top, 0px) + var(--top-h));
+        --free-l: 0px;
+        --free-r: 0px;
+        /* thanh công cụ và hàng nút phía trên nó */
+        --free-b: calc(var(--gap) * 2 + var(--dock-h) + 48px + var(--safe-b));
+        --sheet-h: min(62dvh, 560px);
+    }
+    .studio.panel-open {
+        --free-r: 0px;
+        --free-b: var(--sheet-h);
+    }
+    .vp-frame {
+        inset: 0;
+    }
+    .s-top {
+        top: calc(var(--gap) + env(safe-area-inset-top, 0px));
+        left: var(--gap);
+        right: var(--gap);
+        gap: 0;
+    }
+    /* hai cụm dính liền thành một thanh */
+    .bar {
+        padding: 0 5px;
+        box-shadow: none;
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    .s-top::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: 17px;
+        background: var(--glass);
+        backdrop-filter: blur(20px) saturate(1.35);
+        -webkit-backdrop-filter: blur(20px) saturate(1.35);
+        box-shadow: var(--glass-edge), var(--shadow-2);
+    }
+    .bar-doc {
+        flex: 1 1 0;
+        padding-right: 0;
+    }
+    .home-btn {
+        padding: 0 7px;
+        height: 42px;
+        min-width: 42px;
+        justify-content: center;
+    }
+    .home-btn .brand-mark {
+        display: none;
+    }
+    .s-top .name {
+        field-sizing: fixed;
+        flex: 1;
+        width: 0;
+        min-width: 0;
+        max-width: none;
+        padding: 0 5px;
+        margin: 0;
+    }
+    .bar-act {
+        gap: 1px;
+        padding-left: 0;
+    }
+    .bar-act .icon-btn {
+        width: 40px;
+        height: 42px;
+    }
+    .present-btn {
+        width: 44px;
+        padding: 0;
+    }
+    .present-btn .tl {
+        display: none;
+    }
+    .menu-pop {
+        position: fixed;
+        top: calc(var(--free-t) + 6px);
+        right: var(--gap);
+        max-height: calc(100dvh - var(--free-t) - 20px);
+    }
+    .view-menu {
+        left: var(--gap);
+        width: auto;
+        max-width: 400px;
+        margin-left: auto;
+    }
+    .menu-row .seg button {
+        padding: 0 9px;
+        height: 34px;
+    }
+    .menu-check,
+    .menu-row {
+        min-height: 44px;
+    }
+    .view-opt {
+        min-height: 44px;
+    }
+    .prompt-pill {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        transform: none;
+        max-width: none;
+        font-size: 13.5px;
+        padding-left: 13px;
+        animation-name: pop;
+    }
+    .prompt-pill .prompt-text {
+        flex: 1;
+        white-space: normal;
+        line-height: 1.3;
+        max-height: 2.6em;
+    }
+    .prompt-pill > b,
+    .prompt-pill .dots {
+        display: none;
+    }
+    .prompt-pill .icon-btn {
+        width: 40px;
+        height: 40px;
+    }
+    .gizmo {
+        top: 6px;
+        bottom: auto;
+        left: 6px;
+        width: 66px;
+        height: 66px;
+    }
+    .studio.picking .gizmo {
+        top: 62px;
+    }
+    .floating-card {
+        left: 8px;
+        right: 8px;
+        top: 8px;
+        width: auto;
+        max-height: calc(100% - 16px);
+        overflow-y: auto;
+    }
+
+    /* hàng nút ngay trên thanh công cụ */
+    .s-actions {
+        position: absolute;
+        left: var(--gap);
+        right: var(--gap);
+        bottom: calc(var(--gap) * 2 + var(--dock-h) + var(--safe-b));
+        height: 44px;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 8px;
+        pointer-events: none;
+        z-index: 22;
+    }
+    .s-actions > * {
+        pointer-events: auto;
+    }
+    .s-actions .undo-pair {
+        justify-self: start;
+        padding: 0;
+        gap: 0;
+        border-radius: 14px;
+    }
+    .s-actions .undo-pair.idle {
+        visibility: hidden;
+    }
+    .s-actions .icon-btn {
+        width: 44px;
+        height: 44px;
+    }
+    .s-actions .fit-btn {
+        justify-self: end;
+        border-radius: 14px;
+    }
+    .sheet-open {
+        grid-column: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 17px 0 14px;
+        border: 0;
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--text);
+    }
+    .sheet-open .flip {
+        transform: rotate(180deg);
+        color: var(--text-3);
+    }
+    .sheet-open.ex {
+        background: var(--primary);
+        color: var(--on-primary);
+        box-shadow: var(--shadow-2);
+    }
+
+    /* thanh công cụ dưới cùng */
+    .s-dock {
+        left: var(--gap);
+        right: var(--gap);
+        top: auto;
+        bottom: calc(var(--gap) + var(--safe-b));
+    }
+    .s-tools {
+        flex-direction: row;
+        justify-content: flex-start;
+        width: auto;
+        height: var(--dock-h);
+        padding: 0 5px;
+        gap: 0;
+        border-radius: 19px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        /* mờ dần ở mép phải: còn công cụ nữa, vuốt để xem */
+        mask-image: linear-gradient(90deg, #000 calc(100% - 34px), rgba(0, 0, 0, 0.15) 100%);
+    }
+    .s-tools .dock-btn {
+        width: 58px;
+        height: 52px;
+    }
+    .s-tools .sep {
+        width: 1px;
+        height: 30px;
+        margin: 0 4px;
+    }
+    .flyout {
+        left: 0;
+        right: 0;
+        top: auto;
+        bottom: calc(100% + 8px);
+        width: auto;
+        max-height: min(56dvh, 480px);
+        animation-name: rise-in;
+    }
+    @keyframes rise-in {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+    }
+    .tool-item {
+        min-height: 48px;
+    }
+
+    /* bảng trượt từ dưới lên */
+    .s-side {
+        display: none;
+    }
+    .s-side.open {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        inset: auto 0 0;
+        top: auto;
+        bottom: 0;
+        height: var(--sheet-h);
+        border-radius: 24px 24px 0 0;
+        z-index: 40;
+        background: color-mix(in srgb, var(--surface-solid) 94%, transparent);
+        animation: sheet 0.28s var(--ease);
+    }
+    @keyframes sheet {
+        from {
+            transform: translateY(60%);
+            opacity: 0.4;
+        }
+    }
+    .grabber {
+        order: -2;
+        width: 100%;
+        height: 18px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        flex: none;
+    }
+    .grabber::before {
+        content: '';
+        display: block;
+        width: 38px;
+        height: 4px;
+        margin: 8px auto 0;
+        border-radius: 4px;
+        background: var(--line-2);
+    }
+    .s-rail {
+        order: -1;
+        width: 100%;
+        flex-direction: row;
+        gap: 4px;
+        padding: 0 6px 0 10px;
+        border-bottom: 1px solid var(--line);
+    }
+    .s-rail .tabs {
+        flex: 1;
+        min-width: 0;
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        gap: 2px;
+        padding: 0 0 8px;
+    }
+    .s-rail .dock-btn {
+        flex-direction: row;
+        gap: 7px;
+        width: auto;
+        height: 40px;
+        padding: 0 13px 0 11px;
+        border-radius: 12px;
+        font-size: 13.5px;
+        font-weight: 600;
+    }
+    .s-rail .dock-btn > svg {
+        width: 17px;
+        height: 17px;
+    }
+    .s-rail .dock-btn .count {
+        position: static;
+    }
+    .tab-close {
+        width: 44px;
+        height: 44px;
+        margin-bottom: 8px;
+    }
+    .s-panel {
+        width: 100%;
+        flex: 1;
+        border-right: 0;
+        animation: none;
+    }
+    .panel-body {
+        padding: 6px 18px calc(28px + var(--safe-b));
+        overscroll-behavior: contain;
+    }
+}
+/* điện thoại xoay ngang: thanh công cụ thành cột bên trái cho đỡ tốn chiều cao */
+/* bảng phủ kín thanh công cụ: ẩn hẳn, không để hình mờ của nút lộ qua kính */
+@media (max-width: 860px) and (min-height: 481px) {
+    .studio.panel-open .s-tools {
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 0.16s,
+            visibility 0s 0.16s;
+    }
+}
+@media (max-width: 960px) and (max-height: 480px) {
+    .studio {
+        --gap: 6px;
+        --top-h: 44px;
+        --dock-w: 52px;
+        --free-l: calc(var(--gap) + var(--dock-w));
+        --free-b: 0px;
+        --sheet-h: 86dvh;
+    }
+    .studio.panel-open {
+        --free-b: 0px;
+        --free-r: min(400px, 50vw);
+    }
+    .s-dock {
+        top: calc(var(--free-t) + 6px);
+        bottom: 6px;
+        right: auto;
+    }
+    .s-tools {
+        flex-direction: column;
+        width: var(--dock-w);
+        height: auto;
+        max-height: 100%;
+        padding: 4px;
+        overflow: hidden auto;
+        mask-image: linear-gradient(#000 calc(100% - 24px), rgba(0, 0, 0, 0.15) 100%);
+    }
+    .s-tools .dock-btn {
+        width: 44px;
+        height: 42px;
+    }
+    .s-tools .dock-btn > span {
+        display: none;
+    }
+    .s-tools .sep {
+        width: 26px;
+        height: 1px;
+        margin: 2px 0;
+    }
+    .flyout {
+        left: calc(var(--dock-w) + 8px);
+        right: auto;
+        bottom: 0;
+        width: min(340px, 60vw);
+        max-height: 100%;
+    }
+    .s-actions {
+        left: auto;
+        bottom: 6px;
+        display: flex;
+    }
+    .s-side.open {
+        left: auto;
+        top: 0;
+        width: min(400px, 50vw);
+        height: 100dvh;
+        border-radius: 20px 0 0 20px;
+    }
+}
+/* màn hình cảm ứng: nút vừa chạm không giữ nền như đang rê chuột */
+@media (hover: none) {
+    .dock-btn:hover:not(.on, .open) {
+        background: transparent;
+        color: var(--text-2);
+    }
+}

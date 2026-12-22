@@ -5,6 +5,24 @@ import { BASE } from './bases';
 
 export type CatalogCategory = 'tetra' | 'pyramid' | 'prism' | 'box' | 'poly' | 'round' | 'coord';
 
+/** mỗi nhóm hình một màu kính: dùng cho hình xem trước, chấm màu ở bộ lọc và nền thẻ */
+export const CATEGORY_HUE: Record<CatalogCategory, string> = {
+    tetra: '#a594ec',
+    pyramid: '#7eb0e6',
+    prism: '#6ccaa8',
+    box: '#7d92cf',
+    poly: '#6fc3cf',
+    round: '#e3bd78',
+    coord: '#94a6c8'
+};
+
+const templateHues = new Map<string, string>();
+/** màu mặc định của một khối mẫu: cùng màu với thẻ của nó trong thư viện */
+export function templateHue(key: string): string | undefined {
+    if (!templateHues.size) for (const e of CATALOG) if (!templateHues.has(e.template)) templateHues.set(e.template, CATEGORY_HUE[e.category]);
+    return templateHues.get(key);
+}
+
 export const CATEGORIES: { key: CatalogCategory | 'all'; label: string }[] = [
     { key: 'all', label: 'Tất cả' },
     { key: 'tetra', label: 'Tứ diện' },
@@ -24,8 +42,6 @@ export interface CatalogEntry {
     subtitle: string;
     category: CatalogCategory;
     tags: string[];
-    /** màu tô của hình xem trước */
-    tint?: 'blue' | 'pink' | 'mint' | 'violet' | 'amber' | 'none';
     /** góc nhìn xem trước (độ) */
     yaw?: number;
     pitch?: number;
@@ -45,10 +61,9 @@ export const CATALOG: CatalogEntry[] = [
         template: 'tetra-regular',
         params: { a: 4 },
         title: 'Tứ diện đều',
-        subtitle: '4 đỉnh · 6 cạnh · 4 mặt',
+        subtitle: 'ABCD · 6 cạnh bằng nhau',
         category: 'tetra',
         tags: ['tứ diện', 'đều', 'abcd'],
-        tint: 'none',
         featured: true,
         example: 'Cho tứ diện đều ABCD cạnh a. Tính thể tích khối tứ diện và khoảng cách từ A đến mặt phẳng (BCD).'
     },
@@ -57,10 +72,9 @@ export const CATALOG: CatalogEntry[] = [
         template: 'tetra-trirect',
         params: { a: 4, b: 3, c: 4.5, lbl: 0 },
         title: 'Tứ diện vuông',
-        subtitle: 'O.ABC · OA, OB, OC đôi một vuông góc',
+        subtitle: 'OABC · ba cạnh ở O đôi một vuông góc',
         category: 'tetra',
         tags: ['tứ diện', 'vuông', 'oabc', 'tam diện vuông'],
-        tint: 'mint',
         example: 'Cho tứ diện OABC có OA, OB, OC đôi một vuông góc, OA = a, OB = 2a, OC = 3a. Tính khoảng cách từ O đến mặt phẳng (ABC).'
     },
     {
@@ -68,20 +82,18 @@ export const CATALOG: CatalogEntry[] = [
         template: 'tetra-coords',
         params: {},
         title: 'Tứ diện bất kỳ',
-        subtitle: 'Cho bởi tọa độ 4 đỉnh',
+        subtitle: 'ABCD · nhập tọa độ 4 đỉnh',
         category: 'tetra',
         tags: ['tứ diện', 'tọa độ', 'bất kỳ'],
-        tint: 'violet'
     },
     {
         id: 'tetra-edges',
         template: 'tetra-edges',
         params: {},
         title: 'Tứ diện theo 6 cạnh',
-        subtitle: 'Kiểm tra tồn tại (Cayley–Menger)',
+        subtitle: 'ABCD · nhập độ dài 6 cạnh',
         category: 'tetra',
         tags: ['tứ diện', 'sáu cạnh', 'gần đều'],
-        tint: 'none'
     },
     // ---------------------------------------------------------------- hình chóp
     {
@@ -92,7 +104,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: 'S.ABC',
         category: 'pyramid',
         tags: ['hình chóp', 'tam giác', 'đều', 's.abc'],
-        tint: 'none',
         featured: true,
         example: 'Cho hình chóp tam giác đều S.ABC có cạnh đáy bằng a, cạnh bên bằng 2a. Tính thể tích khối chóp.'
     },
@@ -104,7 +115,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: 'S.ABCD',
         category: 'pyramid',
         tags: ['hình chóp', 'tứ giác', 'đều', 's.abcd', 'vuông'],
-        tint: 'blue',
         featured: true,
         example: 'Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng a, góc giữa mặt bên và mặt đáy bằng 60°. Tính thể tích khối chóp.'
     },
@@ -116,7 +126,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: 'S.ABCD · đáy hình vuông',
         category: 'pyramid',
         tags: ['hình chóp', 'sa vuông góc', 'vuông'],
-        tint: 'none',
         example: 'Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA vuông góc với mặt phẳng đáy và SA = a√2. Tính góc giữa SC và mặt phẳng (ABCD).'
     },
     {
@@ -127,7 +136,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: 'S.ABC · vuông tại B',
         category: 'pyramid',
         tags: ['hình chóp', 'sa vuông góc', 'tam giác vuông'],
-        tint: 'mint',
         example: 'Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = a√3, SA vuông góc với đáy, SA = 2a. Tính khoảng cách từ A đến mặt phẳng (SBC).'
     },
     {
@@ -138,7 +146,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: 'S.ABCD · SA ⟂ (ABCD)',
         category: 'pyramid',
         tags: ['hình chóp', 'chữ nhật'],
-        tint: 'none'
     },
     {
         id: 'pyr-face',
@@ -148,7 +155,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: 'S.ABCD · (SAB) ⟂ (ABCD)',
         category: 'pyramid',
         tags: ['hình chóp', 'mặt bên vuông góc', 'trung điểm'],
-        tint: 'violet',
         example: 'Cho hình chóp S.ABCD có đáy là hình vuông cạnh a, tam giác SAB đều và nằm trong mặt phẳng vuông góc với đáy. Tính thể tích khối chóp.'
     },
     {
@@ -159,7 +165,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: 'S.ABCD · SO ⟂ đáy',
         category: 'pyramid',
         tags: ['hình chóp', 'hình thoi'],
-        tint: 'none'
     },
     {
         id: 'pyr-hex',
@@ -169,7 +174,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: 'S.ABCDEF',
         category: 'pyramid',
         tags: ['hình chóp', 'lục giác', 'đa giác đều'],
-        tint: 'amber'
     },
     {
         id: 'frustum',
@@ -179,7 +183,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: 'ABCD.A\'B\'C\'D\' · tứ giác đều',
         category: 'pyramid',
         tags: ['chóp cụt', 'cụt'],
-        tint: 'none'
     },
     // ---------------------------------------------------------------- lăng trụ
     {
@@ -190,7 +193,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: "ABC.A'B'C'",
         category: 'prism',
         tags: ['lăng trụ', 'đứng', 'tam giác'],
-        tint: 'none',
         featured: true,
         example: "Cho lăng trụ đứng ABC.A'B'C' có đáy là tam giác đều cạnh a, AA' = 2a. Tính thể tích khối lăng trụ."
     },
@@ -202,7 +204,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: "ABC.A'B'C' · cạnh bên nghiêng 60°",
         category: 'prism',
         tags: ['lăng trụ', 'xiên', 'nghiêng'],
-        tint: 'pink',
         grid: true,
         featured: true,
         example: "Cho lăng trụ ABC.A'B'C' có đáy là tam giác đều cạnh a, hình chiếu vuông góc của A' lên (ABC) là trọng tâm của tam giác ABC, AA' = 2a. Tính thể tích khối lăng trụ."
@@ -215,7 +216,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: "ABCD.A'B'C'D'",
         category: 'prism',
         tags: ['lăng trụ', 'tứ giác đều'],
-        tint: 'none'
     },
     {
         id: 'prism-centroid',
@@ -225,27 +225,24 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: "ABC.A'B'C' · A'G ⟂ (ABC)",
         category: 'prism',
         tags: ['lăng trụ', 'xiên', 'trọng tâm', 'hình chiếu'],
-        tint: 'violet'
     },
     {
         id: 'prism-hex',
         template: 'prism',
         params: { base: BASE.REGULAR, n: 6, a: 2.2, lat: 0, h: 4 },
         title: 'Lăng trụ lục giác đều',
-        subtitle: 'Đáy lục giác đều',
+        subtitle: '6 mặt bên là hình chữ nhật',
         category: 'prism',
         tags: ['lăng trụ', 'lục giác'],
-        tint: 'mint'
     },
     {
         id: 'prism-trunc',
         template: 'prism-trunc',
         params: { base: BASE.TRI_EQUI, a: 4, h1: 3, h2: 5, h3: 4 },
         title: 'Lăng trụ cụt',
-        subtitle: 'Ba cạnh bên khác nhau',
+        subtitle: "ABC.A'B'C' · ba cạnh bên khác nhau",
         category: 'prism',
         tags: ['lăng trụ cụt', 'cụt'],
-        tint: 'amber'
     },
     // ---------------------------------------------------------------- hộp
     {
@@ -256,7 +253,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: "ABCD.A'B'C'D'",
         category: 'box',
         tags: ['hình hộp', 'chữ nhật'],
-        tint: 'none',
         featured: true,
         example: "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = a, AD = 2a, AA' = 3a. Tính độ dài đường chéo AC'."
     },
@@ -268,7 +264,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: "ABCD.A'B'C'D' · 6 mặt vuông",
         category: 'box',
         tags: ['lập phương', 'hình hộp'],
-        tint: 'blue',
         featured: true,
         example: "Cho hình lập phương ABCD.A'B'C'D' cạnh a. Tính khoảng cách giữa hai đường thẳng AC' và BD."
     },
@@ -280,7 +275,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: 'AB = u, AD = v, AA\' = w',
         category: 'box',
         tags: ['hình hộp', 'vectơ', 'xiên'],
-        tint: 'violet'
     },
     // ---------------------------------------------------------------- đa diện đều & ghép
     {
@@ -291,7 +285,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: '6 đỉnh · 12 cạnh · 8 mặt',
         category: 'poly',
         tags: ['bát diện', 'đa diện đều', 'platon'],
-        tint: 'mint'
     },
     {
         id: 'icosahedron',
@@ -301,7 +294,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: '12 đỉnh · 30 cạnh · 20 mặt',
         category: 'poly',
         tags: ['nhị thập diện', 'đa diện đều', 'platon'],
-        tint: 'blue'
     },
     {
         id: 'dodecahedron',
@@ -311,17 +303,15 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: '20 đỉnh · 30 cạnh · 12 mặt',
         category: 'poly',
         tags: ['thập nhị diện', 'đa diện đều', 'platon'],
-        tint: 'violet'
     },
     {
         id: 'house',
         template: 'house',
         params: { a: 4, h: 2.5 },
         title: 'Khối ghép',
-        subtitle: 'Lập phương + chóp tứ giác đều',
+        subtitle: 'Hình lập phương và hình chóp tứ giác đều',
         category: 'poly',
         tags: ['khối ghép', 'ghép', 'lập phương', 'chóp'],
-        tint: 'amber'
     },
     // ---------------------------------------------------------------- tròn xoay
     {
@@ -332,7 +322,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: 'Bán kính r · chiều cao h',
         category: 'round',
         tags: ['trụ', 'tròn xoay'],
-        tint: 'blue',
         example: 'Cho hình trụ có bán kính đáy r = 3 và chiều cao h = 5. Tính thể tích khối trụ.'
     },
     {
@@ -343,7 +332,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: 'Đỉnh S · đáy tâm O',
         category: 'round',
         tags: ['nón', 'tròn xoay'],
-        tint: 'pink',
         example: 'Cho hình nón có bán kính đáy r = 3, chiều cao h = 4. Tính thể tích khối nón.'
     },
     {
@@ -351,10 +339,9 @@ export const CATALOG: CatalogEntry[] = [
         template: 'cone-frustum',
         params: { R: 3, r: 1.6, h: 3.5 },
         title: 'Hình nón cụt',
-        subtitle: 'Hai đáy R, r',
+        subtitle: 'Bán kính hai đáy R, r',
         category: 'round',
         tags: ['nón cụt', 'tròn xoay'],
-        tint: 'none'
     },
     {
         id: 'sphere',
@@ -364,7 +351,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: 'Tâm O · bán kính R',
         category: 'round',
         tags: ['cầu', 'mặt cầu'],
-        tint: 'blue',
         example: 'Cho mặt cầu bán kính R = 3. Tính diện tích mặt cầu và thể tích khối cầu.'
     },
     {
@@ -372,20 +358,18 @@ export const CATALOG: CatalogEntry[] = [
         template: 'hemisphere',
         params: { R: 3 },
         title: 'Bán cầu',
-        subtitle: 'Nửa khối cầu',
+        subtitle: 'Tâm O · bán kính R',
         category: 'round',
         tags: ['bán cầu', 'cầu'],
-        tint: 'mint'
     },
     {
         id: 'tube',
         template: 'tube',
         params: { R: 3, r: 2, h: 4 },
         title: 'Trụ rỗng',
-        subtitle: 'Ống trụ R, r',
+        subtitle: 'Bán kính ngoài R · trong r',
         category: 'round',
         tags: ['trụ rỗng', 'ống'],
-        tint: 'violet'
     },
     // ---------------------------------------------------------------- tọa độ
     {
@@ -396,7 +380,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: 'A(a;0;0), B(0;b;0), C(0;0;c)',
         category: 'coord',
         tags: ['tọa độ', 'oxyz', 'mặt phẳng đoạn chắn'],
-        tint: 'mint',
         axes: true,
         grid: true,
         example: 'Trong không gian Oxyz, cho A(3;0;0), B(0;4;0), C(0;0;2). Viết phương trình mặt phẳng (ABC) và tính khoảng cách từ O đến (ABC).'
@@ -409,7 +392,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: '0 ≤ x ≤ 3, 0 ≤ y ≤ 4, 0 ≤ z ≤ 2',
         category: 'coord',
         tags: ['tọa độ', 'oxyz', 'miền', 'bất phương trình'],
-        tint: 'blue',
         axes: true,
         grid: true
     },
@@ -421,7 +403,6 @@ export const CATALOG: CatalogEntry[] = [
         subtitle: 'x² + y² + z² = R²',
         category: 'coord',
         tags: ['tọa độ', 'mặt cầu', 'phương trình'],
-        tint: 'violet',
         axes: true,
         grid: true
     }

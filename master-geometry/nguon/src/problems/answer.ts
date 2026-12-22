@@ -7,8 +7,10 @@
 export interface AnswerSpec {
     /** giá trị đúng (đơn vị = 1; góc tính bằng radian) */
     value: number;
-    /** 0: góc, 1: độ dài, 2: diện tích, 3: thể tích */
+    /** 0: góc (hoặc số không đơn vị nếu pure), 1: độ dài, 2: diện tích, 3: thể tích */
     dim: 0 | 1 | 2 | 3;
+    /** số không đơn vị, không phải góc: tỉ số thể tích */
+    pure?: boolean;
     /** kí hiệu đơn vị, ví dụ 'a' ('' nếu đề cho số cụ thể) */
     unit: string;
 }
@@ -132,7 +134,7 @@ function tokenize(s: string, unit: string): Tok[] {
             i += unit.length;
             continue;
         }
-        throw new ParseError(`Chưa hiểu kí hiệu "${ch}"`);
+        throw new ParseError(`Không hiểu kí hiệu "${ch}"`);
     }
     return out;
 }
@@ -273,6 +275,8 @@ export function parseExpr(input: string, unit = 'a'): { value: number; power: nu
     }
 }
 
+const isAngle = (spec: AnswerSpec) => spec.dim === 0 && !spec.pure;
+
 const TRIG_RE = /^(sin|cos|tan|tg|cot|cotg)\(?(φ|α|x|phi|alpha)?\)?=/;
 
 /** Chấm một đáp số. */
@@ -286,7 +290,7 @@ export function checkAnswer(input: string, spec: AnswerSpec): Verdict {
     let fn: 'sin' | 'cos' | 'tan' | 'cot' | null = null;
     const m = TRIG_RE.exec(s);
     if (m) {
-        if (spec.dim !== 0) return { status: 'invalid', message: 'Câu này hỏi độ dài / diện tích / thể tích, không phải góc' };
+        if (!isAngle(spec)) return { status: 'invalid', message: spec.pure ? 'Câu này hỏi một tỉ số, không phải góc' : 'Câu này hỏi độ dài / diện tích / thể tích, không phải góc' };
         fn = m[1] === 'tg' ? 'tan' : m[1] === 'cotg' ? 'cot' : (m[1] as 'sin' | 'cos' | 'tan' | 'cot');
         s = s.slice(m[0].length);
     } else if (s.includes('=')) {
@@ -311,12 +315,12 @@ export function checkAnswer(input: string, spec: AnswerSpec): Verdict {
         parsed = { q: p.parse(), flags: p.flags };
     } catch (e) {
         const why = e instanceof ParseError ? e.message : 'Biểu thức không hợp lệ';
-        return { status: 'invalid', message: `Chưa đọc được đáp số: ${why}` };
+        return { status: 'invalid', message: `Chưa đọc được đáp số: ${why[0].toLowerCase()}${why.slice(1)}` };
     }
     const { q, flags } = parsed;
     if (!Number.isFinite(q.c)) return { status: 'invalid', message: 'Chưa đọc được đáp số: giá trị không xác định' };
 
-    if (spec.dim === 0) {
+    if (isAngle(spec)) {
         if (fn) {
             const phi = spec.value;
             const target = fn === 'sin' ? Math.sin(phi) : fn === 'cos' ? Math.cos(phi) : fn === 'tan' ? Math.tan(phi) : 1 / Math.tan(phi);
@@ -364,12 +368,13 @@ function grade(x: number, target: number, flags: Flags, what: string): Verdict {
 /** Gợi ý cách nhập cho từng loại câu hỏi. */
 export function inputHint(spec: AnswerSpec): string {
     const u = spec.unit;
+    if (spec.pure) return 'Ví dụ: 1/3';
     if (spec.dim === 0) {
         const d = (spec.value * 180) / Math.PI;
-        return Math.abs(d - Math.round(d)) < 1e-7 ? 'Ví dụ: 45°, π/4' : 'Ví dụ: tan φ = √3/2, cos φ = 2/7 hoặc 40,9°';
+        return Math.abs(d - Math.round(d)) < 1e-7 ? 'Ví dụ: 45°' : 'Ví dụ: tan φ = √3/2';
     }
-    if (!u) return 'Ví dụ: 3√2/4, 2/3, 0,47';
-    if (spec.dim === 1) return `Ví dụ: ${u}√10/5, ${u}/2, 0,63${u}`;
-    if (spec.dim === 2) return `Ví dụ: ${u}²√3/4, 3${u}²/2`;
-    return `Ví dụ: ${u}³√2/3, ${u}³/6`;
+    if (!u) return 'Ví dụ: 3√2/4';
+    if (spec.dim === 1) return `Ví dụ: ${u}√10/5`;
+    if (spec.dim === 2) return `Ví dụ: ${u}²√3/4`;
+    return `Ví dụ: ${u}³√2/3`;
 }

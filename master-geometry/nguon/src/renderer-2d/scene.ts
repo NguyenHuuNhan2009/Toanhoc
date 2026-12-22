@@ -3,12 +3,13 @@
 
 import { answerHidden } from '../problems/exercise';
 import { COLORS } from '../geometry-core/doc';
-import { recognize, fmtNum, withUnit } from '../geometry-core/exact';
+import { recognize, fmtApprox, numWithUnit, withUnit } from '../geometry-core/exact';
+import { templateHue } from '../solids/catalog';
 import { planNet, netAt } from '../solids/net';
 import { conicPoint } from '../geometry-core/evaluate';
 import { bbox } from '../geometry-core/polyhedron';
 import { newell, projectPointPlane } from '../geometry-core/primitives';
-import type { Computed, ComputedMap, GeoDoc, Id, LocusShape, PlaneVal, PolyhedronData, RevolveData, RoundData } from '../geometry-core/types';
+import type { Computed, ComputedMap, GeoDoc, Id, LocusShape, MeasureKind, PlaneVal, PolyhedronData, RevolveData, RoundData } from '../geometry-core/types';
 import { add, addScaled, centroid, cross, dot, len, norm, planeBasis, rotateAround, scale, sub, type V3 } from '../geometry-core/vec3';
 import { edges as polyEdges } from '../geometry-core/polyhedron';
 
@@ -51,14 +52,14 @@ export function palette(dark: boolean, mode: DisplayMode): Palette {
         return {
             ink: mode === 'sgk' ? '#eef2fa' : '#dfe7f5',
             inkSoft: '#9fb0cc',
-            paper: '#121a2b',
-            aux: '#b9a9ff',
+            paper: '#172038',
+            aux: '#b9adff',
             axis: '#8fa3c4',
             grid: '#2a3650',
             label: '#f1f5fd',
             select: '#ffb547',
             hover: '#7fd8be',
-            measure: '#c7b8ff'
+            measure: '#cabffc'
         };
     return {
         ink: mode === 'sgk' ? '#14161c' : '#1f2a44',
@@ -82,15 +83,6 @@ export function resolveColor(c: string | undefined, role: 'line' | 'point' | 'fi
     if (mode === 'sgk' && role !== 'fill' && (c === COLORS.circle || c === COLORS.vector)) return c;
     return c;
 }
-
-export const TINTS: Record<string, string> = {
-    blue: '#7fb6e6',
-    pink: '#e58fb0',
-    mint: '#7fd3b4',
-    violet: '#a898e8',
-    amber: '#f0c27a',
-    none: ''
-};
 
 // ------------------------------------------------------------------ phần tử cảnh
 
@@ -196,25 +188,26 @@ export interface SceneModel {
 
 // ------------------------------------------------------------------ tiện ích
 
+const QUANTITY: Partial<Record<MeasureKind, string>> = { volume: 'V', area: 'S', surface: 'S', radius: 'R' };
+
 export function fmtName(name: string): string {
     return name.replace(/'/g, '′');
 }
 
+/** số đo ghi trên hình: dạng chính xác nếu có (số gần đúng ghi ở bảng Lời giải), không thì số gần đúng kèm dấu ≈ */
 export function measureValueText(c: Extract<Computed, { k: 'measure' }>, unitSymbol: string, decimals = 3): string {
     const r = c.result;
     if (!r.ok) return '—';
-    if (r.dim === 0) {
+    if (r.dim === 0 && !r.pure) {
         const d = (r.value * 180) / Math.PI;
         const near = Math.round(d);
-        return Math.abs(d - near) < 1e-7 ? `${near}°` : `≈ ${fmtNum(d, 2)}°`;
+        return Math.abs(d - near) < 1e-7 ? `${near}°` : `≈ ${fmtApprox(d, 2, r.round)}°`;
     }
     const f = recognize(r.value, { allowPi: r.allowPi, mixed: true });
     if (f) {
-        const u = withUnit(f, unitSymbol, r.dim);
-        const approx = /[√π]/.test(u.text) ? ` ≈ ${fmtNum(r.value, decimals)}${unitSymbol ? '' : ''}` : '';
-        return u.text + approx;
+        return withUnit(f, unitSymbol, r.dim).text;
     }
-    return `≈ ${fmtNum(r.value, decimals)}`;
+    return `≈ ${numWithUnit(fmtApprox(r.value, decimals, r.round), unitSymbol, r.dim)}`;
 }
 
 function sceneBounds(doc: GeoDoc, c: ComputedMap, ids: Id[]): { c: V3; R: number; min: V3; max: V3 } {
@@ -500,7 +493,8 @@ export function buildScene(doc: GeoDoc, computed: ComputedMap, opts: DisplayOpts
                 break;
             }
             case 'solid': {
-                const color = opts.tint || st.color || COLORS.solid;
+                const own = st.color && st.color !== COLORS.solid ? st.color : undefined;
+                const color = opts.tint || own || (o.def.type === 'template' && templateHue(o.def.key)) || COLORS.solid;
                 if (v.poly) {
                     const unf = st.unfold ?? 0;
                     if (unf > 0.001) {
@@ -561,7 +555,16 @@ export function buildScene(doc: GeoDoc, computed: ComputedMap, opts: DisplayOpts
                 const sz = bounds.R * 0.07;
                 for (const m of r.aux.rightAngles) S.marks.push({ id, type: 'right', at: m.at, u: m.u, v: m.v, color: mc, size: sz });
                 for (const m of r.aux.arcs) S.marks.push({ id, type: 'arc', at: m.at, u: m.u, v: m.v, color: mc, size: sz * 2.4 });
-                if (r.anchor && st.label !== false) S.texts.push({ id, at: r.anchor, text: measureValueText(v, doc.settings.unitSymbol, doc.settings.decimals), color: mc, role: 'measure' });
+                if (r.anchor && !r.tex && st.label !== false) {
+                    // số đo góc nằm trong góc, sát cung như khi viết tay; không có cung thì ở điểm neo
+                    const arc = r.dim === 0 ? r.aux.arcs[0] : undefined;
+                    const mid = arc ? add(norm(arc.u), norm(arc.v)) : null;
+                    const at = arc && mid && Math.hypot(...mid) > 0.2 ? add(arc.at, scale(norm(mid), sz * 3.7)) : r.anchor;
+                    // độ dài nằm cạnh đoạn của nó nên chỉ ghi số; thể tích, diện tích, bán kính cần nói rõ là gì
+                    const what = o.def.type === 'measure' ? QUANTITY[o.def.what] : undefined;
+                    const val = measureValueText(v, doc.settings.unitSymbol, doc.settings.decimals);
+                    S.texts.push({ id, at, text: what ? `${what} ${val.startsWith('≈') ? '' : '= '}${val}` : val, color: mc, role: 'measure' });
+                }
                 break;
             }
             case 'note': {

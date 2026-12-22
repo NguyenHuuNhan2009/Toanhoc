@@ -7,10 +7,11 @@ import { add, addScaled, cross, dot, len, norm, scale, sub, type V3 } from '../g
 import { deleteProject, duplicateProject, getProject, newProjectId, saveProject, setLastProject } from '../persistence/db';
 import { parseDoc, serializeDoc } from '../persistence/serialize';
 import { checkAnswer, type Verdict } from '../problems/answer';
-import { buildBankDoc, type BankItem } from '../problems/bank';
+import { bankById, buildBankDoc, type BankItem } from '../problems/bank';
 import { recordTry, resetExercise, revealQuestion } from '../problems/exercise';
+import { loadBankRecords, recordBankProgress, resumeProjectId } from '../problems/progress';
 import { DEFAULT_CAMERA } from '../renderer-2d/camera';
-import { renderDocSvg } from '../renderer-2d/thumb';
+import { projectThumbs } from '../renderer-2d/thumb';
 import type { CatalogEntry } from '../solids/catalog';
 import { defaults, TEMPLATES } from '../solids/templates';
 import { accepts, TOOL_BY_ID, type ToolSpec } from '../tools/tools';
@@ -22,11 +23,11 @@ export type Ray = { o: V3; d: V3 };
 
 export function openTemplate(e: Pick<CatalogEntry, 'template' | 'params' | 'title'> & { axes?: boolean; grid?: boolean }) {
     const dr = new DocDraft(emptyDoc(e.title));
-    const { solid } = addTemplateSolid(dr, e.template, e.params);
+    addTemplateSolid(dr, e.template, e.params);
     const doc = dr.done();
     const st = getApp();
     st.load(doc, newProjectId());
-    st.set({ selection: [solid], rightTab: 'props', cam: { ...DEFAULT_CAMERA } });
+    st.set({ selection: [], rightTab: 'props', cam: { ...DEFAULT_CAMERA } });
     if (e.axes != null) st.setDisplay({ axes: e.axes });
     st.go('studio');
     st.requestFit();
@@ -42,14 +43,31 @@ export function openDoc(doc: GeoDoc, select?: Id[]) {
     void saveNow();
 }
 
+/** mở dự án nhận qua liên kết chia sẻ: bài Thử sức và đề bài mở sẵn tab Đề bài, bài VD–VDC giữ góc nhìn của bài */
+export function openSharedDoc(doc: GeoDoc) {
+    openDoc(doc);
+    if (!doc.exercise && !doc.problem) return;
+    const item = doc.exercise ? bankById(doc.exercise.id) : undefined;
+    getApp().set({ rightTab: 'problem', rightOpen: true, cam: { ...DEFAULT_CAMERA, ...(item?.yaw != null ? { yaw: item.yaw } : {}), ...(item?.pitch != null ? { pitch: item.pitch } : {}) } });
+}
+
 // ------------------------------------------------------------------ ngân hàng VD–VDC, chế độ Thử sức
 
-/** mở một bài trong ngân hàng ở chế độ Thử sức (đáp số ẩn, tab Đề bài) */
-export function openBankItem(item: BankItem) {
+/** mở một bài trong ngân hàng ở chế độ Thử sức (đáp số ẩn, tab Đề bài); bài đang làm dở thì mở lại đúng lần làm đó */
+export async function openBankItem(item: BankItem) {
+    const resume = resumeProjectId(loadBankRecords()[item.id]);
+    if (resume) {
+        const p = await getProject(resume).catch(() => undefined);
+        if (p && p.doc.exercise?.id === item.id) {
+            loadProject(p);
+            getApp().set({ rightTab: 'problem', rightOpen: true });
+            return;
+        }
+    }
     const doc = buildBankDoc(item);
     const st = getApp();
     st.load(doc, newProjectId());
-    st.set({ selection: [], rightTab: 'problem', cam: { ...DEFAULT_CAMERA, ...(item.yaw != null ? { yaw: item.yaw } : {}), ...(item.pitch != null ? { pitch: item.pitch } : {}) } });
+    st.set({ selection: [], rightTab: 'problem', rightOpen: true, cam: { ...DEFAULT_CAMERA, ...(item.yaw != null ? { yaw: item.yaw } : {}), ...(item.pitch != null ? { pitch: item.pitch } : {}) } });
     st.go('studio');
     st.requestFit();
     void saveNow();
@@ -61,9 +79,11 @@ export function submitAnswer(id: Id, input: string): Verdict {
     const ex = st.doc.exercise;
     const c = st.computed[id];
     if (!ex || c?.k !== 'measure' || !c.result.ok) return { status: 'invalid', message: 'Câu hỏi này chưa có đáp số để chấm' };
-    const v = checkAnswer(input, { value: c.result.value, dim: c.result.dim, unit: st.doc.settings.unitSymbol });
+    const v = checkAnswer(input, { value: c.result.value, dim: c.result.dim, pure: c.result.pure, unit: st.doc.settings.unitSymbol });
     if (v.status === 'empty' || v.status === 'invalid') return v;
-    st.commit({ ...st.doc, exercise: recordTry(ex, id, v.status === 'correct') }, v.status === 'correct' ? 'Giải đúng một câu' : 'Thử đáp số', v.status === 'correct' ? undefined : `try:${id}`);
+    const next = recordTry(ex, id, v.status === 'correct');
+    st.commit({ ...st.doc, exercise: next }, v.status === 'correct' ? 'Giải đúng một câu' : 'Thử đáp số', v.status === 'correct' ? undefined : `try:${id}`);
+    recordBankProgress(next, st.projectId);
     return v;
 }
 
@@ -71,7 +91,9 @@ export function revealAnswers(ids: Id[]) {
     const st = getApp();
     const ex = st.doc.exercise;
     if (!ex) return;
-    st.commit({ ...st.doc, exercise: revealQuestion(ex, ids) }, ids.length > 1 ? 'Xem toàn bộ lời giải' : 'Xem lời giải');
+    const next = revealQuestion(ex, ids);
+    st.commit({ ...st.doc, exercise: next }, ids.length > 1 ? 'Xem toàn bộ lời giải' : 'Xem lời giải');
+    recordBankProgress(next, st.projectId);
 }
 
 export function restartExercise() {
@@ -99,11 +121,15 @@ export function newBlank() {
 
 export async function openProject(id: string) {
     const p = await getProject(id);
-    const st = getApp();
     if (!p) {
-        st.toast('Không tìm thấy dự án', 'error');
+        getApp().toast('Không tìm thấy dự án', 'error');
         return;
     }
+    loadProject(p);
+}
+
+function loadProject(p: { id: string; doc: GeoDoc }) {
+    const st = getApp();
     st.load(p.doc, p.id);
     if (p.doc.camera) st.setCam(camFromDoc(p.doc));
     st.go('studio');
@@ -128,14 +154,14 @@ export async function saveNow(): Promise<void> {
     const doc: GeoDoc = { ...st.doc, camera: { pos: addScaled(cam.target, dirv, cam.dist), target: cam.target, ortho: cam.ortho, zoom: 1 } };
     try {
         useApp.setState({ saveState: 'saving' });
-        let thumb: string | undefined;
+        let thumbs: Partial<ReturnType<typeof projectThumbs>> = {};
         try {
-            thumb = renderDocSvg(doc, st.computed, { w: 240, h: 170, mode: 'sgk', uid: `p-${st.projectId}`, labelSize: 14, maxLabels: 10, thumb: true });
+            thumbs = projectThumbs(doc, st.computed, st.projectId, { yaw: cam.yaw, pitch: cam.pitch });
         } catch {
-            thumb = undefined;
+            /* không vẽ được hình xem trước: vẫn lưu dự án */
         }
         const prev = await getProject(st.projectId);
-        await saveProject({ id: st.projectId, name: doc.name, doc, createdAt: prev?.createdAt ?? Date.now(), updatedAt: Date.now(), thumb });
+        await saveProject({ id: st.projectId, name: doc.name, doc, createdAt: prev?.createdAt ?? Date.now(), updatedAt: Date.now(), ...thumbs });
         setLastProject(st.projectId);
         if (getApp().doc === st.doc) useApp.setState({ saveState: 'saved' });
         else useApp.setState({ saveState: 'dirty' });

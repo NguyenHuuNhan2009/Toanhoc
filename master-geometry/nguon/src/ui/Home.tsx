@@ -1,62 +1,22 @@
-// Trang đầu: thư viện hình xuất hiện ngay (thẻ hình kiểu sách giáo khoa), ô tìm / dán đề,
-// dự án gần đây, giới thiệu ngắn tính năng.
+// Trang đầu: ô dán đề và một hình chóp xoay được, rồi tới thư viện hình, bài VD–VDC, dự án của tôi.
 
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { listProjects, type ProjectMeta } from '../persistence/db';
-import { bankThumbSvg, peekBankThumb, peekThumb, thumbSvg } from '../renderer-2d/thumb';
 import { BANK, TOPICS, type BankItem, type Level, type Topic } from '../problems/bank';
-import { CATEGORIES, searchCatalog, type CatalogCategory, type CatalogEntry } from '../solids/catalog';
-import { copyProject, importJSONText, newBlank, openBankItem, openProject, openTemplate, removeProject } from '../store/actions';
+import { bankStatus, loadBankRecords, type BankRecord } from '../problems/progress';
+import { CATEGORIES, CATEGORY_HUE, searchCatalog, type CatalogCategory } from '../solids/catalog';
+import { importJSONText, newBlank, openTemplate } from '../store/actions';
 import { useApp } from '../store/store';
 import { Brand } from './Brand';
+import { Demos } from './home/Demos';
+import { Hero, looksLikeProblem } from './home/Hero';
+import { Projects } from './home/Projects';
+import { BankTile, hueStyle, SolidTile } from './home/Tiles';
 import { Icon } from './icons';
 import { BuilderDialog, prefetchWhenIdle, ProblemDialog } from './lazy';
 
-const looksLikeProblem = (s: string) => s.trim().length > 28 || /\b(cho|tinh|tính|goi|gọi|biet|biết)\b/i.test(s);
-
-// Hình xem trước được vẽ bằng lõi hình học ngay trên máy: vẽ cả 35 hình một lúc làm điện thoại chậm khựng ~1 giây.
-// Vài thẻ đầu vẽ ngay; các thẻ khác chỉ vẽ khi sắp lọt vào màn hình, mỗi khung hình vẽ vài hình.
-const EAGER_THUMBS = 4;
-const thumbQueue: (() => void)[] = [];
-let thumbFrame = 0;
-function drainThumbs() {
-    const t0 = performance.now();
-    while (thumbQueue.length && performance.now() - t0 < 12) thumbQueue.shift()!();
-    thumbFrame = thumbQueue.length ? requestAnimationFrame(drainThumbs) : 0;
-}
-function queueThumb(fn: () => void) {
-    thumbQueue.push(fn);
-    if (!thumbFrame) thumbFrame = requestAnimationFrame(drainThumbs);
-}
-
-/** vẽ hình xem trước khi thẻ sắp hiện trên màn hình (vài thẻ đầu vẽ ngay) */
-function useLazyThumb(eager: boolean, peek: () => string | undefined, draw: () => string, deps: unknown[]) {
-    const ref = useRef<HTMLDivElement>(null);
-    const [near, setNear] = useState(eager);
-    const [, redraw] = useState(0);
-    useEffect(() => {
-        const el = ref.current;
-        if (near || !el) return;
-        if (typeof IntersectionObserver === 'undefined') return setNear(true);
-        const io = new IntersectionObserver((es) => es.some((x) => x.isIntersecting) && (setNear(true), io.disconnect()), { rootMargin: '300px 0px' });
-        io.observe(el);
-        return () => io.disconnect();
-    }, [near]);
-    useEffect(() => {
-        if (!near || peek()) return;
-        let live = true;
-        queueThumb(() => {
-            if (!live) return;
-            draw();
-            redraw((x) => x + 1);
-        });
-        return () => {
-            live = false;
-        };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [near, ...deps]);
-    return { ref, svg: peek() ?? (eager ? draw() : '') };
-}
+type Tab = 'lib' | 'bank' | 'mine';
+type BankFilter = Level | Topic | 'all' | 'todo';
 
 const strip = (s: string) =>
     s
@@ -65,98 +25,57 @@ const strip = (s: string) =>
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/đ/g, 'd');
 
-const BankCard = memo(function BankCard({ b, dark, i }: { b: BankItem; dark: boolean; i: number }) {
-    const { ref, svg } = useLazyThumb(i < EAGER_THUMBS, () => peekBankThumb(b, dark), () => bankThumbSvg(b, dark), [b, dark]);
+const BANK_FILTERS: { key: BankFilter; label: string }[] = [{ key: 'all', label: 'Tất cả' }, { key: 'todo', label: 'Chưa giải' }, { key: 'VD', label: 'Vận dụng' }, { key: 'VDC', label: 'Vận dụng cao' }, ...TOPICS];
+
+const savedTab = (): Tab => {
+    try {
+        const t = sessionStorage.getItem('mg-home-tab');
+        return t === 'bank' || t === 'mine' ? t : 'lib';
+    } catch {
+        return 'lib';
+    }
+};
+
+/** tiến độ luyện tập: mỗi bài một ô, mức Vận dụng trước, Vận dụng cao sau */
+function BankProgress({ records }: { records: Record<string, BankRecord> }) {
+    const done = (xs: BankItem[]) => xs.filter((b) => bankStatus(records[b.id]) === 'done').length;
+    const groups = (
+        [
+            ['Vận dụng', 'VD'],
+            ['Vận dụng cao', 'VDC']
+        ] as const
+    ).map(([label, lv]) => ({ label, items: BANK.filter((b) => b.level === lv) }));
+    const all = done(BANK);
     return (
-        <button className="card bank-card" style={{ animationDelay: `${Math.min(i, 12) * 28}ms` }} onClick={() => openBankItem(b)} aria-label={`Làm bài: ${b.title}`}>
-            <div className="thumb" ref={ref} dangerouslySetInnerHTML={{ __html: svg }} />
-            <span className={`lvl ${b.level === 'VDC' ? 'vdc' : 'vd'}`}>{b.level}</span>
-            <div className="meta">
-                <div className="title">{b.title}</div>
-                <p className="stmt">{b.statement}</p>
-                <div className="ex-tags">
-                    {b.topics.map((t) => (
-                        <span key={t} className="topic">
-                            {TOPICS.find((x) => x.key === t)?.label}
+        <div className="bank-progress" role="progressbar" aria-label="Số bài đã giải" aria-valuemin={0} aria-valuemax={BANK.length} aria-valuenow={all}>
+            <p className="bp-text">
+                <b>{all ? `Đã giải ${all}/${BANK.length} bài.` : 'Tự giải, nhập đáp số, được chấm ngay.'}</b> {all ? 'Bí thì mở “Mấu chốt” hoặc xem lời giải từng bước trên hình.' : 'Đáp số được ẩn; bí thì mở “Mấu chốt” hoặc xem lời giải từng bước trên hình.'}
+            </p>
+            <div className="bp-bars">
+                {groups.map((g) => (
+                    <div key={g.label} style={{ flexGrow: g.items.length }}>
+                        <span className="bp-cells">
+                            {g.items.map((b) => (
+                                <i key={b.id} className={bankStatus(records[b.id])} title={b.title} />
+                            ))}
                         </span>
-                    ))}
-                </div>
-            </div>
-            <span className="open-pill btn sm primary" aria-hidden="true">
-                Thử sức <Icon name="arrow-right" size={14} />
-            </span>
-        </button>
-    );
-});
-
-const Card = memo(function Card({ e, dark, i }: { e: CatalogEntry; dark: boolean; i: number }) {
-    const { ref, svg } = useLazyThumb(i < EAGER_THUMBS, () => peekThumb(e, dark), () => thumbSvg(e, dark), [e, dark]);
-    return (
-        <button className="card" style={{ animationDelay: `${Math.min(i, 12) * 28}ms` }} onClick={() => openTemplate({ ...e, axes: e.axes })} aria-label={`Mở ${e.title}`}>
-            <div className="thumb" ref={ref} dangerouslySetInnerHTML={{ __html: svg }} />
-            <div className="meta">
-                <div className="title">{e.title}</div>
-                <div className="sub">{e.subtitle}</div>
-            </div>
-            <span className="open-pill btn sm primary" aria-hidden="true">
-                Mở <Icon name="arrow-right" size={14} />
-            </span>
-        </button>
-    );
-});
-
-function Recent({ items, refresh }: { items: ProjectMeta[]; refresh: () => void }) {
-    if (!items.length) return null;
-    return (
-        <>
-            <div className="section-head">
-                <h2>Dự án gần đây</h2>
-                <span className="muted" style={{ fontSize: 12.5 }}>
-                    Lưu tự động trong trình duyệt này
-                </span>
-            </div>
-            <div className="recent-row">
-                {items.slice(0, 12).map((p) => (
-                    <div className="recent" key={p.id}>
-                        <div className="rthumb" onClick={() => void openProject(p.id)} dangerouslySetInnerHTML={{ __html: p.thumb ?? '' }} title={`Mở ${p.name}`} />
-                        <div className="rmeta">
-                            <div style={{ minWidth: 0, flex: 1, cursor: 'pointer' }} onClick={() => void openProject(p.id)}>
-                                <div style={{ fontWeight: 650, fontSize: 13.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
-                                <div className="muted" style={{ fontSize: 11.5 }}>
-                                    {new Date(p.updatedAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })} · {p.objects} đối tượng
-                                </div>
-                            </div>
-                            <button className="icon-btn" title="Nhân bản" aria-label={`Nhân bản ${p.name}`} onClick={() => void copyProject(p.id, refresh)}>
-                                <Icon name="copy" size={16} />
-                            </button>
-                            <button className="icon-btn" title="Xoá" aria-label={`Xoá ${p.name}`} onClick={() => void removeProject(p.id, p.name, refresh)}>
-                                <Icon name="trash-2" size={16} />
-                            </button>
-                        </div>
+                        <span className="bp-label">
+                            {g.label} {done(g.items)}/{g.items.length}
+                        </span>
                     </div>
                 ))}
             </div>
-        </>
+        </div>
     );
 }
-
-const FEATURES: { icon: string; title: string; text: string }[] = [
-    { icon: 'target', title: 'Bài VD–VDC, tự chấm', text: `${BANK.length} mô hình hay gặp trong đề thi: tự nhập đáp số (căn, phân số, độ, tan φ…) và được chấm ngay, có mấu chốt và lời giải từng bước.` },
-    { icon: 'move-3d', title: 'Xoay, kéo, đổi tham số', text: 'Kéo đỉnh S để đổi chiều cao, kéo điểm trên cạnh — mọi quan hệ (trung điểm, vuông góc…) được giữ nguyên.' },
-    { icon: 'ruler-dimension-line', title: 'Khoảng cách & góc có lời giải', text: 'Dựng chân đường vuông góc, ký hiệu góc, công thức, các bước thay số và dạng chính xác như √6/6.' },
-    { icon: 'scissors-line-dashed', title: 'Thiết diện, cắt, khai triển', text: 'Thiết diện qua ba điểm, cắt khối thành hai phần, khai triển hình chóp – lăng trụ – lập phương có hoạt ảnh.' },
-    { icon: 'axis-3d', title: 'Phòng thí nghiệm Oxyz', text: 'Điểm A(t;0;0), mặt phẳng x = k, kéo đùn – quay hình phẳng quanh trục, thiết diện di động song song Oxy.' },
-    { icon: 'route', title: 'Quỹ tích', text: 'Quỹ tích theo điều kiện (mặt cầu, mặt trung trực, elipxoit…) và vệt điểm khi một điểm khác di chuyển.' },
-    { icon: 'list-checks', title: 'Geometry Inspector', text: 'Phân biệt rõ: đúng do cách dựng · tính từ tọa độ · chỉ gần đúng. Xem lại từng bước dựng.' }
-];
 
 export function Home() {
     const dark = useApp((s) => s.theme === 'dark');
     const setTheme = useApp((s) => s.setTheme);
     const [q, setQ] = useState('');
     const [cat, setCat] = useState<CatalogCategory | 'all'>('all');
-    const [tab, setTabState] = useState<'lib' | 'bank'>(() => (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('mg-home-tab') === 'bank' ? 'bank' : 'lib'));
-    const setTab = (t: 'lib' | 'bank') => {
+    const [tab, setTabState] = useState<Tab>(savedTab);
+    const setTab = (t: Tab) => {
         setTabState(t);
         try {
             sessionStorage.setItem('mg-home-tab', t);
@@ -164,50 +83,67 @@ export function Home() {
             /* chế độ riêng tư: bỏ qua */
         }
     };
-    const [bf, setBf] = useState<Level | Topic | 'all'>('all');
-    const [recent, setRecent] = useState<ProjectMeta[]>([]);
+    const [bf, setBf] = useState<BankFilter>('all');
+    // kết quả luyện tập (đọc lại mỗi lần về trang đầu)
+    const [records] = useState(loadBankRecords);
+    const [mine, setMine] = useState<ProjectMeta[]>([]);
     const [problem, setProblem] = useState<string | null>(null);
     const [builder, setBuilder] = useState(false);
     const fileRef = useRef<HTMLInputElement>(null);
-    const items = useMemo(() => searchCatalog(looksLikeProblem(q) ? '' : q, cat), [q, cat]);
-    const refresh = () => void listProjects().then(setRecent).catch(() => setRecent([]));
+    const shelf = useRef<HTMLElement>(null);
+    const refresh = () => void listProjects().then(setMine).catch(() => setMine([]));
     useEffect(refresh, []);
     useEffect(prefetchWhenIdle, []);
-    const isProblem = looksLikeProblem(q);
+
+    const word = looksLikeProblem(q) ? '' : q;
+    const items = useMemo(() => searchCatalog(word, word.trim() ? 'all' : cat), [word, cat]);
     const bankItems = useMemo(() => {
-        const words = strip(isProblem ? '' : q).split(/\s+/).filter(Boolean);
+        const words = strip(word).split(/\s+/).filter(Boolean);
         return BANK.filter((b) => {
             if (bf === 'VD' || bf === 'VDC') {
                 if (b.level !== bf) return false;
+            } else if (bf === 'todo') {
+                if (bankStatus(records[b.id]) === 'done') return false;
             } else if (bf !== 'all' && !b.topics.includes(bf)) return false;
             const hay = strip(`${b.title} ${b.statement} ${b.topics.map((t) => TOPICS.find((x) => x.key === t)?.label).join(' ')}`);
             return words.every((w) => hay.includes(w));
         });
-    }, [q, bf, isProblem]);
+    }, [word, bf, records]);
+
+    const openFile = () => fileRef.current?.click();
+    /** Enter ở ô tìm: chỉ còn một hình thì mở luôn, nhiều hơn thì đưa xuống thư viện */
+    const find = () => {
+        if (tab !== 'lib') setTab('lib');
+        if (items.length === 1) return openTemplate(items[0]);
+        shelf.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
+    const TABS: { key: Tab; label: string; short: string; n: number }[] = [
+        { key: 'lib', label: 'Thư viện hình', short: 'Thư viện', n: searchCatalog('', 'all').length },
+        { key: 'bank', label: 'Bài VD–VDC', short: 'Bài VD–VDC', n: BANK.length },
+        { key: 'mine', label: 'Dự án của tôi', short: 'Dự án', n: mine.length }
+    ];
 
     return (
         <div className="home">
-            <header className="topbar glass">
+            <header className="topbar wrap">
                 <Brand />
-                <div style={{ flex: 1 }} />
-                <button className="btn ghost sm desktop-only" onClick={() => setBuilder(true)}>
-                    <Icon name="wand-sparkles" size={16} /> Smart Builder
-                </button>
-                <button className="btn ghost sm desktop-only" onClick={() => fileRef.current?.click()}>
-                    <Icon name="folder-open" size={16} /> Mở tệp
-                </button>
-                <button className="btn sm desktop-only" onClick={newBlank}>
-                    <Icon name="plus" size={16} /> Dự án trống
-                </button>
-                <button className="icon-btn mobile-only" onClick={() => setBuilder(true)} aria-label="Smart Builder" title="Smart Builder">
-                    <Icon name="wand-sparkles" />
-                </button>
-                <button className="icon-btn mobile-only hide-xs" onClick={newBlank} aria-label="Dự án trống" title="Dự án trống">
-                    <Icon name="plus" />
-                </button>
-                <button className="icon-btn" onClick={() => setTheme(dark ? 'light' : 'dark')} aria-label={dark ? 'Giao diện sáng' : 'Giao diện tối'} title={dark ? 'Giao diện sáng' : 'Giao diện tối'}>
-                    <Icon name={dark ? 'sun' : 'moon'} />
-                </button>
+                <nav aria-label="Bắt đầu">
+                    <button className="btn ghost sm desktop-only" onClick={() => setBuilder(true)}>
+                        Smart Builder
+                    </button>
+                    <button className="btn ghost sm desktop-only" onClick={openFile}>
+                        Mở tệp
+                    </button>
+                    <button className="btn ghost sm desktop-only" onClick={newBlank}>
+                        Dự án trống
+                    </button>
+                    <button className="icon-btn mobile-only" onClick={() => setBuilder(true)} aria-label="Smart Builder" title="Smart Builder">
+                        <Icon name="wand-sparkles" />
+                    </button>
+                    <button className="icon-btn" onClick={() => setTheme(dark ? 'light' : 'dark')} aria-label={dark ? 'Giao diện sáng' : 'Giao diện tối'} title={dark ? 'Giao diện sáng' : 'Giao diện tối'}>
+                        <Icon name={dark ? 'sun' : 'moon'} />
+                    </button>
+                </nav>
                 <input
                     ref={fileRef}
                     type="file"
@@ -220,142 +156,99 @@ export function Home() {
                     }}
                 />
             </header>
-            <main className="home-main">
-                <section className="hero">
-                    <div>
-                        <h1>
-                            Không chỉ nhìn hình — <em>hãy tương tác với hình</em>
-                        </h1>
-                        <p>Thư viện hình không gian THPT: chọn một hình để xoay, kéo đỉnh, dựng thêm và tính khoảng cách, góc, thể tích — có lời giải.</p>
+            <main>
+                <Hero q={q} setQ={setQ} found={items.length} dark={dark} onProblem={setProblem} onFind={find} />
+                <section className="shelf" ref={shelf}>
+                    <div className="shelf-head">
+                        <div className="wrap">
+                            <div className="home-tabs" role="tablist" aria-label="Chọn mục">
+                                {TABS.map((t) => (
+                                    <button key={t.key} role="tab" aria-selected={tab === t.key} className={tab === t.key ? 'on' : ''} onClick={() => setTab(t.key)}>
+                                        <span className="wide">{t.label}</span>
+                                        <span className="tight">{t.short}</span> <span className="count">{t.n}</span>
+                                    </button>
+                                ))}
+                            </div>
+                            {tab === 'lib' && (
+                                <div className="cats" role="group" aria-label="Nhóm hình">
+                                    {CATEGORIES.map((c) => (
+                                        <button
+                                            key={c.key}
+                                            className={`chip ${!word.trim() && cat === c.key ? 'on' : ''}`}
+                                            aria-pressed={!word.trim() && cat === c.key}
+                                            style={c.key === 'all' ? undefined : hueStyle(CATEGORY_HUE[c.key])}
+                                            onClick={() => {
+                                                setCat(c.key);
+                                                if (word.trim()) setQ('');
+                                            }}
+                                        >
+                                            {c.key !== 'all' && <i className="dot" />}
+                                            {c.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                            {tab === 'bank' && (
+                                <div className="cats" role="group" aria-label="Lọc bài">
+                                    {BANK_FILTERS.map((c) => (
+                                        <button key={c.key} className={`chip ${bf === c.key ? 'on' : ''}`} aria-pressed={bf === c.key} onClick={() => setBf(c.key)}>
+                                            {c.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
                     </div>
-                    <div className="desktop-only" style={{ display: 'flex', gap: 8 }}>
-                        <button className="btn" onClick={() => setProblem('')}>
-                            <Icon name="file-text" size={16} /> Nhập đề bài
-                        </button>
+                    <div className="wrap shelf-body">
+                        {tab === 'lib' &&
+                            (items.length ? (
+                                <div className="grid-cards">
+                                    {items.map((e, i) => (
+                                        <SolidTile key={e.id} e={e} dark={dark} i={i} />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="empty">
+                                    <p>Không có hình nào khớp với “{q.trim()}”.</p>
+                                    <button className="btn sm" onClick={() => setProblem(q)}>
+                                        Đọc như một đề bài
+                                    </button>
+                                    <button className="btn ghost sm" onClick={() => setQ('')}>
+                                        Xem cả thư viện
+                                    </button>
+                                </div>
+                            ))}
+                        {tab === 'bank' && (
+                            <>
+                                <BankProgress records={records} />
+                                {bankItems.length ? (
+                                    <div className="grid-cards bank-grid">
+                                        {bankItems.map((b, i) => (
+                                            <BankTile key={b.id} b={b} dark={dark} i={i} rec={records[b.id]} />
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="empty">
+                                        <p>{bf === 'todo' && !word.trim() ? 'Bạn đã giải hết các bài. Tuyệt vời!' : 'Không có bài nào phù hợp.'}</p>
+                                        <button className="btn sm" onClick={() => (setBf('all'), setQ(''))}>
+                                            Xem tất cả bài
+                                        </button>
+                                    </div>
+                                )}
+                            </>
+                        )}
+                        {tab === 'mine' && <Projects items={mine} q={word} dark={dark} refresh={refresh} onBlank={newBlank} onFile={openFile} onBuilder={() => setBuilder(true)} />}
                     </div>
                 </section>
-                <form
-                    className="askbar"
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        if (isProblem) setProblem(q);
-                        else if (tab === 'bank' && bankItems.length === 1) openBankItem(bankItems[0]);
-                        else if (tab === 'lib' && items.length === 1) openTemplate(items[0]);
-                    }}
-                >
-                    <Icon name={isProblem ? 'wand-sparkles' : 'search'} className="muted" />
-                    <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tab === 'bank' ? 'Tìm bài (mặt cầu, khoảng cách, lăng trụ…) hoặc dán đề bài' : 'Tìm hình (chóp, lăng trụ, nón…) hoặc dán đề bài để dựng tự động'} aria-label="Tìm hình hoặc dán đề bài" />
-                    {q && (
-                        <button type="button" className="icon-btn" onClick={() => setQ('')} aria-label="Xoá">
-                            <Icon name="x" size={16} />
-                        </button>
-                    )}
-                    {isProblem ? (
-                        <button type="submit" className="btn primary sm">
-                            Dựng từ đề <Icon name="arrow-right" size={14} />
-                        </button>
-                    ) : (
-                        <button type="button" className="btn sm mobile-only" onClick={() => setProblem('')} style={{ display: undefined }}>
-                            <Icon name="file-text" size={15} /> Đề bài
-                        </button>
-                    )}
-                </form>
-                <div className="home-tabs" role="tablist" aria-label="Chọn mục">
-                    <button role="tab" aria-selected={tab === 'lib'} className={tab === 'lib' ? 'on' : ''} onClick={() => setTab('lib')}>
-                        <Icon name="shapes" size={16} /> Thư viện hình <span className="count">{searchCatalog('', 'all').length}</span>
-                    </button>
-                    <button role="tab" aria-selected={tab === 'bank'} className={tab === 'bank' ? 'on' : ''} onClick={() => setTab('bank')}>
-                        <Icon name="target" size={16} /> Bài VD–VDC <span className="count">{BANK.length}</span>
-                    </button>
-                </div>
-                {tab === 'lib' ? (
-                    <>
-                        <nav className="cats" aria-label="Nhóm hình">
-                            {CATEGORIES.map((c) => (
-                                <button key={c.key} className={`chip ${cat === c.key ? 'on' : ''}`} onClick={() => setCat(c.key)}>
-                                    {c.label}
-                                </button>
-                            ))}
-                        </nav>
-                        {items.length ? (
-                            <div className="grid-cards">
-                                {items.map((e, i) => (
-                                    <Card key={e.id} e={e} dark={dark} i={i} />
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="group" style={{ textAlign: 'center', padding: 24 }}>
-                                <p style={{ margin: 0 }}>Không có hình phù hợp với “{q}”.</p>
-                                <button className="btn sm" style={{ marginTop: 10 }} onClick={() => setProblem(q)}>
-                                    <Icon name="wand-sparkles" size={15} /> Thử đọc như một đề bài
-                                </button>
-                            </div>
-                        )}
-                    </>
-                ) : (
-                    <>
-                        <p className="bank-intro">
-                            Các mô hình hay gặp trong đề thi THPT ở mức <b>vận dụng</b> và <b>vận dụng cao</b>. Mở một bài để <b>tự giải</b>: nhập đáp số và được chấm ngay; bí thì mở “Mấu chốt” hoặc xem lời giải từng bước trên hình 3D.
-                        </p>
-                        <nav className="cats" aria-label="Lọc bài">
-                            {(
-                                [
-                                    { key: 'all', label: 'Tất cả' },
-                                    { key: 'VD', label: 'Vận dụng' },
-                                    { key: 'VDC', label: 'Vận dụng cao' },
-                                    ...TOPICS
-                                ] as { key: Level | Topic | 'all'; label: string }[]
-                            ).map((c) => (
-                                <button key={c.key} className={`chip ${bf === c.key ? 'on' : ''}`} onClick={() => setBf(c.key)}>
-                                    {c.label}
-                                </button>
-                            ))}
-                        </nav>
-                        {bankItems.length ? (
-                            <div className="grid-cards">
-                                {bankItems.map((b, i) => (
-                                    <BankCard key={b.id} b={b} dark={dark} i={i} />
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="group" style={{ textAlign: 'center', padding: 24 }}>
-                                <p style={{ margin: 0 }}>Không có bài phù hợp.</p>
-                                <button className="btn sm" style={{ marginTop: 10 }} onClick={() => (setBf('all'), setQ(''))}>
-                                    Xem tất cả bài
-                                </button>
-                            </div>
-                        )}
-                    </>
-                )}
-                <Recent items={recent} refresh={refresh} />
-                <div className="section-head">
-                    <h2>Làm được gì?</h2>
-                </div>
-                <div className="feature-strip" style={{ marginTop: 0 }}>
-                    {FEATURES.map((f) => (
-                        <div className="feature" key={f.title}>
-                            <Icon name={f.icon} className="muted" />
-                            <h3>{f.title}</h3>
-                            <p>{f.text}</p>
-                        </div>
-                    ))}
-                </div>
-                <div className="mobile-only" style={{ marginTop: 16 }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                        <button className="btn" onClick={() => setBuilder(true)}>
-                            <Icon name="wand-sparkles" size={16} /> Smart Builder
-                        </button>
-                        <button className="btn" onClick={newBlank}>
-                            <Icon name="plus" size={16} /> Dự án trống
-                        </button>
-                        <button className="btn" onClick={() => fileRef.current?.click()} style={{ gridColumn: '1 / -1', justifyContent: 'center' }}>
-                            <Icon name="folder-open" size={16} /> Mở tệp .json
-                        </button>
-                    </div>
-                </div>
+                <Demos dark={dark} />
             </main>
             <footer className="footer">
-                MASTER GEOMETRY 3D · Every solid. Every relation. Every dimension. · <a href="../">Về trang dự án</a>
+                <div className="wrap">
+                    <p>Every solid. Every relation. Every dimension.</p>
+                    <span>
+                        MASTER GEOMETRY 3D · <a href="../">Trang dự án của Nguyễn Hữu Nhân</a>
+                    </span>
+                </div>
             </footer>
             {problem != null && <ProblemDialog initial={problem} onClose={() => setProblem(null)} />}
             {builder && <BuilderDialog onClose={() => setBuilder(false)} />}

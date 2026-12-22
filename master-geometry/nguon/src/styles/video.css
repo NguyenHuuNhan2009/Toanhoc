@@ -1,0 +1,353 @@
+/* ---------------------------------------------------------------- video trình chiếu */
+/* thẻ lời giải dựng ẩn ngoài màn hình để chụp vào từng khung hình video: cùng kiểu với thẻ của trình chiếu */
+.vcard {
+    position: fixed;
+    left: -100000px;
+    top: 0;
+    box-sizing: border-box;
+    padding: 22px 26px 26px;
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text);
+    pointer-events: none;
+    contain: layout style;
+}
+.vcard *,
+.vcard *::before,
+.vcard *::after {
+    animation: none !important;
+    transition: none !important;
+}
+.vcard.probe > div + div {
+    margin-top: 24px;
+}
+/* video hay được xem trong khung nhỏ: công thức to hơn thẻ của trình chiếu một chút */
+.vcard .katex {
+    font-size: 1.18em;
+}
+.vcard .k-inline .katex {
+    font-size: 1.12em;
+}
+.vcard .v-kicker {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--mint-deep);
+}
+.vcard h2 {
+    margin: 3px 0 10px;
+    font-size: 26px;
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+}
+.vcard .v-quote {
+    margin: 0;
+    font-size: 17.5px;
+    line-height: 1.7;
+}
+.vcard .v-lead {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 16.5px;
+    line-height: 1.6;
+}
+.vcard .v-facts {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+.vcard .v-facts li {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    font-size: 17px;
+    line-height: 1.55;
+}
+.vcard .v-check {
+    flex: none;
+    color: var(--ok);
+    transform: translateY(2px);
+}
+.vcard .v-unit {
+    margin: 10px 0 0;
+    font-size: 13.5px;
+    color: var(--text-3);
+}
+.vcard .v-formula {
+    margin-top: 6px;
+}
+.vcard .v-formula .katex-display,
+.vcard .v-formula .katex-display > .katex {
+    margin: 5px 0 2px;
+    text-align: left;
+}
+.vcard .v-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-3);
+}
+.vcard .v-steps {
+    margin: 12px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    font-size: 16px;
+    line-height: 1.6;
+}
+.vcard .v-step,
+.vcard .v-sum {
+    display: flex;
+    gap: 9px;
+    align-items: baseline;
+}
+.vcard .v-step > div,
+.vcard .v-sum > div {
+    min-width: 0;
+    flex: 1;
+}
+.vcard .v-n {
+    flex: none;
+    min-width: 17px;
+    font-weight: 600;
+    color: var(--mint-deep);
+}
+.vcard .v-answer {
+    margin-top: 16px;
+    padding: 11px 18px 14px;
+    border-radius: 18px;
+    background: var(--mint-soft);
+    font-size: 1.2em;
+    overflow: hidden;
+}
+.vcard .v-answer .v-label {
+    font-weight: 600;
+    color: var(--mint-deep);
+}
+.vcard .v-answer .katex-display {
+    margin: 4px 0 0;
+}
+.vcard .v-summary {
+    margin: 10px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    font-size: 17px;
+}
+.vcard .v-goal {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 14px;
+}
+.vcard .v-goal > div {
+    min-width: 0;
+}
+.vcard .v-word {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-2);
+}
+.vcard .v-word.ok {
+    color: var(--ok);
+}
+.vcard .v-word.err {
+    color: var(--err);
+}
+.vcard .v-word.warn,
+.vcard .v-note {
+    color: var(--warn);
+}
+.vcard .v-note {
+    margin: 12px 0 0;
+    font-size: 14.5px;
+}
+.vcard .v-verdict {
+    display: grid;
+    gap: 4px;
+    margin-top: 16px;
+}
+.vcard .v-verdict .v-word {
+    font-size: 21px;
+}
+.vcard .v-muted {
+    font-size: 14px;
+    color: var(--text-3);
+}
+.vcard .v-made {
+    margin: 18px 0 0;
+    font-size: 13px;
+    color: var(--text-3);
+}
+
+/* hộp thoại tạo video */
+.modal-back.video-backdrop {
+    z-index: 95;
+}
+.modal.video-dialog {
+    width: min(920px, 100%);
+    overflow: auto;
+}
+.video-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(250px, 1fr);
+    gap: 28px;
+    align-items: start;
+}
+.video-dialog.portrait .video-body {
+    grid-template-columns: minmax(0, 0.85fr) minmax(250px, 1fr);
+}
+.video-preview {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface-3);
+    box-shadow:
+        0 0 0 1px var(--line),
+        var(--shadow-2);
+    aspect-ratio: 16 / 9;
+}
+.video-preview.portrait {
+    aspect-ratio: 9 / 16;
+    max-height: 62dvh;
+    margin: 0 auto;
+}
+.video-preview canvas,
+.video-preview video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+}
+.video-preview canvas {
+    background: transparent;
+}
+.video-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--text-3);
+    font-size: 14px;
+}
+.video-side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+.video-label {
+    font-size: 14.5px;
+    font-weight: 650;
+}
+.video-choices + .video-label {
+    margin-top: 8px;
+}
+.video-label.ok {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 17px;
+    color: var(--ok);
+}
+.video-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+.video-choices button {
+    display: grid;
+    justify-items: start;
+    gap: 1px;
+    text-align: left;
+    padding: 12px 14px 11px;
+    border-radius: 16px;
+    border: 0;
+    background: var(--surface-3);
+    color: var(--text);
+    cursor: pointer;
+    transition:
+        background 0.16s,
+        box-shadow 0.16s;
+}
+.video-choices button:hover {
+    background: var(--mist);
+}
+.video-choices button svg {
+    margin-bottom: 5px;
+    color: var(--text-3);
+}
+.video-choices button b {
+    font-size: 14.5px;
+    font-weight: 600;
+}
+.video-choices button span {
+    font-size: 12.5px;
+    color: var(--text-3);
+}
+.video-choices button.on {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 2px var(--accent);
+}
+.video-choices button.on svg {
+    color: var(--accent);
+}
+.video-note {
+    margin: 4px 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-2);
+}
+.video-note.warn {
+    color: var(--warn);
+}
+.video-progress {
+    height: 8px;
+    border-radius: 8px;
+    background: var(--mist);
+    overflow: hidden;
+}
+.video-progress span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--mint-deep);
+    transition: width 0.15s linear;
+}
+.video-side .btn {
+    height: 46px;
+    justify-content: center;
+    border-radius: 14px;
+    text-decoration: none;
+}
+@media (max-width: 860px) {
+    .video-body,
+    .video-dialog.portrait .video-body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+    .video-preview.portrait {
+        height: 34dvh;
+        max-height: none;
+    }
+    .video-preview:not(.portrait) {
+        max-height: 34dvh;
+    }
+    .video-side {
+        gap: 8px;
+    }
+    /* nút chính luôn nhìn thấy, không phải cuộn tìm */
+    .video-side .video-go {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        box-shadow: 0 -10px 18px var(--surface-solid);
+    }
+}

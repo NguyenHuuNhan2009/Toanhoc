@@ -1,0 +1,99 @@
+/* Bảng màu: kem, xanh sương, bạc hà, navy dịu, tím pastel. Mỗi màu giữ một việc:
+   kem = nền trang · navy = chữ và nút chính · sương = kính và nền phụ · bạc hà = đúng, đã xong, trình chiếu ·
+   tím = thứ người dùng dựng, đo, đang chọn. Màu của từng nhóm hình nằm ở CATEGORY_HUE (solids/catalog.ts). */
+:root {
+    --cream: #faf8f2;
+    --paper: #ffffff;
+    --mist: #e6eef8;
+    --mist-2: #d3e1f1;
+    --mist-blue: #8db4de;
+    --mint: #a9dfca;
+    --mint-deep: #14795a;
+    --mint-soft: #ddf3ea;
+    --navy: #1d2a4a;
+    --navy-2: #2b3b64;
+    --lilac: #c6bcf4;
+    --lilac-soft: #edeafc;
+    --gold: #e3bd78;
+    --gold-soft: #fbf0db;
+
+    --bg: var(--cream);
+    --surface: rgba(255, 255, 255, 0.74);
+    --surface-solid: #ffffff;
+    --surface-2: #f6f8fb;
+    --surface-3: #edf2f8;
+    --line: rgba(29, 42, 74, 0.09);
+    --line-2: rgba(29, 42, 74, 0.17);
+    --text: var(--navy);
+    --text-2: #4b5877;
+    --text-3: #65718d;
+    --accent: #6857d2;
+    --accent-soft: var(--lilac-soft);
+    --primary: var(--navy);
+    --primary-hover: var(--navy-2);
+    --on-primary: #ffffff;
+    --ok: #14795a;
+    --ok-soft: var(--mint-soft);
+    --warn: #9a5b06;
+    --warn-soft: var(--gold-soft);
+    --err: #c2334f;
+    --err-soft: #fce8ec;
+
+    /* kính mờ: nền trắng mờ, gờ sáng bên trong, đường viền navy rất nhạt bên ngoài */
+    --glass: rgba(255, 255, 255, 0.76);
+    --glass-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 0 0 1px rgba(29, 42, 74, 0.07);
+    --shadow-1: 0 1px 2px rgba(29, 42, 74, 0.08);
+    --shadow-2: 0 2px 6px rgba(29, 42, 74, 0.05), 0 12px 28px -10px rgba(29, 42, 74, 0.18);
+    --shadow-3: 0 4px 12px rgba(29, 42, 74, 0.07), 0 32px 64px -20px rgba(29, 42, 74, 0.34);
+
+    --r: 12px;
+    --r-l: 18px;
+    --r-xl: 24px;
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --gutter: clamp(16px, 3.6vw, 48px);
+    --viewport-bg: radial-gradient(58% 62% at 46% 38%, #ffffff 0%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, #dfe9f5 0%, #ebf1f8 48%, #f4f4f1 100%);
+    --font: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --math: 'KaTeX_Math', 'Cambria Math', 'Times New Roman', serif;
+    --math-up: 'KaTeX_Main', 'Cambria Math', 'Times New Roman', serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    color-scheme: light;
+}
+
+:root.dark {
+    --bg: #131b31;
+    --paper: #172038;
+    --surface: rgba(28, 38, 66, 0.74);
+    --surface-solid: #1b2542;
+    --surface-2: #202b4b;
+    --surface-3: #293658;
+    --line: rgba(208, 221, 250, 0.1);
+    --line-2: rgba(208, 221, 250, 0.2);
+    --text: #eef2fa;
+    --text-2: #bdc8df;
+    --text-3: #93a0be;
+    --accent: #b9adfb;
+    --accent-soft: rgba(185, 173, 251, 0.16);
+    --lilac-soft: rgba(185, 173, 251, 0.16);
+    --primary: #f6f1e4;
+    --primary-hover: #ffffff;
+    --on-primary: #1a2543;
+    --mist: #243154;
+    --mist-2: #314169;
+    --mint: #8fd8bd;
+    --mint-deep: #7fdcbb;
+    --mint-soft: rgba(127, 220, 187, 0.15);
+    --gold: #ecca8b;
+    --gold-soft: rgba(236, 202, 139, 0.15);
+    --ok: #7fdcbb;
+    --warn: #f0c57c;
+    --err: #ff93a6;
+    --err-soft: rgba(255, 147, 166, 0.15);
+
+    --glass: rgba(29, 40, 70, 0.76);
+    --glass-edge: inset 0 0 0 1px rgba(208, 221, 250, 0.1), 0 0 0 1px rgba(6, 10, 24, 0.4);
+    --shadow-1: 0 1px 2px rgba(5, 9, 22, 0.4);
+    --shadow-2: 0 2px 6px rgba(5, 9, 22, 0.24), 0 14px 32px -10px rgba(5, 9, 22, 0.6);
+    --shadow-3: 0 4px 12px rgba(5, 9, 22, 0.3), 0 32px 72px -20px rgba(5, 9, 22, 0.85);
+    --viewport-bg: radial-gradient(58% 62% at 46% 38%, rgba(94, 124, 190, 0.3) 0%, rgba(94, 124, 190, 0) 100%), linear-gradient(180deg, #1a2443 0%, #161f3a 48%, #131a30 100%);
+    color-scheme: dark;
+}

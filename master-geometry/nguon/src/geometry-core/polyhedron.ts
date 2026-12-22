@@ -31,6 +31,34 @@ export function lateralArea(P: PolyhedronData): number {
     return P.faces.reduce((s, _f, i) => s + (bases.has(i) ? 0 : faceArea(P, i)), 0);
 }
 
+/** mặt cầu tiếp xúc với mọi mặt của khối đa diện lồi: giải n_i·x + r = c_i với bốn mặt rồi kiểm tra các mặt còn lại */
+export function inscribedSphere(P: PolyhedronData): { c: V3; r: number } | { err: string } {
+    const G = centroid(P.pts);
+    const F = P.faces.map((f) => {
+        const q = f.map((i) => P.pts[i]);
+        let n = norm(newell(q));
+        const c = centroid(q);
+        if (dot(n, sub(c, G)) < 0) n = scale(n, -1);
+        return { n, c: dot(n, c) };
+    });
+    const size = Math.max(...P.pts.map((p) => len(sub(p, G))));
+    for (let i = 0; i < F.length; i++)
+        for (let j = i + 1; j < F.length; j++)
+            for (let k = j + 1; k < F.length; k++)
+                for (let l = k + 1; l < F.length; l++) {
+                    // trừ mặt i: (n_m − n_i)·x = c_m − c_i
+                    const [a, b, c] = [F[j], F[k], F[l]].map((m) => sub(m.n, F[i].n));
+                    const [u, v, w] = [F[j], F[k], F[l]].map((m) => m.c - F[i].c);
+                    const det = dot(a, cross(b, c));
+                    if (Math.abs(det) < 1e-9) continue;
+                    const x = scale(add(add(scale(cross(b, c), u), scale(cross(c, a), v)), scale(cross(a, b), w)), 1 / det);
+                    const r = F[i].c - dot(F[i].n, x);
+                    if (F.every((m) => Math.abs(m.c - dot(m.n, x) - r) < 1e-7 * size) && r > 0) return { c: x, r };
+                    return { err: 'Khối không có mặt cầu tiếp xúc với tất cả các mặt' };
+                }
+    return { err: 'Khối không có mặt cầu nội tiếp' };
+}
+
 export function edges(P: PolyhedronData): [number, number][] {
     const seen = new Set<string>();
     const out: [number, number][] = [];

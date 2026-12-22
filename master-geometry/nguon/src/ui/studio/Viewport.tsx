@@ -1,23 +1,24 @@
-// Khung nhìn 3D: lớp WebGL (mặt khối, khối tròn, lưới) + lớp SVG (cạnh thấy/khuất, điểm, nhãn, ký hiệu)
-// dùng chung một camera. Xoay / di chuyển / phóng to, chọn, công cụ dựng, kéo điểm có ràng buộc.
+// Khung nhìn 3D: bóng dưới sàn, lớp WebGL (mặt khối, khối tròn, lưới), lớp SVG (cạnh thấy/khuất, điểm, nhãn, ký hiệu)
+// dùng chung một camera. Hình tràn cả cửa sổ; tâm nhìn và độ phóng tính theo vùng .vp-frame không bị bảng kính che.
+// Xoay / di chuyển / phóng to, chọn, công cụ dựng, kéo điểm có ràng buộc.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { add, dot, scale, sub, type V3 } from '../../geometry-core/vec3';
 import { relationOf, CERTAINTY_TEXT } from '../../relations/relations';
-import { makeView, type View } from '../../renderer-2d/camera';
-import { drawScene } from '../../renderer-2d/draw';
+import { makeView, type CameraState, type Frame, type View } from '../../renderer-2d/camera';
+import { drawScene, type DrawList, type DrawOpts } from '../../renderer-2d/draw';
 import { fitToPoints, scenePointsForFit } from '../../renderer-2d/fit';
-import { buildScene, fmtName } from '../../renderer-2d/scene';
+import { buildScene } from '../../renderer-2d/scene';
 import { svgDocument, svgInner } from '../../renderer-2d/svg';
 import { ThreeLayer } from '../../renderer-3d/threeLayer';
 import { activeTool, beginDrag, currentPrompt, dragTo, finishMulti, toolClick, type DragState } from '../../store/actions';
 import { getApp, useApp } from '../../store/store';
 import { Icon } from '../icons';
+import { Notation } from '../Notation';
 
 export interface ViewportApi {
     png(scale?: number): Promise<Blob | null>;
     svg(): string;
-    view(): View | null;
 }
 export const viewportApi: { current: ViewportApi | null } = { current: null };
 
@@ -34,15 +35,92 @@ type Ptr = {
 };
 
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+const PHONE = 860;
+const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function zoomAt(k: number, x: number, y: number, w: number, h: number) {
-    const st = getApp();
-    const cam = st.cam;
-    const v = makeView(cam, w, h);
-    const p: V3 = add(cam.target, add(scale(v.r, (x - w / 2) / v.s), scale(v.u, -(y - h / 2) / v.s)));
+/** phóng k lần quanh điểm ảnh (x, y) */
+function zoomAt(k: number, x: number, y: number, v: View) {
+    const { cam, frame: f } = v;
+    const p: V3 = add(cam.target, add(scale(v.r, (x - f.x - f.w / 2) / v.s), scale(v.u, -(y - f.y - f.h / 2) / v.s)));
     const dist = clamp(cam.dist * k, 0.4, 600);
-    const kk = dist / cam.dist;
-    st.setCam({ dist, target: add(p, scale(sub(cam.target, p), kk)) });
+    getApp().setCam({ dist, target: add(p, scale(sub(cam.target, p), dist / cam.dist)) });
+}
+
+/** khung vẽ (cả cửa sổ) và vùng nhìn (phần không bị bảng che) */
+interface Layout {
+    w: number;
+    h: number;
+    frame: Frame;
+}
+const FIELDS = ['x', 'y', 'w', 'h'] as const;
+
+/** vùng nhìn trượt êm sang chỗ mới khi mở, đóng bảng; đổi cỡ cửa sổ hoặc vừa vào phòng dựng thì theo ngay */
+function useGlide(goal: Layout): Frame {
+    const [shown, setShown] = useState(goal.frame);
+    const R = useRef({ win: '', born: 0, at: goal.frame });
+    useLayoutEffect(() => {
+        const M = R.current;
+        const put = (f: Frame) => {
+            M.at = f;
+            setShown(f);
+        };
+        const win = `${goal.w}x${goal.h}`;
+        const from = M.at,
+            to = goal.frame;
+        if (win !== M.win && goal.w) {
+            M.born ||= performance.now();
+            M.win = win;
+            put(to);
+            return;
+        }
+        if (FIELDS.every((k) => Math.abs(from[k] - to[k]) < 0.5)) return;
+        if (calm() || performance.now() - M.born < 500) {
+            put(to);
+            return;
+        }
+        const t0 = performance.now();
+        let raf = 0;
+        const tick = (t: number) => {
+            const p = clamp((t - t0) / 280, 0, 1);
+            const k = 1 - Math.pow(1 - p, 3);
+            put({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, w: from.w + (to.w - from.w) * k, h: from.h + (to.h - from.h) * k });
+            if (p < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(raf);
+    }, [goal]);
+    return shown;
+}
+
+/** bóng của khối trên sàn: một lớp SVG nhỏ vừa khít bóng, làm nhoè bằng CSS */
+function paintShadows(el: SVGSVGElement, list: DrawList) {
+    const all = (list.shadows ?? []).filter((s) => s.pts.length > 2);
+    if (!all.length) {
+        el.style.display = 'none';
+        return;
+    }
+    const M = 60;
+    let x0 = Infinity,
+        y0 = Infinity,
+        x1 = -Infinity,
+        y1 = -Infinity;
+    for (const s of all)
+        for (const [x, y] of s.pts) {
+            x0 = Math.min(x0, x);
+            x1 = Math.max(x1, x);
+            y0 = Math.min(y0, y);
+            y1 = Math.max(y1, y);
+        }
+    x0 = Math.floor(Math.max(x0 - M, -M));
+    y0 = Math.floor(Math.max(y0 - M, -M));
+    const w = Math.max(1, Math.ceil(Math.min(x1 + M, list.w + M) - x0)),
+        h = Math.max(1, Math.ceil(Math.min(y1 + M, list.h + M) - y0));
+    el.style.display = '';
+    el.style.transform = `translate(${x0}px, ${y0}px)`;
+    el.style.width = `${w}px`;
+    el.style.height = `${h}px`;
+    el.setAttribute('viewBox', `${x0} ${y0} ${w} ${h}`);
+    el.innerHTML = all.map((s) => `<polygon points="${s.pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')}" fill="${s.color}" fill-opacity="${s.opacity}"/>`).join('');
 }
 
 export function Viewport() {
@@ -62,22 +140,29 @@ export function Viewport() {
     const wrap = useRef<HTMLDivElement>(null);
     const canvas = useRef<HTMLCanvasElement>(null);
     const svgRef = useRef<SVGSVGElement>(null);
+    const shadowRef = useRef<SVGSVGElement>(null);
+    const frameRef = useRef<HTMLDivElement>(null);
     const three = useRef<ThreeLayer | null>(null);
     const [gl, setGl] = useState(true);
-    const [size, setSize] = useState({ w: 0, h: 0 });
+    const [size, setSize] = useState<Layout>({ w: 0, h: 0, frame: { x: 0, y: 0, w: 1, h: 1 } });
+    const frame = useGlide(size);
     const [dragging, setDragging] = useState<string | null>(null);
     const [orbiting, setOrbiting] = useState(false);
     const ptr = useRef<Ptr>({ mode: 'none', x: 0, y: 0, sx: 0, sy: 0, id: null, ds: null, moved: false });
     const pointers = useRef(new Map<number, { x: number; y: number }>());
 
-    // ---- kích thước
+    // ---- kích thước khung vẽ và vùng nhìn
     useLayoutEffect(() => {
-        const el = wrap.current!;
-        const ro = new ResizeObserver(() => {
-            const r = el.getBoundingClientRect();
-            setSize({ w: Math.round(r.width), h: Math.round(r.height) });
-        });
+        const el = wrap.current!,
+            fr = frameRef.current!;
+        const read = () => {
+            const a = el.getBoundingClientRect(),
+                b = fr.getBoundingClientRect();
+            setSize({ w: Math.round(a.width), h: Math.round(a.height), frame: { x: b.left - a.left, y: b.top - a.top, w: Math.max(80, b.width), h: Math.max(80, b.height) } });
+        };
+        const ro = new ResizeObserver(read);
         ro.observe(el);
+        ro.observe(fr);
         return () => ro.disconnect();
     }, []);
 
@@ -109,34 +194,33 @@ export function Viewport() {
 
     useLayoutEffect(() => {
         if (size.w && three.current) three.current.setSize(size.w, size.h, window.devicePixelRatio || 1);
-    }, [size, glGen]);
-
-    // ---- điện thoại: mở / đóng bảng trượt thì căn lại hình vào phần còn thấy
-    const rightOpen = useApp((s) => s.rightOpen);
-    const sheetSeen = useRef(rightOpen);
-    useEffect(() => {
-        if (sheetSeen.current === rightOpen) return;
-        sheetSeen.current = rightOpen;
-        if (window.innerWidth <= 860) getApp().requestFit();
-    }, [rightOpen]);
+    }, [size.w, size.h, glGen]);
 
     // ---- căn khung khi được yêu cầu
     const lastFit = useRef(-1);
     const fitAnim = useRef<number | null>(null);
+    /** camera của lần căn khung gần nhất, và cửa sổ lúc đó */
+    const fitted = useRef<{ cam: CameraState; win: string } | null>(null);
+    // vùng nhìn đổi (mở bảng, đổi cỡ cửa sổ): căn lại, trừ khi người dùng đã tự phóng to hoặc dời hình
+    useEffect(() => {
+        const F = fitted.current;
+        if (!F || !size.w) return;
+        const c = getApp().cam;
+        const same = Math.abs(c.dist - F.cam.dist) < 1e-9 && c.target.every((x, i) => Math.abs(x - F.cam.target[i]) < 1e-9);
+        if (same || fitAnim.current != null || window.innerWidth <= PHONE) getApp().requestFit();
+    }, [size]);
     useEffect(() => {
         if (!size.w || lastFit.current === fitTick) return;
-        const first = lastFit.current === -1;
         lastFit.current = fitTick;
         const st = getApp();
         const from = st.cam;
-        // điện thoại: bảng trượt che phần dưới khung nhìn → căn hình vào phần còn thấy
-        let inset = 0;
-        const panel = st.rightOpen && window.innerWidth <= 860 ? document.querySelector<HTMLElement>('.s-panel') : null;
-        if (panel && wrap.current) inset = Math.max(0, wrap.current.getBoundingClientRect().bottom - (window.innerHeight - panel.offsetHeight));
-        const to = fitToPoints(from, scenePointsForFit(scene, display.axes), size.w, size.h, size.w < 600 ? 0.17 : 0.16, inset);
+        const to = fitToPoints(from, scenePointsForFit(scene, display.axes), size.frame.w, size.frame.h, size.w < 600 ? 0.12 : 0.11);
+        const win = `${size.w}x${size.h}`;
+        const jump = fitted.current?.win !== win || calm();
+        fitted.current = { cam: to, win };
         if (fitAnim.current) cancelAnimationFrame(fitAnim.current);
-        const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (first || still) {
+        if (jump) {
+            fitAnim.current = null;
             st.setCam(to);
             return;
         }
@@ -144,7 +228,7 @@ export function Viewport() {
         const t0 = performance.now();
         const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
         const tick = (t: number) => {
-            const k0 = Math.min(1, (t - t0) / 340);
+            const k0 = clamp((t - t0) / 340, 0, 1);
             const k = 1 - Math.pow(1 - k0, 3);
             getApp().setCam({
                 yaw: lerp(from.yaw, to.yaw, k),
@@ -158,49 +242,73 @@ export function Viewport() {
     }, [fitTick, size, scene, display.axes]);
 
     // ---- vẽ
-    const drawOpts = useMemo(() => ({ hidden: display.hidden, fills: !gl, grid: !gl && display.grid, labelSize: size.w < 600 ? 15 : 16.5, solid: display.mode === 'solid' }), [display.hidden, display.grid, display.mode, gl, size.w]);
+    const fancy = display.mode === 'glass' && quality !== 'low';
+    const drawOpts = useMemo<DrawOpts>(
+        () => ({
+            hidden: display.hidden,
+            fills: !gl,
+            grid: !gl && display.grid,
+            labelSize: size.w < 600 ? 16 : 18,
+            solid: display.mode === 'solid',
+            shadow: fancy,
+            ...(display.mode === 'glass' ? { glass: dark ? ('dark' as const) : ('light' as const) } : {})
+        }),
+        [display.hidden, display.grid, display.mode, gl, size.w, fancy, dark]
+    );
+    const viewOf = (c: CameraState) => makeView(c, size.w, size.h, frame);
+    const zoomBy = (k: number) => zoomAt(k, frame.x + frame.w / 2, frame.y + frame.h / 2, viewOf(getApp().cam));
     useLayoutEffect(() => {
         if (!size.w || !svgRef.current) return;
-        const view = makeView(cam, size.w, size.h);
+        const view = viewOf(cam);
         three.current?.render(view);
         const list = drawScene(scene, view, drawOpts);
+        if (shadowRef.current) paintShadows(shadowRef.current, list);
+        list.shadows = undefined;
         const { defs, body } = svgInner(list, { pal: scene.pal, interactive: true, hover, uid: 'vp', dragging });
         svgRef.current.innerHTML = `<defs>${defs}</defs>${body}`;
-    }, [scene, cam, size, hover, drawOpts, dragging, glGen]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [scene, cam, size.w, size.h, frame, hover, drawOpts, dragging, glGen]);
 
-    // ---- xuất ảnh
+    // ---- xuất ảnh: đúng phần hình trong vùng nhìn, không có các bảng nổi
     useEffect(() => {
+        const { w, h } = size.frame;
+        const full = (view: View) => drawScene(scene, view, { ...drawOpts, fills: true, grid: display.grid });
         viewportApi.current = {
-            view: () => (size.w ? makeView(getApp().cam, size.w, size.h) : null),
-            svg: () => {
-                const view = makeView(getApp().cam, size.w, size.h);
-                const list = drawScene(scene, view, { ...drawOpts, fills: true, grid: display.grid });
-                return svgDocument(list, { pal: scene.pal, background: scene.pal.paper, title: getApp().doc.name });
-            },
+            svg: () => svgDocument(full(makeView(getApp().cam, w, h)), { pal: scene.pal, background: scene.pal.paper, title: getApp().doc.name, uid: 'xuat', shadowBlur: 13 }),
             png: async (k = 2) => {
-                const view = makeView(getApp().cam, size.w, size.h);
+                const view = makeView(getApp().cam, w, h);
                 const c = document.createElement('canvas');
-                c.width = Math.round(size.w * k);
-                c.height = Math.round(size.h * k);
+                c.width = Math.round(w * k);
+                c.height = Math.round(h * k);
                 const g = c.getContext('2d')!;
                 g.fillStyle = scene.pal.paper;
                 g.fillRect(0, 0, c.width, c.height);
-                if (three.current && canvas.current) {
-                    three.current.render(view);
+                const paint = async (list: DrawList) => {
+                    const img = new Image();
+                    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgDocument(list, { pal: scene.pal, uid: 'anh', shadowBlur: 13 }))}`;
+                    await img.decode();
+                    g.drawImage(img, 0, 0, c.width, c.height);
+                };
+                const T = three.current;
+                if (!T || !canvas.current) await paint(full(view));
+                else {
+                    const list = drawScene(scene, view, drawOpts);
+                    await paint({ ...list, strokes: [], arrows: [], marks: [], dots: [], labels: [] });
+                    // vẽ riêng một lượt đúng cỡ ảnh cho nét, rồi trả khung nhìn về như cũ
+                    T.setSize(w, h, k);
+                    T.render(view);
                     g.drawImage(canvas.current, 0, 0, c.width, c.height);
+                    T.setSize(size.w, size.h, window.devicePixelRatio || 1);
+                    T.render(viewOf(getApp().cam));
+                    await paint({ ...list, shadows: undefined });
                 }
-                const list = drawScene(scene, view, drawOpts);
-                const svg = svgDocument(list, { pal: scene.pal });
-                const img = new Image();
-                img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-                await img.decode();
-                g.drawImage(img, 0, 0, c.width, c.height);
                 return new Promise((res) => c.toBlob((b) => res(b), 'image/png'));
             }
         };
         return () => {
             viewportApi.current = null;
         };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [scene, size, drawOpts, display.grid]);
 
     // ---- bánh xe chuột (không thụ động để chặn cuộn trang)
@@ -210,11 +318,12 @@ export function Viewport() {
             e.preventDefault();
             const r = el.getBoundingClientRect();
             const k = Math.exp(clamp(e.deltaY, -120, 120) * (e.ctrlKey ? 0.01 : 0.0022));
-            zoomAt(k, e.clientX - r.left, e.clientY - r.top, r.width, r.height);
+            zoomAt(k, e.clientX - r.left, e.clientY - r.top, viewOf(getApp().cam));
         };
         el.addEventListener('wheel', onWheel, { passive: false });
         return () => el.removeEventListener('wheel', onWheel);
-    }, []);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [size.w, size.h, frame]);
 
     const local = (e: { clientX: number; clientY: number }) => {
         const r = wrap.current!.getBoundingClientRect();
@@ -265,8 +374,8 @@ export function Viewport() {
             const d = Math.hypot(a.x - b.x, a.y - b.y);
             const cx = (a.x + b.x) / 2,
                 cy = (a.y + b.y) / 2;
-            if (d > 10 && P.pinch.d > 10) zoomAt(P.pinch.d / d, cx, cy, size.w, size.h);
-            const v = makeView(getApp().cam, size.w, size.h);
+            if (d > 10 && P.pinch.d > 10) zoomAt(P.pinch.d / d, cx, cy, viewOf(getApp().cam));
+            const v = viewOf(getApp().cam);
             const dx = cx - P.pinch.cx,
                 dy = cy - P.pinch.cy;
             st.setCam({ target: add(getApp().cam.target, add(scale(v.r, -dx / v.s), scale(v.u, dy / v.s))) });
@@ -296,10 +405,10 @@ export function Viewport() {
             const c = st.cam;
             st.setCam({ yaw: c.yaw - dx * 0.42, pitch: clamp(c.pitch + dy * 0.42, -89.9, 89.9) });
         } else if (P.mode === 'pan') {
-            const v = makeView(st.cam, size.w, size.h);
+            const v = viewOf(st.cam);
             st.setCam({ target: add(st.cam.target, add(scale(v.r, -dx / v.s), scale(v.u, dy / v.s))) });
         } else if (P.mode === 'drag' && P.ds) {
-            const v = makeView(st.cam, size.w, size.h);
+            const v = viewOf(st.cam);
             dragTo(P.ds, v.ray(p.x, p.y), e.shiftKey);
         }
     };
@@ -310,7 +419,7 @@ export function Viewport() {
         pointers.current.delete(e.pointerId);
         if (!wasPinch && !P.moved && (P.mode === 'maybe' || P.mode === 'maybe-drag' || P.mode === 'pan') && e.button !== 2) {
             const p = local(e);
-            const v = makeView(getApp().cam, size.w, size.h);
+            const v = viewOf(getApp().cam);
             let id = P.id;
             if (!id && three.current) id = three.current.pick(v, p.x, p.y);
             toolClick(id, v.ray(p.x, p.y), e.shiftKey || e.ctrlKey || e.metaKey);
@@ -342,52 +451,59 @@ export function Viewport() {
                 if (!targetOf(e.target).id && !(e.target as Element).closest('.vp-ui')) getApp().requestFit();
             }}
         >
+            <svg ref={shadowRef} className="floor-shadow" aria-hidden="true" />
             <canvas ref={canvas} aria-hidden="true" style={{ display: gl ? 'block' : 'none' }} />
             <svg ref={svgRef} className="overlay" width={size.w} height={size.h} viewBox={`0 0 ${size.w || 1} ${size.h || 1}`} role="img" aria-label={`Hình ${doc.name}`} />
-            {!doc.order.length && (
-                <div className="vp-empty">
-                    <Icon name="shapes" size={28} />
-                    <b>Dự án trống</b>
-                    <span>Chọn công cụ bên trái để dựng điểm, đoạn, mặt phẳng… hoặc nhấn Ctrl/⌘ + K để thêm một khối mẫu.</span>
-                </div>
-            )}
-            {prompt && (
-                <div className="prompt-pill glass vp-ui">
-                    <Icon name={t.icon} size={16} />
-                    <b style={{ whiteSpace: 'nowrap' }}>{t.label}</b>
-                    <span className="muted prompt-text">{prompt}</span>
-                    {t.steps && t.steps.length > 1 && (
-                        <span className="dots">
-                            {t.steps.map((_, i) => (
-                                <i key={i} className={i < picks.length ? 'done' : ''} />
-                            ))}
+            <div className="vp-free">
+                <div className="vp-frame" ref={frameRef} />
+                {!doc.order.length && (
+                    <div className="vp-empty">
+                        <Icon name="shapes" size={28} />
+                        <b>Dự án trống</b>
+                        <span>
+                            Chọn một công cụ để dựng điểm, đoạn, mặt phẳng, hoặc mở <b>Khối mẫu</b> để thêm sẵn một khối.
                         </span>
-                    )}
-                    {t.multi && (
-                        <button className="btn sm primary" onClick={finishMulti} disabled={picks.length < t.multi.min}>
-                            Xong
+                    </div>
+                )}
+                {prompt && (
+                    <div className="prompt-pill glass vp-ui">
+                        <Icon name={t.icon} size={17} />
+                        <b>{t.label}</b>
+                        <span className="prompt-text">{prompt}</span>
+                        {t.steps && t.steps.length > 1 && (
+                            <span className="dots" aria-hidden="true">
+                                {t.steps.map((_, i) => (
+                                    <i key={i} className={i < picks.length ? 'done' : ''} />
+                                ))}
+                            </span>
+                        )}
+                        {t.multi && (
+                            <button className="btn sm primary" onClick={finishMulti} disabled={picks.length < t.multi.min}>
+                                Xong
+                            </button>
+                        )}
+                        <button className="icon-btn" onClick={() => getApp().setTool('select')} aria-label="Huỷ công cụ" title="Huỷ công cụ (Esc)">
+                            <Icon name="x" size={16} />
                         </button>
-                    )}
-                    <button className="icon-btn" style={{ width: 28, height: 28 }} onClick={() => getApp().setTool('select')} aria-label="Huỷ công cụ">
-                        <Icon name="x" size={15} />
+                    </div>
+                )}
+                {relationResult && <RelationCard a={relationResult.a} b={relationResult.b} />}
+                <Gizmo />
+                <div className="view-ctrl glass vp-ui desktop-only">
+                    <button className="icon-btn" title="Thu nhỏ" aria-label="Thu nhỏ" onClick={() => zoomBy(1.25)}>
+                        <Icon name="zoom-out" />
+                    </button>
+                    <button className="icon-btn" title="Phóng to" aria-label="Phóng to" onClick={() => zoomBy(0.8)}>
+                        <Icon name="zoom-in" />
+                    </button>
+                    <button className="icon-btn" title="Căn khung (F)" aria-label="Căn khung" onClick={() => getApp().requestFit()}>
+                        <Icon name="maximize" />
+                    </button>
+                    <span className="sep" />
+                    <button className="tx-btn" title={cam.ortho ? 'Đang chiếu song song. Bấm để xem phối cảnh (O)' : 'Đang xem phối cảnh. Bấm để chiếu song song (O)'} aria-label="Đổi phép chiếu" onClick={() => getApp().setCam({ ortho: !cam.ortho })}>
+                        <Icon name={cam.ortho ? 'box' : 'orbit'} size={17} /> {cam.ortho ? 'Song song' : 'Phối cảnh'}
                     </button>
                 </div>
-            )}
-            {relationResult && <RelationCard a={relationResult.a} b={relationResult.b} />}
-            <Gizmo />
-            <div className="view-ctrl glass vp-ui">
-                <button className="icon-btn" title="Phóng to" aria-label="Phóng to" onClick={() => zoomAt(0.8, size.w / 2, size.h / 2, size.w, size.h)}>
-                    <Icon name="zoom-in" />
-                </button>
-                <button className="icon-btn" title="Thu nhỏ" aria-label="Thu nhỏ" onClick={() => zoomAt(1.25, size.w / 2, size.h / 2, size.w, size.h)}>
-                    <Icon name="zoom-out" />
-                </button>
-                <button className="icon-btn" title="Căn khung (F)" aria-label="Căn khung" onClick={() => getApp().requestFit()}>
-                    <Icon name="maximize" />
-                </button>
-                <button className={`icon-btn ${cam.ortho ? '' : 'on'}`} title={cam.ortho ? 'Đang chiếu song song (O: phối cảnh)' : 'Đang phối cảnh (O: song song)'} aria-label="Đổi phép chiếu" onClick={() => getApp().setCam({ ortho: !cam.ortho })}>
-                    <Icon name={cam.ortho ? 'box' : 'orbit'} />
-                </button>
             </div>
         </div>
     );
@@ -398,7 +514,7 @@ export function Viewport() {
 function Gizmo() {
     const cam = useApp((s) => s.cam);
     const v = makeView(cam, 100, 100);
-    const R = 30;
+    const R = 27;
     const axes: { k: 'x' | 'y' | 'z'; d: V3; c: string }[] = [
         { k: 'x', d: [1, 0, 0], c: '#e0607e' },
         { k: 'y', d: [0, 1, 0], c: '#2fae86' },
@@ -414,18 +530,17 @@ function Gizmo() {
         if (k === 'z') st.setCam({ yaw: -90, pitch: 89.9 });
     };
     return (
-        <svg className="gizmo glass vp-ui" viewBox="0 0 86 86" role="group" aria-label="Hướng trục — nhấn để nhìn dọc theo trục">
+        <svg className="gizmo vp-ui" viewBox="0 0 86 86" role="group" aria-label="Hướng trục: nhấn để nhìn dọc theo trục">
             {items.map((a) => (
-                <g key={a.k} onClick={() => go(a.k)} style={{ cursor: 'pointer' }} opacity={a.depth > 0.2 ? 0.55 : 1}>
-                    <line x1={43} y1={43} x2={a.x} y2={a.y} stroke={a.c} strokeWidth={2.4} strokeLinecap="round" />
-                    <circle cx={a.x} cy={a.y} r={8} fill={a.c} />
-                    <text x={a.x} y={a.y + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={10} fontWeight={700} fill="#fff" fontStyle="italic">
+                <g key={a.k} onClick={() => go(a.k)} style={{ cursor: 'pointer' }} opacity={a.depth > 0.2 ? 0.6 : 1}>
+                    <line x1={43} y1={43} x2={a.x} y2={a.y} stroke={a.c} strokeWidth={2.2} strokeLinecap="round" />
+                    <circle cx={a.x} cy={a.y} r={9.5} fill={a.c} />
+                    <text x={a.x} y={a.y + 0.6} textAnchor="middle" dominantBaseline="central" className="axis-name">
                         {a.k}
                     </text>
                     <title>{`Nhìn dọc theo trục O${a.k}`}</title>
                 </g>
             ))}
-            <circle cx={43} cy={43} r={2.5} fill="currentColor" opacity={0.6} />
         </svg>
     );
 }
@@ -441,26 +556,24 @@ function RelationCard({ a, b }: { a: string; b: string }) {
     const cls = (c: string) => (c === 'construct' || c === 'exact' || c === 'tolerance' ? 'ok' : c === 'near' ? 'warn' : '');
     return (
         <div className="floating-card glass vp-ui">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                <Icon name="list-checks" size={17} />
-                <b style={{ flex: 1 }}>
-                    Quan hệ giữa {fmtName(doc.objects[a].name)} và {fmtName(doc.objects[b].name)}
+            <div className="fc-head">
+                <b>
+                    Quan hệ giữa <Notation text={doc.objects[a].name} /> và <Notation text={doc.objects[b].name} />
                 </b>
-                <button className="icon-btn" style={{ width: 28, height: 28 }} onClick={() => set({ relationResult: null })} aria-label="Đóng">
-                    <Icon name="x" size={15} />
+                <button className="icon-btn" onClick={() => set({ relationResult: null })} aria-label="Đóng">
+                    <Icon name="x" size={16} />
                 </button>
             </div>
             {rels.length === 0 && <p className="muted">Không có quan hệ nào để kiểm tra cho cặp đối tượng này.</p>}
             {rels.map((r, i) => (
                 <div className="fact" key={i}>
-                    <span className={`badge ${cls(r.certainty)}`} style={{ flex: 'none' }}>
-                        {r.certainty === 'no' ? 'Sai' : r.certainty === 'near' ? 'Gần đúng' : 'Đúng'}
-                    </span>
+                    <span className={`badge ${cls(r.certainty)}`}>{r.certainty === 'no' ? 'Sai' : r.certainty === 'near' ? 'Gần đúng' : 'Đúng'}</span>
                     <div>
-                        <div style={{ fontWeight: 600 }}>{r.text}</div>
-                        <div className="muted" style={{ fontSize: 12 }}>
-                            {CERTAINTY_TEXT[r.certainty]} · <span className="mono">{r.detail}</span>
-                        </div>
+                        <b>{r.text}</b>
+                        <small className="muted">
+                            {CERTAINTY_TEXT[r.certainty]}
+                            {r.detail ? ` · ${r.detail}` : ''}
+                        </small>
                     </div>
                 </div>
             ))}

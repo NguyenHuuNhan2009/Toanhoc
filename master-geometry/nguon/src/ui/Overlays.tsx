@@ -39,6 +39,21 @@ export function Modal({ children, onClose, className, label }: { children: React
     );
 }
 
+/** đầu hộp thoại: tên, một dòng giải thích, nút đóng */
+export function ModalHead({ title, sub, onClose }: { title: string; sub?: React.ReactNode; onClose: () => void }) {
+    return (
+        <header className="modal-head">
+            <div>
+                <h2>{title}</h2>
+                {sub && <p>{sub}</p>}
+            </div>
+            <button className="icon-btn" onClick={onClose} aria-label="Đóng" title="Đóng (Esc)">
+                <Icon name="x" />
+            </button>
+        </header>
+    );
+}
+
 export function ConfirmDialog() {
     const confirm = useApp((s) => s.confirm);
     const set = useApp((s) => s.set);
@@ -49,9 +64,9 @@ export function ConfirmDialog() {
     if (!confirm) return null;
     const close = () => set({ confirm: null });
     return (
-        <Modal onClose={close} label={confirm.title}>
-            <h3>{confirm.title}</h3>
-            <p style={{ margin: 0, color: 'var(--text-2)', fontSize: 14, lineHeight: 1.55 }}>{confirm.text}</p>
+        <Modal onClose={close} label={confirm.title} className="small">
+            <h2>{confirm.title}</h2>
+            <p className="modal-text">{confirm.text}</p>
             <div className="actions">
                 <button className="btn ghost" onClick={close}>
                     Huỷ
@@ -90,24 +105,24 @@ export function AskDialog() {
         ask.onOk(v);
     };
     return (
-        <Modal onClose={close} label={ask.title}>
-            <h3>{ask.title}</h3>
+        <Modal onClose={close} label={ask.title} className="small">
+            <h2>{ask.title}</h2>
             <form
+                className="ask-form"
                 onSubmit={(e) => {
                     e.preventDefault();
                     ok();
                 }}
-                style={{ display: 'grid', gap: 10, marginTop: 6 }}
             >
                 {ask.fields.map((f, i) => (
-                    <label key={f.key} style={{ display: 'grid', gap: 4, fontSize: 13, color: 'var(--text-2)' }}>
+                    <label key={f.key}>
                         {f.label}
                         <input ref={i === 0 ? first : undefined} className="input mono" value={vals[f.key] ?? ''} onChange={(e) => setVals({ ...vals, [f.key]: e.target.value })} />
-                        {f.hint && <small className="muted">{f.hint}</small>}
+                        {f.hint && <small>{f.hint}</small>}
                     </label>
                 ))}
-                <p className="muted" style={{ margin: 0, fontSize: 12 }}>
-                    Nhập số hoặc biểu thức: <span className="mono">sqrt(2)</span>, <span className="mono">3/2</span>, <span className="mono">2*pi</span>, hoặc tên tham số.
+                <p className="hint">
+                    Nhập số, biểu thức như <span className="mono">sqrt(2)</span>, <span className="mono">3/2</span>, <span className="mono">2*pi</span>, hoặc tên tham số.
                 </p>
                 <div className="actions">
                     <button type="button" className="btn ghost" onClick={close}>
@@ -122,21 +137,31 @@ export function AskDialog() {
     );
 }
 
+/** [phím, việc]; các phím trong một dòng cách nhau bằng dấu | */
 const SHORTCUTS: [string, string][] = [
-    ['Ctrl/⌘ + K', 'Hộp lệnh nhanh (tìm công cụ, hình, lệnh)'],
-    ['Ctrl/⌘ + Z', 'Hoàn tác'],
-    ['Ctrl/⌘ + Shift + Z · Ctrl + Y', 'Làm lại'],
-    ['Ctrl/⌘ + S', 'Lưu ngay'],
-    ['Esc', 'Huỷ công cụ / bỏ chọn'],
-    ['Delete · Backspace', 'Xoá đối tượng đang chọn'],
-    ['Enter', 'Kết thúc công cụ chọn nhiều đối tượng'],
-    ['V · P · S · M', 'Chọn · Điểm · Đoạn thẳng · Trung điểm'],
+    ['Ctrl K', 'Hộp lệnh nhanh: tìm công cụ, hình, lệnh'],
+    ['Ctrl Z', 'Hoàn tác'],
+    ['Ctrl Shift Z|Ctrl Y', 'Làm lại'],
+    ['Ctrl S', 'Lưu ngay'],
+    ['Esc', 'Huỷ công cụ, bỏ chọn'],
+    ['Delete', 'Xoá đối tượng đang chọn'],
+    ['Enter', 'Xong khi công cụ chọn nhiều đối tượng'],
+    ['V|P|S|M', 'Chọn, điểm, đoạn thẳng, trung điểm'],
+    ['H', 'Ẩn hoặc hiện đối tượng đang chọn'],
     ['F', 'Căn khung toàn bộ hình'],
-    ['1 – 6', 'Góc nhìn chuẩn: SGK, trước, cạnh, trên, trục đo, thấp'],
-    ['O', 'Bật/tắt chiếu song song ↔ phối cảnh'],
-    ['G · X', 'Bật/tắt lưới · trục tọa độ'],
-    ['H', 'Ẩn/hiện đối tượng đang chọn'],
-    ['?', 'Bảng phím tắt này']
+    ['1|…|6', 'Sáu góc nhìn chuẩn'],
+    ['O', 'Chiếu song song hoặc phối cảnh'],
+    ['G|X', 'Lưới, trục tọa độ'],
+    ['?', 'Mở bảng này']
+];
+
+const GESTURES: [string, string, string][] = [
+    ['orbit', 'Kéo trên nền', 'xoay hình'],
+    ['move', 'Chuột phải, Shift + kéo, hoặc hai ngón', 'di chuyển hình'],
+    ['zoom-in', 'Cuộn chuột hoặc chụm hai ngón', 'phóng to, thu nhỏ'],
+    ['circle-dot', 'Kéo một điểm', 'điểm chạy theo ràng buộc của đề'],
+    ['pyramid', 'Kéo đỉnh chóp hoặc đỉnh trên của lăng trụ', 'đổi chiều cao'],
+    ['maximize', 'Nhấn đúp vào nền', 'căn khung toàn bộ hình']
 ];
 
 export function HelpDialog() {
@@ -146,37 +171,34 @@ export function HelpDialog() {
     const close = () => set({ helpOpen: false });
     return (
         <Modal onClose={close} label="Trợ giúp" className="help-modal">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <h3>Phím tắt & thao tác</h3>
-                <button className="icon-btn" onClick={close} aria-label="Đóng">
-                    <Icon name="x" />
-                </button>
-            </div>
-            <div className="scroll-y" style={{ minHeight: 0 }}>
-                <div className="group" style={{ marginTop: 4 }}>
-                    <div className="gh">
-                        <b>Chuột / cảm ứng</b>
-                    </div>
-                    <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.7, color: 'var(--text-2)' }}>
-                        <li>Kéo nền: xoay hình · Chuột phải / Shift + kéo / hai ngón: di chuyển</li>
-                        <li>Cuộn / chụm hai ngón: phóng to – thu nhỏ quanh con trỏ</li>
-                        <li>Kéo điểm: di chuyển theo ràng buộc (Shift: kéo theo phương thẳng đứng)</li>
-                        <li>Kéo đỉnh S của chóp / đỉnh trên của lăng trụ: đổi chiều cao</li>
-                        <li>Nhấn đúp vào nền: căn khung toàn bộ hình</li>
-                    </ul>
-                </div>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-                    <tbody>
-                        {SHORTCUTS.map(([k, v]) => (
-                            <tr key={k} style={{ borderBottom: '1px dashed var(--line)' }}>
-                                <td style={{ padding: '6px 8px 6px 0', whiteSpace: 'nowrap' }}>
-                                    <span className="kbd">{k}</span>
-                                </td>
-                                <td style={{ padding: '6px 0', color: 'var(--text-2)' }}>{v}</td>
-                            </tr>
+            <ModalHead title="Thao tác và phím tắt" sub="Trên máy Mac, dùng ⌘ thay cho Ctrl." onClose={close} />
+            <div className="help-grid scroll-y">
+                <section>
+                    <h3>Chuột và cảm ứng</h3>
+                    <ul className="help-list">
+                        {GESTURES.map(([icon, how, what]) => (
+                            <li key={how}>
+                                <Icon name={icon} size={18} />
+                                <span>
+                                    <b>{how}</b>: {what}
+                                </span>
+                            </li>
                         ))}
-                    </tbody>
-                </table>
+                    </ul>
+                </section>
+                <section>
+                    <h3>Bàn phím</h3>
+                    <dl className="help-keys">
+                        {SHORTCUTS.map(([k, v]) => (
+                            <div key={k}>
+                                <dt>
+                                    {k.split('|').map((x) => (x === '…' ? <span key={x}>…</span> : <span key={x} className="kbd">{x}</span>))}
+                                </dt>
+                                <dd>{v}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </section>
             </div>
         </Modal>
     );

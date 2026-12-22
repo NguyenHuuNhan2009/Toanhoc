@@ -1,6 +1,6 @@
 // Căn khung: chọn tâm nhìn và khoảng cách để hình vừa khít khung ảnh.
 
-import { add, addScaled, dot, scale, type V3 } from '../geometry-core/vec3';
+import { add, addScaled, scale, type V3 } from '../geometry-core/vec3';
 import { makeView, type CameraState } from './camera';
 import { roundExtents, type SceneModel } from './scene';
 
@@ -19,9 +19,18 @@ export function scenePointsForFit(scene: SceneModel, includeAxes = true): V3[] {
     return pts;
 }
 
-/** insetBottom: phần dưới khung nhìn bị che (bảng trượt trên điện thoại) — hình được căn vào phần còn thấy */
-export function fitToPoints(cam: CameraState, pts: V3[], w: number, h: number, pad = 0.1, insetBottom = 0): CameraState {
-    const hv = Math.max(h * 0.25, h - insetBottom);
+/** phần khung nhìn bị các bảng nổi che: hình được căn vào phần còn thấy */
+export interface Insets {
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+}
+export const NO_INSETS: Insets = { left: 0, right: 0, top: 0, bottom: 0 };
+
+export function fitToPoints(cam: CameraState, pts: V3[], w: number, h: number, pad = 0.1, inset: Insets = NO_INSETS): CameraState {
+    const wv = Math.max(w * 0.25, w - inset.left - inset.right),
+        hv = Math.max(h * 0.25, h - inset.top - inset.bottom);
     let c: CameraState = { ...cam };
     // tâm: trung bình hộp bao
     const min: V3 = [Infinity, Infinity, Infinity],
@@ -47,15 +56,12 @@ export function fitToPoints(cam: CameraState, pts: V3[], w: number, h: number, p
         }
         const bw = Math.max(1, x1 - x0),
             bh = Math.max(1, y1 - y0);
-        const availW = w * (1 - 2 * pad),
-            availH = hv * (1 - 2 * pad);
-        const k = Math.max(bw / availW, bh / availH);
+        const k = Math.max(bw / (wv * (1 - 2 * pad)), bh / (hv * (1 - 2 * pad)));
         // dời tâm theo phương ngang/dọc màn hình
-        const cx = (x0 + x1) / 2 - w / 2,
-            cy = (y0 + y1) / 2 - hv / 2;
+        const cx = (x0 + x1) / 2 - (inset.left + wv / 2),
+            cy = (y0 + y1) / 2 - (inset.top + hv / 2);
         const unit = c.ortho ? v.s : v.focal / c.dist;
         c = { ...c, target: add(c.target, add(scale(v.r, cx / unit), scale(v.u, -cy / unit))), dist: c.dist * k };
     }
-    void dot;
     return c;
 }
