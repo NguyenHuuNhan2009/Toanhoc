@@ -6,7 +6,7 @@ import { isErr, triCircumcenter, triIncenter, triOrthocenter } from '../geometry
 import type { V3 } from '../geometry-core/vec3';
 import { BASE, lenText } from '../solids/bases';
 import { FOOT, footSegments, LAT, type AuxNames } from '../solids/templates';
-import type { ConItem, Item, Shape, SolidInfo, Statement } from './facts';
+import { DISC, type ConItem, type Item, type Shape, type SolidInfo, type Statement } from './facts';
 import { isLn, isPl, isPt, type Eq, type FactStatus, type Geo, type ParsedProblem, type PConstruction, type PRef } from './problem';
 import { basePts, centerOf, conflicts, needs, orderCons, refNames, solve, type Fallback, type Model, type Params, type Pos, type Solution, type SolveVar } from './solve';
 
@@ -54,6 +54,7 @@ function eqNames(e: Eq, base: string[]): string[] {
         case 'len':
             return e.s;
         case 'rel':
+        case 'sum':
             return [...e.s, ...e.u];
         case 'angle3':
             return e.p;
@@ -296,7 +297,18 @@ function fallbacks(m: Model, F: Frame): Fallback[] {
     for (const v of m.vars)
         if (v.key.startsWith('t:')) {
             const n = v.key.slice(2);
-            const c = m.cons.find((x) => x.name === n) as Extract<PConstruction, { kind: 'ratio' }>;
+            const found = m.cons.find((x) => x.name === n)!;
+            if (found.kind === 'lift') {
+                const s: Seg = [found.p, found.name];
+                out.push({ group: v.key, eqs: [{ k: 'rel', s, u: [F.labels[0], F.labels[1]], r: 0.6 }], alt: [{ k: 'rel', s, u: [F.labels[0], F.labels[1]], r: 0.45 }], note: `${s.join('')} = 3R/5` });
+                continue;
+            }
+            if (found.kind === 'turn') {
+                const [c0, r] = [F.labels[0], F.labels[F.labels.indexOf(found.p) === 3 ? 2 : F.labels.indexOf(found.p)]];
+                out.push({ group: v.key, eqs: [par(v.key, 100)], alt: [par(v.key, 77)], note: F.labels.indexOf(found.p) === 3 ? `${n} trên đường tròn đáy kia, lệch 100° so với ${r}` : `Góc ở tâm ${r}${c0}${n} = 100°` });
+                continue;
+            }
+            const c = found as Extract<PConstruction, { kind: 'ratio' }>;
             out.push({ group: v.key, eqs: [par(v.key, 0.5)], alt: [par(v.key, 0.37)], note: `${n} là trung điểm của ${c.a}${c.b}${c.free ? ' (điểm di động: kéo được trên hình)' : ''}` });
         }
     const L = F.labels;
@@ -325,21 +337,21 @@ function fallbacks(m: Model, F: Frame): Fallback[] {
             scale([L[0], L[1]], `${L[0]}${L[1]}`);
             break;
         case 'cone':
-            height(['O', 'A'], 1.5);
-            scale(['O', 'A'], 'bán kính đáy');
+            height([L[0], L[2]], 1.5);
+            scale([L[0], L[2]], 'bán kính đáy');
             break;
         case 'cylinder':
-            height(['O', 'A'], 2);
-            scale(['O', 'A'], 'bán kính đáy');
+            height([L[0], L[2]], 2);
+            scale([L[0], L[2]], 'bán kính đáy');
             break;
         case 'cone-frustum':
-            ratio('b', ["O'", "A'"], ['O', 'A'], 0.5);
-            height(['O', 'A'], 1.2);
-            scale(['O', 'A'], 'bán kính đáy lớn');
+            ratio('b', [L[1], L[3]], [L[0], L[2]], 0.5);
+            height([L[0], L[2]], 1.2);
+            scale([L[0], L[2]], 'bán kính đáy lớn');
             break;
         case 'sphere':
         case 'hemisphere':
-            scale(['O', 'A'], 'bán kính');
+            scale([L[0], L[1]], 'bán kính');
             break;
         default:
             scale([L[0], L[1]], `cạnh ${L[0]}${L[1]}`);
@@ -466,7 +478,10 @@ interface Shaped {
 function shape(m: Model, F: Frame, s: Solution, cons: PConstruction[], used: Set<string>, how: { equal: boolean; edgesOnly: boolean; order: string[] }): Shaped {
     const p = s.params;
     const tol = 1e-6 * m.size;
-    const done = cons.map((c): PConstruction => (c.kind === 'ratio' && p[`t:${c.name}`] !== undefined ? { ...c, k: snap(p[`t:${c.name}`]) } : c));
+    const done = cons.map((c): PConstruction => {
+        const t = p[`t:${c.name}`];
+        return t === undefined ? c : c.kind === 'ratio' ? { ...c, k: snap(t) } : c.kind === 'turn' ? { ...c, deg: snapDeg(t) } : c.kind === 'lift' ? { ...c, d: snap(t) } : c;
+    });
     const names: AuxNames = {};
     const fresh = (list: string[]) => {
         const n = [...list, 'H', 'O', 'K', 'I', 'E', 'F', 'T', 'J', 'L', 'P', 'Q', 'U', 'V', 'W'].find((x) => !used.has(x)) ?? 'H0';
@@ -633,7 +648,7 @@ export function assemble(solid: SolidInfo, st: Statement): Assembled {
     // ---- chân đường cao
     let foot: string | undefined, footName: string | undefined, lifted: number | undefined;
     const flat = () => new Set([...base, ...orderCons(base, cons, base).ok.map((c) => c.name)]);
-    const known = () => new Set([...labels, ...cons.map((c) => c.name), ...(footName ? [footName] : [])]);
+    const known = () => new Set([...labels, ...cons.map((c) => c.name), ...(footName ? [footName] : []), ...(F.key === 'cone' || F.key === 'cylinder' ? [DISC] : [])]);
     const up = (n: string) => n === apex || top.includes(n);
     const setFoot = (p: string, h: string) => {
         if (foot || footName) return;
@@ -755,7 +770,7 @@ export function assemble(solid: SolidInfo, st: Statement): Assembled {
     const size = lens.length ? Math.exp(lens.reduce((s, x) => s + Math.log(x), 0) / lens.length) : 1;
     const shapes = sameSet(base, solid.base) ? st.baseShapes : [];
     const choices: Choice[] = spatial ? baseChoices(solid, base, shapes, eqs) : [{ base: 0, vars: [], eqs: [] }];
-    const extra: SolveVar[] = cons.filter((c) => c.kind === 'ratio' && Number.isNaN(c.k)).map((c) => V(`t:${c.name}`, 'unit'));
+    const extra: SolveVar[] = cons.flatMap((c) => (c.kind === 'ratio' && Number.isNaN(c.k) ? [V(`t:${c.name}`, 'unit')] : c.kind === 'turn' && Number.isNaN(c.deg) ? [V(`t:${c.name}`, 'deg')] : c.kind === 'lift' && Number.isNaN(c.d) ? [V(`t:${c.name}`)] : []));
     const plain: Record<string, string[]> = { cuboid: ['a', 'b', 'c'], 'tetra-trirect': ['a', 'b', 'c'], cone: ['r', 'h'], cylinder: ['r', 'h'], 'cone-frustum': ['R', 'r', 'h'], sphere: ['R'], hemisphere: ['R'] };
     const model = (c: Choice): Model => {
         const fixed: Params = spatial ? { base: c.base, ...(c.n ? { n: c.n } : {}) } : {};
@@ -926,11 +941,11 @@ function derived(m: Model, F: Frame, s: Solution, R: Shaped, alt: Shaped | undef
             cube: { a: ['Cạnh', [T[0], T[1]]] },
             'tetra-regular': { a: ['Cạnh', [T[0], T[1]]] },
             octahedron: { a: ['Cạnh', [T[0], T[1]]] },
-            cone: { r: ['Bán kính đáy', ['O', 'A']], h: ['Chiều cao', ['O', 'S']] },
-            cylinder: { r: ['Bán kính đáy', ['O', 'A']], h: ['Chiều cao', ['O', "O'"]] },
-            'cone-frustum': { R: ['Bán kính đáy lớn', ['O', 'A']], r: ['Bán kính đáy nhỏ', ["O'", "A'"]], h: ['Chiều cao', ['O', "O'"]] },
-            sphere: { R: ['Bán kính', ['O', 'A']] },
-            hemisphere: { R: ['Bán kính', ['O', 'A']] },
+            cone: { r: ['Bán kính đáy', [T[0], T[2]]], h: ['Chiều cao', [T[0], T[1]]] },
+            cylinder: { r: ['Bán kính đáy', [T[0], T[2]]], h: ['Chiều cao', [T[0], T[1]]] },
+            'cone-frustum': { R: ['Bán kính đáy lớn', [T[0], T[2]]], r: ['Bán kính đáy nhỏ', [T[1], T[3]]], h: ['Chiều cao', [T[0], T[1]]] },
+            sphere: { R: ['Bán kính', [T[0], T[1]]] },
+            hemisphere: { R: ['Bán kính', [T[0], T[1]]] },
             cuboid: { a: ['', [T[0], T[1]]], b: ['', [T[0], T[3]]], c: ['', [T[0], T[4]]] },
             'tetra-trirect': { a: ['', [T[0], T[1]]], b: ['', [T[0], T[2]]], c: ['', [T[0], T[3]]] }
         };
@@ -939,6 +954,20 @@ function derived(m: Model, F: Frame, s: Solution, R: Shaped, alt: Shaped | undef
             return all;
         };
         for (const [key, [word, g]] of Object.entries(edges[R.template] ?? {})) if (firm(key) && !given(g, same(g), [key])) say(`${word || g.join('')} = ${L(p[key])}`);
+    }
+    // dây cung trên đường tròn đáy
+    for (const c of R.constructions) {
+        if (c.kind !== 'turn' || c.p !== T[2] || s.params[`t:${c.name}`] === undefined || s.used.some((f) => f.group === `t:${c.name}`)) continue;
+        const g: Seg = [c.p, c.name];
+        if (!given(g) && (!alt || Math.abs(len(g) - 2 * alt.params.r * Math.sin(((alt.constructions.find((x) => x.name === c.name) as typeof c).deg * Math.PI) / 360)) < tol)) say(`${g.join('')} = ${L(len(g))}`);
+    }
+    // mặt phẳng cắt mặt cầu: khoảng cách từ tâm và bán kính giao tuyến
+    for (const c of R.constructions) {
+        if (c.kind !== 'ring' || !s.pos.has(c.h) || !s.pos.has(c.name) || s.used.length) continue;
+        for (const [g, word] of [
+            [[c.o, c.h] as Seg, `Khoảng cách từ ${c.o} đến ${c.plane}`],
+            [[c.h, c.name] as Seg, 'Bán kính đường tròn giao tuyến']
+        ] as [Seg, string][]) if (!given(g)) say(`${word} = ${L(len(g))}`);
     }
     for (const c of R.constructions) if (c.kind === 'ratio' && s.params[`t:${c.name}`] !== undefined && !s.used.some((f) => f.group === `t:${c.name}`)) out.push({ at: 1e5 + out.length, text: `${c.a}${c.name} = ${times(c.k, `${c.a}${c.b}`)}`, status: 'derived' });
     return out;

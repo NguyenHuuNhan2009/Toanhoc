@@ -490,8 +490,10 @@ function evalDef(ctx: EvalCtx, o: GeoObject): Computed {
         }
         case 'spherePlane': {
             const s = get(ctx, d.sphere);
-            if (s.k !== 'sphere') fail('Cần một mặt cầu');
-            const r = unwrap(planeSphere(getPlane(ctx, d.plane), (s as { c: V3 }).c, (s as { r: number }).r));
+            // khối cầu của thư viện cũng dùng được như một mặt cầu
+            const ball = s.k === 'sphere' ? s : s.k === 'solid' && s.round?.shape === 'sphere' ? { c: s.round.c, r: s.round.r0 } : null;
+            if (!ball) fail('Cần một mặt cầu');
+            const r = unwrap(planeSphere(getPlane(ctx, d.plane), ball!.c, ball!.r));
             if (r.r <= tolerance.eps) fail('Mặt phẳng tiếp xúc mặt cầu: giao là một điểm');
             return { k: 'circle', ...r };
         }

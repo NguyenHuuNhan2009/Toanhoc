@@ -33,6 +33,14 @@ export type PConstruction =
     | { kind: 'reflect'; name: string; p: string; across: PRef }
     /** tâm của đa giác hoặc của khối (trung bình cộng các đỉnh; tứ giác: giao hai đường chéo) */
     | { kind: 'center'; name: string; of: string }
+    /** điểm trên đường tròn đáy của khối tròn xoay: quay p quanh trục một góc deg (độ; NaN: bộ giải tìm) */
+    | { kind: 'turn'; name: string; p: string; deg: number }
+    /** p + vectơ from→to: đỉnh thứ tư của hình bình hành, điểm tương ứng trên đáy kia của hình trụ */
+    | { kind: 'shift'; name: string; p: string; from: string; to: string }
+    /** mặt phẳng cắt mặt cầu: tâm đường tròn giao tuyến, cách tâm mặt cầu một khoảng d (NaN: bộ giải tìm) */
+    | { kind: 'lift'; name: string; p: string; d: number }
+    /** một điểm của đường tròn giao tuyến tâm h; mặt cầu tâm o đi qua a */
+    | { kind: 'ring'; name: string; o: string; a: string; h: string; plane: string }
     | { kind: 'coords'; name: string; x: number; y: number; z: number };
 
 /** mặt phẳng được đặt tên và cách xác định nó */
@@ -82,6 +90,9 @@ export interface ParsedProblem {
     planes: { name: string; eq: [number, number, number, number] }[];
     planeDefs: { name: string; def: PPlaneDef; text: string }[];
     warnings: string[];
+    /** thiết diện của khối tròn xoay: đa giác cần vẽ (theo tên đỉnh), mặt phẳng cắt mặt cầu theo đường tròn */
+    faces?: string[][];
+    circles?: string[];
     /** độ chắc chắn nhận dạng khối */
     recognized: boolean;
     /** điều cần chứng minh, mệnh đề cần xét đúng sai: kiểm tra bằng tọa độ trên hình */
@@ -118,6 +129,8 @@ export type Eq =
     | { k: 'len'; s: [string, string]; v: number }
     /** |s| = r·|u| */
     | { k: 'rel'; s: [string, string]; u: [string, string]; r: number }
+    /** |s| + |u| = v */
+    | { k: 'sum'; s: [string, string]; u: [string, string]; v: number }
     /** góc ABC = deg */
     | { k: 'angle3'; p: [string, string, string]; deg: number }
     /** góc giữa hai đối tượng (0–90°) */

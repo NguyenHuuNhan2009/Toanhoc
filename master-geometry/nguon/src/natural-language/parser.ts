@@ -50,6 +50,8 @@ export function parseProblem(raw: string): ParsedProblem {
     P.questions = st.questions;
     P.proofs = st.proofs;
     P.planeDefs = st.planeDefs;
+    if (st.faces.length) P.faces = st.faces;
+    if (st.circles.length) P.circles = st.circles;
     if (st.usesA) P.unit = 'a';
 
     if (hasCoords) {
@@ -85,7 +87,7 @@ export function parseProblem(raw: string): ParsedProblem {
     } else {
         P.warnings.push('Chưa nhận dạng được loại hình. Hãy chọn hình trong thư viện hoặc viết rõ hơn (ví dụ: "hình chóp tứ giác đều S.ABCD cạnh đáy a, chiều cao 2a").');
     }
-    for (const d of st.planeDefs) facts.push({ at: S.indexOf(d.text), text: d.text, status: 'used' });
+    for (const d of st.planeDefs) if (d.text) facts.push({ at: S.indexOf(d.text), text: d.text, status: 'used' });
     for (const c of P.constructions) if (st.given.includes(c.name)) facts.push({ at: Infinity, text: `${constructionText(c)} (đề không đặt tên điểm này)`, status: 'info' });
     // dữ kiện của đề theo thứ tự đọc; phần suy ra và minh họa đứng sau
     const order = (s: FactStatus) => (s === 'derived' ? 1 : s === 'illustrative' ? 2 : 0);

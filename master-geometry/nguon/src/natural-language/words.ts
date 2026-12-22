@@ -43,6 +43,14 @@ export function constructionText(c: PConstruction): string {
             return `${c.name} là giao điểm của ${c.l1.join('')} và ${c.l2.join('')}`;
         case 'linePlane':
             return `${c.name} là giao điểm của ${c.l.join('')} với ${refText(c.plane)}`;
+        case 'turn':
+            return `${c.name} thuộc đường tròn đáy`;
+        case 'lift':
+            return `${c.name} là hình chiếu của ${c.p} lên mặt phẳng cắt`;
+        case 'ring':
+            return `${c.name} thuộc đường tròn giao tuyến của ${c.plane} và mặt cầu`;
+        case 'shift':
+            return `${c.name} sao cho ${c.p}${c.name} = ${c.from}${c.to} và ${c.p}${c.name} ∥ ${c.from}${c.to}`;
         case 'coords':
             return `${c.name}(${[c.x, c.y, c.z].map((x) => String(x).replace('.', ',')).join('; ')})`;
     }

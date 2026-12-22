@@ -30,7 +30,28 @@ export interface SolidInfo {
     right: boolean;
     /** hình hộp: đáy là hình bình hành */
     box?: boolean;
+    /** khối tròn xoay: các điểm trên đường tròn đáy mà đề đặt tên */
+    rim?: RimInfo;
+    /** câu mô tả khối khi cụm từ trong đề bị chen số liệu, và đoạn chữ đã đọc */
+    say?: string;
+    also?: [number, number];
     title: string;
+    at: number;
+    end: number;
+}
+
+export interface RimInfo {
+    /** hai đầu của một dây cung */
+    pts: string[];
+    /** hình trụ: hai đỉnh của thiết diện trên đáy kia, cùng thứ tự */
+    top?: string[];
+    /** dây cung là đường kính (thiết diện qua trục) */
+    axial?: boolean;
+    /** hình trụ: điểm thứ hai nằm trên đường tròn đáy kia */
+    far?: string;
+    /** hình trụ: hình chữ nhật có hai cạnh là dây cung của hai đáy nhưng không song song với trục */
+    slant?: boolean;
+    /** cụm từ đặt tên các điểm này (at = end: không có cụm riêng) */
     at: number;
     end: number;
 }
@@ -84,9 +105,156 @@ export interface Statement {
     names: string[];
     /** tên do ứng dụng đặt cho điểm đề chỉ mô tả ("trung điểm của SA") */
     given: string[];
+    /** thiết diện của khối tròn xoay */
+    faces: string[][];
+    circles: string[];
 }
 
 // ------------------------------------------------------------------ nhận dạng khối
+
+const TWO = `(${NM})(?:, | va |; ?)(?:diem )?(${NM})${END}`;
+
+/** tên tâm đáy và đỉnh (hình trụ: tâm đáy kia; mặt cầu: tâm) theo đề */
+function axisNames(T: string, key: SolidKey): [string, string] {
+    const one = (...list: string[]) => {
+        for (const re of list) {
+            const m = new RegExp(re).exec(T);
+            if (m) return m;
+        }
+        return null;
+    };
+    const L = `(${NM})${END}`;
+    if (key === 'cone') {
+        const S = one(`(?:hinh|khoi|mat) non(?: tron xoay)?,? (?:co |voi )?dinh (?:la )?${L}`)?.[1] ?? 'S';
+        const O = one(`(?:hinh|duong) tron (?:day )?(?:tam (?:la )?)?\\(?${L}`, `tam (?:cua )?(?:(?:hinh|duong) tron )?(?:mat )?(?:day )?(?:la )?${L}`, `(?:duong cao|truc|chieu cao) (?:la )?${S}${L}`)?.[1];
+        return [O && O !== S ? O : S === 'O' ? 'I' : 'O', S];
+    }
+    if (key === 'cylinder') {
+        const m = one(`tam (?:lan luot )?(?:la )?(${NM})(?:, | va |; ?)(?:tam )?${L}`, `\\((${NM})(?:; ?[^)]*)?\\)(?:, | va |, va )(?:(?:hinh|duong) tron )?\\((${NM})(?:; ?[^)]*)?\\)`);
+        return m && m[1] !== m[2] ? [m[1], m[2]] : ['O', "O'"];
+    }
+    const O = one(`(?:hinh|khoi|mat|qua) cau(?: \\([A-Z]\\))?,? (?:co |voi )?tam (?:la )?${L}`, `cau \\((${NM})(?:;|,)`)?.[1];
+    return [O ?? 'O', O === 'A' ? 'M' : 'A'];
+}
+
+/** các điểm trên đường tròn đáy của hình nón, hình trụ: dây cung AB, thiết diện (SAB), ABB'A' */
+function rimOf(T: string, key: SolidKey, O: string, S: string): RimInfo | null {
+    if (key !== 'cone' && key !== 'cylinder') return null;
+    const own = [O, S];
+    const find = (src: string, n = 2): { p: string[]; m: RegExpExecArray } | null => {
+        for (const m of T.matchAll(new RegExp(`(?<![A-Za-z'\\d])${src}`, 'g'))) {
+            const p = namesOf(m.slice(1).filter(Boolean).join(''));
+            if (p.length === n && new Set(p).size === n && !p.some((x) => own.includes(x))) return { p, m };
+        }
+        return null;
+    };
+    const RIM = '(?:duong tron day|duong tron|hinh tron day|hinh tron|mat day|day)';
+    const LAY = '(?:lay|cho|co|goi|chon)(?: lan luot)?(?: (?:hai|cac))?(?: diem)?';
+    const O1 = `\\(?${O}(?:; ?[^)]*)?\\)?`,
+        O2 = `\\(?${S}(?:; ?[^)]*)?\\)?`;
+    const TAIL = new RegExp(`^(?: (?:day|tam))*(?: ${O1}(?:, va |, | va )(?:(?:duong|hinh) tron |tam )?${O2})?(?: (?:cua )?(?:hinh|khoi) (?:non|tru))?(?: (?:da cho|nay|do|tren))?`);
+    const span = (m: RegExpExecArray, p: string[]) => {
+        const from = m.index + Math.max(0, m[0].search(new RegExp(`(?<![A-Za-z'\\d])${p[0]}(?![\\d'])`)));
+        const lead = /^(?:tren|thuoc|day|hai|2|\(|cat)/.test(m[0]);
+        const end = m.index + m[0].length;
+        return { at: lead ? m.index : from, end: end + TAIL.exec(T.slice(end))![0].length };
+    };
+    if (key === 'cylinder') {
+        // "A, B lần lượt thuộc hai đường tròn đáy", "A thuộc (O), B thuộc (O')"
+        const ON = '(?:(?:la|hai|cac|diem|lan luot|nam|cung|di dong|thay doi) )*(?:thuoc|tren|o)(?: tren)?';
+        const far =
+            find(`(?:tren |thuoc )?(?:hai|2) ${RIM}[^.;]{0,40}? (?:lan luot )?${LAY} ${TWO}`) ??
+            find(`${TWO} ${ON} (?:hai|2) ${RIM}`) ??
+            find(`${TWO} ${ON} (?:cac )?(?:(?:duong|hinh) tron )?\\(${O}(?:; ?[^)]*)?\\)(?:,| va|, va) (?:(?:duong|hinh) tron )?\\(${S}`) ??
+            find(`\\(${O}(?:; ?[^)]*)?\\)(?:,| va|, va) \\(${S}(?:; ?[^)]*)?\\)[^.;]{0,20}? (?:lan luot )?${LAY} ${TWO}`) ??
+            find(`(${NM}) (?:nam )?(?:thuoc|tren) (?:(?:duong|hinh) tron )?(?:day )?(?:tam )?${O1}(?:,| va|, va)(?: diem)? (${NM}) (?:nam )?(?:thuoc|tren) (?:(?:duong|hinh) tron )?(?:day )?(?:tam )?${O2}`);
+            // (mỗi điểm một vế câu)
+        const apart = far ?? find(`(?:tren |thuoc )(?:(?:duong|hinh) tron )?(?:day )?(?:tam )?${O1} ${LAY} (${NM})(?:,| va|, va|;)? (?:tren |thuoc )(?:(?:duong|hinh) tron )?(?:day )?(?:tam )?${O2} ${LAY} (${NM})${END}`);
+        if (apart) return { pts: [apart.p[0]], far: apart.p[1], ...span(apart.m, apart.p) };
+        const box = find(`(?:hinh vuong|hinh chu nhat|thiet dien|tu giac|mat phang)(?: la)? \\(?((?:${NM}){4})${END}`, 4);
+        if (box) {
+            const [a, b, c, d] = box.p;
+            const near = T.slice(sentenceStart(T, box.m.index), box.m.index + box.m[0].length);
+            const axial = /qua truc/.test(near) && !/khong (?:di )?qua truc/.test(near) ? { axial: true } : {};
+            // không song song với trục: "(ABCD) tạo với đáy góc…", "BC không phải là đường sinh"
+            const slant = new RegExp(`(?:khong (?:phai )?(?:la |song song voi )(?:duong sinh|truc))|\\(?${box.p.join('')}\\)? (?:cung )?(?:tao|hop) voi (?:mat phang |mat )?(?:chua )?day|goc giua (?:mat phang )?\\(?${box.p.join('')}\\)? va (?:mat phang |mat )?(?:chua )?day`).test(T) ? { slant: true } : {};
+            return { ...(b === `${a}'` ? { pts: [a, d], top: [b, c] } : { pts: [a, b], top: [d, c] }), ...axial, ...slant, at: box.m.index, end: box.m.index };
+        }
+    }
+    const chord =
+        find(`day(?: cung)?(?: la)? (${SEG})${END}`) ??
+        find(`(${SEG}) la (?:mot )?day(?: cung)?(?![a-z])`) ??
+        find(`cat (?:${RIM}|hinh non|hinh tru|mat non|mat tru)[^.;]{0,40}? (?:tai|o)(?: (?:hai|cac))?(?: diem)?(?: phan biet)? ${TWO}`) ??
+        find(`(?:tren|thuoc) ${RIM}[^.;]{0,30}? ${LAY} ${TWO}`) ??
+        find(`${TWO} (?:(?:la|hai|cac|diem|phan biet|bat ky|cung|nam|di dong|thay doi) )*(?:thuoc|tren|o)(?: tren)? ${RIM}`) ??
+        (key === 'cone' ? find(`\\(${S}(${NM})(${NM})\\)`) ?? find(`(?:tam giac|thiet dien)(?: (?:deu|vuong|can|la))* ${S}(${NM})(${NM})${END}`) ?? find(`duong sinh ${S}(${NM})(?:, | va )${S}(${NM})${END}`) : null);
+    if (!chord) {
+        // chỉ một điểm được đặt tên: đường sinh SM, bán kính đáy OM, đường sinh AA'
+        const one =
+            (key === 'cone' ? find(`(?:duong sinh|do dai) (?:l = )?${S}(${NM})${END}`, 1) : find(`duong sinh (${NM})${NM}${END}`, 1)) ?? find(`ban kinh (?:day |duong tron day )?(?:r = )?${O}(${NM})${END}`, 1) ?? find(`(?:diem )?(${NM}) (?:la (?:mot )?diem )?(?:bat ky |nam )*(?:thuoc|tren) ${RIM}`, 1);
+        return one && { pts: one.p, at: one.m.index, end: one.m.index };
+    }
+    const near = T.slice(sentenceStart(T, chord.m.index), chord.m.index + chord.m[0].length + 40);
+    const named = /^(?:\(|tam giac|thiet dien|duong sinh)/.test(chord.m[0]);
+    return { pts: chord.p, ...(named ? { at: chord.m.index, end: chord.m.index } : span(chord.m, chord.p)), ...(key === 'cone' && /qua truc/.test(near) && !/khong (?:di )?qua truc|day cung|cat (?:duong tron )?day/.test(near) ? { axial: true } : {}) };
+}
+
+/** "quay tam giác ABC (vuông tại A) quanh cạnh AB", "quay hình chữ nhật ABCD quanh trục MN": hình nón, hình trụ */
+function revolved(T: string): SolidInfo | null {
+    const q = new RegExp(`(?:quay|xoay)(?![a-z])[^.;]{0,90}?quanh (?:(?:xung|truc|canh|duong thang|duong cao|duong trung tuyen|goc vuong|quay|la|cua|no|chua|doan thang|doan) )*(${SEG})${END}`).exec(T);
+    if (!q) return null;
+    const [x, y] = namesOf(q[1]);
+    const after = q.index + q[0].length;
+    const tail = /^(?:,? (?:thi |ta )?(?:(?:hinh|duong gap khuc) (?:[A-Z]'?\d?)+ )?(?:sinh ra|tao thanh|tao ra|tao nen|thu duoc|nhan duoc|duoc|la)[^.;,]{0,12}? ?(?:mot |cac )?(?:(?:hinh|khoi) (?:non|tru|tron xoay)(?: tron xoay)?))?/.exec(T.slice(after))!;
+    // "Quay tam giác ABC vuông tại A có AB = 6, AC = 8 quanh cạnh AC": số liệu nằm giữa để các luật khác đọc
+    const split = /[=\d]|vuong|deu/.test(T.slice(q.index + 4, q.index + q[0].lastIndexOf('quanh')));
+    const at = split ? q.index + q[0].lastIndexOf('quanh') : q.index,
+        end = after + tail[0].length;
+    const mk = (key: 'cone' | 'cylinder', labels: string[], rim?: RimInfo): SolidInfo => ({ key, labels, base: [], top: [], regular: false, right: false, title: key === 'cone' ? 'Hình nón' : 'Hình trụ', at, end, ...(key === 'cone' ? { apex: labels[1] } : {}), ...(rim ? { rim } : {}), ...(split ? { say: `Quay quanh ${x}${y} được ${key === 'cone' ? 'hình nón' : 'hình trụ'}`, also: [q.index, q.index + 4] as [number, number] } : {}) });
+    const tri = new RegExp(`tam giac(?: (?:vuong|can|deu))* ((?:${NM}){3})${END}`).exec(T);
+    const quad = new RegExp(`(?:hinh chu nhat|hinh vuong) ((?:${NM}){4})${END}`).exec(T);
+    if (tri && !quad) {
+        const N = namesOf(tri[1]);
+        const [inX, inY] = [N.includes(x), N.includes(y)];
+        const right = new RegExp(`vuong(?: can)? (?:tai|o) (?:dinh )?(${NM})${END}`).exec(T)?.[1] ?? new RegExp(`goc (${NM}) (?:=|bang) 90`).exec(T)?.[1] ?? N.find((v) => {
+            const [a, b] = N.filter((n) => n !== v);
+            return new RegExp(`(?:${v}${a}|${a}${v}) (?:⊥|vuong goc (?:voi )?) ?(?:${v}${b}|${b}${v})|(?:${v}${b}|${b}${v}) (?:⊥|vuong goc (?:voi )?) ?(?:${v}${a}|${a}${v})|goc ${a}${v}${b} (?:=|bang) 90`).test(T);
+        });
+        if (inX && inY) {
+            // cạnh góc vuông: hình nón; cạnh huyền: hai hình nón ghép lại (chưa hỗ trợ)
+            const c = right === x ? x : right === y ? y : null;
+            const top = c === x ? y : x;
+            return c ? mk('cone', [c, top, N.find((n) => n !== x && n !== y)!]) : null;
+        }
+        if (inX !== inY) {
+            const [A, H] = inX ? [x, y] : [y, x];
+            const [B, C] = N.filter((n) => n !== A);
+            const sym = /tam giac(?: vuong)? (?:deu|can)|deu (?:canh|co canh)/.test(T);
+            const foot = new RegExp(`duong cao (?:la )?(?:${A}${H}|${H}${A})|trung tuyen (?:la )?(?:${A}${H}|${H}${A})|${H} la (?:trung diem|chan duong cao)`).test(T);
+            return sym && foot ? mk('cone', [H, A, B], { pts: [B, C], axial: true, at: 0, end: 0 }) : null;
+        }
+        return null;
+    }
+    if (quad) {
+        const N = namesOf(quad[1]);
+        const [i, j] = [N.indexOf(x), N.indexOf(y)];
+        if (i >= 0 && j >= 0) {
+            const d = (j - i + 4) % 4;
+            if (d === 2) return null;
+            return mk('cylinder', [x, y, N[(i - d + 4) % 4], N[(j + d) % 4]]);
+        }
+        // M, N là trung điểm hai cạnh đối: trục là đường trung bình
+        const m = new RegExp(`(${NM})(?:, | va )(${NM}) (?:(?:lan luot|tuong ung|theo thu tu) )*la (?:cac )?trung diem (?:cua )?(?:(?:cac|hai) )?(?:canh )?(${SEG})(?:,| va|, va) (?:canh )?(${SEG})`).exec(T);
+        if (!m) return null;
+        const mids = new Map([[m[1], namesOf(m[3])], [m[2], namesOf(m[4])]]);
+        const [s1, s2] = [mids.get(x), mids.get(y)];
+        if (!s1 || !s2) return null;
+        const next = (p: string) => s2.find((n) => Math.abs(N.indexOf(p) - N.indexOf(n)) % 2 === 1);
+        const [b, c] = [next(s1[0]), next(s1[1])];
+        return b && c && b !== c ? mk('cylinder', [x, y, s1[0], b], { pts: [s1[0], s1[1]], top: [b, c], axial: true, at: 0, end: 0 }) : null;
+    }
+    return null;
+}
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const COUNT: Record<string, number> = { 'tam giac': 3, 'tu giac': 4, 'ngu giac': 5, 'luc giac': 6 };
@@ -198,6 +366,8 @@ export function detectSolid(T: string): SolidInfo | null {
         const nm = nameAt(m.index + m[0].length);
         return mk({ key: 'octahedron', labels: ['A', 'B', 'C', 'D', 'E', 'F'], regular: true, title: 'Bát diện đều', at: m.index, end: nm?.end ?? m.index + m[0].length });
     });
+    const turned = revolved(T);
+    if (turned) return turned;
     const poly = found.sort((x, y) => x.at - y.at)[0];
     // khối tròn xoay: chỉ khi đề không nói về khối đa diện trước đó
     const round: SolidInfo[] = [];
@@ -212,7 +382,15 @@ export function detectSolid(T: string): SolidInfo | null {
     one(/(?:hinh|khoi|mat|qua) cau(?! (?:ngoai|noi) tiep)/, { key: 'sphere', labels: ['O', 'A'], title: 'Mặt cầu' });
     round.sort((x, y) => x.at - y.at);
     if (poly && (!round[0] || round[0].key === 'sphere' || round[0].key === 'hemisphere' || poly.at < round[0].at)) return poly;
-    if (round[0]) return round[0];
+    if (round[0]) {
+        const s = round[0];
+        if (s.key === 'cone-frustum') return s;
+        const [o, x] = axisNames(T, s.key);
+        if (s.key !== 'cone' && s.key !== 'cylinder') return { ...s, labels: [o, x] };
+        const rim = rimOf(T, s.key, o, x);
+        const r0 = rim?.pts[0] ?? ['A', 'M', 'B', 'N'].find((n) => n !== o && n !== x)!;
+        return { ...s, ...(rim ? { rim } : {}), ...(s.key === 'cone' ? { apex: x } : {}), labels: s.key === 'cone' ? [o, x, r0] : [o, x, r0, (rim?.slant ? null : rim?.top?.[0]) ?? `${r0}'`] };
+    }
     // "trên đường thẳng vuông góc với (ABC) tại A lấy điểm S" — hình chóp không gọi tên
     const up = new RegExp(`(?:duong thang|tia)[^.;]{0,24} vuong goc (?:voi )?(?:mat phang )?(?:chua )?(?:tam giac |hinh vuong |hinh chu nhat |hinh thoi )?\\(?((?:${NM}){3,6})\\)?[^;]{0,60}? (?:lay|co|cho)(?: (?:mot|cac))? diem (${NM})${END}`).exec(T);
     if (up && !namesOf(up[1]).includes(up[2])) return mk({ key: 'pyramid', labels: [up[2], ...namesOf(up[1])], apex: up[2], base: namesOf(up[1]), title: 'Hình chóp', at: up.index, end: up.index });
@@ -266,6 +444,9 @@ const SHAPE = /^(tam giac|hinh vuong|hinh chu nhat|hinh thoi|hinh binh hanh|hinh
 const SHAPE_SRC = '(?:tam giac|hinh vuong|hinh chu nhat|hinh thoi|hinh binh hanh|hinh thang|nua luc giac deu|luc giac deu|ngu giac deu)(?![a-z])';
 
 const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
+
+/** điểm ngầm trên đường tròn đáy của hình nón, hình trụ: cùng tâm và điểm mẫu xác định mặt đáy */
+export const DISC = '_b';
 
 /** done: các đoạn đã đọc ở nơi khác (tọa độ, phương trình mặt phẳng) */
 export function readStatement(S: string, T: string, solid: SolidInfo | null, done: [number, number][] = []): Statement {
@@ -378,6 +559,17 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
     };
     const vertexSet = new Set(solid?.labels ?? []);
     const isRound = !!solid && ['cone', 'cylinder', 'cone-frustum', 'sphere', 'hemisphere'].includes(solid.key);
+    /** điểm mẫu trên đường tròn (đáy) của khối tròn xoay, và điểm cùng đường sinh trên đáy kia */
+    const rim = isRound ? solid!.labels[solid!.labels.length > 2 ? 2 : 1] : '';
+    const rimTop = isRound ? (solid!.labels[3] ?? '') : '';
+    /** tâm đáy và đỉnh (hình trụ: tâm đáy kia) */
+    const [cO, cS] = isRound ? solid!.labels : ['O', 'S'];
+    /** hình nón, hình trụ: mặt đáy có tên để tính góc, khoảng cách */
+    const disc = !!solid && (solid.key === 'cone' || solid.key === 'cylinder');
+    /** thiết diện không qua trục của hình nón, hình trụ: các đỉnh theo vòng (S, A, B hoặc A, B, B', A') */
+    let cutPts: string[] = [];
+    /** mặt cầu bị cắt theo đường tròn tâm H qua điểm mẫu */
+    let ringAt = '';
 
     // ---------------- khối: cạnh bên, mặt bên, cạnh đáy
     const base = solid?.base ?? [];
@@ -400,7 +592,7 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
             const f = latFace(0);
             return f && { type: 'plane', pts: f };
         }
-        if (r.type === 'base' && !nb) return null;
+        if (r.type === 'base' && !nb) return disc ? r : null;
         return r;
     };
     const geo = (g: GRef): Geo | null => {
@@ -414,10 +606,10 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
             case 'plane':
                 return { pl: r.pts };
             case 'base':
-                return { pl: base };
+                return { pl: nb ? base : [cO, rim, DISC] };
             case 'named': {
                 const d = planeDefs.find((x) => x.name === r.name)?.def;
-                return d?.kind === 'points' ? { pl: d.pts } : null;
+                return d?.kind === 'points' ? { pl: d.pts } : d?.kind === 'perpLine' && d.p === ringAt ? { p: ringAt } : null;
             }
             case 'solid':
                 return null;
@@ -431,6 +623,8 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
         const start = j;
         let plural = false;
         let gen: '' | 'base' | 'lateral' | 'latFace' | 'baseEdge' = '';
+        const round = disc || isRound ? roundObj(j) : null;
+        if (round) return round;
         for (;;) {
             const m = FILLER.exec(T.slice(j, j + 24));
             if (!m) break;
@@ -460,6 +654,24 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
             return { ref: { type: gen }, start, end: j, plural };
         }
         return null;
+    }
+
+    /** hình nón, hình trụ, mặt cầu: "tâm của đáy", "trục", "đỉnh", "mặt phẳng thiết diện" */
+    function roundObj(i: number): Obj | null {
+        const OF = '(?: (?:cua )?(?:(?:hinh|khoi|mat) (?:non|tru|cau)|no)(?: (?:da cho|nay|do|tren|\\([A-Z]\\)))?)?';
+        const read = (re: string) => new RegExp(`^${re}`).exec(T.slice(i));
+        const name = (x: string) => `(?: ${x}${END})?`;
+        let m = read(`(?:diem )?tam(?: (?:cua )?(?:(?:duong|hinh) tron )?(?:mat )?day)?${name(cO)}${OF}(?![a-z])`);
+        if (m) return { ref: { type: 'point', name: cO }, start: i, end: i + m[0].length, plural: false };
+        if (disc && (m = read(`(?:(?:duong thang )?(?:chua )?truc|duong cao)(?: (?:${cO}${cS}|${cS}${cO})${END})?${OF}(?![a-z])`)) && !new RegExp(`^ ?${SEG}`).test(T.slice(i + m[0].length))) return { ref: { type: 'line', a: cO, b: cS }, start: i, end: i + m[0].length, plural: false };
+        if (disc && (m = read(`(?:(?:mat phang|mat) )?(?:chua )?(?:(?:duong|hinh) tron )?day${OF}(?![a-z])`)) && !/^ ?(?:\(|[A-Z]{3})/.test(T.slice(i + m[0].length))) return { ref: { type: 'base' }, start: i, end: i + m[0].length, plural: false };
+        if (disc && solid!.key === 'cone' && (m = read(`dinh${name(cS)}${OF}(?![a-z])`)) && !new RegExp(`^ ?${NM}`).test(T.slice(i + m[0].length))) return { ref: { type: 'point', name: cS }, start: i, end: i + m[0].length, plural: false };
+        if (cutPts.length && (m = read(`(?:(?:mat phang )?(?:chua |cua )?thiet dien|mat phang cat|mat phang (?:do|nay))(?: (?:do|nay|tren|noi tren))?(?![a-z])`)) && !/^ ?\(/.test(T.slice(i + m[0].length))) return { ref: { type: 'plane', pts: cutPlane() }, start: i, end: i + m[0].length, plural: false };
+        return null;
+    }
+    /** ba điểm xác định mặt phẳng thiết diện */
+    function cutPlane(): string[] {
+        return cutPts.slice(0, cutPts.length === 3 ? 3 : 4);
     }
 
     /** tail: phần đứng sau danh sách vẫn nói về cả danh sách ("… đến BB' và CC' lần lượt bằng 1 và √3") */
@@ -835,6 +1047,7 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
 
     // ------------------------------------------------------------ 0. khối, câu chứng minh
     if (solid) mark(solid.at, solid.end);
+    if (solid?.also) mark(...solid.also);
     // "hình lập phương ABCD.A'B'C'D' (có) tâm O"
     const mid0 = solid?.top.length ? new RegExp(`^,? ?(?:co )?tam (?:la )?(${NM})${END}`).exec(T.slice(solid.end)) : null;
     if (solid && mid0 && !vertexSet.has(mid0[1])) addCon(solid.end, solid.end + mid0[0].length, [{ kind: 'center', name: mid0[1], of: solid.labels.join('') }], `${mid0[1]} là tâm của ${orig(solid.at, solid.end)}`);
@@ -893,6 +1106,180 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
         planeDefs.push({ name, def, text: orig(at, end) });
         mark(at, end);
         cutters.push({ at, end, ref: { type: 'named', name } });
+    }
+
+    // ------------------------------------------------------------ 1b. hình nón, hình trụ: dây cung, thiết diện không qua trục
+    if (solid && disc) {
+        const cone = solid.key === 'cone';
+        const R = solid.rim;
+        const OF = `(?: (?:cua )?(?:hinh|khoi|mat) (?:non|tru))?(?: (?:da cho|nay|do|tren|\\([A-Z]\\)))?`;
+        const PL = `mat phang(?: (\\((?:[A-Z]|[αβγ])\\)))?,? (?:(?:thay doi|bat ky|luon|nao do|khong qua truc|khong di qua truc|va) )*`;
+        const cuts = cone
+            ? [...each(`${PL}(?:di )?(?:qua|chua) (?:dinh|${cS}${END})(?: ${cS}${END})?${OF}`), ...each(`thiet dien (?:di )?qua dinh(?: ${cS}${END})?${OF}`)]
+            : [...each(`${PL}(?:song song|∥)(?: voi)? (?:truc|duong thang)?(?: ?(?:${cO}${cS}|${cS}${cO})${END})?${OF}`), ...each(`thiet dien song song voi truc${OF}`), ...each(`${PL}(?=cach truc)`)];
+        const cut = cuts.filter((m) => !/qua truc/.test(T.slice(m.index + m[0].length, m.index + m[0].length + 12))).sort((x, y) => x.index - y.index)[0];
+        const link = (at: number, end: number, list: PConstruction[], text?: string) => {
+            if (end > at) return addCon(at, end, list, text);
+            // các điểm nêu trong tên thiết diện: không có cụm từ riêng
+            for (const c of list) cons.push({ c, at, end, text: '' });
+        };
+        if (R?.far) link(R.at, R.end, [{ kind: 'turn', name: R.far, p: rimTop, deg: NaN }]);
+        else if ((R && R.pts.length > 1) || cut) {
+            const b = R?.pts[1] ?? fresh(['B', 'C', 'D', 'M', 'N']);
+            const tb = cone ? '' : (R?.top?.[1] ?? `${b}'`);
+            if (tb && !used.has(tb)) {
+                used.add(tb);
+                given.push(tb);
+            }
+            const list: PConstruction[] = R?.axial ? [{ kind: 'reflect', name: b, p: rim, across: { type: 'point', name: cO } }] : [{ kind: 'turn', name: b, p: rim, deg: NaN }];
+            if (R?.slant) {
+                // hình chữ nhật không song song với trục: tâm là trung điểm của trục
+                const I = fresh(['I', 'J', 'K']);
+                const mid: PRef = { type: 'point', name: I };
+                list.push({ kind: 'midpoint', name: I, a: cO, b: cS }, { kind: 'reflect', name: tb, p: rim, across: mid }, { kind: 'reflect', name: R.top![0], p: b, across: mid });
+            } else if (!cone) list.push({ kind: 'shift', name: tb, p: b, from: rim, to: rimTop });
+            cutPts = cone ? [cS, rim, b] : [rim, b, tb, R?.slant ? R.top![0] : rimTop];
+            const pts = cutPlane();
+            const from = cut ? cut.index : 0;
+            const end = cut ? cut.index + cut[0].length : 0;
+            const both = !!R && R.pts.length > 1;
+            if (both) link(R.at, R.end, list);
+            else link(from, end, list, orig(from, end));
+            if (cut) {
+                const name = cut[1];
+                if (name && !planeDefs.some((d) => d.name === name)) {
+                    planeDefs.push({ name, def: { kind: 'points', pts }, text: both ? orig(from, end) : '' });
+                    planeNames.add(name);
+                } else if (both) items.push({ at: from, end, eqs: [], text: orig(from, end) });
+                mark(from, end);
+                cutters.push({ at: from, end, ref: name ? { type: 'named', name } : { type: 'plane', pts } });
+            }
+        }
+        if (cutPts.length) readCut(cone, cut ? cut.index : (R?.at ?? 0));
+    }
+    if (solid && isRound && solid.key !== 'cone-frustum') {
+        // "(O; 5)", "S(O; 2a)": tâm và bán kính
+        for (const m of each(`[A-Z]?\\((?:${cO})\\s*[;,]\\s*(?:[Rr] ?= ?)?`)) {
+            const v = busy(m.index) ? null : readValue(S, m.index + m[0].length, 'a');
+            const e = v && /^\s*\)/.exec(T.slice(v.end));
+            if (v?.pow) usesA = true;
+            if (v && e) add(m.index, v.end + e[0].length, [{ k: 'len', s: [cO, rim], v: v.v }]);
+        }
+        // "r = a", "h = 2a", "l = 5" đứng riêng sau khi đã nêu kí hiệu
+        for (const m of each('(?:ban kinh |chieu cao |duong cao |duong sinh )?([Rrhl]) ?= ?')) {
+            const s = m[1] === 'l' ? (solid.key === 'cone' ? [cS, rim] : null) : m[1] === 'h' ? (disc ? [cO, cS] : null) : [cO, rim];
+            const v = busy(m.index) || !s || /[A-Za-z']/.test(T[m.index - 1] ?? ' ') ? null : readValue(S, m.index + m[0].length, 'a');
+            if (v?.pow) usesA = true;
+            if (v && !/tron|tuyen/.test(T.slice(Math.max(0, m.index - 24), m.index))) add(m.index, v.end, [{ k: 'len', s: s as [string, string], v: v.v }]);
+        }
+        // "hình trụ (T)", "của (N)": tên khối
+        const own = new RegExp(`(?:hinh|khoi|mat) (?:non|tru|cau)(?: tron xoay)? (\\([A-Z]\\))`).exec(T)?.[1];
+        if (solid.key === 'cone') for (const m of each(`(?:co )?dinh (?:la )?${cS}${END}`)) if (!busy(m.index)) mark(m.index, m.index + m[0].length);
+        if (solid.rim?.top) {
+            // "A, B cùng thuộc (O) và C, D cùng thuộc (O')"
+            const two = `(?:(?:canh )?${SEG}|${NM}(?:, | va )${NM})${END} (?:(?:cung|la|day|cung|nam|cua|mot) )*(?:thuoc|tren|cua)?(?: (?:(?:duong|hinh) tron|day))*`;
+            for (const m of each(`${two} ?\\(?${cO}(?:; ?[^)]*)?\\)?(?:,| va|, va) ${two} ?\\(?${cS}(?:; ?[^)]*)?\\)?`)) if (!busy(m.index)) mark(m.index, m.index + m[0].length);
+            for (const m of each(`(?:co )?(?:hai canh )?${SEG}(?:,| va) ${SEG} (?:(?:lan luot|la|hai|cac) )*day cung (?:cua|tren) (?:hai )?(?:(?:duong|hinh) tron )?day`)) if (!busy(m.index)) mark(m.index, m.index + m[0].length);
+            for (const m of each(`(?:canh )?${SEG}(?:(?:,| va) ${SEG})? khong (?:phai )?(?:la |song song voi )(?:duong sinh|truc)(?: cua (?:hinh|khoi) tru)?`)) if (!busy(m.index)) add(m.index, m.index + m[0].length, []);
+        }
+        if (own) for (const m of each(own.replace(/[()]/g, '\\$&'))) if (!busy(m.index)) mark(m.index, m.index + 3);
+        for (const m of each(`(?:co )?(?:truc|duong cao) (?:la )?(?:${cO}${cS}|${cS}${cO})${END}(?=\\s*(?:,|\\.|;|va(?![a-z])|ban|$))`)) if (!busy(m.index)) mark(m.index, m.index + m[0].length);
+    }
+    if (solid?.key === 'sphere') readRing();
+    /** mặt phẳng cắt mặt cầu theo một đường tròn: khoảng cách từ tâm, bán kính giao tuyến */
+    function readRing() {
+        const hit = /(?:cat|giao)[^.;]{0,60}?(?:duong|hinh) tron(?! lon)|(?:duong|hinh) tron (?:giao tuyen|\([A-Z]\))|giao tuyen|mat phang[^.;]{0,40}? cach (?:tam|[A-Z] )|thiet dien[^.;]{0,20}(?:duong|hinh) tron(?! lon)/.exec(T);
+        if (!hit) return;
+        const pl = /mat phang (\((?:[A-Z]|[αβγ])\))/.exec(T)?.[1] ?? /(\([PQRα]\))/.exec(T)?.[1] ?? '(P)';
+        const H = new RegExp(`(?:duong|hinh) tron(?: \\([A-Z]\\))? (?:giao tuyen )?(?:co )?tam (${NM})${END}|(${NM}) la (?:hinh chieu|tam (?:cua )?duong tron)`).exec(T);
+        const h = H?.[1] ?? H?.[2] ?? fresh(['H', 'I', 'K', 'J']);
+        const M = fresh(['M', 'N', 'E', 'B']);
+        planeNames.add(pl);
+        planeDefs.push({ name: pl, def: { kind: 'perpLine', p: h, line: [cO, h] }, text: '' });
+        ringAt = h;
+        // tên điểm do đề đặt thì không phải tên của ứng dụng
+        cons.push({ c: { kind: 'lift', name: h, p: cO, d: NaN }, at: hit.index, end: hit.index, text: '' }, { c: { kind: 'ring', name: M, o: cO, a: rim, h, plane: pl }, at: hit.index, end: hit.index, text: '' });
+        const P = pl.replace(/[()]/g, '\\$&');
+        const OF = `(?: (?:cua )?(?:mat|hinh|khoi) cau)?`;
+        const O1 = `(?:(?:diem )?tam(?: ${cO}${END})?${OF}|${cO}${END})`;
+        // khoảng cách từ tâm đến mặt phẳng
+        for (const m of [...each(`(?:mat phang )?(?:${P} )?cach ${O1}(?: (?:mot )?(?:khoang|doan)(?: cach)?)?(?: (?:bang|la))?`), ...each(`khoang cach (?:tu|giua) ${O1} (?:den|toi|va) (?:mat phang )?(?:${P}|mat phang)(?: (?:bang|la|=))?`), ...each(`d ?\\( ?${cO} ?[;,] ?${P} ?\\)(?: ?(?:bang|la|=))?`), ...each(`${cO}${h}${END} ?(?:=|bang)`)]) {
+            const v = busy(m.index) ? null : valueAt(m.index + m[0].length, 1, false);
+            if (v) add(m.index, v.end, [{ k: 'len', s: [cO, h], v: v.v }]);
+            else if (/^(?:khoang|d)/.test(m[0]) && !busy(m.index)) ask(m.index, m.index + m[0].length, { kind: 'distance', a: { type: 'point', name: cO }, b: { type: 'named', name: pl } } as never);
+        }
+        // bán kính, chu vi, diện tích của đường tròn giao tuyến
+        const KEYW = '(ban kinh|duong kinh|chu vi|dien tich)';
+        const CIR = `(?:(?:duong|hinh) tron(?: giao tuyen)?(?: \\([A-Z]\\))?|giao tuyen|thiet dien)(?: (?:do|nay|tao thanh|thu duoc|la duong tron))*`;
+        const take = (at: number, end: number, w: string) => {
+            const v = valueAt(end, w === 'dien tich' ? 2 : 1, false);
+            if (v) {
+                const r = w === 'ban kinh' ? v.v : w === 'duong kinh' ? v.v / 2 : w === 'chu vi' ? v.v / (2 * Math.PI) : Math.sqrt(v.v / Math.PI);
+                add(at, v.end, [{ k: 'len', s: [h, M], v: r }]);
+            } else if (w === 'ban kinh') ask(at, end, { kind: 'length', a: h, b: M } as never);
+            else if (w === 'dien tich') ask(at, end, { kind: 'section', plane: { type: 'named', name: pl }, what: 'area' } as never);
+        };
+        for (const m of each(`${KEYW}(?: [rR])?(?: (?:cua )?${CIR})(?: (?:bang|la|=))?`)) if (!busy(m.index)) take(m.index, m.index + m[0].length, m[1]);
+        for (const m of each(`(?:cat[^.;]{0,40}? )?(?:theo |la )?(?:(?:mot|giao tuyen|thiet dien|la) )*(?:duong|hinh) tron(?: (?:giao tuyen|\\([A-Z]\\)|tam ${h}))*,? (?:va )?(?:co )?${KEYW}(?: [rR])?(?: ?(?:bang|la|=))?`)) if (!busy(m.index)) take(m.index, m.index + m[0].length, m[1]);
+        // phần còn lại của câu "(P) cắt mặt cầu theo một đường tròn"
+        for (const m of each(`(?:mat phang )?(?:${P} )?(?:cat|giao)(?: voi)? (?:mat cau|hinh cau|khoi cau)?(?: \\([A-Z]\\))? ?(?:theo|la|duoc)? ?(?:(?:mot|giao tuyen|thiet dien|la) )*(?:duong|hinh) tron(?: (?:giao tuyen|\\([A-Z]\\)))*`)) mark(m.index, m.index + m[0].length);
+    }
+    /** hình dạng, kích thước của thiết diện; khoảng cách từ tâm (trục) đến mặt phẳng cắt */
+    function readCut(cone: boolean, from: number) {
+        const [p, q] = cone ? [cutPts[1], cutPts[2]] : [cutPts[0], cutPts[1]];
+        const side: [string, string] = cone ? [cS, p] : [p, cutPts[3]];
+        const chord: [string, string] = [p, q];
+        const say1 = `(${cutPts.join('')})`;
+        // "cắt đường tròn đáy theo dây cung (có) độ dài 2√5", "dây cung AB dài 6"
+        for (const m of each(`(?:theo )?(?:mot )?day cung(?: (?:${p}${q}|${q}${p})${END})?(?: (?:co )?(?:do )?dai)?`)) {
+            const v = busy(m.index) ? null : valueAt(m.index + m[0].length, 1, !/dai$/.test(m[0]));
+            if (v) add(m.index, v.end, [{ k: 'len', s: chord, v: v.v }]);
+        }
+        const KIND = '(tam giac deu|tam giac vuong can|tam giac vuong|tam giac can|tam giac|hinh vuong|hinh chu nhat|tu giac)';
+        for (const m of each('(?:thiet dien|(?:ta )?(?:thu duoc|nhan duoc|duoc)|theo)(?![a-z])')) {
+            const i = m.index;
+            if (busy(i) || i < from || /^thiet dien (?:di )?qua (?:truc|dinh)/.test(T.slice(i))) continue;
+            let j = i + m[0].length;
+            const g = new RegExp(`^(?: (?:cua|do|nay|tao thanh|thu duoc|nhan duoc|tuong ung|ta|duoc|voi|boi|(?:hinh|khoi|mat) (?:non|tru)|mat phang|\\((?:[A-Z]|[αβγ])\\)|khi do|la|co dang|mot|theo|thiet dien|giao tuyen)(?![a-z]))* ?(?:${KIND})?(?: \\(?((?:${NM}){3,4})${END}\\)?)?`).exec(T.slice(j))!;
+            const kind = g[1] ?? '';
+            // "Tính diện tích thiết diện": câu hỏi đọc ở mục 15
+            const eqs: Eq[] = [];
+            if (/deu/.test(kind)) eqs.push({ k: 'rel', s: chord, u: side, r: 1 });
+            else if (/tam giac vuong/.test(kind)) eqs.push({ k: 'angle3', p: [p, cS, q], deg: 90 });
+            else if (kind === 'hinh vuong') eqs.push({ k: 'rel', s: chord, u: side, r: 1 });
+            let end = j + g[0].trimEnd().length;
+            for (;;) {
+                const a = /^(?:,| va|, va| voi)? ?(?:co )?(?:do dai )?(?:(?:cac|moi) )?(canh huyen|canh goc vuong|canh day|canh|dien tich|chu vi)(?: (?:deu|dai))?/.exec(T.slice(end));
+                if (!a) break;
+                const w = a[1];
+                const v = valueAt(end + a[0].length, w === 'dien tich' ? 2 : 1, false);
+                if (!v) break;
+                if (w === 'dien tich') eqs.push({ k: 'area', pts: cutPts, v: v.v });
+                else if (w === 'chu vi') {
+                    const n = /deu/.test(kind) ? 3 : kind === 'hinh vuong' ? 4 : 0;
+                    if (n) eqs.push({ k: 'len', s: chord, v: v.v / n });
+                    else if (!cone) eqs.push({ k: 'sum', s: chord, u: side, v: v.v / 2 });
+                    else break;
+                } else eqs.push({ k: 'len', s: w === 'canh goc vuong' ? side : chord, v: v.v });
+                end = v.end;
+            }
+            if (!eqs.length) {
+                if (kind && m[0] !== 'theo') mark(i, end);
+                continue;
+            }
+            add(i, end, eqs, /^(?:thiet dien|theo)/.test(m[0]) ? {} : { text: `Thiết diện là ${orig(end - T.slice(i, end).length + T.slice(i, end).search(new RegExp(KIND)), end)}` });
+        }
+        // "cách trục một khoảng bằng 1", "có khoảng cách đến tâm của đáy bằng a"
+        for (const m of each('(?:co |va )*(?:cach (?:deu )?|khoang cach (?:den|toi) )(?=(?:diem |duong thang |mat phang )?(?:tam|truc|day|dinh|duong cao|[A-Z]))')) {
+            const i = m.index;
+            if (busy(i) || /khoang $/.test(T.slice(0, i)) || /(?:^|[^A-Za-z])[A-Z]'? $/.test(T.slice(Math.max(0, i - 3), i))) continue;
+            const o = objAt(i + m[0].length);
+            const g = o && geo(o.ref);
+            const k = o && /^\s*(?:(?:mot )?(?:khoang|doan)(?: cach)?)?(?: (?:bang|la|=|dai))?/.exec(T.slice(o.end));
+            const v = o && k && valueAt(o.end + k[0].length, 1, false);
+            if (!g || !v || kindOf(o.ref) === 'pl') continue;
+            add(i, v.end, [{ k: 'dist', a: g, b: { pl: cutPlane() }, v: v.v }], { text: `${say1} ${orig(i, v.end)}` });
+        }
     }
 
     // ------------------------------------------------------------ 2. hình chiếu của đỉnh
@@ -1132,7 +1519,7 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
         if (two && solid && (solid.top.length || solid.key === 'cylinder' || solid.key === 'cone-frustum')) {
             const end = j + two[0].length;
             const v = valueAt(end, 1);
-            if (v) add(i, v.end, isRound ? [{ k: 'len', s: ['O', "O'"], v: v.v }] : [{ k: 'param', key: 'h', v: v.v }]);
+            if (v) add(i, v.end, isRound ? [{ k: 'len', s: [cO, cS], v: v.v }] : [{ k: 'param', key: 'h', v: v.v }]);
             else ask(i, end, { kind: 'height' } as never);
             continue;
         }
@@ -1348,6 +1735,7 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
             const n = namesOf(carry[1]);
             sub = { refs: [{ type: 'line', a: n[0], b: n[1] }], start: i, adv: '' };
         }
+        if (!sub && cutPts.length) sub = { refs: [{ type: 'plane', pts: cutPlane() }], start: i, adv: '' };
         if (!sub) continue;
         const allGen = (r: GRef): GRef[] => {
             // "các cạnh bên", "các mặt bên": tất cả
@@ -1486,7 +1874,7 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
         const day = /^\s*(?:S )?(?:cua )?(?:mat )?day(?![a-z])(?: [BS](?:\([a-z]+\))?(?=\s*(?:=|bang|la(?![a-z])))|(?! [A-Z(]))/.exec(T.slice(j));
         if (day) {
             const v = valueAt(j + day[0].length, 2);
-            if (v && isRound) add(i, v.end, [{ k: 'len', s: ['O', 'A'], v: Math.sqrt(v.v / Math.PI) }]);
+            if (v && isRound) add(i, v.end, [{ k: 'len', s: [cO, rim], v: Math.sqrt(v.v / Math.PI) }]);
             else if (v && nb) add(i, v.end, [{ k: 'area', pts: base, v: v.v }]);
             continue;
         }
@@ -1508,12 +1896,12 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
 
     // ------------------------------------------------------------ 9. khối tròn xoay: thiết diện qua trục, góc ở đỉnh
     if (solid && isRound) {
-        const ax = /(?:thiet dien[^.;]{0,30}|mat phang[^.;]{0,20})qua truc/.exec(T);
-        if (ax) {
+        const ax = /(?:thiet dien[^.;]{0,30}?|mat phang[^.;]{0,20}?)(?<!khong (?:di )?)qua truc/.exec(T);
+        if (ax && !busy(ax.index)) {
             const from = ax.index + ax[0].length;
             const m = new RegExp(`(?:la|duoc|thu duoc)[^.;]{0,40}?(tam giac deu|tam giac vuong can|tam giac vuong|hinh vuong|hinh chu nhat)(?![a-z])`).exec(T.slice(from, from + 120));
             if (m) {
-                const end = from + m.index + m[0].length;
+                const end = from + m.index + m[0].length + new RegExp(`^(?: \\(?(?:${NM}){3,4}${END}\\)?)?`).exec(T.slice(from + m.index + m[0].length))![0].length;
                 const h = /^\s*(?:,\s*)?(?:co )?(?:do dai )?canh (huyen|goc vuong)\s*/.exec(T.slice(end));
                 const c = h ? null : /^\s*(?:,\s*)?(?:co )?(?:do dai )?canh(?! (?:huyen|goc))\s*/.exec(T.slice(end));
                 const s = /^\s*(?:,\s*)?(?:co |va co )?dien tich\s*/.exec(T.slice(end));
@@ -1522,14 +1910,14 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
                 const eqs: Eq[] = [];
                 const kind = m[1];
                 if (solid.key === 'cone') {
-                    if (kind === 'tam giac deu') eqs.push({ k: 'angle3', p: ['A', 'S', 'O'], deg: 30 });
-                    else if (/vuong/.test(kind)) eqs.push({ k: 'angle3', p: ['A', 'S', 'O'], deg: 45 });
-                    if (v && h?.[1] === 'huyen') eqs.push({ k: 'len', s: ['O', 'A'], v: v.v / 2 });
-                    else if (v && (h || c)) eqs.push({ k: 'len', s: ['S', 'A'], v: v.v });
+                    if (kind === 'tam giac deu') eqs.push({ k: 'angle3', p: [rim, cS, cO], deg: 30 });
+                    else if (/vuong/.test(kind)) eqs.push({ k: 'angle3', p: [rim, cS, cO], deg: 45 });
+                    if (v && h?.[1] === 'huyen') eqs.push({ k: 'len', s: [cO, rim], v: v.v / 2 });
+                    else if (v && (h || c)) eqs.push({ k: 'len', s: [cS, rim], v: v.v });
                     else if (v && s) eqs.push({ k: 'param', key: 'r', v: kind === 'tam giac deu' ? Math.sqrt(v.v / Math.sqrt(3)) : Math.sqrt(v.v) });
                 } else if (solid.key === 'cylinder' && kind === 'hinh vuong') {
-                    eqs.push({ k: 'rel', s: ['O', "O'"], u: ['O', 'A'], r: 2 });
-                    if (v) eqs.push({ k: 'len', s: ['O', "O'"], v: s && !c ? Math.sqrt(v.v) : v.v });
+                    eqs.push({ k: 'rel', s: [cO, cS], u: [cO, rim], r: 2 });
+                    if (v) eqs.push({ k: 'len', s: [cO, cS], v: s && !c ? Math.sqrt(v.v) : v.v });
                 }
                 const cut = T.slice(sent(ax.index), ax.index).search(/(?:^|[^a-z])cat(?![a-z])/);
                 if (eqs.length) add(ax.index, v?.end ?? end, eqs, cut >= 0 ? { text: orig(sent(ax.index) + cut, v?.end ?? end) } : {});
@@ -1538,14 +1926,22 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
         if (solid.key === 'cone')
             for (const m of each('(?:goc (?:giua|tao boi) )?(?:(?:cac|mot|moi) )?duong sinh(?: l)? (?:(?:cua (?:hinh|khoi|mat) non )?(?:va|voi)|(?:tao|hop)(?: thanh)? voi) (?:(?:mat phang|mat) )?(?:day|truc)(?: (?:cua )?(?:hinh|khoi|mat) non)?(?:,? (?:mot|cac) goc)?')) {
                 const v = busy(m.index) ? null : angleAt(m.index + m[0].length);
-                const p: [string, string, string] = /truc/.test(m[0]) ? ['A', 'S', 'O'] : ['S', 'A', 'O'];
+                const p: [string, string, string] = /truc/.test(m[0]) ? [rim, cS, cO] : [cS, rim, cO];
                 if (v) add(m.index, v.end, [{ k: 'angle3', p, deg: v.deg }]);
                 else if (/^goc/.test(m[0]) && !busy(m.index)) ask(m.index, m.index + m[0].length, { kind: 'angle3', pts: p } as never);
             }
         if (solid.key === 'cone')
-            for (const m of each('goc o dinh(?: cua (?:hinh|khoi|mat) non)?')) {
-                const v = angleAt(m.index + m[0].length);
-                if (v) add(m.index, v.end, [{ k: 'angle3', p: ['A', 'S', 'O'], deg: v.deg / 2 }]);
+            for (const m of each('(?:so do )?(?:cua )?goc o dinh(?: (?:cua )?(?:hinh|khoi|mat) non(?: \\([A-Z]\\))?(?: (?:da cho|nay|do|tren))?)?')) {
+                if (busy(m.index)) continue;
+                const end = m.index + m[0].length;
+                const v = angleAt(end);
+                if (v) add(m.index, v.end, [{ k: 'angle3', p: [rim, cS, cO], deg: v.deg / 2 }]);
+                else {
+                    // đường kính qua điểm mẫu: thiết diện qua trục
+                    const b = solid.rim?.axial ? solid.rim.pts[1] : fresh(['B', 'C', 'D', 'M']);
+                    if (!cons.some((c) => c.c.name === b)) cons.push({ c: { kind: 'reflect', name: b, p: rim, across: { type: 'point', name: cO } }, at: m.index, end, text: '' });
+                    ask(m.index, end, { kind: 'angle3', pts: [rim, cS, b] } as never);
+                }
             }
     }
 
@@ -1903,13 +2299,13 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
                 }
                 return w === 'all' ? [...oneOrAll(baseEdge), ...oneOrAll(lateral)] : all(baseEdge).slice(0, 1);
             case 'height':
-                return solid.key === 'cone' ? [['O', 'S']] : solid.key === 'cylinder' || solid.key === 'cone-frustum' ? [['O', "O'"]] : [];
+                return ['cone', 'cylinder', 'cone-frustum'].includes(solid.key) ? [[cO, cS]] : [];
             case 'radius':
             case 'diameter':
             case 'perimeter':
-                return isRound ? [['O', 'A']] : [];
+                return isRound ? [[cO, rim]] : [];
             case 'gen':
-                return solid.key === 'cone' ? [['S', 'A']] : solid.key === 'cylinder' || solid.key === 'cone-frustum' ? [['A', "A'"]] : [];
+                return solid.key === 'cone' ? [[cS, rim]] : solid.key === 'cylinder' || solid.key === 'cone-frustum' ? [[rim, rimTop]] : [];
         }
     };
     const setWord = (w: Word, many: boolean, v: number): Eq[] => {
@@ -2243,6 +2639,25 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
         const e = stop < 0 ? T.length : i + stop;
         let pl: GRef | null = null;
         let end = i + m[0].length;
+        if (disc && area) {
+            const ax = /^ (?:qua|di qua|chua) truc/.exec(T.slice(end));
+            let P = cutPts;
+            if (ax || !P.length) {
+                // thiết diện qua trục: thêm đầu kia của đường kính
+                const b = solid.rim?.axial ? solid.rim.pts[1] : fresh(['B', 'C', 'D', 'M']);
+                if (!cons.some((c) => c.c.name === b)) cons.push({ c: { kind: 'reflect', name: b, p: rim, across: { type: 'point', name: cO } }, at: i, end, text: '' });
+                P = [cS, rim, b];
+                if (solid.key === 'cylinder') {
+                    const tb = solid.rim?.top?.[1] ?? `${b}'`;
+                    if (!cons.some((c) => c.c.name === tb)) cons.push({ c: { kind: 'shift', name: tb, p: b, from: rim, to: rimTop }, at: i, end, text: '' });
+                    P = [rim, b, tb, rimTop];
+                }
+            }
+            end += ax?.[0].length ?? 0;
+            end = eat(end, /^(?:(?:do|nay|tren|thu duoc|tao thanh) )*(?:cua (?:(?:hinh|khoi) (?:non|tru)|\([A-Z]\))(?: (?:da cho|nay|do))? ?)?(?:(?:khi )?(?:bi )?cat boi (?:mat phang )?(?:\((?:[A-Z]|[αβγ])\))?)?/);
+            ask(i, end, { kind: 'area', pts: P } as never);
+            continue;
+        }
         for (const q of T.slice(s, e).matchAll(new RegExp(`\\((?:${NM}){3,8}\\)|\\((?:[A-Z]|[αβγ])\\)`, 'g'))) {
             const o = objAt(s + q.index);
             if (!o) continue;
@@ -2307,14 +2722,14 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
     }
     items.sort((x, y) => x.at - y.at);
     const proofs = goals.map(({ at: _at, ...g }): PProof => g);
-    return { solid, baseShapes, items, cons, planeDefs, questions, proofs, unread: [...vague, ...leftovers(S, T, seen)], usesA, metric: [...new Set([...T.matchAll(/(?:\d|\)) ?(cm|dm|mm|km|m)(?:²|³|\d)?(?![a-z\d])/g)].map((m) => m[1]))], solidText: solid && solid.end > solid.at ? orig(solid.at, solid.end) : '', names: [...new Set(namesOf(T))], given };
+    return { solid, baseShapes, items, cons, planeDefs, questions, proofs, faces: cutPts.length ? [cutPts] : [], circles: ringAt ? planeDefs.filter((d) => d.def.kind === 'perpLine' && d.def.p === ringAt).map((d) => d.name) : [], unread: [...vague, ...leftovers(S, T, seen)], usesA, metric: [...new Set([...T.matchAll(/(?:\d|\)) ?(cm|dm|mm|km|m)(?:²|³|\d)?(?![a-z\d])/g)].map((m) => m[1]))], solidText: solid?.say ?? (solid && solid.end > solid.at ? orig(solid.at, solid.end) : ''), names: [...new Set(namesOf(T))], given };
 }
 
 // ------------------------------------------------------------------ phần chưa đọc được
 
 /** từ nối và từ không mang dữ kiện */
 const IDLE = new Set(
-    'cho biet goi co va voi la cua hinh khoi chop lang tru hop chu nhat lap phuong tu dien non cau day mat phang canh ben tinh theo a hay khi do da nay trong sao lan luot duong thang doan diem tam giac tu bang cac mot hai ba bon tai tren dinh so gia tri ket qua dap an dung sai duoi the nao nhieu bao can tim xac dinh rang thi ta duoc bai toan cau hoi goc giua khoang cach tich dien ung tuong thu ve o dau hoac khac moi chieu cao ban kinh tim hoi neu nhu sau dat ky hieu ki lay cung deu tung truong hop don vi do dai vuong ngoai tiep noi gian khong xet noi them minh hoa ra chung minh thoa man xet menh de khang phat bieu ket luan hay ý chon thi sinh trinh bay hinh ve nhau tat ca nam luc giac cheo thoi binh hanh hinh tron xoay cong thuc nua phan chia hoa biet'.split(
+    'cho biet goi co va voi la cua hinh khoi chop lang tru hop chu nhat lap phuong tu dien non cau day mat phang canh ben tinh theo a hay khi do da nay trong sao lan luot duong thang doan diem tam giac tu bang cac mot hai ba bon tai tren dinh so gia tri ket qua dap an dung sai duoi the nao nhieu bao can tim xac dinh rang thi ta duoc bai toan cau hoi goc giua khoang cach tich dien ung tuong thu ve o dau hoac khac moi chieu cao ban kinh tim hoi neu nhu sau dat ky hieu ki lay cung deu tung truong hop don vi do dai vuong ngoai tiep noi gian khong xet noi them minh hoa ra chung minh thoa man xet menh de khang phat bieu ket luan hay ý chon thi sinh trinh bay hinh ve nhau tat ca nam luc giac cheo thoi binh hanh hinh tron xoay cong thuc nua phan chia hoa biet boi khi quanh'.split(
         ' '
     )
 );

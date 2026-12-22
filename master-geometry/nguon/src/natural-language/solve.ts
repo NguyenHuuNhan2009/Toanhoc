@@ -5,7 +5,7 @@
 
 import { convexHull, volume } from '../geometry-core/polyhedron';
 import { isErr, sphereThrough4, triCircumcenter, triIncenter, triOrthocenter } from '../geometry-core/primitives';
-import { add, cross, dot, len, mid, scale, sub, type V3 } from '../geometry-core/vec3';
+import { add, cross, dot, len, mid, rotateAround, scale, sub, type V3 } from '../geometry-core/vec3';
 import { BASE, basePoints } from '../solids/bases';
 import { TEMPLATES } from '../solids/templates';
 import { isLn, isPl, isPt, type Eq, type Geo, type PConstruction, type PPlaneDef, type PRef } from './problem';
@@ -182,6 +182,14 @@ export function needs(c: PConstruction, base: string[]): string[] {
             return [c.p, ...refNames(c.across, base)];
         case 'center':
             return c.of ? namesOf(c.of) : base;
+        case 'turn':
+            return [c.p];
+        case 'shift':
+            return [c.p, c.from, c.to];
+        case 'lift':
+            return [c.p];
+        case 'ring':
+            return [c.o, c.a, c.h];
         case 'coords':
             return [];
     }
@@ -255,6 +263,27 @@ export function evalPoint(c: PConstruction, pos: Pos, base: string[], k?: number
             }
             return mean(q);
         }
+        case 'turn': {
+            const p = P(c.p);
+            const deg = k ?? c.deg;
+            return p && Number.isFinite(deg) ? rotateAround(p, [0, 0, 0], [0, 0, 1], (deg * Math.PI) / 180) : null;
+        }
+        case 'shift': {
+            const q = all([c.p, c.from, c.to]);
+            return q && add(q[0], sub(q[2], q[1]));
+        }
+        case 'lift': {
+            const p = P(c.p);
+            const d = k ?? c.d;
+            return p && Number.isFinite(d) ? add(p, [0, 0, d]) : null;
+        }
+        case 'ring': {
+            const q = all([c.o, c.a, c.h]);
+            if (!q) return null;
+            const r2 = dot(sub(q[1], q[0]), sub(q[1], q[0])) - dot(sub(q[2], q[0]), sub(q[2], q[0]));
+            // mặt phẳng nằm ngoài mặt cầu: không có giao tuyến
+            return r2 > 0 ? add(q[2], [Math.sqrt(r2), 0, 0]) : null;
+        }
         case 'coords':
             return [c.x, c.y, c.z];
     }
@@ -295,6 +324,8 @@ export function positions(m: Model, p: Params): Pos {
     const pos: Pos = new Map();
     if (!planar(m)) {
         plainVertices(m.key, p).forEach((q, i) => m.labels[i] && pos.set(m.labels[i], q));
+        // điểm ngầm xác định mặt đáy của hình nón, hình trụ (cùng tâm O và điểm mẫu)
+        if (m.key === 'cone' || m.key === 'cylinder') pos.set('_b', [0, p.r, 0]);
         addCons(m, p, pos);
         return pos;
     }
@@ -457,6 +488,11 @@ export function residual(eq: Eq, m: Model, p: Params, pos: Pos): number[] {
             const s = seg(eq.s),
                 u = seg(eq.u);
             return [s && u ? (len(s) - eq.r * len(u)) / L : BAD];
+        }
+        case 'sum': {
+            const s = seg(eq.s),
+                u = seg(eq.u);
+            return [s && u ? (len(s) + len(u)) / eq.v - 1 : BAD];
         }
         case 'angle3': {
             const u = unit(seg([eq.p[1], eq.p[0]])),

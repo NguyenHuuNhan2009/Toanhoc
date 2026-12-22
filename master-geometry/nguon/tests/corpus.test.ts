@@ -6,6 +6,7 @@ import { shownFacts } from '../src/natural-language/words';
 import { checkFact } from '../src/relations/relations';
 import { CORPUS, type CorpusItem } from './corpus';
 import { EXAMS, STATEMENTS, VARIED } from './corpus-more';
+import { ROUND } from './corpus-round';
 
 const deg = (x: number) => (x * 180) / Math.PI;
 
@@ -35,7 +36,8 @@ describe.each([
     ['các dạng cơ bản', CORPUS],
     ['nhiều cách viết', VARIED],
     ['mệnh đề, chứng minh, tỉ số, phương trình', STATEMENTS],
-    ['theo dạng đề thi', EXAMS]
+    ['theo dạng đề thi', EXAMS],
+    ['khối tròn xoay, thiết diện', ROUND]
 ])('Đọc đề — %s', (_, items) => {
     it.each(items.map((c) => [c.id, c] as const))('%s', (_id, c) => {
         const r = run(c);

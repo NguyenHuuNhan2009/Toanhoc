@@ -5,6 +5,7 @@ import { addTemplateSolid, COLORS, DocDraft } from '../geometry-core/doc';
 import { evaluateDoc } from '../geometry-core/evaluate';
 import { emptyDoc, type Def, type Fact, type FactRel, type GeoDoc, type Id, type MeasureKind } from '../geometry-core/types';
 import { cross, dist, len, sub, type V3 } from '../geometry-core/vec3';
+import { DISC } from './facts';
 import { defaults, TEMPLATES } from '../solids/templates';
 import { measureName } from '../tools/tools';
 import { UNSURE } from '../relations/goals';
@@ -188,8 +189,19 @@ function build(P: ParsedProblem, unsure: Unsure): BuildResult {
         if (names.length === 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) link(ids[a], ids[b]);
         return id;
     };
+    /** hình nón, hình trụ: trục nối tâm đáy với đỉnh (tâm đáy kia) */
+    const isDisc = P.template === 'cone' || P.template === 'cylinder';
+    const axis = (): Id | null => lineOf(labels[0], labels[1]);
+    let disc: Id | null = null;
     const baseRef = (): Id | null => {
         if (base.length >= 3) return planeOf(base);
+        if (isDisc) {
+            // có dây cung AB của đáy thì gọi mặt đáy là (OAB)
+            const B = P.constructions.find((c) => c.kind === 'turn' && c.p === labels[2] && c.deg !== 180);
+            if (B) return planeOf([labels[0], labels[2], B.name]);
+            const l = axis();
+            return (disc ??= l && dr.add('plane', { type: 'planePerpLine', p: dr.byName(labels[0])!, line: l }, { name: `(${labels[0]})`, visible: false, aux: true }));
+        }
         notes.push('Không xác định được mặt đáy');
         return null;
     };
@@ -346,14 +358,58 @@ function build(P: ParsedProblem, unsure: Unsure): BuildResult {
                 link(p, R, true);
                 return R;
             }
+            case 'turn': {
+                const p = pt(c.p),
+                    l = axis();
+                return p && l && point(c.name, { type: 'rotate', p, axis: l, angle: Math.round(c.deg * 1e10) / 1e10 });
+            }
+            case 'lift': {
+                const p = pt(c.p);
+                if (!p) return;
+                const H = point(c.name, { type: 'translate', p, axis: 'z', dist: c.d });
+                link(p, H);
+                return H;
+            }
+            case 'ring': {
+                const [o, h, pl] = [pt(c.o), pt(c.h), named(c.plane)];
+                if (!o || !h || !pl || !solid) return;
+                const k = dr.add('circle', { type: 'spherePlane', sphere: solid, plane: pl }, { name: ['(C)', '(T)', '(K)', '(L)'].find((n) => !dr.byName(n)) ?? '(C)', style: AUX });
+                select.push(k);
+                const M = point(c.name, { type: 'onPath', path: k, t: 0 });
+                link(h, M);
+                link(o, M);
+                return M;
+            }
+            case 'shift': {
+                const [p, a, b] = [pt(c.p), pt(c.from), pt(c.to)];
+                if (!p || !a || !b) return;
+                const vec = dr.add('vector', { type: 'vec2', a, b }, { name: `${c.from}${c.to}`, visible: false, aux: true });
+                const M = point(c.name, { type: 'translate', p, vec });
+                link(p, M);
+                return M;
+            }
         }
+    };
+    /** đa giác qua các điểm có tên, dùng lại nếu đã vẽ */
+    const polygon = (names: string[]): Id | null => {
+        const ids = pts(names);
+        if (!ids || ids.length < 3) return null;
+        const ex = dr.byName(names.join(''));
+        if (ex && dr.doc.objects[ex].kind === 'polygon') return ex;
+        ids.forEach((id, k) => link(id, ids[(k + 1) % ids.length]));
+        return dr.add('polygon', { type: 'polygon', pts: ids }, { name: names.join('') });
     };
     for (const c of P.constructions) {
         // tâm đáy, chân đường cao… do mẫu khối dựng sẵn
         if (c.kind === 'coords' || dr.byName(c.name)) continue;
         construct(c);
     }
-    for (const d of P.planeDefs) named(d.name);
+    for (const f of P.faces ?? []) polygon(f);
+    for (const d of P.planeDefs) {
+        const id = named(d.name);
+        // thiết diện đã tô: không cần tô thêm cả mặt phẳng
+        if (id && d.def.kind === 'points' && (P.faces ?? []).some((f) => (d.def as { pts: string[] }).pts.every((x) => f.includes(x)))) dr.set(id, { visible: false, aux: true });
+    }
 
     // ---- câu hỏi → phép đo
     const measure = (what: MeasureKind, refs: Id[], q: PQuestion, i: number, opts?: Record<string, unknown>): Id =>
@@ -423,11 +479,8 @@ function build(P: ParsedProblem, unsure: Unsure): BuildResult {
             case 'surface':
                 return solid && measure('surface', [solid], q, i, q.which === 'lateral' ? { which: 'lateral' } : undefined);
             case 'area': {
-                const ids = pts(q.pts);
-                if (!ids || ids.length < 3) return null;
-                ids.forEach((id, k) => link(id, ids[(k + 1) % ids.length]));
-                const pg = dr.add('polygon', { type: 'polygon', pts: ids }, { name: q.pts.join('') });
-                return measure('area', [pg], q, i);
+                const pg = polygon(q.pts);
+                return pg && measure('area', [pg], q, i);
             }
             case 'length': {
                 const l = lineOf(q.a, q.b);
@@ -467,7 +520,7 @@ function build(P: ParsedProblem, unsure: Unsure): BuildResult {
         }
     };
     // ---- điều cần chứng minh, mệnh đề: quan hệ kiểm tra được trên hình; nêu giá trị thì đo rồi so sánh
-    const refOf = (g: Geo): PRef => (isPt(g) ? { type: 'point', name: g.p } : isLn(g) ? { type: 'line', a: g.l[0], b: g.l[1] } : { type: 'plane', pts: g.pl });
+    const refOf = (g: Geo): PRef => (isPt(g) ? { type: 'point', name: g.p } : isLn(g) ? { type: 'line', a: g.l[0], b: g.l[1] } : g.pl.includes(DISC) ? { type: 'base' } : { type: 'plane', pts: g.pl });
     const asked = (q: Omit<PQuestion, 'text'>, label: string | undefined): Id | null => {
         const text = questionText(q as PQuestion, P.title);
         return answer({ ...q, text: label ? `${label}) ${text}` : text } as PQuestion, -1);
