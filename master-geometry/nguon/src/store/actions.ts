@@ -79,7 +79,7 @@ export function submitAnswer(id: Id, input: string): Verdict {
     const ex = st.doc.exercise;
     const c = st.computed[id];
     if (!ex || c?.k !== 'measure' || !c.result.ok) return { status: 'invalid', message: 'Câu hỏi này chưa có đáp số để chấm' };
-    const v = checkAnswer(input, { value: c.result.value, dim: c.result.dim, unit: st.doc.settings.unitSymbol });
+    const v = checkAnswer(input, { value: c.result.value, dim: c.result.dim, pure: c.result.pure, unit: st.doc.settings.unitSymbol });
     if (v.status === 'empty' || v.status === 'invalid') return v;
     const next = recordTry(ex, id, v.status === 'correct');
     st.commit({ ...st.doc, exercise: next }, v.status === 'correct' ? 'Giải đúng một câu' : 'Thử đáp số', v.status === 'correct' ? undefined : `try:${id}`);

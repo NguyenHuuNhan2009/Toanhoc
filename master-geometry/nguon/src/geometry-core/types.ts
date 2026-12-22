@@ -91,7 +91,7 @@ export type Def =
     | { type: 'circumsphere'; pts: Id[] }
     | { type: 'insphere'; solid: Id }
     // ---- khối
-    | { type: 'template'; key: string; params: Record<string, number>; labels: string[] }
+    | { type: 'template'; key: string; params: Record<string, number>; labels: string[]; /** tên chân đường cao, tâm đáy, tên khối nếu khác mặc định */ names?: Record<string, string> }
     | { type: 'polyhedron'; vertices: Id[]; faces: number[][]; bases?: number[]; meta?: SolidMeta; from?: string }
     | { type: 'hull'; pts: Id[] }
     | { type: 'extrude'; base: Id; dir: AxisKey | V3 | Id; length: NumExpr; sign: 1 | -1; vertexIds: Id[] }
@@ -115,7 +115,7 @@ export type DefType = Def['type'];
 
 export type Shape2DKey = 'triangle' | 'rightTriangle' | 'equilateral' | 'square' | 'rectangle' | 'regular' | 'circle';
 
-export type MeasureKind = 'distance' | 'angle' | 'angle3' | 'dihedral' | 'length' | 'area' | 'volume' | 'surface' | 'radius';
+export type MeasureKind = 'distance' | 'angle' | 'angle3' | 'dihedral' | 'length' | 'area' | 'volume' | 'surface' | 'radius' | 'ratio' | 'equation';
 
 export type LocusCond =
     | { kind: 'fixedDistance'; a: Id; r: NumExpr; inPlane?: Id }
@@ -281,11 +281,22 @@ export type FactRel =
     | { rel: 'perp'; a: [string, string]; b: [string, string] }
     | { rel: 'perpLinePlane'; line: [string, string]; plane: [string, string, string] }
     | { rel: 'parallel'; a: [string, string]; b: [string, string] }
+    | { rel: 'parallelLinePlane'; line: [string, string]; plane: [string, string, string] }
     | { rel: 'parallelPlanes'; a: [string, string, string]; b: [string, string, string] }
     | { rel: 'perpPlanes'; a: [string, string, string]; b: [string, string, string] }
     | { rel: 'coplanar'; pts: string[] }
     | { rel: 'angle'; pts: [string, string, string]; deg: number }
     | { rel: 'midpoint'; m: string; a: string; b: string }
+    /** |a| = k·|b| */
+    | { rel: 'ratio'; a: [string, string]; b: [string, string]; k: number }
+    /** điểm p trùng với điểm dựng phụ q */
+    | { rel: 'samePoint'; p: string; q: Id }
+    /** kết quả của một phép đo bằng giá trị nêu trong đề */
+    /** tol: giá trị đã làm tròn, sai lệch không quá nửa đơn vị của chữ số cuối */
+    | { rel: 'value'; id: Id; value: number; tol?: number }
+    /** hai phép đo có cùng kết quả */
+    | { rel: 'sameValue'; a: Id; b: Id }
+    | { rel: 'all' | 'any'; of: FactRel[] }
     | { rel: 'info' };
 
 export interface Fact {
@@ -295,6 +306,8 @@ export interface Fact {
     source: 'template' | 'problem' | 'user';
     /** đối tượng sinh ra dữ kiện (xoá đối tượng thì xoá dữ kiện) */
     of?: Id;
+    /** không phải giả thiết: điều cần chứng minh, hoặc mệnh đề cần xét đúng sai */
+    goal?: 'proof' | 'claim';
 }
 
 export interface DocSettings {

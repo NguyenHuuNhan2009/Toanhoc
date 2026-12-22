@@ -7,7 +7,7 @@ import { BANK, bankById, TOPICS } from '../../problems/bank';
 import { exerciseProgress, questionState } from '../../problems/exercise';
 import { openBankItem, restartExercise, revealAnswers, submitAnswer, toggleExerciseHint } from '../../store/actions';
 import { getApp, useApp } from '../../store/store';
-import { valueLatex } from '../format';
+import { answerLatex, valueLatex } from '../format';
 import { Icon } from '../icons';
 import { RichText, Tex } from '../Katex';
 import { Section } from './common';
@@ -133,8 +133,9 @@ function QuestionCard({ id, index }: { id: Id; index: number }) {
     const r = c.result;
     const state = questionState(ex, id);
     const tries = ex.tries[id] ?? 0;
-    const spec = { value: r.value, dim: r.dim, unit };
-    const preview = r.dim > 0 && input.trim() ? parseExpr(input.replace(/^.*=/, ''), unit) : null;
+    const spec = { value: r.value, dim: r.dim, pure: r.pure, unit };
+    const isAngle = r.dim === 0 && !r.pure;
+    const preview = !isAngle && input.trim() ? parseExpr(input.replace(/^.*=/, ''), unit) : null;
     const check = () => {
         const v = submitAnswer(id, input);
         setVerdict(v);
@@ -186,7 +187,7 @@ function QuestionCard({ id, index }: { id: Id; index: number }) {
                         </button>
                     </form>
                     <div className="q-keys" aria-label="Chèn kí hiệu">
-                        {(r.dim === 0 ? ['°', '√', 'π', 'tan φ = ', 'cos φ = ', '/'] : ['√', unit, `${unit}²`, `${unit}³`, '/', '(', ')']).filter(Boolean).map((k) => (
+                        {(isAngle ? ['°', '√', 'π', 'tan φ = ', 'cos φ = ', '/'] : [...(r.pure ? ['√'] : ['√', unit, `${unit}²`, `${unit}³`]), '/', '(', ')']).filter(Boolean).map((k) => (
                             <button key={k} type="button" className="key" onClick={() => setInput((v) => (k.endsWith('= ') ? k + v.replace(/^.*=\s*/, '') : v + k))}>
                                 {k.trim()}
                             </button>
@@ -218,9 +219,9 @@ function QuestionCard({ id, index }: { id: Id; index: number }) {
                         </p>
                     )}
                     <div className="big q-answer">
-                        <Tex>{`${r.label ? `${r.label.replace(/′/g, "'")} = ` : ''}${valueLatex(r.value, r.dim, unit, r.allowPi)}`}</Tex>
+                        <Tex>{answerLatex(r, unit)}</Tex>
                     </div>
-                    {r.dim === 0 && r.extra && r.extra.length > 0 && (
+                    {isAngle && r.extra && r.extra.length > 0 && (
                         <div className="extra-row">
                             {r.extra
                                 .filter((x) => x.label !== '\\sin')

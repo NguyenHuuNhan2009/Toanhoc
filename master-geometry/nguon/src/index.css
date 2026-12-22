@@ -1195,6 +1195,34 @@ input[type='range']::-moz-range-thumb {
     flex: none;
     margin-top: 1px;
 }
+.goal {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 8px 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    border-bottom: 1px dashed var(--line);
+}
+.goal > div {
+    flex: 1;
+    min-width: 0;
+}
+.goal > b {
+    color: var(--text-2);
+}
+.goal .badge {
+    flex: none;
+}
+.goal .why {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: var(--text-2);
+}
 
 /* hộp thoại */
 .modal-back {
@@ -1739,7 +1767,171 @@ input[type='range']::-moz-range-thumb {
     height: min(700px, calc(100vh - 32px));
 }
 .modal.problem-modal {
-    width: min(720px, 100%);
+    width: min(980px, 100%);
+    height: min(720px, calc(100vh - 32px));
+}
+.pd-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.pd-head p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+.pd-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 20px;
+}
+.pd-body.one {
+    display: block;
+    margin: 0 -4px;
+    padding: 0 4px;
+}
+.pd-col {
+    min-height: 0;
+    overflow-y: auto;
+    /* chừa chỗ cho viền sáng của ô nhập */
+    margin: -4px;
+    padding: 4px;
+}
+.pd-text textarea {
+    min-height: 118px;
+    max-height: 34vh;
+    field-sizing: content;
+}
+.pd-warn {
+    display: flex;
+    gap: 8px;
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--warn);
+}
+.pd-warn svg {
+    flex: none;
+    margin-top: 1px;
+}
+.pd-examples {
+    display: grid;
+    gap: 2px;
+    margin-top: 16px;
+}
+.pd-examples > b {
+    font-size: 13px;
+    color: var(--text-2);
+    margin-bottom: 4px;
+}
+.pd-examples button {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr);
+    gap: 14px;
+    padding: 10px 12px;
+    margin: 0 -12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    text-align: left;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-2);
+}
+.pd-examples button:hover {
+    background: var(--surface-3);
+}
+.pd-examples button span {
+    font-weight: 600;
+    color: var(--text);
+}
+.pd-group {
+    margin-top: 14px;
+}
+.pd-group h4,
+.pd-ask h4 {
+    margin: 0 0 4px;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--text-2);
+}
+.pd-group ul,
+.pd-ask ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.pd-group li,
+.pd-ask li {
+    display: flex;
+    gap: 9px;
+    padding: 4px 0;
+    font-size: 14px;
+    line-height: 1.45;
+}
+.pd-group li svg,
+.pd-ask li svg {
+    flex: none;
+    margin-top: 3px;
+    color: var(--text-3);
+}
+.pd-group.ok li svg {
+    color: var(--ok);
+}
+.pd-group.violet li svg {
+    color: var(--accent);
+}
+.pd-group.warn h4,
+.pd-group.warn li svg,
+.pd-ask small.warn {
+    color: var(--warn);
+}
+.pd-group.err h4,
+.pd-group.err li svg,
+.pd-ask small.err {
+    color: var(--err);
+}
+.pd-params {
+    margin-top: 14px;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+}
+.pd-params summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+}
+.pd-view {
+    margin: 0;
+}
+.pd-view .builder-preview {
+    aspect-ratio: 4 / 3;
+}
+.pd-view figcaption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 14px;
+}
+.pd-view figcaption .muted {
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+.pd-ask {
+    margin-top: 14px;
+}
+.pd-ask ol + h4 {
+    margin-top: 10px;
+}
+.pd-ask small {
+    display: block;
+    font-size: 12.5px;
 }
 .modal.help-modal {
     width: min(640px, 100%);
@@ -1979,6 +2171,28 @@ input[type='range']::-moz-range-thumb {
     font-weight: 650;
     margin: 6px 0 2px;
 }
+.report-page .report-goals {
+    list-style: none;
+    padding: 0;
+}
+.report-goals li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 7px 0;
+    border-bottom: 1px dashed #e3e8f2;
+    break-inside: avoid;
+}
+.report-goals b {
+    flex: none;
+}
+.report-goals .good {
+    color: #1a7f5f;
+}
+.report-goals .bad {
+    color: #b3362f;
+}
 .report-foot {
     margin-top: 26px;
     font-size: 12px;
@@ -2165,6 +2379,50 @@ input[type='range']::-moz-range-thumb {
     }
     .builder-preview {
         order: -1;
+    }
+    .modal.problem-modal {
+        height: calc(100vh - 20px);
+        height: calc(100dvh - 20px);
+        padding: 14px;
+    }
+    /* một cột: đề, hình (đứng yên khi cuộn), câu hỏi, dữ kiện */
+    .pd-body {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        overflow-y: auto;
+        margin: 0 -4px;
+        padding: 0 4px;
+    }
+    .pd-col {
+        display: contents;
+    }
+    .pd-view {
+        order: 1;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding-top: 10px;
+        background: var(--surface-solid);
+    }
+    .pd-view .builder-preview {
+        aspect-ratio: auto;
+        height: 190px;
+    }
+    .pd-view figcaption {
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--line);
+    }
+    .pd-ask {
+        order: 2;
+        margin-top: 10px;
+    }
+    .pd-facts {
+        order: 3;
+    }
+    .pd-examples button {
+        grid-template-columns: 1fr;
+        gap: 2px;
     }
     .builder-choices {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2478,6 +2736,58 @@ input[type='range']::-moz-range-thumb {
 }
 .present-card .summary .muted {
     font-size: 13px;
+}
+.present-card .summary.goals {
+    list-style: none;
+    padding: 0;
+    gap: 10px;
+}
+.present-card .summary.goals li {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+}
+.present-card .summary.goals .badge {
+    flex: none;
+    font-size: 13px;
+}
+.present-card .verdict {
+    display: grid;
+    gap: 4px;
+    margin-top: 14px;
+    font-size: 15.5px;
+    line-height: 1.55;
+}
+.present-card .verdict b {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 21px;
+}
+.present-card .verdict.ok b {
+    color: var(--ok);
+}
+.present-card .verdict.err b {
+    color: var(--err);
+}
+.present-card .verdict.warn b,
+.present-card .shot-note {
+    color: var(--warn);
+}
+.present-card .verdict .muted {
+    font-size: 13.5px;
+}
+.present-card .shot-note {
+    display: flex;
+    gap: 7px;
+    margin: 10px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+.present-card .shot-note svg {
+    flex: none;
+    margin-top: 3px;
 }
 .present-card .made {
     margin: 18px 0 0;
@@ -3262,6 +3572,44 @@ input[type='range']::-moz-range-thumb {
     flex-direction: column;
     gap: 12px;
     font-size: 16px;
+}
+.vcard .v-goal {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 14px;
+}
+.vcard .v-goal > div {
+    min-width: 0;
+}
+.vcard .v-word {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-2);
+}
+.vcard .v-word.ok {
+    color: var(--ok);
+}
+.vcard .v-word.err {
+    color: var(--err);
+}
+.vcard .v-word.warn,
+.vcard .v-note {
+    color: var(--warn);
+}
+.vcard .v-note {
+    margin: 10px 0 0;
+    font-size: 14px;
+}
+.vcard .v-verdict {
+    display: grid;
+    gap: 4px;
+    margin-top: 14px;
+}
+.vcard .v-verdict .v-word {
+    font-size: 21px;
 }
 .vcard .v-muted {
     font-size: 13px;

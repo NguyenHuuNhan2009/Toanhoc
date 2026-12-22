@@ -3,15 +3,17 @@
 import { answerHidden } from '../../problems/exercise';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { describe } from '../../geometry-core/doc';
+import { isLetterUnit } from '../../geometry-core/exact';
 import type { Id } from '../../geometry-core/types';
 import { checkFact } from '../../relations/relations';
 import { fmtName } from '../../renderer-2d/scene';
 import { deleteObjects, revealAnswers } from '../../store/actions';
 import { getApp, useApp } from '../../store/store';
-import { valueLatex } from '../format';
+import { answerLatex, valueLatex } from '../format';
 import { Icon } from '../icons';
 import { RichText, Tex, StepTex } from '../Katex';
 import { Empty, Section } from './common';
+import { GoalSections } from './Goals';
 
 const FACT_UI = {
     ok: { icon: 'circle-check', cls: 'ok', label: 'Thỏa' },
@@ -44,7 +46,8 @@ export function InspectorPanel() {
     const steps = useSteps();
     const measures = doc.order.filter((id) => doc.objects[id]?.kind === 'measure');
     const undef = doc.order.filter((id) => computed[id]?.k === 'undef' && doc.objects[id]?.visible);
-    const facts = doc.facts.map((f) => ({ f, chk: checkFact(doc, computed, f) }));
+    // mệnh đề đúng/sai, điều cần chứng minh không phải giả thiết: hiện ở mục riêng, sai cũng không phải cảnh báo
+    const facts = doc.facts.filter((f) => !f.goal).map((f) => ({ f, chk: checkFact(doc, computed, f) }));
     const broken = facts.filter((x) => x.chk.status === 'broken' || x.chk.status === 'near');
     const [playing, setPlaying] = useState(false);
     const timer = useRef<number | null>(null);
@@ -104,8 +107,10 @@ export function InspectorPanel() {
                 </Section>
             )}
 
+            <GoalSections />
+
             <Section title={`Kết quả tính (${measures.length})`}>
-                {measures.length > 0 && doc.settings.unitSymbol && doc.settings.unitSymbol.length === 1 && (
+                {measures.length > 0 && isLetterUnit(doc.settings.unitSymbol) && (
                     <p className="hint" style={{ margin: '0 0 6px' }}>
                         Các bước tính trên tọa độ với {doc.settings.unitSymbol} = 1; kết quả cuối ghi kèm đơn vị {doc.settings.unitSymbol}.
                     </p>
@@ -184,13 +189,18 @@ function MeasureCard({ id, on }: { id: Id; on: boolean }) {
     const hidden = useApp((s) => answerHidden(s.doc, id));
     const st = getApp();
     const [open, setOpen] = useState(true);
+    const card = useRef<HTMLDivElement>(null);
+    // chọn phép đo trên hình hoặc bấm "Cách tính": đưa lời giải của nó vào tầm nhìn
+    useEffect(() => {
+        if (on) card.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, [on]);
     if (!o) return null;
     if (c?.k !== 'measure') return null;
     const r = c.result;
     if (hidden) {
         // chế độ Thử sức: chưa lộ đáp số
         return (
-            <div className={`measure-card locked ${on ? 'on' : ''}`}>
+            <div className={`measure-card locked ${on ? 'on' : ''}`} ref={card}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <Icon name="lock" size={14} />
                     <b style={{ flex: 1, fontSize: 13.5, cursor: 'pointer' }} onClick={() => st.select([id])}>
@@ -212,7 +222,7 @@ function MeasureCard({ id, on }: { id: Id; on: boolean }) {
         );
     }
     return (
-        <div className={`measure-card ${on ? 'on' : ''}`}>
+        <div className={`measure-card ${on ? 'on' : ''}`} ref={card}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <b style={{ flex: 1, fontSize: 13.5, cursor: 'pointer' }} onClick={() => st.select([id])}>
                     {r.title}
@@ -230,13 +240,13 @@ function MeasureCard({ id, on }: { id: Id; on: boolean }) {
             ) : (
                 <>
                     <div className="big">
-                        <Tex>{`${r.label ? `${r.label.replace(/′/g, "'")} = ` : ''}${valueLatex(r.value, r.dim, unit, r.allowPi)}`}</Tex>
+                        <Tex>{answerLatex(r, unit)}</Tex>
                     </div>
                     {r.extra && r.extra.length > 0 && (
                         <div className="extra-row">
                             {r.extra.map((x) => (
                                 <span key={x.label} className="k-inline">
-                                    <Tex>{`${x.label}${x.trig ? '' : ''} = ${valueLatex(x.value, x.dim, unit, x.allowPi, x.trig)}`}</Tex>
+                                    <Tex>{`${x.label} = ${valueLatex(x.value, x.dim, unit, x.allowPi, x.trig)}`}</Tex>
                                 </span>
                             ))}
                         </div>

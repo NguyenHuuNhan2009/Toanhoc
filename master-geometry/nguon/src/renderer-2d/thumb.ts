@@ -23,9 +23,9 @@ export function entryDoc(e: CatalogEntry): GeoDoc {
 export function renderDocSvg(
     doc: GeoDoc,
     computed: ComputedMap,
-    o: { w: number; h: number; dark?: boolean; tint?: string | null; grid?: boolean; axes?: boolean; cam?: Partial<CameraState>; mode?: DisplayOpts['mode']; uid?: string; labelSize?: number; strokeScale?: number; thumb?: boolean; maxLabels?: number; fit?: boolean; background?: string | null; pad?: number }
+    o: { w: number; h: number; dark?: boolean; tint?: string | null; grid?: boolean; axes?: boolean; cam?: Partial<CameraState>; mode?: DisplayOpts['mode']; uid?: string; labelSize?: number; strokeScale?: number; thumb?: boolean; maxLabels?: number; fit?: boolean; background?: string | null; pad?: number; measures?: boolean }
 ): string {
-    const opts: DisplayOpts = { mode: o.mode ?? 'sgk', hidden: 'dash', axes: !!o.axes, grid: !!o.grid, labels: true, measures: true, dark: !!o.dark, tint: o.tint ?? null, thumb: o.thumb };
+    const opts: DisplayOpts = { mode: o.mode ?? 'sgk', hidden: 'dash', axes: !!o.axes, grid: !!o.grid, labels: true, measures: o.measures ?? true, dark: !!o.dark, tint: o.tint ?? null, thumb: o.thumb };
     const scene = buildScene(doc, computed, opts);
     let cam: CameraState = { ...DEFAULT_CAMERA, ...(o.cam ?? {}) };
     if (o.fit !== false) cam = fitToPoints(cam, scenePointsForFit(scene, !!o.axes), o.w, o.h, o.pad ?? 0.12);

@@ -9,7 +9,7 @@
 import { fmtNum } from '../geometry-core/exact';
 import { lineLine, linePlane, makePlane, newell, planePlane, scaleOf, signedDistPlane } from '../geometry-core/primitives';
 import { pointInConvex } from '../geometry-core/polyhedron';
-import { classifyZero, type ZeroClass } from '../geometry-core/tolerance';
+import { classifyZero, isZero, type ZeroClass } from '../geometry-core/tolerance';
 import type { Computed, ComputedMap, Fact, FactRel, GeoDoc, Id, LineVal, PlaneVal } from '../geometry-core/types';
 import { angleBetween, centroid, cross, dist, dot, len, mid, norm, sub, type V3 } from '../geometry-core/vec3';
 
@@ -207,7 +207,7 @@ export interface FactCheck {
     detail: string;
 }
 
-function findPoint(doc: GeoDoc, computed: ComputedMap, name: string): V3 | null {
+export function findPoint(doc: GeoDoc, computed: ComputedMap, name: string): V3 | null {
     for (const id of doc.order) {
         const o = doc.objects[id];
         if (o && o.kind === 'point' && o.name === name) {
@@ -227,6 +227,42 @@ export function checkFact(doc: GeoDoc, computed: ComputedMap, fact: Fact): FactC
         return ps.every(Boolean) ? (ps as V3[]) : null;
     };
     const res = (z: ZeroClass, detail: string): FactCheck => ({ status: z === 'exact' || z === 'tolerance' ? 'ok' : z === 'near' ? 'near' : 'broken', detail });
+    // phép đo so với giá trị nêu trong đề
+    const measured = (id: Id) => {
+        const c = computed[id];
+        return c?.k === 'measure' && c.result.ok ? c.result : null;
+    };
+    switch (rel.rel) {
+        case 'all':
+        case 'any': {
+            const list = rel.of.map((r) => checkFact(doc, computed, { ...fact, check: r }));
+            const rank = ['ok', 'info', 'near', 'missing', 'broken'];
+            list.sort((a, b) => rank.indexOf(a.status) - rank.indexOf(b.status));
+            const pick = rel.rel === 'any' ? list[0] : list[list.length - 1];
+            return pick ?? { status: 'info', detail: '' };
+        }
+        case 'value': {
+            const r = measured(rel.id);
+            if (!r) return { status: 'missing', detail: 'Phép đo chưa có kết quả' };
+            if (rel.tol !== undefined) {
+                // số làm tròn: giá trị đúng nằm trong nửa khoảng [v − tol; v + tol)
+                const [d, eps] = [r.value - rel.value, 1e-9 * Math.max(1, Math.abs(rel.value))];
+                return res(d >= -rel.tol - eps && d < rel.tol - eps ? 'tolerance' : 'no', `tính được ${r.dim === 0 && !r.pure ? `${f((r.value * 180) / Math.PI)}°` : f(r.value)}`);
+            }
+            return res(classifyZero(r.value - rel.value, Math.max(Math.abs(r.value), Math.abs(rel.value))), `tính được ${r.dim === 0 && !r.pure ? `${f((r.value * 180) / Math.PI)}°` : f(r.value)}`);
+        }
+        case 'sameValue': {
+            const [x, y] = [measured(rel.a), measured(rel.b)];
+            if (!x || !y) return { status: 'missing', detail: 'Phép đo chưa có kết quả' };
+            const show = (r: typeof x) => (r.dim === 0 && !r.pure ? `${f((r.value * 180) / Math.PI)}°` : f(r.value));
+            return res(classifyZero(x.value - y.value, Math.max(Math.abs(x.value), Math.abs(y.value))), `${show(x)} và ${show(y)}`);
+        }
+        case 'samePoint': {
+            const [a, q] = [pt(rel.p), computed[rel.q]];
+            if (!a || q?.k !== 'point') return { status: 'missing', detail: `Không tìm thấy điểm ${rel.p}` };
+            return res(classifyZero(dist(a, q.p), scaleOf(a, q.p)), `lệch ${f(dist(a, q.p))}`);
+        }
+    }
     const names = factNames(rel);
     const ps = need(names);
     if (!ps) return { status: 'missing', detail: `Không tìm thấy điểm ${names.filter((n) => !pt(n)).join(', ')}` };
@@ -242,6 +278,10 @@ export function checkFact(doc: GeoDoc, computed: ComputedMap, fact: Fact): FactC
             const l = dist(P(rel.seg[0]), P(rel.seg[1]));
             return res(classifyZero(l - rel.value, rel.value), `${rel.seg.join('')} = ${f(l)}`);
         }
+        case 'ratio': {
+            const [x, y] = [dist(P(rel.a[0]), P(rel.a[1])), dist(P(rel.b[0]), P(rel.b[1]))];
+            return res(classifyZero(x - rel.k * y, Math.max(x, y)), `${rel.a.join('')} = ${f(x)}, ${rel.b.join('')} = ${f(y)}`);
+        }
         case 'perp': {
             const u = sub(P(rel.a[1]), P(rel.a[0])),
                 v = sub(P(rel.b[1]), P(rel.b[0]));
@@ -254,9 +294,21 @@ export function checkFact(doc: GeoDoc, computed: ComputedMap, fact: Fact): FactC
             const n = norm(cross(sub(b, a), sub(c, a)));
             return res(classifyZero(len(cross(u, n))), `|[u, n]| = ${f(len(cross(u, n)))}`);
         }
+        case 'parallelLinePlane': {
+            const u = norm(sub(P(rel.line[1]), P(rel.line[0])));
+            const [a, b, c] = rel.plane.map(P);
+            const n = norm(cross(sub(b, a), sub(c, a)));
+            const h = dot(sub(P(rel.line[0]), a), n);
+            const k = classifyZero(dot(u, n));
+            // đường nằm trong mặt phẳng thì không song song
+            if (k === 'exact' || k === 'tolerance') if (classifyZero(h, scaleOf(a, P(rel.line[0]))) !== 'no') return { status: 'broken', detail: 'đường thẳng nằm trong mặt phẳng' };
+            return res(k, `u·n = ${f(dot(u, n))}`);
+        }
         case 'parallel': {
             const u = norm(sub(P(rel.a[1]), P(rel.a[0]))),
                 v = norm(sub(P(rel.b[1]), P(rel.b[0])));
+            // hai đường trùng nhau thì không song song
+            if (lineLine({ p: P(rel.a[0]), d: u }, { p: P(rel.b[0]), d: v }).rel === 'coincide') return { status: 'broken', detail: 'hai đường thẳng trùng nhau' };
             return res(classifyZero(len(cross(u, v))), `|[u, v]| = ${f(len(cross(u, v)))}`);
         }
         case 'parallelPlanes':
@@ -265,6 +317,7 @@ export function checkFact(doc: GeoDoc, computed: ComputedMap, fact: Fact): FactC
                 [d, e, g] = rel.b.map(P);
             const n1 = norm(cross(sub(b, a), sub(c, a))),
                 n2 = norm(cross(sub(e, d), sub(g, d)));
+            if (rel.rel === 'parallelPlanes' && isZero(len(cross(n1, n2))) && isZero(dot(sub(d, a), n1), scaleOf(a, d))) return { status: 'broken', detail: 'hai mặt phẳng trùng nhau' };
             if (rel.rel === 'parallelPlanes') return res(classifyZero(len(cross(n1, n2))), `|[n₁, n₂]| = ${f(len(cross(n1, n2)))}`);
             return res(classifyZero(dot(n1, n2)), `n₁·n₂ = ${f(dot(n1, n2))}`);
         }
@@ -298,9 +351,18 @@ export function factNames(rel: FactRel): string[] {
             break;
         case 'perp':
         case 'parallel':
+        case 'ratio':
             add(...rel.a, ...rel.b);
             break;
+        case 'samePoint':
+            add(rel.p);
+            break;
+        case 'all':
+        case 'any':
+            for (const r of rel.of) add(...factNames(r));
+            break;
         case 'perpLinePlane':
+        case 'parallelLinePlane':
             add(...rel.line, ...rel.plane);
             break;
         case 'parallelPlanes':

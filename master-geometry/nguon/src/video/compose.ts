@@ -166,7 +166,7 @@ export class VideoComposer {
     }
 
     private finalReveal(s: Shot): Reveal {
-        return { facts: s.lines?.length ?? 0, formula: true, steps: s.stepAt?.length ?? 0, result: s.resultAt != null, summary: summaryItems(s, this.input.computed, this.unit).length };
+        return { facts: s.lines?.length ?? 0, formula: true, steps: s.stepAt?.length ?? 0, result: s.resultAt != null, verdict: s.verdictAt != null, summary: summaryItems(s, this.input.computed, this.unit).length };
     }
 
     private sceneFor(k: number): SceneModel {
@@ -203,6 +203,7 @@ export class VideoComposer {
         marks.add(0.9);
         for (const x of shot.stepAt ?? []) marks.add(x);
         if (shot.resultAt != null) marks.add(shot.resultAt);
+        if (shot.verdictAt != null) marks.add(shot.verdictAt);
         summaryItems(shot, this.input.computed, this.unit).forEach((_, i) => marks.add(0.3 + i * 0.5));
         const sorted = [...marks].filter((m) => m <= t).sort((a, b) => b - a);
         for (const m of sorted) {
@@ -218,8 +219,8 @@ export class VideoComposer {
 
     /** thu nhỏ công thức quá rộng cho vừa thẻ (trình chiếu thì cuộn ngang, video thì không) */
     private fitWide(root: HTMLElement) {
-        for (const el of root.querySelectorAll<HTMLElement>('.katex-display, .v-step .k-inline, .v-sum .katex')) {
-            const box = (el.closest('.v-formula, .v-answer, .v-step > div, .v-sum > div') as HTMLElement | null) ?? root;
+        for (const el of root.querySelectorAll<HTMLElement>('.katex-display, .v-step .k-inline, .v-sum .katex, .v-verdict .k-inline')) {
+            const box = (el.closest('.v-formula, .v-answer, .v-verdict, .v-step > div, .v-sum > div') as HTMLElement | null) ?? root;
             const avail = box.clientWidth - (parseFloat(getComputedStyle(box).paddingLeft) || 0) - (parseFloat(getComputedStyle(box).paddingRight) || 0);
             const inner = (el.querySelector('.katex') as HTMLElement | null) ?? el;
             const w = inner.scrollWidth;

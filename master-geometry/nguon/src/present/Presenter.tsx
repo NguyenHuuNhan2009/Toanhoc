@@ -9,14 +9,22 @@ import { fitToPoints, scenePointsForFit } from '../renderer-2d/fit';
 import { buildScene, type SceneModel } from '../renderer-2d/scene';
 import { svgInner } from '../renderer-2d/svg';
 import { ThreeLayer } from '../renderer-3d/threeLayer';
+import { isLetterUnit } from '../geometry-core/exact';
 import { getApp, useApp } from '../store/store';
-import { valueLatex } from '../ui/format';
+import { answerLatex } from '../ui/format';
 import { Icon } from '../ui/icons';
 import { RichText, StepTex, Tex } from '../ui/Katex';
 import { applyFrame, progressAt } from './frame';
 import { buildScript, timeline, visibleThrough, type Shot } from './script';
 
 const SPEEDS = [0.75, 1, 1.5, 2];
+/** những phần của thẻ đã hiện: số bước tính, kết quả, kết luận đúng/sai */
+interface Reveal {
+    steps: number;
+    result: boolean;
+    verdict: boolean;
+}
+const START: Reveal = { steps: 0, result: false, verdict: false };
 // hộp thoại dựng video (kèm bộ mã hóa) chỉ nạp khi bấm "Tải video"
 const VideoDialog = lazy(() => import('../video/VideoDialog'));
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -37,7 +45,7 @@ export function Presenter() {
     const [speed, setSpeed] = useState(1);
     const [orbit, setOrbit] = useState(true);
     const [ended, setEnded] = useState(false);
-    const [reveal, setReveal] = useState({ steps: 0, result: false });
+    const [reveal, setReveal] = useState<Reveal>(START);
     const [full, setFull] = useState(false);
     const [size, setSize] = useState({ w: 0, h: 0 });
     const [gl, setGl] = useState(true);
@@ -157,7 +165,8 @@ export function Presenter() {
                 if (clock.current) clock.current.textContent = `${fmtTime(g)} / ${fmtTime(total)}`;
                 const steps = cur.stepAt ? cur.stepAt.filter((x) => t >= x).length : 0;
                 const result = cur.resultAt != null && t >= cur.resultAt;
-                setReveal((r) => (r.steps === steps && r.result === result ? r : { steps, result }));
+                const verdict = cur.verdictAt != null && t >= cur.verdictAt;
+                setReveal((r) => (r.steps === steps && r.result === result && r.verdict === verdict ? r : { steps, result, verdict }));
             }
             raf = requestAnimationFrame(draw);
         };
@@ -174,7 +183,7 @@ export function Presenter() {
         setIdx(n);
         live.current.idx = n;
         setEnded(false);
-        setReveal({ steps: 0, result: false });
+        setReveal(START);
     };
     const restart = () => {
         goTo(0);
@@ -338,7 +347,7 @@ function fmtTime(s: number) {
     return `${m}:${String(r).padStart(2, '0')}`;
 }
 
-function ShotCard({ shot, reveal, onReplay, onClose }: { shot: Shot; reveal: { steps: number; result: boolean }; onReplay: () => void; onClose: () => void }) {
+function ShotCard({ shot, reveal, onReplay, onClose }: { shot: Shot; reveal: Reveal; onReplay: () => void; onClose: () => void }) {
     const doc = useApp((s) => s.doc);
     const computed = useApp((s) => s.computed);
     const unit = doc.settings.unitSymbol;
@@ -347,9 +356,9 @@ function ShotCard({ shot, reveal, onReplay, onClose }: { shot: Shot; reveal: { s
     useEffect(() => {
         const el = body.current;
         if (!el) return;
-        if (reveal.steps === 0 && !reveal.result) el.scrollTop = 0;
+        if (reveal.steps === 0 && !reveal.result && !reveal.verdict) el.scrollTop = 0;
         else el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
-    }, [shot.key, reveal.steps, reveal.result]);
+    }, [shot.key, reveal.steps, reveal.result, reveal.verdict]);
 
     const m = shot.measure ? computed[shot.measure] : null;
     const r = m && m.k === 'measure' ? m.result : null;
@@ -357,7 +366,7 @@ function ShotCard({ shot, reveal, onReplay, onClose }: { shot: Shot; reveal: { s
         const c = computed[id];
         if (!c || c.k !== 'measure' || !c.result.ok) return null;
         const res = c.result;
-        return { title: res.title, tex: `${res.label ? `${res.label.replace(/′/g, "'")} = ` : ''}${valueLatex(res.value, res.dim, unit, res.allowPi)}` };
+        return { title: res.title, tex: answerLatex(res, unit) };
     };
 
     return (
@@ -375,6 +384,11 @@ function ShotCard({ shot, reveal, onReplay, onClose }: { shot: Shot; reveal: { s
                     ))}
                 </ul>
             )}
+            {!r && shot.note && (
+                <p className="shot-note rise" style={{ animationDelay: '1.2s' }}>
+                    <Icon name="triangle-alert" size={15} /> {shot.note}
+                </p>
+            )}
             {r && (
                 <>
                     {r.formula && (
@@ -383,7 +397,7 @@ function ShotCard({ shot, reveal, onReplay, onClose }: { shot: Shot; reveal: { s
                             <Tex display>{r.formula}</Tex>
                         </div>
                     )}
-                    {r.steps.length > 0 && unit && unit.length === 1 && reveal.steps > 0 && (
+                    {r.steps.length > 0 && isLetterUnit(unit) && reveal.steps > 0 && (
                         <p className="unit-note rise">
                             Các bước tính với {unit} = 1; kết quả ghi kèm đơn vị {unit}.
                         </p>
@@ -400,20 +414,50 @@ function ShotCard({ shot, reveal, onReplay, onClose }: { shot: Shot; reveal: { s
                     {reveal.result && (
                         <div className="answer rise">
                             <span className="label">Kết quả</span>
-                            <Tex display>{`${r.label ? `${r.label.replace(/′/g, "'")} = ` : ''}${valueLatex(r.value, r.dim, unit, r.allowPi)}`}</Tex>
+                            <Tex display>{answerLatex(r, unit)}</Tex>
                         </div>
+                    )}
+                    {reveal.result && shot.note && (
+                        <p className="shot-note rise">
+                            <Icon name="triangle-alert" size={15} /> {shot.note}
+                        </p>
                     )}
                 </>
             )}
+            {shot.goal && reveal.verdict && (
+                <div className={`verdict rise ${shot.goal.tone}`}>
+                    <b>
+                        <Icon name={shot.goal.icon} size={20} /> {shot.goal.word}
+                    </b>
+                    {/* chỉ có một phép đo thì giá trị đúng đã hiện ở khung kết quả ngay trên */}
+                    {shot.goal.why && shot.goal.measures.length !== 1 && <RichText text={shot.goal.why[0].toUpperCase() + shot.goal.why.slice(1)} />}
+                    {!shot.goal.claim && <span className="muted">Kiểm tra bằng tọa độ trên hình; bài làm vẫn cần lập luận chứng minh.</span>}
+                </div>
+            )}
             {shot.summary && (
                 <>
+                    {shot.goals && (
+                        <ul className="summary goals">
+                            {shot.goals.map((g, i) => (
+                                <li key={i} style={{ animationDelay: `${0.3 + i * 0.5}s` }}>
+                                    <span>
+                                        {g.label && <b>{g.label}) </b>}
+                                        <RichText text={g.text} />
+                                    </span>
+                                    <span className={`badge ${g.tone}`}>
+                                        <Icon name={g.icon} size={13} /> {g.word}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                     {shot.summary.length > 0 && (
                         <ol className="summary">
                             {shot.summary.map((id, i) => {
                                 const v = valueOf(id);
                                 if (!v) return null;
                                 return (
-                                    <li key={id} style={{ animationDelay: `${0.3 + i * 0.5}s` }}>
+                                    <li key={id} style={{ animationDelay: `${0.3 + ((shot.goals?.length ?? 0) + i) * 0.5}s` }}>
                                         <span className="muted">{v.title}</span>
                                         <Tex>{v.tex}</Tex>
                                     </li>

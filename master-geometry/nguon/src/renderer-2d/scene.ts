@@ -3,7 +3,7 @@
 
 import { answerHidden } from '../problems/exercise';
 import { COLORS } from '../geometry-core/doc';
-import { recognize, fmtNum, withUnit } from '../geometry-core/exact';
+import { recognize, fmtApprox, numWithUnit, withUnit } from '../geometry-core/exact';
 import { planNet, netAt } from '../solids/net';
 import { conicPoint } from '../geometry-core/evaluate';
 import { bbox } from '../geometry-core/polyhedron';
@@ -203,18 +203,18 @@ export function fmtName(name: string): string {
 export function measureValueText(c: Extract<Computed, { k: 'measure' }>, unitSymbol: string, decimals = 3): string {
     const r = c.result;
     if (!r.ok) return '—';
-    if (r.dim === 0) {
+    if (r.dim === 0 && !r.pure) {
         const d = (r.value * 180) / Math.PI;
         const near = Math.round(d);
-        return Math.abs(d - near) < 1e-7 ? `${near}°` : `≈ ${fmtNum(d, 2)}°`;
+        return Math.abs(d - near) < 1e-7 ? `${near}°` : `≈ ${fmtApprox(d, 2, r.round)}°`;
     }
     const f = recognize(r.value, { allowPi: r.allowPi, mixed: true });
     if (f) {
         const u = withUnit(f, unitSymbol, r.dim);
-        const approx = /[√π]/.test(u.text) ? ` ≈ ${fmtNum(r.value, decimals)}${unitSymbol ? '' : ''}` : '';
+        const approx = /[√π]/.test(u.text) ? ` ≈ ${numWithUnit(fmtApprox(r.value, decimals, r.round), unitSymbol, r.dim)}` : '';
         return u.text + approx;
     }
-    return `≈ ${fmtNum(r.value, decimals)}`;
+    return `≈ ${numWithUnit(fmtApprox(r.value, decimals, r.round), unitSymbol, r.dim)}`;
 }
 
 function sceneBounds(doc: GeoDoc, c: ComputedMap, ids: Id[]): { c: V3; R: number; min: V3; max: V3 } {
@@ -561,7 +561,7 @@ export function buildScene(doc: GeoDoc, computed: ComputedMap, opts: DisplayOpts
                 const sz = bounds.R * 0.07;
                 for (const m of r.aux.rightAngles) S.marks.push({ id, type: 'right', at: m.at, u: m.u, v: m.v, color: mc, size: sz });
                 for (const m of r.aux.arcs) S.marks.push({ id, type: 'arc', at: m.at, u: m.u, v: m.v, color: mc, size: sz * 2.4 });
-                if (r.anchor && st.label !== false) S.texts.push({ id, at: r.anchor, text: measureValueText(v, doc.settings.unitSymbol, doc.settings.decimals), color: mc, role: 'measure' });
+                if (r.anchor && !r.tex && st.label !== false) S.texts.push({ id, at: r.anchor, text: measureValueText(v, doc.settings.unitSymbol, doc.settings.decimals), color: mc, role: 'measure' });
                 break;
             }
             case 'note': {

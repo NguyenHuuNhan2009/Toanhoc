@@ -7,7 +7,7 @@ import type { Computed, ComputedMap, Def, GeoObject, Id, Kind, MeasureKind } fro
 import { pointInConvex } from '../geometry-core/polyhedron';
 import { cross, dot, len, norm, sub, type V3 } from '../geometry-core/vec3';
 
-export type Accept = 'point' | 'lineLike' | 'segment' | 'planeLike' | 'vector' | 'polygon' | 'solid' | 'polySolid' | 'sphere' | 'circle' | 'any' | 'pointLinePlane' | 'linePlane' | 'lineVector' | 'pointLine' | 'path' | 'centered' | 'measurable';
+export type Accept = 'point' | 'lineLike' | 'segment' | 'planeLike' | 'vector' | 'polygon' | 'solid' | 'polySolid' | 'sphere' | 'circle' | 'any' | 'pointLinePlane' | 'linePlane' | 'lineVector' | 'pointLine' | 'path' | 'centered' | 'measurable' | 'equation';
 
 export interface ToolCtx {
     computed: ComputedMap;
@@ -94,6 +94,8 @@ export function accepts(a: Accept, o: GeoObject | undefined, c: Computed | undef
             return c.k === 'circle' || c.k === 'sphere' || c.k === 'polygon' || c.k === 'section' || (c.k === 'solid' && !!c.poly);
         case 'measurable':
             return c.k === 'solid' || c.k === 'polygon' || c.k === 'section' || c.k === 'circle' || c.k === 'sphere' || (c.k === 'line' && c.kind === 'segment');
+        case 'equation':
+            return c.k === 'point' || isLine || isPlane || c.k === 'sphere';
         case 'any':
             return c.k !== 'measure' && c.k !== 'param' && c.k !== 'note';
     }
@@ -157,7 +159,7 @@ const measureTool = (id: string, what: MeasureKind, label: string, icon: string,
     run: (dr, refs) => [dr.add('measure', { type: 'measure', what, refs }, { name: measureName(dr, what, refs) })]
 });
 
-export function measureName(dr: DocDraft, what: MeasureKind, refs: Id[]): string {
+export function measureName(dr: DocDraft, what: MeasureKind, refs: Id[], opts?: Record<string, unknown>): string {
     const n = refs.map((r) => N(dr, r));
     switch (what) {
         case 'distance':
@@ -175,9 +177,13 @@ export function measureName(dr: DocDraft, what: MeasureKind, refs: Id[]): string
         case 'volume':
             return `V(${n[0]})`;
         case 'surface':
-            return `Stp(${n[0]})`;
+            return `${opts?.which === 'lateral' ? 'Sxq' : 'Stp'}(${n[0]})`;
         case 'radius':
             return `R(${n[0]})`;
+        case 'ratio':
+            return `V(${n[0]})/V(${n[1]})`;
+        case 'equation':
+            return `pt ${n[0]}`;
     }
 }
 
@@ -768,6 +774,11 @@ export const TOOLS: ToolSpec[] = [
     measureTool('m-length', 'length', 'Độ dài đoạn', 'ruler-dimension-line', 'Chọn đoạn thẳng.', [{ accept: 'segment', prompt: 'Chọn đoạn thẳng' }]),
     measureTool('m-area', 'area', 'Diện tích', 'land-plot', 'Chọn đa giác, thiết diện, đường tròn hoặc mặt cầu.', [{ accept: 'measurable', prompt: 'Chọn hình' }]),
     measureTool('m-volume', 'volume', 'Thể tích khối', 'package', 'Chọn khối: công thức theo cấu trúc (chóp ⅓Sh, lăng trụ Sh, …).', [{ accept: 'solid', prompt: 'Chọn khối' }]),
+    measureTool('m-ratio', 'ratio', 'Tỉ số thể tích', 'divide', 'Chọn hai khối: tính thể tích khối thứ nhất chia cho thể tích khối thứ hai.', [
+        { accept: 'solid', prompt: 'Chọn khối thứ nhất' },
+        { accept: 'solid', prompt: 'Chọn khối thứ hai' }
+    ]),
+    measureTool('m-equation', 'equation', 'Phương trình, tọa độ', 'square-function', 'Chọn điểm, đường thẳng, mặt phẳng hoặc mặt cầu: viết tọa độ hoặc phương trình trong hệ Oxyz.', [{ accept: 'equation', prompt: 'Chọn đối tượng' }]),
     measureTool('m-surface', 'surface', 'Diện tích xung quanh / toàn phần', 'layers-3', 'Chọn khối.', [{ accept: 'solid', prompt: 'Chọn khối' }]),
     measureTool('m-radius', 'radius', 'Bán kính mặt cầu ngoại tiếp', 'radius', 'Chọn khối đa diện; được kiểm tra mọi đỉnh cùng cách tâm.', [{ accept: 'polySolid', prompt: 'Chọn khối' }]),
     // ---------------------------------------------------------------- kiểm tra

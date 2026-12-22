@@ -7,7 +7,6 @@ import { emptyDoc, type GeoDoc, type GeoObject } from '../geometry-core/types';
 import { bankById, buildBankDoc } from '../problems/bank';
 import { CATALOG } from '../solids/catalog';
 import { defaults, TEMPLATES } from '../solids/templates';
-import { KINDS } from './serialize';
 
 /** hình gốc: ['c', hình trong thư viện] · ['t', mẫu, tham số khác mặc định] · ['b', mã bài VD–VDC] · ['p', đề bài, tham số mẫu] */
 export type BaseRef = ['c', string] | ['t', string, Record<string, number>] | ['b', string] | ['p', string, Record<string, number> | null];
@@ -59,9 +58,19 @@ export function hash36(s: string): string {
     return (h >>> 0).toString(36);
 }
 
-/** dấu vân tay của hình gốc và kiểu nét mặc định: phiên bản sau dựng khác đi thì liên kết cũ báo lỗi chứ không mở sai */
+/** số tới 8 chữ số có nghĩa: nghiệm số trên hai trình duyệt có thể lệch nhau ở chữ số cuối */
+const coarse = (x: unknown): unknown => JSON.parse(JSON.stringify(x, (_k, v) => (typeof v === 'number' && !Number.isInteger(v) ? (Math.abs(v) < 1e-9 ? 0 : Number(v.toPrecision(8))) : v)) ?? 'null');
+
+/**
+ * Dấu vân tay phần hình học của hình gốc: phép dựng, tên, thứ tự, đơn vị. Phiên bản sau dựng khác đi thì liên kết cũ
+ * báo lỗi chứ không mở sai hình; chỉ đổi câu chữ, màu nét hay thêm tham số mới (giá trị mặc định) thì vẫn mở được.
+ */
 export function baseHash(base: GeoDoc): string {
-    return hash36(canon(base) + '|' + canon(KINDS.map((k) => defaultStyle(k))));
+    const core = base.order.map((id) => {
+        const { kind, name, def } = base.objects[id];
+        return [id, kind, name, def.type === 'template' ? { ...def, params: changedParams(def.key, def.params) } : def];
+    });
+    return hash36(canon(coarse([core, base.nextId, base.settings.unitSymbol, base.settings.mode])));
 }
 
 /** phần sửa của b so với a: {"~": trường đổi, "-": trường bỏ} */

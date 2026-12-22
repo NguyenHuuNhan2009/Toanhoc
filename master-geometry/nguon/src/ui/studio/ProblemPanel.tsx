@@ -7,11 +7,12 @@ import { RichText } from '../Katex';
 import { ProblemDialog } from '../ProblemDialog';
 import { Section } from './common';
 import { ExercisePanel } from './ExercisePanel';
+import { GoalSections } from './Goals';
 
 export function ProblemPanel() {
     const doc = useApp((s) => s.doc);
     const [open, setOpen] = useState<string | null>(null);
-    const facts = doc.facts.filter((f) => f.source === 'problem');
+    const facts = doc.facts.filter((f) => f.source === 'problem' && !f.goal);
     const st = getApp();
     if (doc.exercise) return <ExercisePanel />;
     return (
@@ -37,6 +38,7 @@ export function ProblemPanel() {
                     </button>
                 </Section>
             )}
+            <GoalSections />
             {facts.length > 0 && (
                 <Section title="Dữ kiện đọc được">
                     {facts.map((f, i) => (

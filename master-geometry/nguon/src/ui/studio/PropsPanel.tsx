@@ -15,7 +15,7 @@ import { RichText, Tex } from '../Katex';
 import { NumField, ParamControls, Slider } from '../ParamControls';
 import { Empty, KIND_ICON, KIND_LABEL, quickMeasure, Section, SWATCHES } from './common';
 import { fmtName } from '../../renderer-2d/scene';
-import { valueLatex } from '../format';
+import { answerLatex } from '../format';
 import { classifyPolygon } from '../../sections/classify';
 import { answerHidden } from '../../problems/exercise';
 
@@ -66,7 +66,11 @@ function ProjectProps() {
                     <select className="input" value={doc.settings.unitSymbol} onChange={(e) => setSettings({ unitSymbol: e.target.value }, 'Đổi đơn vị')}>
                         <option value="">Số (không đơn vị)</option>
                         <option value="a">Theo a (1 = a)</option>
-                        <option value="cm">cm</option>
+                        {['cm', 'dm', 'm'].map((u) => (
+                            <option key={u} value={u}>
+                                {u}
+                            </option>
+                        ))}
                     </select>
                 </div>
                 <div className="param" style={{ gridTemplateColumns: '1fr 120px' }}>
@@ -186,7 +190,7 @@ function ObjectProps({ o }: { o: GeoObject }) {
 
             {isTemplate && T && (
                 <>
-                    <ParamControls specs={T.params} values={values} onChange={(k, v, final) => setTemplateParams(o.id, { [k]: v }, final ? undefined : `param:${o.id}:${k}`)} />
+                    <ParamControls specs={T.params} values={values} labels={o.def.type === 'template' ? o.def.labels : undefined} onChange={(k, v, final) => setTemplateParams(o.id, { [k]: v }, final ? undefined : `param:${o.id}:${k}`)} />
                     <div className="btn-row">
                         <button
                             className="btn sm"
@@ -223,7 +227,7 @@ function ObjectProps({ o }: { o: GeoObject }) {
             )}
             {o.kind === 'measure' && c?.k === 'measure' && !answerHidden(doc, o.id) && (
                 <Section title="Kết quả">
-                    <div className="big">{c.result.ok ? <Tex>{`${c.result.label ? c.result.label.replace(/′/g, "'") + ' = ' : ''}${valueLatex(c.result.value, c.result.dim, unitSym, c.result.allowPi)}`}</Tex> : <span style={{ color: 'var(--warn)' }}>{c.result.reason}</span>}</div>
+                    <div className="big">{c.result.ok ? <Tex>{answerLatex(c.result, unitSym)}</Tex> : <span style={{ color: 'var(--warn)' }}>{c.result.reason}</span>}</div>
                     <button className="btn sm" onClick={() => st.setRightTab('inspector')}>
                         <Icon name="list-checks" size={15} /> Xem lời giải trong Inspector
                     </button>

@@ -5,7 +5,9 @@
 import { answerHidden } from '../problems/exercise';
 import { describe } from '../geometry-core/doc';
 import type { ComputedMap, Fact, GeoDoc, Id } from '../geometry-core/types';
+import type { FactRel } from '../geometry-core/types';
 import { centroid, cross, dot, len, norm, sub, type V3 } from '../geometry-core/vec3';
+import { isUnsure, listGoals, relMeasures, UNSURE, type Goal } from '../relations/goals';
 import { factNames } from '../relations/relations';
 
 export type BeatKind = 'draw' | 'pop' | 'fade' | 'label';
@@ -39,8 +41,14 @@ export interface Shot {
     stepAt?: number[];
     /** thời điểm hiện kết quả */
     resultAt?: number;
-    /** cảnh tổng kết: liệt kê các phép đo */
+    /** lưu ý dưới kết quả (ví dụ đáp số phụ thuộc số liệu minh họa) */
+    note?: string;
+    /** kết luận về một mệnh đề đúng/sai hoặc điều cần chứng minh, hiện lúc verdictAt */
+    goal?: Goal;
+    verdictAt?: number;
+    /** cảnh tổng kết: liệt kê các phép đo, rồi các kết luận */
     summary?: Id[];
+    goals?: Goal[];
     /** đối tượng có mặt ngay từ đầu cảnh */
     show: Id[];
     beats: Beat[];
@@ -50,6 +58,8 @@ export interface Shot {
 }
 
 const EPS = 1e-6;
+/** dòng dữ kiện mà đề không cho, bộ đọc đề lấy tạm một giá trị */
+const SAMPLE = 'Minh họa (đề chưa cho): ';
 
 function pointPos(computed: ComputedMap, id: Id): V3 | null {
     const c = computed[id];
@@ -68,6 +78,8 @@ const norm2 = (s: string) =>
     s
         .replace(/\$/g, '')
         .replace(/^(Đáy|đáy)\s+/, '')
+        .replace(/\s+là (?=tam giác (?:vuông|cân|đều))/g, ' ')
+        .replace(/\btam giác /g, '')
         .replace(/\s+/g, ' ')
         .trim()
         .toLowerCase();
@@ -119,13 +131,39 @@ function planePolygon(ctx: Ctx, n: V3, c: number, scaleR: number): V3[] {
     return pts.length >= 3 ? orderPlanar(pts) : [];
 }
 
-/** tô sáng cho một dòng giả thiết có quan hệ kiểm tra được */
-function factHighlights(ctx: Ctx, f: Fact, t0: number): Highlight[] {
+/** tô sáng cho một quan hệ; marks: vẽ kí hiệu góc vuông (chỉ khi quan hệ đúng) */
+function relHighlights(ctx: Ctx, r: FactRel | undefined, t0: number, marks = true): Highlight[] {
     const P = (n: string) => ctx.named.get(n);
-    const r = f.check;
     if (!r) return [];
     const out: Highlight[] = [];
-    if (r.rel === 'perpLinePlane') {
+    const seg = ([x, y]: [string, string]) => {
+        const a = P(x),
+            b = P(y);
+        if (a && b) out.push({ type: 'seg', a, b, t0 });
+    };
+    const plane = (three: string[]) => {
+        const [a, b, c] = three.map(P);
+        if (!a || !b || !c) return;
+        const n = cross(sub(b, a), sub(c, a));
+        if (len(n) < EPS) return;
+        const poly = planePolygon(ctx, norm(n), dot(norm(n), a), 10);
+        if (poly.length) out.push({ type: 'poly', pts: poly, t0 });
+    };
+    if (r.rel === 'all' || r.rel === 'any') return r.of.slice(0, r.rel === 'any' ? 1 : 3).flatMap((x) => relHighlights(ctx, x, t0, marks));
+    if (r.rel === 'parallel' || r.rel === 'ratio') [r.a, r.b].forEach(seg);
+    else if (r.rel === 'midpoint') [[r.m, r.a] as [string, string], [r.m, r.b] as [string, string]].forEach(seg);
+    else if (r.rel === 'parallelLinePlane') {
+        plane(r.plane);
+        seg(r.line);
+    } else if (r.rel === 'perpPlanes' || r.rel === 'parallelPlanes') {
+        plane(r.a);
+        plane(r.b);
+    } else if (r.rel === 'angle') {
+        const [a, o, b] = r.pts.map(P);
+        seg([r.pts[0], r.pts[1]]);
+        seg([r.pts[1], r.pts[2]]);
+        if (marks && r.deg === 90 && a && o && b) out.push({ type: 'right', at: o, u: norm(sub(a, o)), v: norm(sub(b, o)), t0: t0 + 0.3 });
+    } else if (r.rel === 'perpLinePlane') {
         const [a, b] = r.line.map(P);
         const pl = r.plane.map(P);
         if (!a || !b || pl.some((x) => !x)) return [];
@@ -137,7 +175,7 @@ function factHighlights(ctx: Ctx, f: Fact, t0: number): Highlight[] {
         const poly = planePolygon(ctx, n, c, 10);
         if (poly.length) out.push({ type: 'poly', pts: poly, t0 });
         out.push({ type: 'seg', a, b, t0 });
-        if (foot) {
+        if (foot && marks) {
             const other = foot === a ? b : a;
             const q = poly.find((p) => len(sub(p, foot)) > 1e-6) ?? pl.find((p) => p && len(sub(p, foot)) > 1e-6);
             if (q) out.push({ type: 'right', at: foot, u: norm(sub(other, foot)), v: norm(sub(q, foot)), t0: t0 + 0.3 });
@@ -148,23 +186,16 @@ function factHighlights(ctx: Ctx, f: Fact, t0: number): Highlight[] {
         if (!a0 || !a1 || !b0 || !b1) return [];
         out.push({ type: 'seg', a: a0, b: a1, t0 }, { type: 'seg', a: b0, b: b1, t0 });
         const shared = [a0, a1].find((p) => len(sub(p, b0)) < 1e-9 || len(sub(p, b1)) < 1e-9);
-        if (shared) {
+        if (shared && marks) {
             const ua = len(sub(a0, shared)) < 1e-9 ? a1 : a0;
             const ub = len(sub(b0, shared)) < 1e-9 ? b1 : b0;
             out.push({ type: 'right', at: shared, u: norm(sub(ua, shared)), v: norm(sub(ub, shared)), t0: t0 + 0.3 });
         }
-    } else if (r.rel === 'len') {
-        const [a, b] = r.seg.map(P);
-        if (a && b) out.push({ type: 'seg', a, b, t0 });
-    } else if (r.rel === 'equalLen') {
-        for (const [x, y] of r.segs) {
-            const a = P(x),
-                b = P(y);
-            if (a && b) out.push({ type: 'seg', a, b, t0 });
-        }
-    }
+    } else if (r.rel === 'len') seg(r.seg);
+    else if (r.rel === 'equalLen') r.segs.forEach(seg);
     return out;
 }
+const factHighlights = (ctx: Ctx, f: Fact, t0: number) => relHighlights(ctx, f.check, t0);
 
 function segEnds(ctx: Ctx, id: Id): [V3, V3] | null {
     const c = ctx.computed[id];
@@ -218,13 +249,20 @@ function solidShots(ctx: Ctx, solid: Id, stepNo: () => number): { shots: Shot[];
         cur = other;
     }
     segOrder.push(...left);
+    const baseLabel = chain.map(name).join('');
+    // tâm đáy, chân đường cao nằm trong mặt đáy: hiện cùng đáy nhưng không thuộc tên đáy
     for (const v of baseVerts) if (!chain.includes(v)) chain.push(v);
 
     const baseNames = new Set(chain.map(name));
-    const baseLabel = chain.map(name).join('');
     const templateFacts = doc.facts.filter((f) => f.of === solid && f.source !== 'problem');
-    const baseFacts = templateFacts.filter((f) => [...namesOfFact(f)].every((n) => baseNames.has(n)));
+    const baseFacts = templateFacts.filter((f) => {
+        const names = [...namesOfFact(f)];
+        return names.length > 0 && names.every((n) => baseNames.has(n));
+    });
     const restFacts = templateFacts.filter((f) => !baseFacts.includes(f));
+
+    // số liệu đề không cho: nói rõ là minh họa ngay khi dựng hình
+    const sample = doc.facts.filter((f) => f.source === 'problem' && f.text.startsWith(SAMPLE)).map((f) => f.text.slice(SAMPLE.length));
 
     // cảnh 1: đáy
     const b: Beat[] = [];
@@ -250,10 +288,11 @@ function solidShots(ctx: Ctx, solid: Id, stepNo: () => number): { shots: Shot[];
         kicker: `Bước ${stepNo()}`,
         title: `Dựng đáy ${baseLabel}`,
         lines: baseLines.length ? baseLines : undefined,
+        ...(sample.length ? { note: `Đề chưa cho đủ số liệu, hình vẽ minh họa với ${sample.map((s) => s[0].toLowerCase() + s.slice(1)).join('; ')}.` } : {}),
         show: [solid],
         beats: b,
         highlights: hl1,
-        dur: Math.max(t + 2.2, th + 1.6)
+        dur: Math.max(t + 2.2, th + 1.6, sample.length ? 7 : 0)
     };
 
     // cảnh 2: các đỉnh còn lại, cạnh còn lại, rồi hiện mặt
@@ -342,29 +381,40 @@ export function buildScript(doc: GeoDoc, computed: ComputedMap): Shot[] {
         dur: problem ? Math.min(10, Math.max(4.5, 2.5 + problem.length / 45)) : 3
     });
 
+    // mệnh đề đúng/sai, điều cần chứng minh: mỗi ý một cảnh riêng, sau các câu hỏi
+    const goals = listGoals(doc, computed);
+    const goalMeasures = new Set(goals.flatMap((g) => relMeasures(g.fact.check)));
+
     const used = new Set<Id>();
     let generic: Id[] = [];
+    /** đối tượng (kèm các đỉnh, cạnh của nó) hiện dần từ giây t */
+    const appear = (id: Id, t: number): Beat[] => {
+        if (doc.objects[id].kind === 'point') return [{ ids: [id], kind: 'pop', t0: t, t1: t + 0.45 }];
+        const members = doc.order.filter((m) => doc.objects[m]?.group === id);
+        return [
+            { ids: [id, ...members], kind: 'draw', t0: t, t1: t + 0.9 },
+            { ids: [id, ...members], kind: 'fade', t0: t + 0.5, t1: t + 1.3 },
+            { ids: members, kind: 'pop', t0: t, t1: t + 0.5 }
+        ];
+    };
     const flushGeneric = () => {
         if (!generic.length) return;
         for (let i = 0; i < generic.length; i += 3) {
             const part = generic.slice(i, i + 3);
+            // bước dựng đầu tiên của bài không có khối chính (khối tròn xoay, bài tọa độ)
+            const kinds = part.map((id) => doc.objects[id].kind);
+            const only = doc.objects[part[0]];
+            const first = shots.some((s) => s.kicker?.startsWith('Bước')) ? 'Dựng thêm' : kinds.every((k) => k === 'point') ? 'Dựng các điểm' : part.length === 1 && /^(?:Hình|Khối|Bán) /.test(only.name) ? `Dựng ${only.name[0].toLowerCase()}${only.name.slice(1)}` : 'Dựng hình';
             const beats: Beat[] = [];
             let t = 0.5;
             for (const id of part) {
-                const k = doc.objects[id].kind;
-                const members = doc.order.filter((m) => doc.objects[m]?.group === id);
-                if (k === 'point') beats.push({ ids: [id], kind: 'pop', t0: t, t1: t + 0.45 });
-                else {
-                    beats.push({ ids: [id, ...members], kind: 'draw', t0: t, t1: t + 0.9 });
-                    beats.push({ ids: [id, ...members], kind: 'fade', t0: t + 0.5, t1: t + 1.3 });
-                    beats.push({ ids: members, kind: 'pop', t0: t, t1: t + 0.5 });
-                }
+                beats.push(...appear(id, t));
                 t += 1.1;
             }
             shots.push({
                 key: `gen:${part[0]}`,
                 kicker: `Bước ${stepNo()}`,
-                title: 'Dựng thêm',
+                title: first,
                 lines: part.map((id) => describe(doc, doc.objects[id])),
                 show: [],
                 beats,
@@ -381,6 +431,31 @@ export function buildScript(doc: GeoDoc, computed: ComputedMap): Shot[] {
         return m;
     })();
 
+    /** phần trình bày một phép đo: công thức, từng bước, kết quả; các nét còn thiếu vẽ ngay đầu cảnh */
+    const measureShot = (id: Id, lead: Id[]): Pick<Shot, 'measure' | 'stepAt' | 'note' | 'beats' | 'highlights'> & { resultAt: number } => {
+        const r = (computed[id] as Extract<ComputedMap[string], { k: 'measure' }>).result;
+        const def = doc.objects[id].def;
+        const resultAt = 2.2 + r.steps.length * 2.4;
+        return {
+            measure: id,
+            stepAt: r.steps.map((_, i) => 2.0 + i * 2.4),
+            resultAt,
+            ...(isUnsure(doc.objects[id]) ? { note: `${UNSURE[0].toUpperCase()}${UNSURE.slice(1)} (đề chưa cho đủ).` } : {}),
+            beats: [
+                ...lead.flatMap((g, i): Beat[] => (doc.objects[g].kind === 'segment' ? [{ ids: [g], kind: 'draw', t0: 0.2 + i * 0.25, t1: 0.9 + i * 0.25 }] : appear(g, 0.2 + i * 0.25))),
+                { ids: [id], kind: 'draw', t0: 0.9, t1: 2.2 },
+                { ids: [id], kind: 'pop', t0: 1.0, t1: 1.6 },
+                { ids: [id], kind: 'label', t0: resultAt, t1: resultAt + 0.5 }
+            ],
+            highlights: refHighlights(ctx, def.type === 'measure' ? def.refs : [], 0.3, R)
+        };
+    };
+    const titleOf = (id: Id) => (computed[id] as Extract<ComputedMap[string], { k: 'measure' }>).result.title;
+    const measurable = (id: Id) => {
+        const c = computed[id];
+        return !!doc.objects[id]?.visible && c?.k === 'measure' && c.result.ok && !answerHidden(doc, id);
+    };
+
     for (const id of doc.order) {
         if (used.has(id)) continue;
         const o = doc.objects[id];
@@ -395,31 +470,15 @@ export function buildScript(doc: GeoDoc, computed: ComputedMap): Shot[] {
             }
         }
         if (o.kind === 'measure') {
-            const c = computed[id];
-            if (!o.visible || !c || c.k !== 'measure' || !c.result.ok || answerHidden(doc, id)) continue;
+            if (!measurable(id) || goalMeasures.has(id)) continue;
+            // nét nối, khối con… chỉ phục vụ câu này (cạnh BD của (SBD)…): vẽ ngay trong cảnh của câu, không tách thành một bước
+            const own = relatedObjects(doc, [id], []);
+            const lines = generic.filter((g) => own.has(g) && doc.objects[g].kind !== 'point');
+            generic = generic.filter((g) => !lines.includes(g));
             flushGeneric();
             used.add(id);
-            const r = c.result;
-            const refs = o.def.type === 'measure' ? o.def.refs : [];
-            const n = r.steps.length;
-            const stepAt = r.steps.map((_, i) => 2.0 + i * 2.4);
-            const resultAt = 2.2 + n * 2.4;
-            shots.push({
-                key: `m:${id}`,
-                kicker: `Câu ${++qNo}`,
-                title: r.title,
-                measure: id,
-                stepAt,
-                resultAt,
-                show: [],
-                beats: [
-                    { ids: [id], kind: 'draw', t0: 0.9, t1: 2.2 },
-                    { ids: [id], kind: 'pop', t0: 1.0, t1: 1.6 },
-                    { ids: [id], kind: 'label', t0: resultAt, t1: resultAt + 0.5 }
-                ],
-                highlights: refHighlights(ctx, refs, 0.3, R),
-                dur: resultAt + 3.4
-            });
+            const m = measureShot(id, lines);
+            shots.push({ key: `m:${id}`, kicker: `Câu ${++qNo}`, title: titleOf(id), show: [], ...m, dur: m.resultAt + (m.note ? 4.4 : 3.4) });
             continue;
         }
         // phần tử con của khối/đối tượng khác, đỉnh, đối tượng ẩn: đi theo đối tượng chủ
@@ -428,22 +487,73 @@ export function buildScript(doc: GeoDoc, computed: ComputedMap): Shot[] {
         generic.push(id);
         used.add(id);
     }
+    // nét vẽ chỉ phục vụ một ý thì vẽ trong cảnh của ý đó
+    const own = goals.map((g) => relatedObjects(doc, g.measures, g.fact.check ? factNames(g.fact.check) : []));
+    const lead = goals.map((_, i) => generic.filter((id) => own[i].has(id) && !own.slice(0, i).some((s) => s.has(id))));
+    generic = generic.filter((id) => !own.some((s) => s.has(id)));
     flushGeneric();
+    goals.forEach((goal, i) => {
+        const kicker = goal.claim ? `Mệnh đề ${goal.label}` : goals.filter((g) => !g.claim).length > 1 ? `Chứng minh ${goals.slice(0, i + 1).filter((g) => !g.claim).length}` : 'Chứng minh';
+        const ms = goal.measures.filter(measurable);
+        // hai đại lượng cần so sánh: chỉ trình bày phép đo đầu, phép đo sau hiện cùng lúc với kết luận
+        const base = ms.length ? measureShot(ms[0], lead[i]) : null;
+        const verdictAt = base ? base.resultAt + 1.2 : 1.4 + lead[i].length * 0.25;
+        shots.push({
+            key: `goal:${i}`,
+            kicker,
+            title: goal.text,
+            show: [],
+            ...(base ?? { beats: lead[i].flatMap((g, k) => appear(g, 0.2 + k * 0.25)), highlights: relHighlights(ctx, goal.fact.check, 0.6 + lead[i].length * 0.25, goal.verdict === 'true') }),
+            ...(ms.length > 1 ? { beats: [...base!.beats, { ids: ms.slice(1), kind: 'draw' as const, t0: verdictAt, t1: verdictAt + 0.6 }, { ids: ms.slice(1), kind: 'label' as const, t0: verdictAt, t1: verdictAt + 0.5 }] } : {}),
+            goal,
+            verdictAt,
+            dur: verdictAt + (goal.why ? 4.2 : 3)
+        });
+    });
 
-    const measures = doc.order.filter((id) => doc.objects[id]?.kind === 'measure' && doc.objects[id].visible && !answerHidden(doc, id) && computed[id]?.k === 'measure' && (computed[id] as { result: { ok: boolean } }).result.ok);
+    const measures = doc.order.filter((id) => doc.objects[id]?.kind === 'measure' && measurable(id) && !goalMeasures.has(id));
+    const results = measures.length + goals.length;
     if (shots.length > 1)
         shots.push({
             key: 'summary',
             kicker: 'Tổng kết',
-            title: measures.length ? 'Kết quả' : 'Hình đã dựng xong',
-            text: measures.length ? undefined : 'Xoay hình để quan sát hoặc quay lại phòng dựng để tính thêm.',
+            title: results ? 'Kết quả' : 'Hình đã dựng xong',
+            text: results ? undefined : 'Xoay hình để quan sát hoặc quay lại phòng dựng để tính thêm.',
             summary: measures,
+            ...(goals.length ? { goals } : {}),
             show: [],
             beats: [],
             highlights: [],
-            dur: 7
+            dur: Math.max(7, 4 + results * 0.9)
         });
     return shots;
+}
+
+/** các đối tượng chỉ vẽ để trả lời một ý: thứ mà các phép đo tham chiếu, và đoạn nối các điểm liên quan */
+function relatedObjects(doc: GeoDoc, measures: Id[], points: string[]): Set<Id> {
+    const out = new Set<Id>();
+    for (const id of measures) {
+        const d = doc.objects[id]?.def;
+        if (d?.type === 'measure') d.refs.forEach((r) => out.add(r));
+    }
+    const names = new Set(points);
+    // mặt phẳng, đa giác, góc: lấy tên các đỉnh để tìm các cạnh vừa nối thêm
+    for (const id of out) if (doc.objects[id]?.kind === 'point') names.add(doc.objects[id].name);
+    for (const id of [...out]) for (const p of definingPoints(doc, id)) names.add(doc.objects[p].name);
+    for (const id of doc.order) {
+        const o = doc.objects[id];
+        if (o?.kind === 'segment' && o.def.type === 'through' && names.has(doc.objects[o.def.a]?.name) && names.has(doc.objects[o.def.b]?.name)) out.add(id);
+    }
+    return out;
+}
+
+/** các điểm trực tiếp xác định một đối tượng */
+function definingPoints(doc: GeoDoc, id: Id): Id[] {
+    const d = doc.objects[id]?.def as Record<string, unknown> | undefined;
+    if (!d) return [];
+    return Object.values(d)
+        .flat()
+        .filter((x): x is Id => typeof x === 'string' && doc.objects[x]?.kind === 'point');
 }
 
 /** thời điểm bắt đầu của từng cảnh và tổng thời lượng */

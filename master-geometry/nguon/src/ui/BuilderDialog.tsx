@@ -44,17 +44,19 @@ export function BuilderDialog({ onClose, editSolid }: { onClose: () => void; edi
     const values = useMemo(() => ({ ...defaults(T), ...params }), [T, params]);
     const labels = T.labels(values);
     const out = useMemo(() => T.build(values), [T, values]);
+    /** khối đang sửa giữ tên đỉnh riêng (M.NPQ…) khi số đỉnh không đổi */
+    const own = editDef && editDef.key === key && editDef.labels.length === labels.length ? editDef : null;
 
     const preview = useMemo(() => {
         const dr = new DocDraft(emptyDoc());
         try {
-            addTemplateSolid(dr, key, values);
+            addTemplateSolid(dr, key, values, own ? { labels: own.labels, names: own.names } : undefined);
         } catch {
             return '';
         }
         const d = dr.done();
         return renderDocSvg(d, evaluateDoc(d).computed, { w: 420, h: 330, dark, grid: true, axes, mode: 'sgk', uid: 'builder', labelSize: 16 });
-    }, [key, values, dark, axes]);
+    }, [key, values, dark, axes, own]);
 
     const groupsOf = (i: number) => T.params.filter((s) => STEP_GROUPS[i].includes(s.group));
     const hasStep = (i: number) => i === 0 || i >= 4 || groupsOf(i).some((s) => !s.show || s.show(values));
@@ -77,7 +79,7 @@ export function BuilderDialog({ onClose, editSolid }: { onClose: () => void; edi
         const base = emptyDoc(T.name);
         base.settings.unitSymbol = unitA ? 'a' : '';
         const dr = new DocDraft(base);
-        const { solid } = addTemplateSolid(dr, key, values);
+        const { solid } = addTemplateSolid(dr, key, values, own ? { labels: own.labels, names: own.names } : undefined);
         let d = dr.done();
         if (mode === 'free') d = { ...freeSolid(d, solid), settings: { ...d.settings, mode: 'free' } };
         openDoc(d, [solid]);
@@ -129,7 +131,7 @@ export function BuilderDialog({ onClose, editSolid }: { onClose: () => void; edi
                     )}
                     {step >= 1 && step <= 3 &&
                         (groupsOf(step).length ? (
-                            <ParamControls specs={groupsOf(step)} values={values} onChange={(k, v) => setParams((p) => ({ ...p, [k]: v }))} />
+                            <ParamControls specs={groupsOf(step)} values={values} labels={own?.labels} onChange={(k, v) => setParams((p) => ({ ...p, [k]: v }))} />
                         ) : (
                             <p className="muted">Hình này không có tùy chọn ở bước này.</p>
                         ))}
@@ -177,9 +179,9 @@ export function BuilderDialog({ onClose, editSolid }: { onClose: () => void; edi
                                 <b>Giả thiết sẽ được bảo toàn</b>
                             </div>
                             <p style={{ margin: '0 0 6px', fontSize: 13 }}>
-                                <RichText text={withLengthUnit(unitA ? 'a' : '', () => T.describe(values, labels))} />
+                                <RichText text={withLengthUnit(unitA ? 'a' : '', () => T.describe(values, own?.labels ?? labels, own?.names))} />
                             </p>
-                            {withLengthUnit(unitA ? 'a' : '', () => T.facts(values, labels)).map((f, i) => (
+                            {withLengthUnit(unitA ? 'a' : '', () => T.facts(values, own?.labels ?? labels, own?.names)).map((f, i) => (
                                 <div className="fact" key={i}>
                                     <Icon className="ic" name="circle-check" size={15} />
                                     <RichText text={f.text} />

@@ -4,7 +4,7 @@
 // Không làm tròn trong quá trình tính; chỉ làm tròn khi hiển thị.
 
 import { fmtNum, recognize } from '../geometry-core/exact';
-import { distPointConvex, faceArea, lateralArea, surfaceArea, volume } from '../geometry-core/polyhedron';
+import { distPointConvex, faceArea, inscribedSphere, lateralArea, surfaceArea, volume } from '../geometry-core/polyhedron';
 import {
     lineLine,
     linePlane,
@@ -16,7 +16,7 @@ import {
     projectPointPlane,
     scaleOf,
     signedDistPlane,
-    sphereThrough4
+    sphereThrough
 } from '../geometry-core/primitives';
 import { tolerance } from '../geometry-core/tolerance';
 import { classifyPolygon } from '../sections/classify';
@@ -45,6 +45,14 @@ export interface MeasureResult {
     reason?: string;
     allowPi?: boolean;
     extra?: { label: string; value: number; dim: 0 | 1 | 2 | 3; trig?: boolean; allowPi?: boolean }[];
+    /** kết quả là một số không có đơn vị (tỉ số), không phải góc */
+    pure?: true;
+    /** số chữ số thập phân mà đề yêu cầu làm tròn */
+    round?: number;
+    /** kết quả là phương trình hoặc tọa độ (LaTeX), không phải một số */
+    tex?: string;
+    /** đề hỏi giá trị lượng giác của góc (cos, sin, tan, cot) chứ không hỏi số đo */
+    fn?: { name: 'cos' | 'sin' | 'tan' | 'cot'; value: number };
     /** chỗ đặt nhãn giá trị trong cảnh 3D */
     anchor?: V3;
 }
@@ -77,6 +85,10 @@ export function nx(x: number, allowPi = false): string {
     if (r) return r.latex;
     return fmtNum(x, 4).replace(',', '{,}');
 }
+/** tên đối tượng làm chỉ số dưới: "S.ABC" giữ nguyên, "Hình nón" → \text{nón} */
+const low = (n: string) => (/^[\w.'′()]+$/.test(n) ? n : `\\text{${n.replace(/^(?:Hình|Khối) /, '')}}`);
+/** tên khối giữa câu: "Hình nón" → "hình nón", hoặc "khối nón" khi nói về thể tích */
+const lower = (n: string, as = 'hình') => n.replace(/^Hình /, `${as} `).replace(/^Bán cầu/, 'bán cầu');
 const P3 = (p: V3) => `(${nx(p[0])};\\ ${nx(p[1])};\\ ${nx(p[2])})`;
 const deg = (r: number) => (r * 180) / Math.PI;
 
@@ -133,8 +145,8 @@ function asPlane(c: Computed): PlaneVal {
 const isLineLike = (k: Cat) => k === 'line' || k === 'vector';
 const isPlaneLike = (k: Cat) => k === 'plane' || k === 'polygon' || k === 'section';
 
-/** Phương trình mặt phẳng dạng ax + by + cz + d = 0 với hệ số gọn (nếu nhận dạng được). */
-export function planeEquationLatex(P: PlaneVal): string {
+/** hệ số a, b, c, d của ax + by + cz + d = 0, đưa về số nguyên nhỏ nếu nhận dạng được */
+function planeCoefs(P: PlaneVal): number[] {
     let n = P.n,
         c = P.c;
     // chuẩn hóa để hệ số lớn nhất dương và cố gắng thành số nguyên nhỏ
@@ -158,7 +170,12 @@ export function planeEquationLatex(P: PlaneVal): string {
             }
         }
     }
-    const co = best ?? [n[0], n[1], n[2], -c];
+    return best ?? [n[0], n[1], n[2], -c];
+}
+
+/** Phương trình mặt phẳng dạng ax + by + cz + d = 0 với hệ số gọn (nếu nhận dạng được). */
+export function planeEquationLatex(P: PlaneVal): string {
+    const co = planeCoefs(P);
     const terms: string[] = [];
     const vars = ['x', 'y', 'z'];
     co.slice(0, 3).forEach((a, i) => {
@@ -671,7 +688,7 @@ function areaMeasure(r: MeasureRef): MeasureResult {
     const isSec = r.obj.kind === 'section';
     const N = isSec ? r.obj.name.replace(/^Thiết diện\s*/, '') || r.obj.name.trim() : r.obj.name;
     // thiết diện: kí hiệu S_td như sách giáo khoa, tên mặt cắt nằm ở tiêu đề
-    const SL = isSec ? 'S_{\\text{td}}' : `S_{${N}}`;
+    const SL = isSec ? 'S_{\\text{td}}' : `S_{${low(N)}}`;
     const secTitle = isSec ? `Diện tích thiết diện${N && N !== 'Thiết diện' ? ` ${N.startsWith('(') ? `cắt bởi mặt phẳng ${N}` : N}` : ''}` : '';
     const c = r.c;
     const aux = emptyAux();
@@ -680,14 +697,17 @@ function areaMeasure(r: MeasureRef): MeasureResult {
         const A = polygonArea(pts);
         if (pts.length === 3) {
             const cr = cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]));
+            // tên thật của ba đỉnh; thiết diện thì đỉnh không có tên: gọi hai cạnh chung đỉnh là u, v
+            const v = /^([A-Z][\d'′]*)([A-Z][\d'′]*)([A-Z][\d'′]*)$/.exec(N);
+            const uv = v ? `\\overrightarrow{${v[1]}${v[2]}}, \\overrightarrow{${v[1]}${v[3]}}`.replace(/′/g, "'") : '\\vec u, \\vec v';
             return {
                 ok: true,
                 value: A,
                 dim: 2,
                 label: SL,
                 title: isSec ? secTitle : `Diện tích tam giác ${N}`,
-                formula: 'S = \\tfrac12 \\left|[\\overrightarrow{AB}, \\overrightarrow{AC}]\\right|',
-                steps: [...(isSec ? [`\\text{Thiết diện là ${classifyPolygon(pts)}}`] : []), `[\\overrightarrow{AB}, \\overrightarrow{AC}] = ${P3(cr)}`, `S = \\tfrac12 \\cdot ${nx(len(cr))} = ${nx(A)}`],
+                formula: `S = \\tfrac12 \\left|[${uv}]\\right|`,
+                steps: [...(isSec ? [`\\text{Thiết diện là ${classifyPolygon(pts)}}`] : []), `[${uv}] = ${P3(cr)}`, `S = \\tfrac12 \\cdot ${nx(len(cr))} = ${nx(A)}`],
                 data: [],
                 aux,
                 anchor: centroid(pts)
@@ -723,8 +743,8 @@ function areaMeasure(r: MeasureRef): MeasureResult {
             anchor: centroid(c.pts)
         };
     }
-    if (c.k === 'circle') return { ok: true, value: Math.PI * c.r * c.r, dim: 2, label: `S_{${N}}`, title: `Diện tích hình tròn ${N}`, formula: 'S = \\pi r^2', steps: [`S = \\pi \\cdot ${nx(c.r)}^2 = ${nx(Math.PI * c.r * c.r, true)}`], data: [], aux, allowPi: true, anchor: c.c };
-    if (c.k === 'sphere') return { ok: true, value: 4 * Math.PI * c.r * c.r, dim: 2, label: `S_{${N}}`, title: `Diện tích mặt cầu ${N}`, formula: 'S = 4\\pi R^2', steps: [`S = 4\\pi \\cdot ${nx(c.r)}^2 = ${nx(4 * Math.PI * c.r * c.r, true)}`], data: [], aux, allowPi: true, anchor: c.c };
+    if (c.k === 'circle') return { ok: true, value: Math.PI * c.r * c.r, dim: 2, label: `S_{${low(N)}}`, title: `Diện tích hình tròn ${N}`, formula: 'S = \\pi r^2', steps: [`S = \\pi \\cdot ${nx(c.r)}^2 = ${nx(Math.PI * c.r * c.r, true)}`], data: [], aux, allowPi: true, anchor: c.c };
+    if (c.k === 'sphere') return { ok: true, value: 4 * Math.PI * c.r * c.r, dim: 2, label: `S_{${low(N)}}`, title: `Diện tích mặt cầu ${N}`, formula: 'S = 4\\pi R^2', steps: [`S = 4\\pi \\cdot ${nx(c.r)}^2 = ${nx(4 * Math.PI * c.r * c.r, true)}`], data: [], aux, allowPi: true, anchor: c.c };
     if (c.k === 'solid') return surfaceMeasure(r);
     return fail(`Diện tích ${N}`, 'Đối tượng này không có diện tích');
 }
@@ -740,7 +760,7 @@ function roundSurface(R: RoundData): { lateral: number; total: number; formula: 
         }
         case 'frustum': {
             const l = Math.hypot(r0 - r1, h);
-            return { lateral: Math.PI * (r0 + r1) * l, total: Math.PI * (r0 + r1) * l + Math.PI * (r0 * r0 + r1 * r1), formula: 'S_{xq} = \\pi (R + r) l,\\ l = \\sqrt{(R - r)^2 + h^2}', steps: [`R = ${nx(r0)},\\ r = ${nx(r1)},\\ l = ${nx(l)}`] };
+            return { lateral: Math.PI * (r0 + r1) * l, total: Math.PI * (r0 + r1) * l + Math.PI * (r0 * r0 + r1 * r1), formula: 'S_{xq} = \\pi (R + r) l,\\ l = \\sqrt{(R - r)^2 + h^2},\\ S_{tp} = S_{xq} + \\pi (R^2 + r^2)', steps: [`R = ${nx(r0)},\\ r = ${nx(r1)},\\ l = ${nx(l)}`] };
         }
         case 'sphere':
             return { lateral: 4 * Math.PI * r0 * r0, total: 4 * Math.PI * r0 * r0, formula: 'S = 4\\pi R^2', steps: [`R = ${nx(r0)}`] };
@@ -757,12 +777,15 @@ function surfaceMeasure(r: MeasureRef): MeasureResult {
     const aux = emptyAux();
     if (c.round) {
         const s = roundSurface(c.round);
+        // mặt cầu chỉ có một diện tích: không chia xung quanh, toàn phần
+        if (c.round.shape === 'sphere')
+            return { ok: true, value: s.total, dim: 2, label: 'S', title: `Diện tích ${/cầu/.test(N) ? N[0].toLowerCase() + N.slice(1) : `mặt cầu ${N}`}`, formula: s.formula, steps: [...s.steps, `S = ${nx(s.total, true)}`], data: [], aux, allowPi: true, anchor: c.round.c };
         return {
             ok: true,
             value: s.total,
             dim: 2,
             label: `S_{tp}`,
-            title: `Diện tích toàn phần ${N}`,
+            title: `Diện tích toàn phần ${lower(N)}`,
             formula: s.formula,
             steps: [...s.steps, `S_{xq} = ${nx(s.lateral, true)},\\ S_{tp} = ${nx(s.total, true)}`],
             data: [],
@@ -786,7 +809,7 @@ function surfaceMeasure(r: MeasureRef): MeasureResult {
         value: total,
         dim: 2,
         label: 'S_{tp}',
-        title: `Diện tích toàn phần ${N}`,
+        title: `Diện tích toàn phần ${lower(N)}`,
         formula: 'S_{tp} = \\sum S_{\\text{mặt}},\\ S_{xq} = S_{tp} - S_{\\text{đáy}}',
         steps: [`${P.faces.length}\\ \\text{mặt: } ${faces.map((x) => nx(x)).join(' + ')}`, `S_{tp} = ${nx(total)}`, P.bases?.length ? `S_{xq} = ${nx(lat)}` : '\\text{(không phân biệt mặt đáy)}'],
         data: [],
@@ -794,6 +817,13 @@ function surfaceMeasure(r: MeasureRef): MeasureResult {
         extra: P.bases?.length ? [{ label: 'S_{xq}', value: lat, dim: 2 }] : undefined,
         anchor: centroid(P.pts)
     };
+}
+
+/** đề chỉ hỏi diện tích xung quanh: lấy S_xq làm kết quả chính, S_tp thành kết quả phụ */
+function lateralOnly(r: MeasureResult, N: string): MeasureResult {
+    const xq = r.extra?.find((x) => x.label === 'S_{xq}');
+    if (!r.ok || !xq) return r;
+    return { ...r, value: xq.value, label: 'S_{xq}', title: `Diện tích xung quanh ${lower(N)}`, extra: [{ label: 'S_{tp}', value: r.value, dim: 2, allowPi: r.allowPi }] };
 }
 
 // ------------------------------------------------------------------ THỂ TÍCH
@@ -829,7 +859,7 @@ function polyVolume(P: PolyhedronData, N: string): MeasureResult {
             ok: true,
             value: Math.abs(t) / 6,
             dim: 3,
-            label: `V_{${N}}`,
+            label: `V_{${low(N)}}`,
             title: `Thể tích tứ diện ${N}`,
             formula: 'V = \\tfrac16 \\left| [\\overrightarrow{AB}, \\overrightarrow{AC}] \\cdot \\overrightarrow{AD} \\right|',
             steps: [`[\\overrightarrow{AB}, \\overrightarrow{AC}] \\cdot \\overrightarrow{AD} = ${nx(t)}`, `V = \\tfrac16 \\cdot ${nx(Math.abs(t))} = ${nx(Math.abs(t) / 6)}`],
@@ -852,7 +882,7 @@ function polyVolume(P: PolyhedronData, N: string): MeasureResult {
             ok: true,
             value: (S * h) / 3,
             dim: 3,
-            label: `V_{${N}}`,
+            label: `V_{${low(N)}}`,
             title: `Thể tích khối chóp ${N}`,
             formula: 'V = \\tfrac13 \\cdot S_{\\text{đáy}} \\cdot h',
             steps: [`S_{\\text{đáy}} = ${nx(S)}`, `h = d(\\text{đỉnh}, \\text{đáy}) = ${nx(h)}`, `V = \\tfrac13 \\cdot ${nx(S)} \\cdot ${nx(h)} = ${nx((S * h) / 3)}`, check],
@@ -878,7 +908,7 @@ function polyVolume(P: PolyhedronData, N: string): MeasureResult {
                 ok: true,
                 value: m.a * m.b * m.c,
                 dim: 3,
-                label: `V_{${N}}`,
+                label: `V_{${low(N)}}`,
                 title: `Thể tích khối hộp chữ nhật ${N}`,
                 formula: 'V = a \\cdot b \\cdot c',
                 steps: [`V = ${nx(m.a)} \\cdot ${nx(m.b)} \\cdot ${nx(m.c)} = ${nx(m.a * m.b * m.c)}`, check],
@@ -896,7 +926,7 @@ function polyVolume(P: PolyhedronData, N: string): MeasureResult {
             ok: true,
             value: S * h,
             dim: 3,
-            label: `V_{${N}}`,
+            label: `V_{${low(N)}}`,
             title: `Thể tích khối lăng trụ ${N}`,
             formula: 'V = S_{\\text{đáy}} \\cdot h',
             steps: [`S_{\\text{đáy}} = ${nx(S)}`, `h = ${nx(h)}${m.right ? '\\ (\\text{bằng cạnh bên vì lăng trụ đứng})' : ''}`, `V = ${nx(S)} \\cdot ${nx(h)} = ${nx(S * h)}`, check],
@@ -922,7 +952,7 @@ function polyVolume(P: PolyhedronData, N: string): MeasureResult {
             ok: true,
             value: v,
             dim: 3,
-            label: `V_{${N}}`,
+            label: `V_{${low(N)}}`,
             title: `Thể tích khối chóp cụt ${N}`,
             formula: "V = \\tfrac h3 \\left(S + S' + \\sqrt{S S'}\\right)",
             steps: [`S = ${nx(S1)},\\ S' = ${nx(S2)},\\ h = ${nx(h)}`, `V = ${nx(v)}`, check],
@@ -940,7 +970,7 @@ function polyVolume(P: PolyhedronData, N: string): MeasureResult {
             ok: true,
             value: v,
             dim: 3,
-            label: `V_{${N}}`,
+            label: `V_{${low(N)}}`,
             title: `Thể tích khối lăng trụ đứng cụt ${N}`,
             formula: "V = S_{ABC} \\cdot \\dfrac{AA' + BB' + CC'}{3}",
             steps: [`S = ${nx(S)},\\ AA' = ${nx(hs[0])},\\ BB' = ${nx(hs[1])},\\ CC' = ${nx(hs[2])}`, `V = ${nx(v)}`, check],
@@ -953,7 +983,7 @@ function polyVolume(P: PolyhedronData, N: string): MeasureResult {
         ok: true,
         value: V,
         dim: 3,
-        label: `V_{${N}}`,
+        label: `V_{${low(N)}}`,
         title: `Thể tích khối đa diện ${N}`,
         formula: 'V = \\tfrac16 \\left|\\sum_{\\text{mặt}} \\sum_k [\\overrightarrow{OP_0}, \\overrightarrow{OP_k}] \\cdot \\overrightarrow{OP_{k+1}}\\right|',
         steps: [`\\text{Chia khối thành các tứ diện chung một đỉnh rồi cộng thể tích}`, `V = ${nx(V)}`],
@@ -968,12 +998,12 @@ function volumeMeasure(r: MeasureRef): MeasureResult {
     const c = r.c;
     if (c.k === 'sphere') {
         const v = (4 / 3) * Math.PI * c.r ** 3;
-        return { ok: true, value: v, dim: 3, label: `V_{${N}}`, title: `Thể tích khối cầu ${N}`, formula: 'V = \\tfrac43 \\pi R^3', steps: [`V = ${nx(v, true)}`], data: [], aux: emptyAux(), allowPi: true, anchor: c.c };
+        return { ok: true, value: v, dim: 3, label: `V_{${low(N)}}`, title: `Thể tích khối cầu ${N}`, formula: 'V = \\tfrac43 \\pi R^3', steps: [`V = ${nx(v, true)}`], data: [], aux: emptyAux(), allowPi: true, anchor: c.c };
     }
     if (c.k !== 'solid') return fail(`Thể tích ${N}`, 'Đối tượng này không phải là khối');
     if (c.round) {
         const rv = roundVolume(c.round);
-        return { ok: true, value: rv.v, dim: 3, label: `V_{${N}}`, title: `Thể tích ${N}`, formula: rv.formula, steps: [`${rv.steps} = ${nx(rv.v, true)}`], data: [], aux: emptyAux(), allowPi: true, anchor: c.round.c };
+        return { ok: true, value: rv.v, dim: 3, label: `V_{${low(N)}}`, title: `Thể tích ${lower(N, 'khối')}`, formula: rv.formula, steps: [`${rv.steps} = ${nx(rv.v, true)}`], data: [], aux: emptyAux(), allowPi: true, anchor: c.round.c };
     }
     if (c.revolve) {
         if (c.revolve.volume === undefined) return fail(`Thể tích ${N}`, c.revolve.note);
@@ -981,7 +1011,7 @@ function volumeMeasure(r: MeasureRef): MeasureResult {
             ok: true,
             value: c.revolve.volume,
             dim: 3,
-            label: `V_{${N}}`,
+            label: `V_{${low(N)}}`,
             title: `Thể tích khối tròn xoay ${N}`,
             formula: 'V = \\theta \\cdot d \\cdot S \\ \\text{(định lý Pappus thứ hai)}',
             steps: [`\\theta = ${nx(c.revolve.angle, true)}`, `V = ${nx(c.revolve.volume, true)}`],
@@ -997,7 +1027,7 @@ function volumeMeasure(r: MeasureRef): MeasureResult {
             ok: true,
             value: tot,
             dim: 3,
-            label: `V_{${N}}`,
+            label: `V_{${low(N)}}`,
             title: `Thể tích khối ghép ${N}`,
             formula: 'V = \\sum V_i - V_{\\text{chung}}',
             steps: [`${vs.map((x) => nx(x)).join(' + ')}${c.overlap ? ` - ${nx(c.overlap)}` : ''} = ${nx(tot)}`],
@@ -1023,15 +1053,16 @@ function radiusMeasure(r: MeasureRef, which: string): MeasureResult {
     if (c.k === 'solid' && c.poly) {
         const P = c.poly;
         if (which === 'in') {
-            if (P.pts.length !== 4) return fail(`Bán kính mặt cầu nội tiếp ${N}`, 'Hiện chỉ hỗ trợ tứ diện');
+            const q = inscribedSphere(P);
+            if ('err' in q) return fail(`Bán kính mặt cầu nội tiếp ${N}`, q.err);
             const V = volume(P),
                 S = surfaceArea(P);
-            return { ok: true, value: (3 * V) / S, dim: 1, label: 'r', title: `Bán kính mặt cầu nội tiếp ${N}`, formula: 'r = \\dfrac{3V}{S_{tp}}', steps: [`V = ${nx(V)},\\ S_{tp} = ${nx(S)}`, `r = ${nx((3 * V) / S)}`], data: [], aux: emptyAux() };
+            const ax = emptyAux();
+            ax.points.push({ p: q.c, label: auxName(q.c, ['I', 'J', 'K']).label });
+            return { ok: true, value: (3 * V) / S, dim: 1, label: 'r', title: `Bán kính mặt cầu nội tiếp ${N}`, formula: 'r = \\dfrac{3V}{S_{tp}}', steps: [`V = ${nx(V)},\\ S_{tp} = ${nx(S)}`, `r = ${nx((3 * V) / S)}`], data: ['Tâm cách đều mọi mặt'], aux: ax, anchor: q.c };
         }
-        const s = sphereThrough4(P.pts[0], P.pts[1], P.pts[2], P.pts[3]);
+        const s = sphereThrough(P.pts);
         if ('err' in s) return fail(`Bán kính mặt cầu ngoại tiếp ${N}`, s.err);
-        const ok = P.pts.every((p) => Math.abs(dist(p, s.c) - s.r) <= 1e-7 * Math.max(1, s.r));
-        if (!ok) return fail(`Bán kính mặt cầu ngoại tiếp ${N}`, 'Các đỉnh không cùng nằm trên một mặt cầu: khối không có mặt cầu ngoại tiếp');
         const aux = emptyAux();
         const ic = auxName(s.c, ['I', 'J', 'K']);
         aux.points.push({ p: s.c, label: ic.label });
@@ -1041,9 +1072,114 @@ function radiusMeasure(r: MeasureRef, which: string): MeasureResult {
     return fail(`Bán kính ${N}`, 'Đối tượng này không có bán kính');
 }
 
-export function computeMeasure(what: MeasureKind, refs: MeasureRef[], _doc: GeoDoc, opts?: Record<string, unknown>, names?: NameAt): MeasureResult {
+/** (x - 1), x, (x + 2) */
+const shift = (v: string, x: number) => (Math.abs(x) < 1e-12 ? v : `(${v} ${x < 0 ? '+' : '-'} ${nx(Math.abs(x))})`);
+const signed = (x: number, first = false) => `${x < 0 ? (first ? '-' : ' - ') : first ? '' : ' + '}${nx(Math.abs(x))}`;
+
+/** phương trình mặt phẳng, đường thẳng, mặt cầu; tọa độ điểm */
+function equationMeasure(r: MeasureRef, doc: GeoDoc): MeasureResult {
+    const N = r.obj.name.replace(/′/g, "'");
+    const c = r.c;
+    const base = { ok: true, value: 0, dim: 0 as const, pure: true as const, data: [], aux: emptyAux() };
+    const nameOf = (id: Id) => (doc.objects[id]?.name ?? '').replace(/′/g, "'");
+    if (c.k === 'point') return { ...base, label: '', title: `Tọa độ điểm ${N}`, formula: '', steps: [], tex: `${N}${P3(c.p)}`, anchor: c.p };
+    if (isPlaneLike(cat(c))) {
+        const P = asPlane(c);
+        const co = planeCoefs(P);
+        const n = co.slice(0, 3) as V3;
+        const d = r.obj.def;
+        const steps: string[] = [];
+        let at: { name: string; p: V3 } = { name: 'M', p: P.o };
+        if (d.type === 'plane3' && P.pts && P.pts.length === 3) {
+            const [A, B, C] = [d.a, d.b, d.c].map(nameOf);
+            const [a, b, q] = P.pts;
+            const w = cross(sub(b, a), sub(q, a));
+            at = { name: A, p: a };
+            steps.push(`\\overrightarrow{${A}${B}} = ${P3(sub(b, a))},\\ \\overrightarrow{${A}${C}} = ${P3(sub(q, a))}`, `[\\overrightarrow{${A}${B}}, \\overrightarrow{${A}${C}}] = ${P3(w)}`);
+        }
+        steps.push(`\\text{Vectơ pháp tuyến } \\vec n = ${P3(n)},\\ \\text{đi qua } ${at.name}${P3(at.p)}`);
+        const terms = n.map((k, i) => (Math.abs(k) < 1e-12 ? '' : `${k < 0 ? '-' : '+'} ${Math.abs(Math.abs(k) - 1) < 1e-12 ? '' : nx(Math.abs(k))}${shift('xyz'[i], at.p[i])}`)).filter(Boolean);
+        steps.push(`${terms.join(' ').replace(/^\+ /, '').replace(/^- /, '-')} = 0`);
+        return { ...base, label: N, title: `Phương trình mặt phẳng ${N}`, formula: 'a(x - x_0) + b(y - y_0) + c(z - z_0) = 0,\\quad \\vec n = (a;\\ b;\\ c)', steps, tex: planeEquationLatex(P), anchor: P.o };
+    }
+    if (isLineLike(cat(c))) {
+        const l = asLine(c);
+        // vectơ chỉ phương với hệ số gọn
+        const m = Math.min(...l.d.filter((x) => Math.abs(x) > 1e-12).map(Math.abs));
+        let u = l.d;
+        for (let k = 1; k <= 60; k++) {
+            const w = scale(l.d, k / m);
+            if (w.every((x) => Math.abs(x - Math.round(x)) < 1e-7)) {
+                u = w.map(Math.round) as V3;
+                break;
+            }
+        }
+        const row = (v: string, x: number, k: number) => `${v} = ${Math.abs(x) < 1e-12 && Math.abs(k) > 1e-12 ? '' : nx(x)}${Math.abs(k) < 1e-12 ? '' : `${signed(k, Math.abs(x) < 1e-12).replace(/(^|[ -])1$/, '$1')}t`}`;
+        const canon = u.every((k) => Math.abs(k) > 1e-12) ? [`\\text{Dạng chính tắc: } ${u.map((k, i) => `\\dfrac{${shift('xyz'[i], l.p[i]).replace(/^\((.*)\)$/, '$1')}}{${nx(k)}}`).join(' = ')}`] : [];
+        return {
+            ...base,
+            label: N,
+            title: `Phương trình đường thẳng ${N}`,
+            formula: '\\begin{cases} x = x_0 + at \\\\ y = y_0 + bt \\\\ z = z_0 + ct \\end{cases}',
+            steps: [`\\text{Vectơ chỉ phương } \\vec u = ${P3(u)},\\ \\text{đi qua } ${P3(l.p)}`, ...canon],
+            tex: `\\begin{cases} ${row('x', l.p[0], u[0])} \\\\ ${row('y', l.p[1], u[1])} \\\\ ${row('z', l.p[2], u[2])} \\end{cases}`,
+            anchor: l.p
+        };
+    }
+    if (c.k === 'sphere') {
+        const sq = (v: string, x: number) => `${shift(v, x)}^2`;
+        return {
+            ...base,
+            label: N,
+            title: `Phương trình mặt cầu ${N}`,
+            formula: '(x - a)^2 + (y - b)^2 + (z - c)^2 = R^2',
+            steps: [`\\text{Tâm } I${P3(c.c)}`, `R = ${nx(c.r)}`],
+            tex: `${sq('x', c.c[0])} + ${sq('y', c.c[1])} + ${sq('z', c.c[2])} = ${nx(c.r * c.r)}`,
+            anchor: c.c
+        };
+    }
+    return fail(`Phương trình ${N}`, 'Chỉ viết phương trình cho mặt phẳng, đường thẳng và mặt cầu');
+}
+
+/** tỉ số thể tích của hai khối */
+function ratioMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
+    const [A, B] = [a.obj.name, b.obj.name];
+    const title = `Tỉ số thể tích ${A} và ${B}`;
+    const [x, y] = [volumeMeasure(a), volumeMeasure(b)];
+    for (const r of [x, y]) if (!r.ok) return fail(title, r.reason ?? 'Chưa tính được thể tích');
+    if (!(y.value > 0)) return fail(title, `Thể tích ${B} bằng 0`);
+    const value = x.value / y.value;
+    const allowPi = x.allowPi || y.allowPi;
+    const [la, lb] = [`V_{${low(A)}}`, `V_{${low(B)}}`];
+    return {
+        ok: true,
+        value,
+        dim: 0,
+        pure: true,
+        label: `\\dfrac{${la}}{${lb}}`,
+        title,
+        formula: `\\dfrac{${la}}{${lb}}`,
+        steps: [`${la} = ${nx(x.value, allowPi)}`, `${lb} = ${nx(y.value, allowPi)}`, `\\dfrac{${la}}{${lb}} = ${nx(value)}`],
+        data: ['Hai thể tích tính theo cùng một đơn vị'],
+        aux: emptyAux(),
+        ...(x.anchor ? { anchor: x.anchor } : {})
+    };
+}
+
+export function computeMeasure(what: MeasureKind, refs: MeasureRef[], doc: GeoDoc, opts?: Record<string, unknown>, names?: NameAt): MeasureResult {
+    const r = measureOf(what, refs, doc, opts, names);
+    return r.ok && typeof opts?.round === 'number' ? { ...r, round: opts.round } : r;
+}
+
+function measureOf(what: MeasureKind, refs: MeasureRef[], _doc: GeoDoc, opts?: Record<string, unknown>, names?: NameAt): MeasureResult {
     nameAt = names ?? (() => undefined);
     usedNames = new Set(Object.values(_doc.objects ?? {}).filter((o) => o.kind === 'point').map((o) => o.name));
+    const trig = (r: MeasureResult): MeasureResult => {
+        const fn = opts?.fn as NonNullable<MeasureResult['fn']>['name'] | undefined;
+        if (!r.ok || !fn) return r;
+        const v = { cos: Math.cos(r.value), sin: Math.sin(r.value), tan: Math.tan(r.value), cot: 1 / Math.tan(r.value) }[fn];
+        return Number.isFinite(v) && Math.abs(v) < 1e12 ? { ...r, fn: { name: fn, value: Math.abs(v) < 1e-14 ? 0 : v } } : r;
+    };
     try {
         switch (what) {
             case 'distance':
@@ -1051,23 +1187,28 @@ export function computeMeasure(what: MeasureKind, refs: MeasureRef[], _doc: GeoD
                 return distanceMeasure(refs[0], refs[1]);
             case 'angle':
                 if (refs.length !== 2) return fail('Góc', 'Cần chọn hai đối tượng');
-                return angleMeasure(refs[0], refs[1]);
+                return trig(angleMeasure(refs[0], refs[1]));
             case 'angle3':
                 if (refs.length !== 3) return fail('Góc', 'Cần chọn ba điểm');
-                return angle3(refs);
+                return trig(angle3(refs));
             case 'dihedral':
                 if (refs.length !== 4) return fail('Góc nhị diện', 'Cần bốn điểm: hai đầu cạnh và một điểm trên mỗi mặt');
-                return dihedral(refs);
+                return trig(dihedral(refs));
             case 'length':
                 return lengthMeasure(refs[0]);
             case 'area':
                 return areaMeasure(refs[0]);
             case 'surface':
-                return surfaceMeasure(refs[0]);
+                return opts?.which === 'lateral' ? lateralOnly(surfaceMeasure(refs[0]), refs[0].obj.name) : surfaceMeasure(refs[0]);
             case 'volume':
                 return volumeMeasure(refs[0]);
             case 'radius':
                 return radiusMeasure(refs[0], String(opts?.which ?? 'circum'));
+            case 'ratio':
+                if (refs.length !== 2) return fail('Tỉ số thể tích', 'Cần chọn hai khối');
+                return ratioMeasure(refs[0], refs[1]);
+            case 'equation':
+                return equationMeasure(refs[0], _doc);
         }
     } catch (e) {
         return fail('Phép đo', e instanceof Error ? e.message : String(e));
