@@ -49,14 +49,16 @@ export function ProblemPanel() {
                     ))}
                 </Section>
             )}
-            <Section title="Ghi chú">
-                <p className="hint" style={{ marginTop: 0 }}>
-                    Dữ kiện <b>Minh họa</b> là giá trị đề chưa cho — hình chỉ để quan sát, không dùng làm kết luận. Đổi tham số ở tab Thuộc tính để khớp đề.
-                </p>
-                <button className="btn sm" onClick={() => st.setRightTab('inspector')}>
-                    <Icon name="list-checks" size={14} /> Mở Inspector
-                </button>
-            </Section>
+            {facts.some((f) => f.text.startsWith('Minh họa')) && (
+                <Section title="Ghi chú">
+                    <p className="hint" style={{ marginTop: 0 }}>
+                        Dữ kiện <b>Minh họa</b> là giá trị đề chưa cho — hình chỉ để quan sát, không dùng làm kết luận. Đổi tham số ở tab Thuộc tính để khớp đề.
+                    </p>
+                    <button className="btn sm" onClick={() => st.setRightTab('inspector')}>
+                        <Icon name="list-checks" size={14} /> Mở Inspector
+                    </button>
+                </Section>
+            )}
             {open != null && <ProblemDialog initial={open} onClose={() => setOpen(null)} />}
         </>
     );

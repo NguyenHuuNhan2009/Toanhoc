@@ -44,7 +44,7 @@ interface Layout {
 function layoutOf(aspect: Aspect): Layout {
     if (aspect === 'portrait')
         return { W: 720, H: 1280, zoom: 1.18, brand: { x: 28, y: 64 }, fig: { x: 0, y: 84, w: 720, h: 600 }, card: { x: 24, y: 684, w: 672, h: 536 }, bar: { x: 24, y: 1242, w: 672, h: 6 } };
-    return { W: 1280, H: 720, zoom: 1, brand: { x: 28, y: 60 }, fig: { x: 0, y: 0, w: 812, h: 684 }, card: { x: 812, y: 24, w: 444, h: 640 }, bar: { x: 28, y: 690, w: 1228, h: 6 } };
+    return { W: 1280, H: 720, zoom: 1.12, brand: { x: 28, y: 60 }, fig: { x: 0, y: 0, w: 812, h: 684 }, card: { x: 812, y: 24, w: 444, h: 640 }, bar: { x: 28, y: 690, w: 1228, h: 6 } };
 }
 
 /** thêm thời gian giữ khung cuối (giây) */
@@ -339,6 +339,18 @@ export class VideoComposer {
         else {
             part(0, prevH, 0, 1);
             part(prevH, raster.h, 10 * (1 - e), e);
+        }
+        if (scroll > 1) {
+            // nội dung đã cuộn: chữ mờ dần ở mép trên thay vì bị cắt ngang
+            const back = this.input.dark ? '22,30,48' : '255,255,255';
+            const fade = g.createLinearGradient(0, card.y, 0, card.y + 46);
+            fade.addColorStop(0, `rgba(${back},1)`);
+            fade.addColorStop(0.35, `rgba(${back},0.92)`);
+            fade.addColorStop(1, `rgba(${back},0)`);
+            g.globalAlpha = Math.min(1, scroll / 24);
+            g.fillStyle = fade;
+            g.fillRect(card.x + 1, card.y + 1, card.w - 2, 46);
+            g.globalAlpha = 1;
         }
         g.restore();
     }

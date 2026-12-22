@@ -7,6 +7,10 @@ export interface CorpusItem {
     want: number[];
     /** dữ kiện được phép ghi "Minh họa" (đề thật sự không cho) */
     free?: boolean;
+    /** số điều "cần chứng minh" phải đọc được; mọi điều đó đúng trên hình */
+    proofs?: number;
+    /** kết luận của từng mệnh đề đúng/sai, theo thứ tự: Đ đúng, S sai */
+    claims?: string;
 }
 
 const { sqrt, atan, acos, PI } = Math;

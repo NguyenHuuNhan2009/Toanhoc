@@ -58,9 +58,19 @@ vì mạng xã hội không đọc đường dẫn tương đối: đổi tên m
 
 **Nhập đề bài tiếng Việt → dựng hình**
 
-- Bộ đọc đề chạy hoàn toàn trên máy (không gửi đề đi đâu): nhận dạng loại khối, đáy, cạnh, chân đường cao, các giả thiết
-  vuông góc / bằng nhau, và các câu hỏi góc, khoảng cách, thể tích, diện tích.
-- Hiển thị những gì đọc được và những gì **không** đọc được trước khi dựng; không tự bịa giả thiết. Dữ kiện minh họa (nếu cần) được ghi rõ.
+- Bộ đọc đề chạy hoàn toàn trên máy (không gửi đề đi đâu), hiểu cả đề chép từ PDF hoặc viết bằng LaTeX. Đọc được:
+  hình chóp, chóp cụt, lăng trụ đứng / xiên, hình hộp, tứ diện (đều, vuông, theo các cạnh), nón, trụ, nón cụt, mặt cầu và bài
+  tọa độ Oxyz; đáy là tam giác, hình vuông, chữ nhật, thoi, bình hành, thang, đa giác đều; tên đỉnh tuỳ ý (S.MNPQ, ABCD.EFGH).
+- Mọi dữ kiện số (độ dài, góc, khoảng cách, thể tích, vuông góc, chân đường cao, mặt bên vuông góc đáy…) được đưa vào một hệ
+  phương trình; bộ giải tìm hình thoả **tất cả** dữ kiện cùng lúc rồi kiểm tra lại từng cái. Dữ kiện mâu thuẫn thì chỉ ra câu nào.
+- Đề chưa cho đủ số liệu thì vẽ hình minh họa và ghi rõ từng số tự chọn; đáp số nào phụ thuộc số tự chọn cũng được ghi chú.
+  Phần không đọc được hiện ở mục *Chưa dùng*, không bị bỏ qua lặng lẽ.
+- Câu hỏi: góc (cả côsin, sin, tang, góc nhị diện), khoảng cách, thể tích, tỉ số thể tích, diện tích, bán kính mặt cầu, độ dài,
+  thiết diện, phương trình mặt phẳng; đáp số làm tròn đúng số chữ số mà đề yêu cầu.
+- **Đề mệnh đề đúng/sai** (và câu “khẳng định nào đúng”): từng mệnh đề được kiểm tra trên hình rồi kết luận Đúng / Sai, mệnh đề
+  sai kèm giá trị đúng; “xấp xỉ”, “gần bằng”, “≈” được chấm theo số chữ số làm tròn. **Đề chứng minh**: mỗi ý được kiểm tra bằng
+  tọa độ và ghi rõ là bài làm vẫn cần lập luận. Kết luận có trong Inspector, báo cáo, trình chiếu và video.
+- Hộp thoại đọc đề có hình xem trước, danh sách dữ kiện, câu hỏi, mục sửa số liệu trước khi dựng và các đề mẫu để thử.
 - AI hỗ trợ ngôn ngữ: **Chưa triển khai** — cần một máy chủ giữ khoá API, trang tĩnh không nhúng khoá vào giao diện.
 
 **Smart Builder** — trình dựng 6 bước: chọn loại khối → đáy → đỉnh/chiều cao → ràng buộc → đơn vị → xem lại, có hình xem trước trực tiếp.
@@ -76,7 +86,10 @@ vì mạng xã hội không đọc đường dẫn tương đối: đổi tên m
   Điểm mới được đặt tên theo quy ước SGK (trung điểm M, N…, trọng tâm G, hình chiếu H, K…).
 - **Thiết diện qua 3 điểm** (tự tìm khối chứa ba điểm), nhận dạng hình thiết diện (tam giác đều, hình thoi, hình thang cân…) và tính diện tích.
 - **Phép đo** có công thức, các bước tính, dữ kiện đã dùng: khoảng cách (điểm–đường, điểm–mặt, hai đường chéo nhau…),
-  góc (hai đường, đường–mặt, hai mặt, nhị diện), độ dài, diện tích, diện tích xung quanh/toàn phần, thể tích, bán kính.
+  góc (hai đường, đường–mặt, hai mặt, nhị diện), độ dài, diện tích, diện tích xung quanh/toàn phần, thể tích, tỉ số thể tích,
+  bán kính, phương trình mặt phẳng / đường thẳng / mặt cầu và tọa độ điểm.
+- Thể tích khối con (S.AMN, S.AMKN, MBCD…) được giải bằng **tỉ số thể tích** với đúng tên điểm trên hình:
+  V(S.AMN)/V(S.ABC) = SA/SA · SM/SB · SN/SC; đáy tứ giác thì chia đôi theo đường chéo.
 - **Kiểm tra quan hệ** (song song, vuông góc, đồng phẳng, thẳng hàng…) với mức độ chắc chắn: theo dữ kiện hay chỉ theo số đo.
 - **Quỹ tích**: vết của một điểm khi điểm khác chạy, hoặc quỹ tích theo điều kiện: cách đều hai điểm / hai mặt phẳng, cách một điểm hay một đường một khoảng không đổi, tổng hoặc hiệu khoảng cách tới hai điểm (elip, hypebol, elipsoit).
 - **Trải phẳng** (hình khai triển) có hoạt ảnh mở dần.
@@ -140,14 +153,16 @@ src/
   problems/        ngân hàng bài VD–VDC, chấm đáp số, tiến độ luyện tập
   tools/           các công cụ dựng hình
   ui/              giao diện React
-tests/             kiểm thử Vitest
+tests/             kiểm thử Vitest (480 bài, trong đó 320 đề bài tiếng Việt có đáp số tính tay)
 ```
 
 Công nghệ: React 19, TypeScript, Vite, Three.js, Zustand, KaTeX, Tailwind CSS 4, IndexedDB, WebCodecs + Mediabunny, Vitest.
 
 ## Giới hạn hiện tại
 
-- Bộ đọc đề dùng luật, chỉ hiểu các dạng đề thường gặp; đề lạ cần dựng bằng Smart Builder hoặc công cụ.
+- Bộ đọc đề dùng luật nên chỉ hiểu các dạng đề thường gặp; đề lạ cần dựng bằng Smart Builder hoặc công cụ. Chưa đọc được:
+  mặt phẳng chia khối thành hai phần, thiết diện của hình nón không qua trục, góc ở đỉnh của hình nón, phương trình mặt cầu và
+  đường thẳng cho sẵn trong đề Oxyz.
 - Thiết diện tổng quát chỉ hỗ trợ khối lồi; khối tròn xoay hỗ trợ cắt bởi mặt phẳng.
 - Các bước tính trên tọa độ dùng a = 1; kết quả cuối ghi kèm đơn vị a.
 - Video trình chiếu không có tiếng. Trình duyệt cũ chưa có WebCodecs thì video được quay theo thời gian thực

@@ -3,7 +3,7 @@
 // khi đổi tham số. Dữ kiện (facts) đi kèm được kiểm tra lại bằng tọa độ trong Geometry Inspector.
 
 import { convexHull, orientOutward } from '../geometry-core/polyhedron';
-import type { Fact, PolyhedronData, RoundData, SolidMeta } from '../geometry-core/types';
+import type { Fact, FactRel, PolyhedronData, RoundData, SolidMeta } from '../geometry-core/types';
 import type { V3 } from '../geometry-core/vec3';
 import { BASE, BASE_OPTIONS, baseLabel, baseParamLabel, baseShape, fmt, fmtN, isTriangleBase, lenText, usesAng, usesB, usesBh, type BaseKey } from './bases';
 
@@ -295,7 +295,7 @@ const pyramid: Template = {
         const S = L[0];
         const B = baseShape(p, base);
         const bs = base.join('');
-        const out: Fact[] = [{ text: `Đáy $${bs}$ là ${B.name}`, source: 'template' }, ...B.facts(base)];
+        const out = baseFacts(`Đáy $${bs}$ là ${B.name}`, B.facts(base));
         const plane: [string, string, string] = [base[0], base[1], base[2]];
         const v = footVertex(p.foot, base.length);
         if (v >= 0) {
@@ -384,8 +384,7 @@ const frustum: Template = {
             t = L.slice(n);
         const B = baseShape(p, b);
         return [
-            { text: `Đáy lớn $${b.join('')}$ là ${B.name}`, source: 'template' },
-            ...B.facts(b),
+            ...baseFacts(`Đáy lớn $${b.join('')}$ là ${B.name}`, B.facts(b)),
             { text: `Hai đáy song song: $(${face(b)}) \\parallel (${face(t)})$`, check: { rel: 'parallelPlanes', a: [b[0], b[1], b[2]], b: [t[0], t[1], t[2]] }, source: 'template' },
             { text: `Đáy nhỏ đồng dạng đáy lớn với tỉ số $k = ${fmtN(p.k)}$`, check: { rel: 'parallel', a: [b[0], b[1]], b: [t[0], t[1]] }, source: 'template' },
             { text: `Chiều cao chóp cụt $h = ${fmt(p.h)}$`, source: 'template' }
@@ -520,7 +519,7 @@ const prism: Template = {
             extra.push({ text: `Hình chiếu vuông góc của $${T}$ lên $(${b.join('')})$ là $${H}$ — ${where}`, check: { rel: 'perpLinePlane', line: [T, H], plane: [b[0], b[1], b[2]] }, source: 'template' });
             if (p.lat === LAT.RATIO) extra.push(...ratioFact(p, b, H));
         }
-        return [{ text: `Đáy $${b.join('')}$ là ${B.name}`, source: 'template' }, ...B.facts(b), ...prismFacts(L, p.lat === LAT.RIGHT, extra)];
+        return [...baseFacts(`Đáy $${b.join('')}$ là ${B.name}`, B.facts(b)), ...prismFacts(L, p.lat === LAT.RIGHT, extra)];
     },
     aux: (p, L, N) => {
         const n = L.length / 2;
@@ -1021,6 +1020,14 @@ const house: Template = {
 };
 
 // ------------------------------------------------------------------ KHỐI TRÒN XOAY
+
+/** "Đáy ABCD là hình vuông cạnh a" và "ABCD là hình vuông cạnh a" là một: giữ dòng đầu, kèm phép kiểm tra của các dòng nhắc lại ý đó */
+function baseFacts(head: string, own: Fact[]): Fact[] {
+    const again = own.filter((f) => /(?:^|\s)(?:là|vuông tại|cân tại)\s|widehat/.test(f.text));
+    const checks = again.flatMap((f) => (f.check ? [f.check] : []));
+    const check: FactRel | undefined = checks.length > 1 ? { rel: 'all', of: checks } : checks[0];
+    return [{ text: head, ...(check ? { check } : {}), source: 'template' }, ...own.filter((f) => !again.includes(f))];
+}
 
 /** tên mặt phẳng đáy: đủ các đỉnh, đa giác nhiều cạnh thì chỉ cần ba đỉnh */
 const face = (v: string[]) => (v.length <= 6 ? v : v.slice(0, 3)).join('');

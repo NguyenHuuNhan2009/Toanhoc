@@ -19,7 +19,8 @@ export function Report() {
     const doc = useApp((s) => s.doc);
     const computed = useApp((s) => s.computed);
     const cam = useApp((s) => s.cam);
-    const steps = useSteps();
+    // phép đo có mục riêng ở phần lời giải
+    const steps = useSteps().filter((s) => doc.objects[s.id]?.kind !== 'measure');
     const st = getApp();
     const svg = useMemo(
         () =>

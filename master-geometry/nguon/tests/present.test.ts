@@ -74,6 +74,43 @@ describe('kịch bản trình chiếu', () => {
         expect(drawn.slice(0, 4).every((n) => /'/.test(n) && /[ABCD]/.test(n.replace(/[A-D]'/g, '')))).toBe(true);
     });
 
+    const script = (text: string) => {
+        const { doc } = buildProblem(parseProblem(text));
+        const computed = evaluateDoc(doc).computed;
+        return { doc, computed, shots: buildScript(doc, computed) };
+    };
+
+    it('đề đúng/sai: mỗi mệnh đề một cảnh có kết luận, tổng kết liệt kê đủ', () => {
+        const { shots } = script('Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA ⊥ (ABCD), SA = a√2. Xét tính đúng sai:\na) BC ⊥ (SAB).\nb) Góc giữa SC và (ABCD) bằng 60°.');
+        const claims = shots.filter((s) => s.goal);
+        expect(claims.map((s) => [s.kicker, s.goal!.word])).toEqual([
+            ['Mệnh đề a', 'Đúng'],
+            ['Mệnh đề b', 'Sai']
+        ]);
+        for (const s of claims) {
+            expect(s.verdictAt).toBeGreaterThan(0);
+            expect(s.verdictAt).toBeLessThan(s.dur);
+        }
+        const last = shots[shots.length - 1];
+        expect(last.goals).toHaveLength(2);
+        // mệnh đề đã có cảnh riêng thì không lặp lại thành câu hỏi
+        expect(shots.filter((s) => s.kicker.startsWith('Câu'))).toHaveLength(0);
+    });
+
+    it('đề chứng minh: cảnh kết luận ghi rõ là kiểm tra trên hình', () => {
+        const { shots } = script('Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, SA vuông góc với đáy. Chứng minh BC ⊥ (SAB).');
+        const s = shots.find((x) => x.goal)!;
+        expect(s.goal!.claim).toBe(false);
+        expect(s.goal!.word).toBe('Đúng trên hình');
+    });
+
+    it('đề thiếu số liệu: cảnh dựng đáy nói rõ hình vẽ minh họa với số nào', () => {
+        const { shots } = script('Cho hình chóp S.ABC. Gọi M là trung điểm của SA. Tính tỉ số thể tích của khối chóp S.MBC và khối chóp S.ABC.');
+        expect(shots.find((s) => s.title === 'Dựng đáy ABC')!.note).toMatch(/^Đề chưa cho đủ số liệu/);
+        const full = script('Cho tứ diện đều ABCD cạnh a. Tính thể tích khối tứ diện.');
+        expect(full.shots.every((s) => !s.note)).toBe(true);
+    });
+
     it('cắt đường gấp khúc theo độ dài', () => {
         expect(partialPolyline([[0, 0, 0], [2, 0, 0]], 0.25)).toEqual([[0, 0, 0], [0.5, 0, 0]]);
         expect(partialPolyline([[0, 0, 0], [1, 0, 0], [1, 1, 0]], 0.75)).toEqual([[0, 0, 0], [1, 0, 0], [1, 0.5, 0]]);

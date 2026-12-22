@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { evaluateDoc } from '../src/geometry-core/evaluate';
 import { buildProblem } from '../src/natural-language/build';
 import { lengthValue, parseProblem, strip } from '../src/natural-language/parser';
+import { editedParams, shownFacts } from '../src/natural-language/words';
 import { BASE } from '../src/solids/bases';
 
 function measures(src: string) {
@@ -118,6 +119,40 @@ describe('Trợ lý nhập đề — dựng và đo', () => {
     it('thiếu dữ kiện: đánh dấu minh họa, không bịa', () => {
         const { P } = measures('Cho hình chóp S.ABCD có đáy là hình chữ nhật, SA vuông góc với đáy.');
         expect(P.facts.filter((f) => f.status === 'illustrative').length).toBeGreaterThan(0);
+    });
+
+    it('đề không cho độ dài nào: đặt một cạnh bằng a và ghi rõ các số minh họa', () => {
+        const P = parseProblem('Cho hình chóp S.ABC. Gọi M là trung điểm của SA.');
+        expect(P.facts.some((f) => f.status === 'info' && f.text.startsWith('Đặt AB = a'))).toBe(true);
+        expect(P.facts.filter((f) => f.status === 'illustrative').length).toBeGreaterThan(1);
+        expect(P.unit).toBe('a');
+    });
+
+    it('dữ kiện mâu thuẫn: chỉ ra đúng câu gây mâu thuẫn, các dữ kiện còn lại vẫn đúng', () => {
+        const P = parseProblem('Cho hình chóp S.ABCD có đáy là hình vuông cạnh a, SA vuông góc với đáy, SA = a, SC = 5a. Tính thể tích khối chóp.');
+        const bad = P.facts.filter((f) => f.status === 'unsupported');
+        expect(bad.map((f) => f.text)).toEqual(['SC = 5a']);
+        expect(bad[0].note).toMatch(/mâu thuẫn/i);
+        expect(P.params.h).toBeCloseTo(1, 9);
+    });
+
+    it('người dùng đổi số liệu trước khi dựng: ghi rõ số nào đã chỉnh, không giữ dòng suy ra cũ', () => {
+        const P = parseProblem('Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng a, cạnh bên bằng 2a. Tính thể tích khối chóp.');
+        expect(editedParams(P)).toEqual([]);
+        const Q = { ...P, params: { ...P.params, h: 2 } };
+        expect(editedParams(Q).map((s) => s.key)).toEqual(['h']);
+        const shown = shownFacts(Q).map((f) => f.text);
+        expect(shown.some((t) => t.startsWith('Bạn đã chỉnh:') && t.endsWith('= 2a'))).toBe(true);
+        expect(shownFacts(Q).filter((f) => f.param && f.status !== 'info')).toEqual([]);
+        // sửa về đúng số cũ thì coi như chưa sửa
+        expect(editedParams({ ...P, params: { ...P.params } })).toEqual([]);
+    });
+
+    it('đơn vị cm, m: kết quả ghi đúng đơn vị của đề', () => {
+        const { P, doc, out } = measures('Cho hình chóp S.ABCD có đáy là hình vuông cạnh 3 cm, SA vuông góc với đáy, SA = 4 cm. Tính thể tích khối chóp.');
+        expect(P.unit).toBe('cm');
+        expect(doc.settings.unitSymbol).toBe('cm');
+        expect(Object.values(out)[0]).toBeCloseTo(12, 9);
     });
 
     it('văn bản không nhận dạng được → cảnh báo', () => {

@@ -38,7 +38,8 @@ export function answerLatex(r: MeasureResult, unit: string): string {
     const label = r.label.replace(/′/g, "'");
     // giá trị không nhận dạng được dạng chính xác đã mở đầu bằng dấu ≈
     const is = (name: string, v: string) => (name ? `${name} ${v.startsWith('\\approx') ? '' : '= '}${v}` : v);
-    if (r.tex) return label ? `${label}:\\ ${r.tex}` : r.tex;
+    // ngoặc nhọn: phương trình mặt phẳng không bị ngắt giữa chừng ("… − 6 =" rồi "0" ở dòng dưới)
+    if (r.tex) return label ? `${label}:\\ ${/^[^()\\]*= 0$/.test(r.tex) ? `{${r.tex}}` : r.tex}` : r.tex;
     if (r.fn) return `${is(`\\${r.fn.name}\\,${label || '\\varphi'}`, valueLatex(r.fn.value, 0, '', false, true, r.round))}\\quad\\left(${resultLatex(r, unit)}\\right)`;
     return is(label, resultLatex(r, unit));
 }

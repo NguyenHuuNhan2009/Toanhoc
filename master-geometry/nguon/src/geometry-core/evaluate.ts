@@ -636,6 +636,7 @@ function evalDef(ctx: EvalCtx, o: GeoObject): Computed {
                 const c = get(ctx, id);
                 return { id, obj: ctx.doc.objects[id], c };
             });
+            const solids = () => Object.values(ctx.doc.objects).flatMap((o) => (o.kind === 'solid' && ctx.c[o.id]?.k === 'solid' ? [{ id: o.id, obj: o, c: ctx.c[o.id] }] : []));
             const names: NameAt = (q) => {
                 for (const o of Object.values(ctx.doc.objects)) {
                     if (o.kind !== 'point' || o.aux || !o.visible || !o.name) continue;
@@ -644,7 +645,7 @@ function evalDef(ctx: EvalCtx, o: GeoObject): Computed {
                 }
                 return undefined;
             };
-            return { k: 'measure', result: computeMeasure(d.what, refs, ctx.doc, d.opts, names) };
+            return { k: 'measure', result: computeMeasure(d.what, refs, ctx.doc, d.opts, names, solids) };
         }
         case 'note':
             return { k: 'note', text: d.text, at: d.anchor ? anchorOf(get(ctx, d.anchor)) : undefined };

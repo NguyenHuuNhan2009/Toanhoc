@@ -90,12 +90,15 @@ export function TopBar() {
                 {saveText}
             </button>
             <span className="sep desktop-only" />
-            <button className="icon-btn" disabled={!canUndo} onClick={() => st.undo()} title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác">
-                <Icon name="undo-2" />
-            </button>
-            <button className="icon-btn" disabled={!canRedo} onClick={() => st.redo()} title="Làm lại (Ctrl+Shift+Z)" aria-label="Làm lại">
-                <Icon name="redo-2" />
-            </button>
+            {/* điện thoại: hai nút này nổi ở góc hình để thanh trên cùng đủ chỗ */}
+            <div className={`undo-pair ${canUndo || canRedo ? '' : 'idle'}`}>
+                <button className="icon-btn" disabled={!canUndo} onClick={() => st.undo()} title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác">
+                    <Icon name="undo-2" />
+                </button>
+                <button className="icon-btn" disabled={!canRedo} onClick={() => st.redo()} title="Làm lại (Ctrl+Shift+Z)" aria-label="Làm lại">
+                    <Icon name="redo-2" />
+                </button>
+            </div>
             <span className="sep desktop-only" />
             <div className="seg desktop-only" role="radiogroup" aria-label="Chế độ hiển thị">
                 {MODES.map((m) => (
@@ -105,7 +108,7 @@ export function TopBar() {
                     </button>
                 ))}
             </div>
-            <div style={{ flex: 1 }} />
+            <div className="grow" />
             <button className="btn sm present-btn" onClick={() => st.set({ presentOpen: true })} disabled={!doc.order.length} title="Trình chiếu lời giải: hình tự dựng từng bước kèm lời giải" aria-label="Trình chiếu lời giải">
                 <Icon name="presentation" size={16} /> <span className="tl">Trình chiếu</span>
             </button>

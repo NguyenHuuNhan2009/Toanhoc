@@ -39,6 +39,8 @@ export interface MeasureResult {
     title: string;
     formula: string;
     steps: string[];
+    /** kết quả tính lại theo cách khác (LaTeX), để đối chiếu; không phải một bước của lời giải */
+    check?: string;
     data: string[];
     aux: MeasureAux;
     note?: string;
@@ -68,6 +70,10 @@ export type NameAt = (p: V3) => string | undefined;
 let nameAt: NameAt = () => undefined;
 /** tên điểm đã có trong hình: điểm phụ của lời giải không được trùng (ví dụ đã có H là trung điểm AB) */
 let usedNames = new Set<string>();
+/** điểm cho bằng tọa độ (bài Oxyz) */
+let coordNames = new Set<string>();
+/** các khối đã tính được trong hình, để tính khối con theo khối lớn */
+let solidsNow: () => MeasureRef[] = () => [];
 /** tên cho điểm phụ: dùng tên điểm có sẵn ở đúng vị trí đó, nếu không thì chọn chữ chưa dùng */
 function auxName(at: V3, prefs: string[]): { name: string; label?: string } {
     const n = nameAt(at);
@@ -89,7 +95,11 @@ export function nx(x: number, allowPi = false): string {
 const low = (n: string) => (/^[\w.'′()]+$/.test(n) ? n : `\\text{${n.replace(/^(?:Hình|Khối) /, '')}}`);
 /** tên khối giữa câu: "Hình nón" → "hình nón", hoặc "khối nón" khi nói về thể tích */
 const lower = (n: string, as = 'hình') => n.replace(/^Hình /, `${as} `).replace(/^Bán cầu/, 'bán cầu');
-const P3 = (p: V3) => `(${nx(p[0])};\\ ${nx(p[1])};\\ ${nx(p[2])})`;
+const P3 = (p: V3) => {
+    const s = p.map((x) => nx(x));
+    const tall = s.some((x) => x.includes('frac'));
+    return `${tall ? '\\left(' : '('}${s.join(';\\ ')}${tall ? '\\right)' : ')'}`;
+};
 const deg = (r: number) => (r * 180) / Math.PI;
 
 function fail(title: string, reason: string): MeasureResult {
@@ -170,7 +180,38 @@ function planeCoefs(P: PlaneVal): number[] {
             }
         }
     }
-    return best ?? [n[0], n[1], n[2], -c];
+    if (best) return best;
+    // không quy về số nguyên được (√2x + √2y + z = 0): chọn cách nhân cho biểu thức ngắn nhất
+    const raw = [n[0], n[1], n[2], -c];
+    let pick = raw,
+        cost = Infinity;
+    for (const x of [1, ...raw.slice(0, 3)])
+        for (let k = 1; k <= 6; k++) {
+            if (Math.abs(x) < 1e-12) continue;
+            const co = raw.map((y) => (y * k) / Math.abs(x));
+            const tex = co.map((y) => (Math.abs(y) < 1e-12 ? '' : recognize(Math.abs(y), { mixed: false })?.latex));
+            if (tex.some((t) => t === undefined)) continue;
+            const w = tex.join('').length + k * 0.1;
+            if (w < cost) [pick, cost] = [co, w];
+        }
+    return pick;
+}
+
+/** thay tọa độ vào công thức khoảng cách: |6·1 + 3·2 + 2·3 − 6| / √(6² + 3² + 2²) */
+function substituted(P: PlaneVal, p: V3): string | null {
+    const co = planeCoefs(P);
+    if (![...co, ...p].every((x) => Math.abs(x) < 1e-12 || recognize(x, { mixed: false }))) return null;
+    const wrap = (x: number) => (x < -1e-12 ? `\\left(${nx(x)}\\right)` : nx(x));
+    const terms: string[] = [];
+    co.slice(0, 3).forEach((k, i) => {
+        if (Math.abs(k) < 1e-12) return;
+        const one = Math.abs(Math.abs(k) - 1) < 1e-12;
+        terms.push(`${k < 0 ? (terms.length ? '- ' : '-') : terms.length ? '+ ' : ''}${one ? '' : `${nx(Math.abs(k))} \\cdot `}${one && !terms.length && k > 0 ? nx(p[i]) : wrap(p[i])}`);
+    });
+    if (Math.abs(co[3]) > 1e-12) terms.push(`${co[3] < 0 ? '-' : '+'} ${nx(Math.abs(co[3]))}`);
+    const squares = co.slice(0, 3).filter((k) => Math.abs(k) > 1e-12).map((k) => (k < 0 || !Number.isInteger(k) ? `\\left(${nx(k)}\\right)^2` : `${nx(k)}^2`));
+    const small = (t: string) => t.replace(/\\dfrac/g, '\\tfrac');
+    return `\\dfrac{\\left|${small(terms.join(' '))}\\right|}{\\sqrt{${small(squares.join(' + '))}}}`;
 }
 
 /** Phương trình mặt phẳng dạng ax + by + cz + d = 0 với hệ số gọn (nếu nhận dạng được). */
@@ -281,7 +322,7 @@ function distanceMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
             label: `d(${A}, ${B})`,
             title: `Khoảng cách từ ${A} đến mặt phẳng ${B}`,
             formula: `d(${A}, (P)) = \\dfrac{|ax_0 + by_0 + cz_0 + d|}{\\sqrt{a^2 + b^2 + c^2}}`,
-            steps: [`${B}:\\ ${eq}`, `${A}${P3(p)}`, `d = ${nx(v)}`, `\\text{Hình chiếu vuông góc } ${hn.name}${P3(h)}`],
+            steps: [`${B}:\\ ${eq}`, `${A}${P3(p)}`, `d = ${[substituted(P, p), nx(v)].filter(Boolean).join(' = ')}`, `\\text{Hình chiếu vuông góc } ${hn.name}${P3(h)}`],
             data: [`Tọa độ ${A}`, `Phương trình mặt phẳng ${B}`],
             aux,
             anchor: mid(p, h)
@@ -846,55 +887,195 @@ function roundVolume(R: RoundData): { v: number; formula: string; steps: string 
     }
 }
 
+/** tứ diện cho bằng tọa độ: V = ⅙ |[AB, AC] · AD| */
+function tetraByVectors(P: PolyhedronData, N: string, [a, b, c, d]: string[]): MeasureResult {
+    const [A, B, C, D] = P.pts;
+    const w = cross(sub(B, A), sub(C, A));
+    const t = dot(w, sub(D, A));
+    const v = (x: string) => `\\overrightarrow{${a}${x}}`;
+    return {
+        ok: true,
+        value: Math.abs(t) / 6,
+        dim: 3,
+        label: `V_{${low(N)}}`,
+        title: `Thể tích khối tứ diện ${N}`,
+        formula: `V = \\tfrac16 \\left| [${v(b)}, ${v(c)}] \\cdot ${v(d)} \\right|`,
+        steps: [
+            `${v(b)} = ${P3(sub(B, A))},\\ ${v(c)} = ${P3(sub(C, A))},\\ ${v(d)} = ${P3(sub(D, A))}`,
+            `[${v(b)}, ${v(c)}] = ${P3(w)}`,
+            `[${v(b)}, ${v(c)}] \\cdot ${v(d)} = ${nx(t)}`,
+            `V = \\tfrac16 \\cdot ${nx(Math.abs(t))} = ${nx(Math.abs(t) / 6)}`
+        ],
+        data: ['Tọa độ bốn đỉnh'],
+        aux: emptyAux(),
+        anchor: centroid(P.pts)
+    };
+}
+
+/** V = ⅓ · S đáy · h, viết theo tên đỉnh trên hình */
+function pyramidVolume(P: PolyhedronData, top: number, baseIdx: number[], N: string, title: string, check: string): MeasureResult {
+    const aux = emptyAux();
+    const bp = baseIdx.map((i) => P.pts[i]);
+    const S = polygonArea(bp);
+    const n = newell(bp);
+    const pl = makePlane(n, dot(n, bp[0]), centroid(bp), bp);
+    const apex = P.pts[top];
+    const h = Math.abs(signedDistPlane(apex, pl));
+    const H = projectPointPlane(apex, pl);
+    aux.segments.push({ a: apex, b: H });
+    aux.rightAngles.push({ at: H, u: norm(sub(apex, H)), v: pl.e1 });
+    const names = bp.map((p) => nameAt(p));
+    const face = names.every(Boolean) ? names.join('') : '';
+    const [an, hn] = [nameAt(apex), nameAt(H)];
+    const SB = face ? `S_{${face}}` : 'S_{\\text{đáy}}';
+    const height = an && hn ? `${an}${hn}` : an && face ? `d(${an}, (${face}))` : 'd(\\text{đỉnh}, \\text{đáy})';
+    return {
+        ok: true,
+        value: (S * h) / 3,
+        dim: 3,
+        label: `V_{${low(N)}}`,
+        title,
+        formula: 'V = \\tfrac13 \\cdot S_{\\text{đáy}} \\cdot h',
+        steps: [`${SB} = ${nx(S)}`, `h = ${height} = ${nx(h)}`, `V = \\tfrac13 \\cdot ${nx(S)} \\cdot ${nx(h)} = ${nx((S * h) / 3)}`],
+        check,
+        data: ['Diện tích đáy', 'Chiều cao'],
+        aux,
+        extra: [
+            { label: 'S_{\\text{đáy}}', value: S, dim: 2 },
+            { label: 'h', value: h, dim: 1 }
+        ],
+        anchor: centroid(P.pts)
+    };
+}
+
+// ------------------------------------------------------------------ tỉ số thể tích
+
+interface Split {
+    /** V(khối nhỏ) = ratio · V(khối lớn) */
+    ratio: number;
+    formula: string;
+    steps: string[];
+}
+/** đi vòng quanh một mặt theo thứ tự đọc tên khối: S.MNPQ → M, N, P, Q */
+function inOrder(face: number[] | undefined): number[] | undefined {
+    if (!face) return undefined;
+    const i = face.indexOf(Math.min(...face));
+    const r = [...face.slice(i), ...face.slice(0, i)];
+    return r[1] <= r[r.length - 1] ? r : [r[0], ...r.slice(1).reverse()];
+}
+const dfrac = (a: string, b: string) => `\\dfrac{${a}}{${b}}`;
+
+/**
+ * Khối nhỏ có chung đỉnh S với khối lớn, các đỉnh còn lại nằm trên các tia từ S tới đỉnh của khối lớn:
+ * V(S.XYZ) / V(S.ABC) = SX/SA · SY/SB · SZ/SC. Đáy tứ giác thì chia đôi theo một đường chéo.
+ */
+function splitBy(small: MeasureRef, big: MeasureRef): Split | null {
+    const [p, q] = [small.c, big.c].map((c) => (c.k === 'solid' ? c.poly : undefined));
+    if (!p || !q || p.pts.length < 4 || p.pts.length > 5) return null;
+    const named = (P: PolyhedronData) => P.pts.map((at) => ({ at, n: nameAt(at) ?? '' }));
+    const [xs, as] = [named(p), named(q)];
+    if (![...xs, ...as].every((x) => x.n)) return null;
+    const total = volume(q);
+    const [Vs, Vb] = [small, big].map((r) => `V_{${low(r.obj.name)}}`);
+    for (let i = 0; i < xs.length; i++) {
+        const s = xs[i];
+        if (!as.some((a) => dist(a.at, s.at) < 1e-7)) continue;
+        const rest = xs.length === 4 ? xs.filter((x) => x !== s) : inOrder(p.faces.find((f) => f.length === 4 && !f.includes(i)))?.map((k) => xs[k]);
+        if (!rest) continue;
+        const pairs = rest.flatMap((x) => {
+            const w = sub(x.at, s.at);
+            const a = as.find((y) => {
+                const u = sub(y.at, s.at);
+                return len(u) > 1e-7 && len(cross(u, w)) < 1e-7 * len(u) * Math.max(1, len(w)) && dot(u, w) > 0;
+            });
+            return a ? [{ x, a, k: len(w) / len(sub(a.at, s.at)) }] : [];
+        });
+        if (pairs.length < rest.length || new Set(pairs.map((y) => y.a)).size < pairs.length || pairs.every((y) => Math.abs(y.k - 1) < 1e-9)) continue;
+        const parts = (pairs.length === 3 ? [[0, 1, 2]] : [[0, 1, 2], [0, 2, 3]]).map((t) => {
+            const y = t.map((k) => pairs[k]);
+            const [a, b, c] = y.map((z) => sub(z.a.at, s.at));
+            const moved = y.filter((z) => Math.abs(z.k - 1) > 1e-9);
+            return {
+                y,
+                moved,
+                k: y.reduce((m, z) => m * z.k, 1),
+                w: Math.abs(dot(cross(a, b), c)) / 6 / total,
+                sn: pairs.length === 3 ? Vs : `V_{${s.n}.${y.map((z) => z.x.n).join('')}}`,
+                bn: as.length === 4 ? Vb : `V_{${s.n}.${y.map((z) => z.a.n).join('')}}`
+            };
+        });
+        const ratio = parts.reduce((m, t) => m + t.w * t.k, 0);
+        if (!(total > 0) || parts.some((t) => t.w < 1e-12) || Math.abs(ratio - volume(p) / total) > 1e-9) continue;
+        const seg = (z: { x: { n: string }; a: { n: string } }) => dfrac(s.n + z.x.n, s.n + z.a.n);
+        const steps = parts.flatMap((t) => {
+            const list = t.moved.length ? t.moved : t.y;
+            const nums = list.map((z) => nx(z.k)).join(' \\cdot ');
+            const line = `${dfrac(t.sn, t.bn)} = ${list.map(seg).join(' \\cdot ')} = ${nums}${list.length > 1 ? ` = ${nx(t.k)}` : ''}`;
+            const same = Math.abs(t.k - 1) < 1e-9;
+            return [...(same ? [] : [line]), ...(as.length > 4 ? [`${t.bn} = ${nx(t.w)}\\,${Vb}${same ? '' : ` \\Rightarrow ${t.sn} = ${nx(t.w * t.k)}\\,${Vb}`}`] : [])];
+        });
+        if (parts.length > 1) steps.push(`${dfrac(Vs, Vb)} = ${parts.map((t) => nx(t.w * t.k)).join(' + ')} = ${nx(ratio)}`);
+        return { ratio, formula: `${dfrac(parts[0].sn, parts[0].bn)} = ${parts[0].y.map(seg).join(' \\cdot ')}`, steps };
+    }
+    return null;
+}
+
+/** thể tích khối con (S.AMN…) theo thể tích khối đã có trên hình */
+function volumeBySplit(r: MeasureRef): MeasureResult | null {
+    if (r.obj.def.type !== 'hull') return null;
+    for (const big of solidsNow()) {
+        if (big.id === r.id || big.obj.def.type === 'hull') continue;
+        const t = splitBy(r, big);
+        const v = t && volumeMeasure(big);
+        if (!t || !v?.ok) continue;
+        const [N, B] = [r.obj.name, big.obj.name];
+        const [Vs, Vb] = [N, B].map((n) => `V_{${low(n)}}`);
+        // đề cho thẳng thể tích khối lớn thì diện tích đáy, chiều cao chỉ là số minh họa: không nêu
+        const line = v.steps.find((x) => x.startsWith('V = ') && !/\{,\}\d{3}/.test(x));
+        const pts = (r.c as { poly: PolyhedronData }).poly.pts;
+        return {
+            ok: true,
+            value: t.ratio * v.value,
+            dim: 3,
+            label: Vs,
+            title: pts.length === 4 && !/\./.test(N) ? `Thể tích khối tứ diện ${N}` : `Thể tích khối chóp ${N}`,
+            formula: t.formula,
+            steps: [...t.steps, line ? `${Vb}${line.slice(1)}` : `${Vb} = ${nx(v.value)}`, `${Vs} = ${nx(t.ratio)} \\cdot ${nx(v.value)} = ${nx(t.ratio * v.value)}`],
+            data: [`Thể tích khối ${B}`, 'Tỉ số các đoạn thẳng trên cạnh chung đỉnh'],
+            aux: emptyAux(),
+            extra: [{ label: Vb, value: v.value, dim: 3 }],
+            anchor: centroid(pts)
+        };
+    }
+    return null;
+}
+
 function polyVolume(P: PolyhedronData, N: string): MeasureResult {
     const V = volume(P);
     const aux = emptyAux();
     const m = P.meta ?? { kind: 'poly' };
-    const check = `\\text{Kiểm tra bằng định lý Gauss (chia thành tứ diện): } V = ${nx(V)}`;
+    const check = `V = ${nx(V)}`;
     const base = (idx: number[]) => idx.map((i) => P.pts[i]);
-    if (m.kind === 'tetra' && P.pts.length === 4) {
-        const [A, B, C, D] = P.pts;
-        const t = dot(cross(sub(B, A), sub(C, A)), sub(D, A));
-        return {
-            ok: true,
-            value: Math.abs(t) / 6,
-            dim: 3,
-            label: `V_{${low(N)}}`,
-            title: `Thể tích tứ diện ${N}`,
-            formula: 'V = \\tfrac16 \\left| [\\overrightarrow{AB}, \\overrightarrow{AC}] \\cdot \\overrightarrow{AD} \\right|',
-            steps: [`[\\overrightarrow{AB}, \\overrightarrow{AC}] \\cdot \\overrightarrow{AD} = ${nx(t)}`, `V = \\tfrac16 \\cdot ${nx(Math.abs(t))} = ${nx(Math.abs(t) / 6)}`],
-            data: ['Tọa độ bốn đỉnh'],
-            aux,
-            anchor: centroid(P.pts)
-        };
+    // khối dựng từ các điểm (S.AMN, S.AMKN…): bốn đỉnh là tứ diện; các đỉnh còn lại đồng phẳng là hình chóp
+    if (P.pts.length === 4 && m.kind !== 'pyramid') {
+        const named = P.pts.map((p) => nameAt(p));
+        if (named.every((n) => n && coordNames.has(n))) return tetraByVectors(P, N, named as string[]);
+        // đỉnh nào có chân đường cao đã có tên trên hình thì tính theo đỉnh đó
+        const foot = [0, 1, 2, 3].find((v) => {
+            const bp = base([0, 1, 2, 3].filter((i) => i !== v));
+            const n = newell(bp);
+            return !!nameAt(projectPointPlane(P.pts[v], makePlane(n, dot(n, bp[0]), bp[0])));
+        });
+        const v = foot ?? 0;
+        return pyramidVolume(P, v, [0, 1, 2, 3].filter((i) => i !== v), N, /\./.test(N) ? `Thể tích khối chóp ${N}` : `Thể tích khối tứ diện ${N}`, check);
     }
-    if (m.kind === 'pyramid') {
-        const bp = base(m.base);
-        const S = polygonArea(bp);
-        const n = newell(bp);
-        const pl = makePlane(n, dot(n, bp[0]), centroid(bp), bp);
-        const apex = P.pts[m.apex];
-        const h = Math.abs(signedDistPlane(apex, pl));
-        const H = projectPointPlane(apex, pl);
-        aux.segments.push({ a: apex, b: H });
-        aux.rightAngles.push({ at: H, u: norm(sub(apex, H)), v: pl.e1 });
-        return {
-            ok: true,
-            value: (S * h) / 3,
-            dim: 3,
-            label: `V_{${low(N)}}`,
-            title: `Thể tích khối chóp ${N}`,
-            formula: 'V = \\tfrac13 \\cdot S_{\\text{đáy}} \\cdot h',
-            steps: [`S_{\\text{đáy}} = ${nx(S)}`, `h = d(\\text{đỉnh}, \\text{đáy}) = ${nx(h)}`, `V = \\tfrac13 \\cdot ${nx(S)} \\cdot ${nx(h)} = ${nx((S * h) / 3)}`, check],
-            data: ['Diện tích đáy', 'Chiều cao'],
-            aux,
-            extra: [
-                { label: 'S_{\\text{đáy}}', value: S, dim: 2 },
-                { label: 'h', value: h, dim: 1 }
-            ],
-            anchor: centroid(P.pts)
-        };
+    if (m.kind === 'poly') {
+        for (let v = 0; v < P.pts.length; v++) {
+            const f = P.faces.find((f) => f.length === P.pts.length - 1 && !f.includes(v));
+            if (f) return pyramidVolume(P, v, inOrder(f)!, N, `Thể tích khối chóp ${N}`, check);
+        }
     }
+    if (m.kind === 'pyramid') return pyramidVolume(P, m.apex, m.base, N, `Thể tích khối chóp ${N}`, check);
     if (m.kind === 'prism' || m.kind === 'box') {
         const bottom = m.kind === 'prism' ? m.bottom : [0, 1, 2, 3];
         const top = m.kind === 'prism' ? m.top : [4, 5, 6, 7];
@@ -911,13 +1092,20 @@ function polyVolume(P: PolyhedronData, N: string): MeasureResult {
                 label: `V_{${low(N)}}`,
                 title: `Thể tích khối hộp chữ nhật ${N}`,
                 formula: 'V = a \\cdot b \\cdot c',
-                steps: [`V = ${nx(m.a)} \\cdot ${nx(m.b)} \\cdot ${nx(m.c)} = ${nx(m.a * m.b * m.c)}`, check],
+                steps: [`V = ${nx(m.a)} \\cdot ${nx(m.b)} \\cdot ${nx(m.c)} = ${nx(m.a * m.b * m.c)}`],
+                check,
                 data: ['Ba kích thước'],
                 aux,
                 anchor: centroid(P.pts)
             };
         }
         const H = projectPointPlane(P.pts[top[0]], pl);
+        // tên đáy và đường cao trên hình: S(ABC), h = AA' hoặc A'H
+        const names = bp.map((p) => nameAt(p));
+        const face = names.every(Boolean) ? names.join('') : '';
+        const SB = face ? `S_{${face}}` : 'S_{\\text{đáy}}';
+        const [tn, hn] = [nameAt(P.pts[top[0]]), nameAt(H)];
+        const height = tn && hn ? (m.right ? `${hn}${tn}` : `${tn}${hn}`) : tn && face ? `d(${tn}, (${face}))` : '';
         if (!m.right) {
             aux.segments.push({ a: P.pts[top[0]], b: H });
             aux.rightAngles.push({ at: H, u: norm(sub(P.pts[top[0]], H)), v: pl.e1 });
@@ -929,7 +1117,8 @@ function polyVolume(P: PolyhedronData, N: string): MeasureResult {
             label: `V_{${low(N)}}`,
             title: `Thể tích khối lăng trụ ${N}`,
             formula: 'V = S_{\\text{đáy}} \\cdot h',
-            steps: [`S_{\\text{đáy}} = ${nx(S)}`, `h = ${nx(h)}${m.right ? '\\ (\\text{bằng cạnh bên vì lăng trụ đứng})' : ''}`, `V = ${nx(S)} \\cdot ${nx(h)} = ${nx(S * h)}`, check],
+            steps: [`${SB} = ${nx(S)}`, `h = ${height ? `${height} = ` : ''}${nx(h)}`, `V = ${nx(S)} \\cdot ${nx(h)} = ${nx(S * h)}`],
+            check,
             data: ['Diện tích đáy', 'Chiều cao'],
             aux,
             extra: [
@@ -955,7 +1144,8 @@ function polyVolume(P: PolyhedronData, N: string): MeasureResult {
             label: `V_{${low(N)}}`,
             title: `Thể tích khối chóp cụt ${N}`,
             formula: "V = \\tfrac h3 \\left(S + S' + \\sqrt{S S'}\\right)",
-            steps: [`S = ${nx(S1)},\\ S' = ${nx(S2)},\\ h = ${nx(h)}`, `V = ${nx(v)}`, check],
+            steps: [`S = ${nx(S1)},\\ S' = ${nx(S2)},\\ h = ${nx(h)}`, `V = ${nx(v)}`],
+            check,
             data: ['Diện tích hai đáy', 'Chiều cao'],
             aux,
             anchor: centroid(P.pts)
@@ -973,7 +1163,8 @@ function polyVolume(P: PolyhedronData, N: string): MeasureResult {
             label: `V_{${low(N)}}`,
             title: `Thể tích khối lăng trụ đứng cụt ${N}`,
             formula: "V = S_{ABC} \\cdot \\dfrac{AA' + BB' + CC'}{3}",
-            steps: [`S = ${nx(S)},\\ AA' = ${nx(hs[0])},\\ BB' = ${nx(hs[1])},\\ CC' = ${nx(hs[2])}`, `V = ${nx(v)}`, check],
+            steps: [`S = ${nx(S)},\\ AA' = ${nx(hs[0])},\\ BB' = ${nx(hs[1])},\\ CC' = ${nx(hs[2])}`, `V = ${nx(v)}`],
+            check,
             data: [],
             aux,
             anchor: centroid(P.pts)
@@ -1041,7 +1232,7 @@ function volumeMeasure(r: MeasureRef): MeasureResult {
             res.note = 'Khối không lồi: thể tích tính theo định lý Gauss (đúng khi các mặt không tự cắt)';
             return res;
         }
-        return polyVolume(c.poly, N);
+        return volumeBySplit(r) ?? polyVolume(c.poly, N);
     }
     return fail(`Thể tích ${N}`, 'Chưa hỗ trợ thể tích cho khối này');
 }
@@ -1151,6 +1342,22 @@ function ratioMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
     const value = x.value / y.value;
     const allowPi = x.allowPi || y.allowPi;
     const [la, lb] = [`V_{${low(A)}}`, `V_{${low(B)}}`];
+    const direct = splitBy(a, b);
+    const inverse = direct ? null : splitBy(b, a);
+    if (direct || inverse)
+        return {
+            ok: true,
+            value,
+            dim: 0,
+            pure: true,
+            label: dfrac(la, lb),
+            title,
+            formula: (direct ?? inverse)!.formula,
+            steps: [...(direct ?? inverse)!.steps, ...(inverse ? [`${dfrac(la, lb)} = ${nx(value)}`] : [])],
+            data: ['Hai khối chung một đỉnh, các đỉnh còn lại nằm trên các cạnh qua đỉnh đó'],
+            aux: emptyAux(),
+            ...(x.anchor ? { anchor: x.anchor } : {})
+        };
     return {
         ok: true,
         value,
@@ -1166,7 +1373,9 @@ function ratioMeasure(a: MeasureRef, b: MeasureRef): MeasureResult {
     };
 }
 
-export function computeMeasure(what: MeasureKind, refs: MeasureRef[], doc: GeoDoc, opts?: Record<string, unknown>, names?: NameAt): MeasureResult {
+export function computeMeasure(what: MeasureKind, refs: MeasureRef[], doc: GeoDoc, opts?: Record<string, unknown>, names?: NameAt, solids?: () => MeasureRef[]): MeasureResult {
+    solidsNow = solids ?? (() => []);
+    coordNames = new Set(Object.values(doc.objects ?? {}).filter((o) => o.kind === 'point' && o.def.type === 'coords').map((o) => o.name));
     const r = measureOf(what, refs, doc, opts, names);
     return r.ok && typeof opts?.round === 'number' ? { ...r, round: opts.round } : r;
 }

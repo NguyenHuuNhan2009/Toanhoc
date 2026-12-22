@@ -36,6 +36,20 @@ describe('thẻ lời giải trong video', () => {
         expect(n(1.2)).toBe(2);
     });
 
+    it('mệnh đề đúng/sai: kết luận hiện sau lời giải, tổng kết có đủ Đúng/Sai', () => {
+        const { doc } = buildProblem(parseProblem('Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA ⊥ (ABCD), SA = a√2. Xét tính đúng sai:\na) BC ⊥ (SAB).\nb) Góc giữa SC và (ABCD) bằng 60°.'));
+        const { computed } = evaluateDoc(doc);
+        const shots = buildScript(doc, computed);
+        const b = shots.find((s) => s.kicker === 'Mệnh đề b')!;
+        const at = (t: number) => cardHtml(b, revealAt(b, t, 0), computed, 'a');
+        expect(at(b.verdictAt! - 0.01)).not.toContain('v-verdict');
+        expect(at(b.verdictAt! + 0.01)).toContain('Sai');
+        const sum = shots[shots.length - 1];
+        const html = cardHtml(sum, revealAt(sum, sum.dur, summaryItems(sum, computed, 'a').length), computed, 'a');
+        expect((html.match(/class="v-goal"/g) ?? []).length).toBe(2);
+        expect(html).toMatch(/Đúng[^]*Sai/);
+    });
+
     it('cảnh tổng kết liệt kê đủ đáp số, không có nút bấm của trình chiếu', () => {
         const { computed, shots, unit } = setup();
         const sum = shots[shots.length - 1];

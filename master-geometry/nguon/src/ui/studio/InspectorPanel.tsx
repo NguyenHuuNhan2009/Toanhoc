@@ -234,7 +234,11 @@ function MeasureCard({ id, on }: { id: Id; on: boolean }) {
                     <Icon name="trash-2" size={14} />
                 </button>
             </div>
-            {o.caption && <div className="muted" style={{ fontSize: 12 }}>{o.caption}</div>}
+            {o.caption && o.caption.toLowerCase() !== r.title.toLowerCase() && (
+                <div className="muted" style={{ fontSize: 12 }}>
+                    {o.caption}
+                </div>
+            )}
             {!r.ok ? (
                 <p style={{ color: 'var(--warn)', margin: '6px 0 0', fontSize: 13 }}>{r.reason}</p>
             ) : (
@@ -268,6 +272,14 @@ function MeasureCard({ id, on }: { id: Id; on: boolean }) {
                                         </li>
                                     ))}
                                 </ol>
+                            )}
+                            {r.check && (
+                                <p className="recheck">
+                                    <Icon name="circle-check" size={13} />
+                                    <span>
+                                        Tính lại bằng cách chia khối thành các tứ diện: <Tex className="k-inline">{r.check}</Tex>
+                                    </span>
+                                </p>
                             )}
                             {r.data.length > 0 && (
                                 <div className="data-used">

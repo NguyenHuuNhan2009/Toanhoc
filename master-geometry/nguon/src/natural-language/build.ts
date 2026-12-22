@@ -561,7 +561,8 @@ function build(P: ParsedProblem, unsure: Unsure): BuildResult {
     return { doc: dr.done(), select, notes: [...new Set(notes)], answers, unsure: unsure.answers, goals, unsureGoals: unsure.goals };
 }
 
-const up = (s: string) => s && s[0].toUpperCase() + s.slice(1);
+/** viết hoa chữ đầu, trừ nhãn mệnh đề: "b) Góc giữa…" */
+const up = (s: string) => (/^\S{1,3}\) /.test(s) ? s : s && s[0].toUpperCase() + s.slice(1));
 const dot3 = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 /** vuông góc, song song → quan hệ kiểm tra được bằng tọa độ */

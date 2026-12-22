@@ -4,10 +4,11 @@ import { evaluateDoc } from '../src/geometry-core/evaluate';
 import { emptyDoc, type GeoDoc } from '../src/geometry-core/types';
 import { buildProblem } from '../src/natural-language/build';
 import { parseProblem } from '../src/natural-language/parser';
-import { canon, rounded } from '../src/persistence/basediff';
+import { baseHash, canon, rounded } from '../src/persistence/basediff';
 import { parseDoc } from '../src/persistence/serialize';
 import { decodeShare, encodeFull, encodeShare, shareTokenFromHash, shareUrl } from '../src/persistence/share';
 import { BANK, buildBankDoc } from '../src/problems/bank';
+import { listGoals } from '../src/relations/goals';
 import { recordTry, revealQuestion } from '../src/problems/exercise';
 import { CATALOG } from '../src/solids/catalog';
 
@@ -88,6 +89,28 @@ describe('chia sẻ bằng liên kết', () => {
             expect(token.length, item.id).toBeLessThan(160);
             expect(back.exercise!.solved).toEqual([ex.questions[0]]);
         }
+    });
+
+    it('đề đúng/sai, đề chứng minh: người nhận thấy đủ mệnh đề và cùng kết luận', async () => {
+        const { doc } = buildProblem(parseProblem('Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA ⊥ (ABCD), SA = a√2. Xét tính đúng sai:\na) BC ⊥ (SAB).\nb) Góc giữa SC và (ABCD) bằng 60°.'));
+        const { token, back } = await roundTrip(doc);
+        expect(token[0]).toBe('b');
+        const words = (d: GeoDoc) => listGoals(d, evaluateDoc(d).computed).map((g) => `${g.label} ${g.word}`);
+        expect(words(back)).toEqual(['a Đúng', 'b Sai']);
+        expect(words(back)).toEqual(words(doc));
+    });
+
+    it('mã của hình gốc: bỏ qua sai số làm tròn và câu chữ, nhưng đổi khi hình đổi', () => {
+        const build = () => buildProblem(parseProblem(PROBLEM)).doc;
+        const base = baseHash(build());
+        const near = build();
+        const solid = near.order.map((id) => near.objects[id]).find((o) => o.def.type === 'template')!;
+        const params = (solid.def as { params: Record<string, number> }).params;
+        params.h *= 1 + 1e-13;
+        near.facts = near.facts.map((f) => ({ ...f, text: `${f.text} ` }));
+        expect(baseHash(near)).toBe(base);
+        params.h *= 1.01;
+        expect(baseHash(near)).not.toBe(base);
     });
 
     it('dự án không dựa trên hình gốc nào: dùng liên kết đầy đủ', async () => {

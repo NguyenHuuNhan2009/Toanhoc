@@ -1,6 +1,6 @@
 // Studio: thanh trên, công cụ trái, khung nhìn giữa, bảng phải (tab), thanh trạng thái, phím tắt.
 
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { STANDARD_VIEWS } from '../../renderer-2d/camera';
 import { fmtName } from '../../renderer-2d/scene';
 import { deleteObjects, finishMulti, saveNow, toggleVisible } from '../../store/actions';
@@ -36,10 +36,15 @@ function RightPanel() {
     const tab = useApp((s) => s.rightTab);
     const setTab = useApp((s) => s.setRightTab);
     const measures = useApp((s) => s.doc.order.filter((id) => s.doc.objects[id]?.kind === 'measure').length);
+    const tabs = useRef<HTMLDivElement>(null);
+    // thẻ đang mở luôn nằm trọn trong hàng thẻ (hàng có thể cuộn ngang khi hẹp)
+    useEffect(() => {
+        tabs.current?.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }, [tab]);
     return (
         <aside className="s-panel" aria-label="Bảng thuộc tính">
             <div className="grabber mobile-only" onClick={() => getApp().set({ rightOpen: false })} />
-            <div className="tabs" role="tablist">
+            <div className="tabs" role="tablist" ref={tabs}>
                 {TABS.map((t) => (
                     <button key={t.k} role="tab" aria-selected={tab === t.k} className={tab === t.k ? 'on' : ''} onClick={() => setTab(t.k)} title={t.label} aria-label={t.label}>
                         <Icon name={t.icon} size={16} />
@@ -102,6 +107,8 @@ function StatusBar() {
 
 export function Studio() {
     const rightOpen = useApp((s) => s.rightOpen);
+    /** đang dùng công cụ: trên điện thoại, lời nhắc chiếm hàng trên cùng của hình */
+    const picking = useApp((s) => s.tool !== 'select');
     const presentOpen = useApp((s) => s.presentOpen);
     const shareOpen = useApp((s) => s.shareOpen);
     const exProgress = useApp((s) => (s.doc.exercise ? `${s.doc.exercise.solved.length}/${s.doc.exercise.questions.length}` : ''));
@@ -157,7 +164,7 @@ export function Studio() {
     }, []);
 
     return (
-        <div className={`studio ${rightOpen ? '' : 'panel-closed'}`}>
+        <div className={`studio ${rightOpen ? '' : 'panel-closed'} ${picking ? 'picking' : ''}`}>
             <TopBar />
             <Toolbar />
             <Viewport />

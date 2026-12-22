@@ -245,7 +245,7 @@ interface Term {
 
 const FILLER = /^(cac|hai|ba|bon|moi|mot|nhung|duong thang|duong cheo|doan thang|doan|canh ben|canh day|canh|mat phang|mat ben|mat day|mat cheo|mat|day|dinh|diem|tam giac|tu giac|tia|duong cao|truc)(?![a-z])\s*/;
 /** sau tên này là một mệnh đề mới → tên không thuộc danh sách phía trước */
-const VERB = /^\s*(?:=|bang(?![a-z])|la(?![a-z])|vuong|⊥|∥|song song|tao(?![a-z])|hop(?![a-z])|co(?![a-z])|cat(?![a-z])|thuoc|nam(?![a-z])|lan luot(?! (?:lay|cho|goi|co|ta lay)(?![a-z]))|cung|deu|doi|sao cho|theo thu tu|tuong ung|:|∩|gap|can(?![a-z]))/;
+const VERB = /^\s*(?:=|bang(?![a-z])|la(?![a-z])|vuong|⊥|∥|song song|tao(?![a-z])|hop(?![a-z])|co(?![a-z])|cat(?![a-z])|thuoc|nam(?![a-z])|lan luot(?! (?:lay|cho|goi|co|ta lay|tai|o)(?![a-z]))|cung|deu|doi|sao cho|theo thu tu|tuong ung|:|∩|gap|can(?![a-z]))/;
 const EQW = /^\s*(?:(?:cung|deu|luon|se) )*(?:co )?(?:(?:do dai|so do|gia tri|do lon) )?(?:(?:cung|deu|la|lan luot) )*(?:bang|=|la|:|dai)(?![a-z])\s*/;
 const FN = '(?:co ?sin|cos|sin|tang|tan|cotang|cot)(?![a-z])';
 const fnOf = (w: string): Trig => (/^co ?s|^cosin/.test(w) ? 'cos' : /^sin/.test(w) ? 'sin' : /^cot/.test(w) ? 'cot' : 'tan');
@@ -949,7 +949,9 @@ export function readStatement(S: string, T: string, solid: SolidInfo | null, don
         const i = m.index;
         if (busy(i)) continue;
         const prev = [...cutters].reverse().find((c) => c.end <= i && c.at >= sent(i) - 1);
-        const direct = before(i);
+        const near = before(i);
+        // "(P) chứa AM và song song với BD cắt SB tại E": BD thuộc phần xác định (P), chủ ngữ là (P)
+        const direct = near && prev && near.start >= prev.at && near.start < prev.end ? null : near;
         if (/nhau/.test(m[0])) {
             const n = /^\s*(?:tai|o) (?:diem )?/.exec(T.slice(i + m[0].length));
             const nm = n && nameList(i + m[0].length + n[0].length);
