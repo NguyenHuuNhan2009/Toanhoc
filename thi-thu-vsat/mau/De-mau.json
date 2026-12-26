@@ -1,0 +1,67 @@
+{
+  "title": "Đề luyện tập V-SAT môn Toán",
+  "subject": "Toán",
+  "duration": 15,
+  "questions": [
+    {
+      "type": "tf",
+      "prompt": "Cho hàm số $f(x)=x^2-4x+3$.",
+      "explanation": "Ta có $f(x)=(x-2)^2-1=(x-1)(x-3)$. Parabol có đỉnh $(2,-1)$, cắt trục hoành tại $x=1$ và $x=3$, đồng biến khi $x>2$.",
+      "items": [
+        "Đồ thị có trục đối xứng $x=2$.",
+        "Giá trị nhỏ nhất của hàm số là $1$.",
+        "Đồ thị cắt trục hoành tại hai điểm phân biệt.",
+        "Hàm số nghịch biến trên khoảng $(2,5)$."
+      ],
+      "answer": [
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "type": "choice",
+      "prompt": "Phương trình $2^{x+1}=16$ có nghiệm là",
+      "explanation": "Vì $16=2^4$ nên $x+1=4$, suy ra $x=3$.",
+      "options": [
+        "$x=2$",
+        "$x=3$",
+        "$x=4$",
+        "$x=5$"
+      ],
+      "answer": "B"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi biểu thức với giá trị tương ứng.",
+      "explanation": "Các giá trị lần lượt là $5$, $3$, $8$ và $1$.",
+      "items": [
+        "$\\sqrt{25}$",
+        "$\\log_2 8$",
+        "$2^3$",
+        "$\\sin 90^\\circ$"
+      ],
+      "options": [
+        "$8$",
+        "$5$",
+        "$3$",
+        "$0$",
+        "$1$"
+      ],
+      "answer": [
+        "B",
+        "C",
+        "A",
+        "E"
+      ]
+    },
+    {
+      "type": "short",
+      "prompt": "Tính giá trị của $\\displaystyle\\int_0^1 (x+2)\\,dx$.",
+      "explanation": "Một nguyên hàm là $F(x)=\\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$ bằng $2{,}5$.",
+      "answer": "2,5"
+    }
+  ],
+  "id": "import-q9ui2r"
+}

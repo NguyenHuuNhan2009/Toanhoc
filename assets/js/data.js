@@ -30,6 +30,15 @@ export const skills = [
    links: các liên kết phụ (tuỳ chọn). */
 export const projects = [
     {
+        title: 'Thi thử V-SAT Toán',
+        kind: 'Phòng thi trực tuyến',
+        description: 'Thử sức với 25 câu Toán trong 90 phút hoặc tải đề riêng lên. Chọn Đúng/Sai, ghép cột, làm trắc nghiệm và nhập đáp án ngắn. Xem lại các ý còn thiếu trước khi nộp rồi đối chiếu lời giải.',
+        image: 'thi-thu-vsat/xem-truoc.svg',
+        imageAlt: 'Phiếu thi thử V-SAT Toán với câu Đúng/Sai còn hai ý chưa trả lời',
+        href: 'thi-thu-vsat/',
+        tags: ['V-SAT', 'Toán THPT', 'KaTeX']
+    },
+    {
         title: 'Câu 2 — |g(x)| nghịch biến trên (1; 2)',
         kind: 'Mô phỏng Toán học 3D',
         description: 'Mặt cong g(x, m), dải K = (1; 2) và lời giải trực quan cho bài toán tìm tham số m — kèm video giảng giải dạng dọc 9:16.',

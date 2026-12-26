@@ -1,0 +1,51 @@
+const fs = require('node:fs'),
+  path = require('node:path');
+const root = path.join(__dirname, '.');
+const get = (s, txt = 'utf8') => fs.readFileSync(path.join(root, s), txt);
+const save = (s, v) => fs.writeFileSync(path.join(root, s), v);
+const E = require(path.join(root, 'engine.js'));
+const Pdf = require(path.join(root, 'pdf-key.js'));
+function asset(file, mime) {
+  return 'data:' + mime + ';base64,' + get('assets/' + file, null).toString('base64');
+}
+const images = ['mark.svg', 'books.svg'];
+let html = get('index.html');
+const styles = (raw) => raw.replace(/,url\(fonts\/[^)]*\.(?:woff|ttf)\) format\("[^"]+"\)/g, '');
+const css = styles(get('assets/katex.min.css'));
+html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, file) => {
+  const styles = (file === 'assets/katex.min.css' ? css : get(file)).replace(
+    /url\((fonts\/[^)]+\.woff2)\)/g,
+    (_, f) => 'url(' + asset(f, 'font/woff2') + ')',
+  );
+  return '<style>\n' + styles + '\n</style>';
+});
+function insertScript(file) {
+  const code = get(file).replace(/<\/script/gi, '<\\/script');
+  return '<script data-source="' + file + '">\n' + code + '\n</script>';
+}
+html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, file) => {
+  const extra =
+    file === 'pdf-view.js'
+      ? ['assets/pdfjsWorker.js', 'assets/pdfjsLib.js', 'assets/mammoth.js'].map(insertScript).join('\n')
+      : '';
+  return extra + insertScript(file);
+});
+for (const name of images) html = html.replaceAll('assets/' + name, () => asset(name, 'image/svg+xml'));
+const licenses = fs
+  .readdirSync(path.join(root, 'assets'))
+  .filter((s) => s.startsWith('LICENSE-'))
+  .map((file) => file + '\n' + get('assets/' + file))
+  .join('\n\n');
+html = html.replace(
+  '</body>',
+  () =>
+    '<script type="text/plain" id="licenses">' +
+    licenses.replace(/<\/script/gi, '<\\/script') +
+    '</script>\n</body>',
+);
+save('../ThiThu.html', html);
+fs.mkdirSync(path.join(root, 'mau'), { recursive: true });
+save('mau/De-mau.txt', '\uFEFF' + E.template.replace(/\n/g, '\r\n'));
+save('mau/De-mau.json', JSON.stringify(E.parseFileText(E.template), null, 2));
+save('mau/Dap-an-cho-PDF.txt', '\uFEFF' + Pdf.template.replace(/\n/g, '\r\n'));
+console.log('Standalone HTML:', Buffer.byteLength(html), 'bytes.');

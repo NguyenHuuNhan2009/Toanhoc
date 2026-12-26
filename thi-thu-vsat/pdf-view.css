@@ -1,0 +1,166 @@
+/* PDF panel styles are intentionally scoped to the pdf- prefix. */
+.pdf-panel {
+  --pdf-navy: #182f4e;
+  --pdf-teal: #009b90;
+  --pdf-teal-dark: #007d75;
+  --pdf-line: #dce8ed;
+  --pdf-soft: #f3f8f9;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 260px;
+  overflow: hidden;
+  color: var(--pdf-navy);
+  background: #fff;
+  font-family:
+    'Be Vietnam Pro',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+.pdf-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--pdf-line);
+  background: #fff;
+}
+
+.pdf-button {
+  appearance: none;
+  border: 1px solid #b8d5da;
+  border-radius: 0.5rem;
+  min-height: 2.15rem;
+  padding: 0.35rem 0.7rem;
+  color: var(--pdf-navy);
+  background: #fff;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.pdf-button:hover:not(:disabled),
+.pdf-button:focus-visible:not(:disabled) {
+  border-color: var(--pdf-teal);
+  color: var(--pdf-teal-dark);
+  background: #effafa;
+  outline: none;
+}
+
+.pdf-button:disabled {
+  cursor: default;
+  opacity: 0.42;
+}
+
+.pdf-page-label {
+  min-width: 6.1rem;
+  text-align: center;
+  color: var(--pdf-navy);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.pdf-zoom-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0.4rem;
+}
+
+.pdf-zoom-button {
+  width: 2.15rem;
+  padding: 0;
+  font-size: 1.15rem;
+}
+
+.pdf-zoom-label {
+  min-width: 3rem;
+  color: #516b7c;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.pdf-stage {
+  flex: 1 1 auto;
+  min-height: 240px;
+  overflow: auto;
+  padding: 0.75rem;
+  box-sizing: border-box;
+  background: var(--pdf-soft);
+  overscroll-behavior: contain;
+  scrollbar-color: #a9cfd0 #eef6f7;
+}
+
+.pdf-canvas {
+  display: block;
+  margin: 0 auto;
+  max-width: none;
+  height: auto;
+  background: #fff;
+  box-shadow: 0 0.2rem 1rem rgba(24, 47, 78, 0.16);
+  user-select: none;
+}
+
+.pdf-error {
+  display: grid;
+  place-content: center;
+  gap: 0.3rem;
+  min-height: 13rem;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  color: var(--pdf-navy);
+  background: #fff8f5;
+  text-align: center;
+}
+
+.pdf-error::before {
+  content: 'PDF';
+  color: var(--pdf-teal);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.pdf-error-detail {
+  margin: 0;
+  color: #667786;
+  font-size: 0.83rem;
+}
+
+@media (max-width: 560px) {
+  .pdf-toolbar {
+    gap: 0.35rem;
+    padding: 0.5rem;
+  }
+
+  .pdf-page-button {
+    min-width: 2.6rem;
+    padding: 0.35rem;
+    font-size: 0.74rem;
+  }
+
+  .pdf-zoom-group {
+    width: 100%;
+    justify-content: center;
+    margin-left: 0;
+  }
+
+  .pdf-stage {
+    padding: 0.5rem;
+  }
+}

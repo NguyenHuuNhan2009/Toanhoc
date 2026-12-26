@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 172" fill="none">
+  <title>Mũ tốt nghiệp, sách và bút chì</title>
+  <defs>
+    <linearGradient id="lower" x1=".04" y1=".1" x2=".94" y2="1">
+      <stop stop-color="#1b959d"/><stop offset="1" stop-color="#01626e"/>
+    </linearGradient>
+    <linearGradient id="bond" x1=".7" y1="0" x2=".4" y2="1">
+      <stop stop-color="#0b7d89"/><stop offset=".3" stop-color="#059598"/><stop offset="1" stop-color="#03646c"/>
+    </linearGradient>
+    <linearGradient id="turquoise" x1="0" y1=".7" x2="1" y2=".3">
+      <stop stop-color="#13c4b5"/><stop offset=".5" stop-color="#48dfc4"/><stop offset="1" stop-color="#21cbb9"/>
+    </linearGradient>
+    <linearGradient id="spine" x1=".05" y1=".65" x2=".95" y2=".32">
+      <stop stop-color="#05898d"/><stop offset=".2" stop-color="#00a89e"/><stop offset=".76" stop-color="#009e9d"/><stop offset="1" stop-color="#00838d"/>
+    </linearGradient>
+    <linearGradient id="pages" x1=".42" y1="0" x2=".55" y2="1">
+      <stop stop-color="#b4d5d9"/><stop offset=".35" stop-color="#f7fcfe"/><stop offset=".83" stop-color="#fff"/><stop offset="1" stop-color="#c9e7e6"/>
+    </linearGradient>
+    <linearGradient id="pageSide" x1=".1" y1=".3" x2=".8" y2=".55">
+      <stop stop-color="#a2c8cc"/><stop offset=".18" stop-color="#c3e5e7"/><stop offset="1" stop-color="#91c5cc"/>
+    </linearGradient>
+    <linearGradient id="hat" x1=".03" y1=".92" x2=".95" y2=".09">
+      <stop stop-color="#0c2544"/><stop offset=".39" stop-color="#203f6c"/><stop offset=".7" stop-color="#2e5279"/><stop offset="1" stop-color="#153055"/>
+    </linearGradient>
+    <linearGradient id="cap" x1=".2" y1=".02" x2=".9" y2=".85">
+      <stop stop-color="#365f88"/><stop offset=".37" stop-color="#284f7d"/><stop offset="1" stop-color="#102946"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1=".25" x2="1" y2=".7">
+      <stop stop-color="#ffdb58"/><stop offset=".44" stop-color="#ffc336"/><stop offset="1" stop-color="#f6910b"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#85b6c4"/><stop offset=".3" stop-color="#fff"/><stop offset=".75" stop-color="#ccdfec"/><stop offset="1" stop-color="#6f9eb5"/>
+    </linearGradient>
+    <radialGradient id="ground">
+      <stop stop-color="#00776e" stop-opacity=".31"/><stop offset=".7" stop-color="#00998c" stop-opacity=".14"/><stop offset="1" stop-color="#00998c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Pencil marks around the silhouette -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#3bb0ac" opacity=".68" stroke-width="2.3">
+      <path d="m47 47 6-3 7 7 3-25 18-5"/>
+      <path d="m75 127 22 12-19 12-3-24Zm2 6 5 3-4 6" stroke-width="1.75"/>
+      <path d="M336 27q11 2 20 2m-14-1q-1 9-6 15m15-14-3 12q-1 5 5 3" stroke-width="2.8"/>
+      <path d="m382 85 3-11m-7 4 11 3m-287-64 3-9m-6 3 9 3"/>
+      <path d="M14 117c21 0 41-28 30-35-12-7-26 19 1 22 15 2 32-10 37-30" stroke-width="1.65" stroke-dasharray="3 5"/>
+      <path d="M307 153c18-1 53-11 48-30-3-14-24-9-19 6 4 13 31 17 57-7" stroke-width="1.65" stroke-dasharray="3 5"/>
+    </g>
+    <g fill="#ffb021" stroke="#ffb021" stroke-width="1.3">
+      <path d="M83 61c0 5 2 8 7 9-5 0-7 3-8 8 0-5-2-8-7-9 5-1 7-3 8-8Z"/>
+      <path d="M284 5c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9Z"/>
+      <path d="M365 90q0 6 6 7-6 1-7 7-1-6-6-7 6-2 7-7Z"/>
+    </g>
+    <circle cx="50" cy="129" r="2.6" fill="#ffbc39"/>
+    <circle cx="266" cy="14" r="2.5" fill="#72d9c7"/>
+    <circle cx="351" cy="69" r="2.5" fill="#56cbbc"/>
+    <circle cx="106" cy="47" r="2.1" fill="#66cabc"/>
+  </g>
+  <ellipse cx="207" cy="147.5" rx="142" ry="23" fill="url(#ground)"/>
+  <ellipse cx="205" cy="149.5" rx="107" ry="10" fill="url(#ground)"/>
+  <ellipse cx="249" cy="154.1" rx="20" ry="3.3" fill="url(#ground)"/>
+  <!-- Lower book -->
+  <path d="m112 130 66-30 110 15-1 9-65 31a9 9 0 0 1-5 .7l-106-20q-4-1-4-4.4Z" fill="#005561"/>
+  <path d="m109 129 66-30 112 20-66 32q-2 1-5 .6l-106-19q-6-1-1-3.6Z" fill="#0aa7a4"/>
+  <path d="m113 107 108 19-1 23-107-19q4-12 0-23Z" fill="url(#pages)"/>
+  <g stroke-linecap="round" stroke="#acd1d7" stroke-width=".85">
+    <path d="m116 115 34 6.2m10 1.7 60 11m-104-14.6 71 12.8m10 2 23 4m-103-15.2 40 7.3m18 3.3 45 8m-105-15.7 105 19"/>
+  </g>
+  <path d="m114 108 107 19-1 4-105-19Z" fill="#568ea8" opacity=".32"/>
+  <path d="m218 125 63-31q9-3 10 10l.1 5q.2 12-6.4 16L220 155.1q7-16-2-30.1Z" fill="url(#bond)"/>
+  <path d="M219.3 127q9 16 .6 27.9" stroke="#085a68" stroke-width="2.1"/>
+  <path d="M220 123q-2-1 0-1l60-29q6-1 8 4l-65 32-5 1-108-19q-4-.5-3-5Z" fill="#00656f"/>
+  <path d="m108 105 62-29q3-1 7-.4l106 17q3 1 .4 2.6l-63 30q-2 1-5 .6l-107-18q-3-1-.4-2.8Z" fill="url(#lower)"/>
+  <path d="m111 107 104 18q3 .5 5-.4l61-29" stroke="#22b4b3" stroke-width="1.5"/>
+  <path d="m128 105 50-23 97 15-53 25Z" fill="#084b5b" opacity=".64"/>
+  <path d="M236 120q8 9 3 26" stroke="#ffcf43" stroke-width="3.6"/>
+  <path d="M242 117q8 9 3 26" stroke="#ffdb6a" stroke-width="1.2"/>
+  <path d="M276 96.9 289 100l-20 32.3-22 10.3 1.5-8.1Z" fill="#003344" fill-opacity=".23"/>
+  <!-- Top book -->
+  <path d="m133 100 60-29 90 5-1 16-55 27q-3 2-7 1l-87-14Z" fill="#00838f"/>
+  <path d="m133 98 55-27 95 17-56 28q-3 1-6 .5L133 102Z" fill="#11c2b1"/>
+  <path d="m133 79 90 15v20l-90-14Z" fill="url(#pages)"/>
+  <path d="m223 94 56-27q-3 11 0 21l-56 26Z" fill="url(#pageSide)"/>
+  <g stroke="#79adbf" opacity=".48" stroke-width=".9" stroke-linecap="round">
+    <path d="m223 100 54-26M223 107l54-26m-54 30 55-26m-55 18 29-14m7-3 18-8"/>
+    <path d="m141 88 82 13m-82-8 49 8m9 1.4 24 4m-83-9.7 38 6m8 1.4 37 6" stroke="#97bfca"/>
+  </g>
+  <path d="m133 78 90 14 56-26-1 6-55 26-90-14Z" fill="#4f899a" opacity=".27"/>
+  <path d="m130 77 55-26 98 14v5l-59 27.7-94-15Z" fill="#048b8a"/>
+  <path d="m131 76 52-24 99 12q3 .6.3 2L224 94l-96-15Z" fill="url(#turquoise)"/>
+  <path d="m134 78 90 14.8 57-26.7" stroke="#78f0d1" stroke-width="1.45"/>
+  <path d="M128 79q-6 4-5 15 .8 10 10 12l9 1.5q-6-9 0-26.4l-9-2q-2-.7-5-.1Z" fill="url(#spine)"/>
+  <path d="M134 80q-9 4-7.6 15 .7 7 5.6 8.5" stroke="#1bc5bc" stroke-width="2.8"/>
+  <!-- Ribbon -->
+  <path d="m198 92 14 2-1 25-7-7-7 5Z" fill="#00656f" opacity=".18"/>
+  <path d="M192 92.8q2-.8 5-.3l11 1.9q-3 0-3.2 6.8l-1.6 20.2-6.3-7.2-7.6 5 1.5-21q.1-4.6 1.2-5.4Z" fill="url(#gold)"/>
+  <path d="m193 96-1.5 21.5" stroke="#ffe975" stroke-width="1.5"/>
+  <!-- Mortarboard -->
+  <path d="M140 77q32-20 56-17l61 11-36 19Z" fill="#027d87" opacity=".38"/>
+  <path d="M145 37q58 14 109 3l-3.2 35q-20 11-50.8 14-33-3-52-16Z" fill="#0c2441"/>
+  <path d="M145 37q58 14 109 3l-3.5 32Q228 84 200 86q-31-2-52-16Z" fill="url(#hat)"/>
+  <path d="m145 37 109 3-1.3 13L201 73l-54.5-20Z" fill="#071d34" opacity=".46"/>
+  <path d="M151 68q16 9 32 11m30 2.5q21-3.5 35-11.5" stroke="#5587a6" stroke-width="1.6" opacity=".54" stroke-linecap="round"/>
+  <path d="M107 29q.1-1.8 5-2l83-20L291 32v4.8q0 1.4-2 2.2l-86 30a8 8 0 0 1-6 .1L109 35q-2-.8-2-2.3Z" fill="#0b223d"/>
+  <path d="M109 27.2 190 5.5a11 11 0 0 1 6 0l93 24.9q4.3 1.2.5 2.8L202 64a7 7 0 0 1-5.2 0L109 30.2q-4-1.8 0-3Z" fill="url(#cap)"/>
+  <path d="M109 28.1 190 6.3q3-.8 6.5 0l92.6 24.8" stroke="#4f769d" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="m109 29.6 88 33.3q2.5 1.1 5.5 0l85-30" stroke="#376090" stroke-width="1.6"/>
+  <path d="m196 34-59 5.3-8-3.4 66-5.9Z" fill="#001a36" opacity=".45"/>
+  <path d="M196 30.5q-42 2-58 4.3-19 2.7-21 10.2t-2 24" stroke="#e79513" stroke-width="4" stroke-linecap="round"/>
+  <path d="M193 29q-43 2.3-57 4.5-17.2 2.8-19.5 10-2.8 8.5-2.6 21" stroke="#ffdb51" stroke-width="2.2" stroke-linecap="round"/>
+  <ellipse cx="197" cy="31" rx="7" ry="3.8" fill="#0c2a49"/>
+  <ellipse cx="197" cy="29.7" rx="6.3" ry="3.1" fill="#f69d13"/>
+  <ellipse cx="197" cy="28.4" rx="6" ry="2.6" fill="#ffda52"/>
+  <path d="M112 70q-9 13-9 26 9.5 5.5 19.5 2 .5-14-4.5-27Z" fill="url(#gold)"/>
+  <path d="M113.6 74q-5 10-6.5 22m8.7-22q-3 14-2.6 24" stroke="#ffe673" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M117.5 75q2 12 .5 24" stroke="#f3940f" stroke-width="1.65"/>
+  <circle cx="115" cy="66" r="5.5" fill="url(#gold)"/>
+  <circle cx="113.3" cy="64.3" r="1.8" fill="#fff2a6"/>
+  <rect x="110" y="69.5" width="10" height="4" rx="2" fill="#134066"/>
+  <!-- Sharpened pencil -->
+  <g transform="translate(321 51) rotate(36)">
+    <path d="M-9 14H9v89l-7.5 23q-1.5 3-3 0L-9 103Z" fill="#f7c892"/>
+    <path d="M-5 101H4L0 125Z" fill="#ffdfac"/>
+    <path d="m9 102-6-1-3 25Z" fill="#da8b52"/>
+    <path d="M-3.9 118q4-2.7 7.8 0l-2.6 8q-1.3 3-2.6 0Z" fill="#123657"/>
+    <path d="M-9 12V-2q0-6 6-6h6q6 0 6 6v14Z" fill="#ee7155"/>
+    <path d="M-9 6v-8q0-6 6-6h4q3 0 3 6v8Z" fill="#ff987a"/>
+    <path d="M-6 3v-5q0-3 3-3" stroke="#ffc0a4" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M-9 15H9v89q-3-5-6 0-3-5-7 0-2-5-5 0Z" fill="#f7900e"/>
+    <path d="M-9 16H3v88q-3-5-7 0-2-5-5 0Z" fill="#ffc130"/>
+    <path d="M-9 16h5v88q-2-5-5 0Z" fill="#ffdd5c"/>
+    <path d="M-6.8 26v52" stroke="#fff092" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="-9.6" y="5" width="19.2" height="13" rx="1.5" fill="url(#band)"/>
+    <path d="M-9 8H9M-9 14H9" stroke="#618c9d" opacity=".6" stroke-width="1.4"/>
+    <path d="M-9 18H9" stroke="#e07817" stroke-width="2"/>
+  </g>
+</svg>

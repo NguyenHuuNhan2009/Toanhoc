@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" font-family="Arial, Segoe UI, sans-serif">
+  <title>ThiThử — V-SAT Toán</title>
+  <desc>Đề 25 câu trong 90 phút. Phiếu Đúng hoặc Sai đang làm dở, với hai ý cần bổ sung.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="1" y2="0">
+      <stop stop-color="#092c42"/><stop offset=".55" stop-color="#07555e"/><stop offset="1" stop-color="#0ea491"/>
+    </linearGradient>
+    <linearGradient id="curve" x1="0" x2="1">
+      <stop stop-color="#15a2a4"/><stop offset=".38" stop-color="#88ffde"/><stop offset="1" stop-color="#0fbdac"/>
+    </linearGradient>
+    <pattern id="grid" width="52" height="52" patternUnits="userSpaceOnUse">
+      <path d="M0 52V0H52" stroke="#b1ffed" stroke-opacity=".17" fill="none" stroke-width="1.5"/>
+    </pattern>
+    <filter id="shadow" x="-40%" y="-35%" width="190%" height="190%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+    <g id="picked"><circle r="17" fill="#008f83"/><path d="m-7 0 5 5L8-6" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <circle id="radio" r="15" fill="white" stroke="#a7bbc5" stroke-width="2.5"/>
+    <circle id="pending" r="15" fill="white" stroke="#d29a47" stroke-width="2.5"/>
+  </defs>
+  <path d="M0 0H1280V800H0Z" fill="url(#bg)"/>
+  <path d="M0 0H1280V800H0Z" fill="url(#grid)"/>
+  <g fill="none" stroke="#90f6de" stroke-opacity=".24" stroke-width="2">
+    <circle cx="1150" cy="135" r="400"/><circle cx="1150" cy="135" r="432"/>
+    <path d="M0 676H640M312 545V800"/><path d="M156 676V594H312M468 676V758H312" stroke-dasharray="10 9"/>
+  </g>
+  <path d="M-15 862C53 663 95 594 156 594C266 594 359 758 468 758S590 594 667 300" fill="none" stroke="url(#curve)" stroke-width="7"/>
+  <g fill="#ffd26c" stroke="#063d49" stroke-width="5"><circle cx="156" cy="594" r="12"/><circle cx="468" cy="758" r="12"/></g>
+  <g transform="translate(88 104)">
+    <path d="M0 12 27 20 54 12V46L27 56 0 46Z" fill="#50e0be"/><path d="M7 6 27 15 47 6V37L27 46 7 37Z" fill="white"/>
+    <path d="M15 17 25 27 47 1" stroke="#ffb638" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="72" y="46" fill="white" font-size="45" font-weight="700" letter-spacing="-1.5">Thi<tspan fill="#7bf4d9">Thử</tspan></text>
+  </g>
+  <g font-weight="700" font-size="147" letter-spacing="-6">
+    <text x="79" y="322" fill="white">V-SAT</text><text x="79" y="462" fill="#86f4d8">Toán</text>
+  </g>
+  <text x="90" y="535" font-size="37" fill="#e1faf5" font-weight="600">25 câu<tspan fill="#ffc85b">  ·  </tspan>90 phút</text>
+  <g transform="rotate(4 908 388)">
+    <rect x="644" y="123" width="548" height="607" rx="38" fill="#032735" opacity=".62" filter="url(#shadow)"/>
+    <rect x="643" y="83" width="548" height="607" rx="38" fill="#d6ebeb" transform="rotate(5 925 414)"/>
+    <rect x="618" y="96" width="548" height="607" rx="38" fill="white"/>
+    <g fill="#19364f">
+      <text x="660" y="174" font-size="43" font-weight="700">Câu 1<tspan font-size="27" fill="#708497"> / 25</tspan></text>
+      <rect x="913" y="130" width="209" height="55" rx="16" fill="#e0f7f2"/>
+      <text x="1017" y="168" text-anchor="middle" fill="#007368" font-size="30" font-weight="700">Đúng / Sai</text>
+      <text x="662" y="248" font-family="Georgia, Times New Roman, serif" font-style="italic" font-size="43">f(x) = x³ − 3x + 2</text>
+      <rect x="658" y="286" width="470" height="301" rx="17" fill="#f1f6f9"/>
+      <path d="M658 340H1128V462H658Z" fill="white"/><path d="M658 462H1128V570Q1128 587 1111 587H675Q658 587 658 570Z" fill="#fff7e5"/>
+      <path d="M659 462V568Q659 584 673 584" fill="none" stroke="#f0ae44" stroke-width="5"/>
+      <g font-size="23" font-weight="600" fill="#435d72"><text x="677" y="322">Mệnh đề</text><text x="954" y="322">Đúng</text><text x="1059" y="322">Sai</text></g>
+      <g fill="none" stroke="#d6e4ea" stroke-width="1.7">
+        <rect x="658" y="286" width="470" height="301" rx="17"/>
+        <path d="M658 340H1128M658 401H1128M658 462H1128M658 524H1128M935 286V587M1031 286V587"/>
+      </g>
+      <g font-size="26" font-family="Georgia, Times New Roman, serif">
+        <text x="678" y="380">a)   f ′(x) = 3x² − 3</text><text x="678" y="441">b)   f(0) = 0</text>
+        <text x="678" y="502">c)   f(1) = 2</text><text x="678" y="564">d)   f(−1) = 4</text>
+      </g>
+      <use href="#picked" x="983" y="371"/><use href="#radio" x="1079" y="371"/>
+      <use href="#radio" x="983" y="432"/><use href="#picked" x="1079" y="432"/>
+      <use href="#pending" x="983" y="493"/><use href="#pending" x="1079" y="493"/>
+      <use href="#pending" x="983" y="555"/><use href="#pending" x="1079" y="555"/>
+    </g>
+    <circle cx="681" cy="644" r="18" fill="#b66811"/><text x="681" y="654" text-anchor="middle" fill="white" font-size="27" font-weight="700">!</text>
+    <text x="714" y="654" font-size="28" font-weight="600" fill="#95530b">Còn 2/4 ý chưa trả lời</text>
+  </g>
+</svg>

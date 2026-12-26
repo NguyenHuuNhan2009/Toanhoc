@@ -1,0 +1,40 @@
+﻿Tên đề: Đề luyện tập V-SAT môn Toán
+Môn: Toán
+Thời gian: 15 phút
+
+Câu 1 [Đúng/Sai]
+Cho hàm số $f(x)=x^2-4x+3$.
+a) Đồ thị có trục đối xứng $x=2$.
+b) Giá trị nhỏ nhất của hàm số là $1$.
+c) Đồ thị cắt trục hoành tại hai điểm phân biệt.
+d) Hàm số nghịch biến trên khoảng $(2,5)$.
+Đáp án: Đ, S, Đ, S
+Lời giải: Ta có $f(x)=(x-2)^2-1=(x-1)(x-3)$. Parabol có đỉnh $(2,-1)$, cắt trục hoành tại $x=1$ và $x=3$, đồng biến khi $x>2$.
+
+Câu 2 [Trắc nghiệm]
+Phương trình $2^{x+1}=16$ có nghiệm là
+A. $x=2$
+B. $x=3$
+C. $x=4$
+D. $x=5$
+Đáp án: B
+Lời giải: Vì $16=2^4$ nên $x+1=4$, suy ra $x=3$.
+
+Câu 3 [Ghép cột]
+Ghép mỗi biểu thức với giá trị tương ứng.
+1. $\sqrt{25}$
+2. $\log_2 8$
+3. $2^3$
+4. $\sin 90^\circ$
+A. $8$
+B. $5$
+C. $3$
+D. $0$
+E. $1$
+Đáp án: B, C, A, E
+Lời giải: Các giá trị lần lượt là $5$, $3$, $8$ và $1$.
+
+Câu 4 [Trả lời ngắn]
+Tính giá trị của $\displaystyle\int_0^1 (x+2)\,dx$.
+Đáp án: 2,5
+Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$ bằng $2{,}5$.
