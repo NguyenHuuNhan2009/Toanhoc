@@ -144,7 +144,7 @@ function syncThemeUI() {
     const btn = $('#themeToggle');
     if (btn) btn.setAttribute('aria-label', t === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối');
     const meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'dark' ? '#0a0a0b' : '#f3efe7');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#080913' : '#f3efe7');
 }
 
 function initTheme() {
@@ -199,8 +199,10 @@ function initNav() {
         const y = window.scrollY;
         nav.classList.toggle('is-scrolled', y > 30);
         const menuOpen = root.classList.contains('menu-open');
-        if (!menuOpen && y > 160 && y - lastY > 6) nav.classList.add('is-hidden');
-        else if (lastY - y > 6 || y < 160) nav.classList.remove('is-hidden');
+        // Bàn di chuột thường chỉ cuộn 1–2 px mỗi lần. Cộng dồn trước khi đổi trạng thái.
+        if (menuOpen || y <= 160 || nav.querySelector(':focus-visible')) nav.classList.remove('is-hidden');
+        else if (Math.abs(y - lastY) < 8) return;
+        else nav.classList.toggle('is-hidden', y > lastY);
         lastY = y;
     };
     onScroll();
@@ -326,7 +328,7 @@ function initTilt() {
 function initMagnetic() {
     if (!finePointer || reduceMotion) return;
     $$('[data-magnetic]').forEach((el) => {
-        const strength = parseFloat(el.dataset.magnetic) || 0.32;
+        const strength = parseFloat(el.dataset.magnetic) || 0.16;
         const label = $('.btn__label', el);
         el.addEventListener('pointermove', (e) => {
             if (e.pointerType !== 'mouse') return;
@@ -402,6 +404,8 @@ function initCursor() {
     window.addEventListener('pointerup', () => wrap.classList.remove('is-down'));
 
     document.addEventListener('pointerover', (e) => {
+        // Giữ con trỏ chính xác của trình duyệt trên biểu đồ, thanh trượt và vùng vẽ.
+        wrap.classList.toggle('is-native', !!e.target.closest('.lab__stage, .solids__stage, .fourier__stage, input'));
         const labelled = e.target.closest('[data-cursor]');
         const interactive = e.target.closest('a, button');
         // thẻ dự án: cả thẻ là liên kết (nhãn "Mở"); nút phụ bên trong vẫn là liên kết thường
@@ -482,9 +486,11 @@ function initScrollScene() {
                 el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
             });
         }
-        orbit?.setStage(stageFromScroll(window.scrollY));
+        const max = Math.max(1, document.documentElement.scrollHeight - vh);
+        // Chữ ký và lõi bám đúng vị trí khi cuộn đến phần Liên hệ.
+        const endOffset = Math.min(2, Math.max(0, (max - window.scrollY) * 2 / vh));
+        orbit?.setStage(stageFromScroll(window.scrollY), endOffset);
         if (progressFill) {
-            const max = Math.max(1, document.documentElement.scrollHeight - vh);
             progressFill.style.transform = `scaleX(${Math.min(1, window.scrollY / max).toFixed(4)})`;
         }
         if (railFill) {
@@ -520,97 +526,60 @@ function initScrollScene() {
     return request;
 }
 
-/* Đặt tâm hệ quỹ đạo ngang hàng với tên ở Hero, và sau nút "Kết nối" ở cuối trang */
+// Đo theo bố cục để chuyển động khi hiện chữ hoặc rê chuột không lệch tâm quỹ đạo.
+function layoutCenterY(el) {
+    let y = el.offsetHeight / 2;
+    for (let node = el; node; node = node.offsetParent) y += node.offsetTop;
+    return y;
+}
+
+/* Màn rộng có tâm riêng bên phải. Màn nhỏ giữ quỹ đạo phía sau tên. */
 function updateFocus() {
     const name = $('#hero-title');
+    const focus = $('.hero__focus');
     const orb = $('#contactPrimary');
     if (!name || !orbit) return;
     const vh = window.innerHeight;
     const clamp = (v) => Math.max(-0.8, Math.min(0.8, v));
-    const r = name.getBoundingClientRect();
-    const heroY = 1 - ((r.top + window.scrollY + r.height / 2) / vh) * 2;
-    let endY = 0;
-    if (orb) {
-        const o = orb.getBoundingClientRect();
-        const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
-        endY = 1 - ((o.top + window.scrollY + o.height / 2 - maxScroll) / vh) * 2;
-    }
-    orbit.setFocus(clamp(heroY), clamp(endY));
+    const split = !!focus?.getClientRects().length;
+    const heroX = split ? (focus.getBoundingClientRect().left / window.innerWidth) * 2 - 1 : 0;
+    const heroY = 1 - (layoutCenterY(split ? focus : name) / vh) * 2;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+    const endY = orb ? 1 - ((layoutCenterY(orb) - maxScroll) / vh) * 2 : 0;
+    orbit.setFocus(clamp(heroY), clamp(endY), heroX);
     // vị trí khoảng trời cho chòm sao, tính tại lúc cuộn tới cuối trang
     const skyEl = $('#contactSky');
     if (skyEl && orbit.setSky) {
-        const k = skyEl.getBoundingClientRect();
-        const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
-        const cy = k.top + window.scrollY + k.height / 2 - maxScroll;
-        orbit.setSky(1 - (cy / vh) * 2, (k.height / vh) * 2);
+        const cy = layoutCenterY(skyEl) - maxScroll;
+        orbit.setSky(1 - (cy / vh) * 2, (skyEl.offsetHeight / vh) * 2);
     }
 }
 
 /* ---------------------------------------------------------------------
    9. Hệ vành đai vũ trụ 3D
    --------------------------------------------------------------------- */
+let webglSupported;
 function webglAvailable() {
+    if (webglSupported !== undefined) return webglSupported;
     try {
         const c = document.createElement('canvas');
-        return !!(c.getContext('webgl2') || c.getContext('webgl'));
+        const gl = c.getContext('webgl2') || c.getContext('webgl');
+        webglSupported = !!gl;
+        gl?.getExtension('WEBGL_lose_context')?.loseContext();
+        return webglSupported;
     } catch (e) {
         return false;
     }
 }
 
-/* Màn chờ: con số chạy theo các mốc tải thật (phông chữ → thư viện 3D → khung hình đầu tiên),
-   đủ 100 thì kéo rèm lên */
-const loadUI = { count: $('#loaderCount'), bar: $('#loaderBar') };
-let loadTarget = 0, loadValue = 0, loadRaf = 0, onLoadFull = null;
-
-function setLoadProgress(p) {
-    loadTarget = Math.max(loadTarget, Math.min(100, p));
-    if (!loadRaf) loadRaf = requestAnimationFrame(stepLoader);
-}
-
-function stepLoader() {
-    loadRaf = 0;
-    if (loadValue < loadTarget) loadValue = Math.min(loadTarget, loadValue + (loadTarget - loadValue) * 0.12 + 0.4);
-    if (loadUI.count) loadUI.count.textContent = String(Math.round(loadValue)).padStart(3, '0');
-    if (loadUI.bar) loadUI.bar.style.transform = `scaleX(${(loadValue / 100).toFixed(3)})`;
-    if (loadValue < loadTarget) loadRaf = requestAnimationFrame(stepLoader);
-    else if (loadValue >= 100 && onLoadFull) {
-        const done = onLoadFull;
-        onLoadFull = null;
-        window.setTimeout(done, 180);
-    }
-}
-
-let loadedOnce = false;
-function finishLoading() {
-    if (loadedOnce) return;
-    loadedOnce = true;
-    const reveal = () => {
-        root.classList.add('is-loaded');
-        // tên hiện xong mới bật quầng sáng + dải ngân hà trong chữ
-        window.setTimeout(() => root.classList.add('intro-done'), reduceMotion ? 0 : 1900);
-        window.setTimeout(() => $('.hero__eyebrow [data-scramble]') && runScramble($('.hero__eyebrow [data-scramble]'), 1100), 250);
-        window.setTimeout(() => $('#loader')?.remove(), 1500);
-    };
-    if (reduceMotion) return reveal();
-    onLoadFull = reveal;
-    setLoadProgress(100);
-}
-
 async function init3D(requestScroll) {
     const canvas = $('#cosmos');
-    const failsafe = window.setTimeout(finishLoading, 4500);
-    const fail = () => {
-        root.classList.add('no-webgl');
-        window.clearTimeout(failsafe);
-        finishLoading();
-    };
+    const fail = () => root.classList.add('no-webgl');
     if (!canvas || !webglAvailable()) return fail();
 
     try {
         const { createOrbital } = await import('./orbital.js');
-        setLoadProgress(72);
-        const small = Math.min(window.innerWidth, window.innerHeight) < 700;
+        const small = window.innerWidth < 700;
         const lowPower = !finePointer || small || (navigator.hardwareConcurrency || 8) <= 4;
 
         orbit = createOrbital(canvas, {
@@ -622,14 +591,20 @@ async function init3D(requestScroll) {
         });
         updateFocus();
         requestScroll();
-        setLoadProgress(88);
-        const fontsReady = document.fonts?.ready ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]) : null;
         await orbit.ready;
-        if (fontsReady) await fontsReady;
         root.classList.add('has-3d');
-        window.clearTimeout(failsafe);
-        finishLoading();
         initOrbitMap();
+        const toggle = $('#orbitToggle');
+        if (toggle && !reduceMotion) {
+            toggle.hidden = false;
+            toggle.addEventListener('click', () => {
+                const paused = root.classList.toggle('orbit-paused');
+                orbit.setPaused(paused);
+                if (paused) $('#piLayer')?.replaceChildren();
+                toggle.title = paused ? 'Tiếp tục quỹ đạo' : 'Tạm dừng quỹ đạo';
+                toggle.setAttribute('aria-label', toggle.title);
+            });
+        }
 
         // Con trỏ / ngón tay làm cả hệ nghiêng nhẹ
         if (!reduceMotion) {
@@ -696,13 +671,13 @@ function initNameFx() {
     box.className = 'sparkles';
     box.setAttribute('aria-hidden', 'true');
     let html = '';
-    const count = reduceMotion ? 0 : window.innerWidth < 640 ? 9 : 15;
+    const count = reduceMotion ? 0 : window.innerWidth < 640 ? 6 : 9;
     for (let i = 0; i < count; i++) {
         // phần lớn sao nằm sát mép chữ (trên / dưới / hai bên), vài ngôi chạm vào nét chữ như ánh kim loé
         const edge = Math.random();
         const x = edge < 0.5 ? 4 + Math.random() * 92 : edge < 0.75 ? Math.random() * 10 : 90 + Math.random() * 10;
         const y = edge < 0.5 ? (Math.random() < 0.5 ? Math.random() * 18 : 78 + Math.random() * 20) : 15 + Math.random() * 70;
-        const size = 8 + Math.pow(Math.random(), 2) * 16;
+        const size = 6 + Math.pow(Math.random(), 2) * 11;
         html += `<span class="sparkle" style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--s:${size.toFixed(0)}px;--c:${colors[i % colors.length]};--t:${(3.2 + Math.random() * 4).toFixed(2)}s;--dl:${(-Math.random() * 7).toFixed(2)}s">${STAR}</span>`;
     }
     box.innerHTML = html;
@@ -732,7 +707,7 @@ function initNameFx() {
     window.addEventListener(
         'pointermove',
         (e) => {
-            if (e.pointerType !== 'mouse' || window.scrollY > window.innerHeight) return;
+            if (e.pointerType !== 'mouse' || window.scrollY > window.innerHeight || root.classList.contains('orbit-paused')) return;
             nameTilt(e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5);
         },
         { passive: true }
@@ -928,33 +903,58 @@ const PI_DIGITS = '3.14159265358979323846264338327950288419716939937510582097494
 
 function piBurst(x, y) {
     toast('π = 3,14159 26535 89793 23846 26433 83279 50288…', 4200);
-    if (reduceMotion) return;
+    if (reduceMotion || root.classList.contains('orbit-paused')) return;
     const layer = $('#piLayer');
     if (!layer) return;
-    const chars = Array.from(PI_DIGITS);
-    chars.forEach((ch, i) => {
+    layer.replaceChildren();
+    // Vành số nghiêng cùng quỹ đạo, chừa chỗ cho phần giới thiệu và thanh điều hướng.
+    const split = !!$('.hero__focus')?.getClientRects().length;
+    const radius = Math.min(window.innerWidth * (split ? 0.18 : 0.4), window.innerHeight * 0.38, 330);
+    const digits = PI_DIGITS.slice(0, split ? 37 : 20).replace('.', ',');
+    const add = (text, cls, frames, delay) => {
         const el = document.createElement('span');
-        el.className = 'pi-digit' + (i === 0 || i % 7 === 0 ? ' is-ivory' : '');
-        el.textContent = ch;
+        el.className = cls;
+        el.textContent = text;
         layer.appendChild(el);
-        // các chữ số xoắn ốc ra ngoài từ tâm lõi, càng về sau càng xa
-        const a = i * 0.42 + Math.random() * 0.25;
-        const r = 70 + i * 6.5 + Math.random() * 40;
-        const dx = Math.cos(a) * r, dy = Math.sin(a) * r;
-        const anim = el.animate(
-            [
-                { transform: `translate(${x}px, ${y}px) translate(-50%, -50%) scale(0.3)`, opacity: 0 },
-                { opacity: 1, offset: 0.12 },
-                { transform: `translate(${x + dx}px, ${y + dy}px) translate(-50%, -50%) scale(1) rotate(${(Math.random() - 0.5) * 50}deg)`, opacity: 0 }
-            ],
-            { duration: 1700 + Math.random() * 900, delay: i * 22, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'both' }
-        );
+        const anim = el.animate(frames, { duration: 2300, delay, fill: 'both' });
         anim.onfinish = () => el.remove();
+    };
+    layer.style.left = x + 'px';
+    layer.style.top = y + 'px';
+    if (split) {
+        add('π', 'pi-symbol', [
+            { opacity: 0, transform: 'scale(0.55)' },
+            { opacity: 1, transform: 'scale(1)', offset: 0.2 },
+            { opacity: 1, transform: 'scale(1.04)', offset: 0.76 },
+            { opacity: 0, transform: 'scale(1.22)' }
+        ], 0);
+    }
+    Array.from(digits).forEach((ch, i) => {
+        const a = i / digits.length * Math.PI * 2 - Math.PI / 2;
+        const at = (d, angle, scale) => {
+            const dx = Math.cos(a + angle) * radius * d;
+            const dy = Math.sin(a + angle) * radius * d * 0.74;
+            return `translate(${dx}px, ${dy - dx * 0.24}px) scale(${scale})`;
+        };
+        add(ch, 'pi-digit' + (i % 5 === 1 || i === 0 ? ' is-ivory' : ''), [
+            { transform: at(0.32, -0.65, 0.4), opacity: 0, easing: 'ease-out' },
+            { transform: at(0.92, -0.1, 1), opacity: 1, offset: 0.26 },
+            { transform: at(1, 0.12, 1), opacity: 1, offset: 0.72, easing: 'ease-in' },
+            { transform: at(1.15, 0.44, 0.8), opacity: 0 }
+        ], i * 17);
     });
 }
 
 function initOrbitMap() {
     if (!orbit) return;
+    const piLayer = $('#piLayer');
+    const trigger = $('#piTrigger');
+    trigger.hidden = false;
+    trigger.addEventListener('click', () => {
+        const center = orbit.coreScreen();
+        orbit.pulse();
+        piBurst(center.x, center.y);
+    });
     const tip = $('#orbitTip');
     const tipIdx = $('#orbitTipIdx');
     const tipText = $('#orbitTipText');
@@ -1012,7 +1012,11 @@ function initOrbitMap() {
         { passive: true }
     );
     window.addEventListener('scroll', () => {
-        if (hovered && !heroActive()) setHover(null);
+        if (!heroActive()) {
+            setHover(null);
+            setCore(false);
+            if (piLayer?.childElementCount) piLayer.replaceChildren();
+        }
     }, { passive: true });
 
     window.addEventListener('click', (e) => {
@@ -1393,7 +1397,7 @@ function initMath3D() {
         $('.lab__views')?.setAttribute('hidden', '');
         return;
     }
-    const small = Math.min(window.innerWidth, window.innerHeight) < 700;
+    const small = window.innerWidth < 700;
     const lowPower = !finePointer || small || (navigator.hardwareConcurrency || 8) <= 4;
     let loaded = false;
 
@@ -1743,9 +1747,6 @@ function initMisc() {
 /* ---------------------------------------------------------------------
    Khởi động
    --------------------------------------------------------------------- */
-setLoadProgress(10);
-if (document.fonts?.ready) document.fonts.ready.then(() => setLoadProgress(40));
-
 renderIcons();
 renderSkills();
 renderProjects();
@@ -1779,5 +1780,10 @@ initWipe();
 initMisc();
 const requestScroll = initScrollScene();
 
-if (reduceMotion) finishLoading();
+// Vào trang ngay với quỹ đạo SVG. Khi WebGL sẵn sàng, hai lớp chuyển mờ cho nhau.
+root.classList.add('is-loaded');
+if (!reduceMotion) {
+    window.setTimeout(() => runScramble($('.hero__eyebrow [data-scramble]'), 750), 100);
+    window.setTimeout(() => root.classList.add('intro-done'), 1450);
+}
 init3D(requestScroll);

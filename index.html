@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Nguyễn Hữu Nhân — Portfolio</title>
     <meta name="description" content="Portfolio của Nguyễn Hữu Nhân — yêu thích thiết kế và phát triển Website, học Toán và khám phá công nghệ. Think logically. Create beautifully." />
-    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="theme-color" content="#080913" />
     <link rel="canonical" href="https://nguyenhuunhan2009.github.io/Toanhoc/" />
 
     <meta property="og:type" content="profile" />
@@ -41,8 +41,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Prata&family=Playfair+Display:ital@1&family=JetBrains+Mono&display=swap" />
     <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Prata&family=Playfair+Display:ital@1&family=JetBrains+Mono&display=swap" />
 
     <!-- Three.js (bản cố định) cho hệ vành đai vũ trụ -->
     <script type="importmap">
@@ -63,45 +63,40 @@
 <body>
     <a class="skip-link" href="#main">Bỏ qua, tới nội dung chính</a>
 
-    <!-- Màn chờ trong lúc dựng cảnh 3D -->
-    <div class="loader" id="loader" aria-hidden="true">
-        <div class="loader__mark">
-            <!-- mỗi phần quay là một <svg> riêng: card đồ hoạ tự xoay, vẫn mượt khi trình duyệt đang bận tải -->
-            <div class="loader__orbit">
-                <svg viewBox="0 0 120 120" class="lo lo--a"><ellipse cx="60" cy="60" rx="52" ry="18" class="loader__ring" /></svg>
-                <svg viewBox="0 0 120 120" class="lo lo--b"><ellipse cx="60" cy="60" rx="52" ry="18" class="loader__ring" /></svg>
-                <svg viewBox="0 0 120 120" class="lo"><circle cx="60" cy="60" r="52" class="loader__track" /><circle cx="60" cy="60" r="9" class="loader__core" /></svg>
-                <svg viewBox="0 0 120 120" class="lo lo--arc"><circle cx="60" cy="60" r="52" class="loader__arc" pathLength="100" /></svg>
-            </div>
-            <p class="loader__label">Đang khởi tạo hệ quỹ đạo</p>
-        </div>
-        <div class="loader__foot">
-            <span class="loader__count"><b id="loaderCount">000</b><small>%</small></span>
-            <span class="loader__bar"><i id="loaderBar"></i></span>
-            <span class="loader__name">Nguyễn Hữu Nhân — Portfolio</span>
-        </div>
-    </div>
-
     <!-- Lớp nền 3D: Cosmic Orbital System -->
     <div class="cosmos-layer" aria-hidden="true"><canvas class="cosmos" id="cosmos"></canvas></div>
 
-    <!-- Dự phòng khi máy không hỗ trợ WebGL: quỹ đạo vẽ bằng SVG -->
+    <!-- Khung hình đầu tiên, cũng dùng khi không có WebGL -->
     <div class="cosmos-fallback" aria-hidden="true">
         <svg viewBox="-300 -300 600 600">
             <defs>
-                <radialGradient id="fbCore" cx="38%" cy="32%" r="75%">
-                    <stop offset="0" stop-color="#8d8f96" />
-                    <stop offset="0.45" stop-color="#2c2d31" />
-                    <stop offset="1" stop-color="#0c0c0e" />
+                <radialGradient id="fbCore" cx="64%" cy="66%" r="70%">
+                    <stop offset="0" stop-color="#050513" />
+                    <stop offset="0.58" stop-color="#12142b" />
+                    <stop offset="0.82" stop-color="#424871" />
+                    <stop offset="0.96" stop-color="#c58d6a" />
+                    <stop offset="1" stop-color="#ffe4ac" />
+                </radialGradient>
+                <radialGradient id="fbHalo">
+                    <stop offset="0.38" stop-color="#ffcb8d" stop-opacity=".46" />
+                    <stop offset="0.55" stop-color="#9887ed" stop-opacity=".2" />
+                    <stop offset="1" stop-color="#5d65bf" stop-opacity="0" />
                 </radialGradient>
             </defs>
+            <circle r="190" fill="url(#fbHalo)" />
             <g class="fb-rings">
-                <ellipse rx="250" ry="62" transform="rotate(-8)" />
+                <ellipse rx="266" ry="80" transform="rotate(-16)" />
                 <ellipse rx="196" ry="74" transform="rotate(22)" />
                 <ellipse rx="150" ry="40" transform="rotate(-24)" class="gold" />
                 <ellipse rx="226" ry="120" transform="rotate(64)" class="thin" />
+                <circle r="174" class="fb-dial" />
+                <circle r="168" class="fb-dial" stroke-dasharray="1 7.796" stroke-width="6" />
+                <circle cx="-205" cy="8" r="4" fill="var(--gold)" />
+                <circle cx="72" cy="-93" r="3" fill="var(--ink)" />
+                <circle cx="153" cy="83" r="5" fill="var(--gold)" />
             </g>
             <circle r="78" fill="url(#fbCore)" />
+            <path d="M-150 0a150 40 0 0 0 300 0" transform="rotate(-24)" stroke="var(--gold)" stroke-width="2" fill="none" />
         </svg>
     </div>
 
@@ -157,9 +152,10 @@
     <main id="main">
         <!-- ============ HERO ============ -->
         <section class="hero" id="top" aria-labelledby="hero-title">
+            <span class="hero__focus" aria-hidden="true"></span>
             <div class="hero__inner">
                 <p class="eyebrow hero__eyebrow intro-item" style="--d: 0">
-                    <span class="pulse-dot" aria-hidden="true"></span><span data-scramble>Portfolio · Web Development &amp; Mathematics</span>
+                    <span class="pulse-dot" aria-hidden="true"></span><span data-scramble>Portfolio · Lập trình web &amp; Toán học</span>
                 </p>
                 <h1 class="hero__name" id="hero-title">
                     <span class="word"><span class="word__inner">Nguyễn</span></span>
@@ -176,12 +172,13 @@
                     “Xin chào! Tôi là Nguyễn Hữu Nhân, người yêu thích công nghệ, phát triển Website và khám phá vẻ đẹp của Toán học.”
                 </p>
                 <div class="hero__cta intro-item" style="--d: 5">
-                    <a href="#about" class="btn btn--primary btn--beam" data-magnetic>
-                        <span class="btn__label">Khám phá về tôi</span>
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg>
+                    <a href="#projects" class="btn btn--primary btn--beam" data-magnetic>
+                        <span class="btn__label">Xem dự án</span>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M6 19h13V6" /></svg>
                     </a>
                     <a href="#contact" class="btn btn--ghost" data-magnetic>
                         <span class="btn__label">Liên hệ</span>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
                     </a>
                 </div>
                 <button class="motion-chip intro-item" id="motionChip" type="button" style="--d: 6" hidden>
@@ -192,10 +189,16 @@
 
             <div class="hero__foot intro-item" style="--d: 6">
                 <a href="#about" class="scroll-cue"><span class="scroll-cue__line" aria-hidden="true"></span>Cuộn để khám phá</a>
-                <p class="hud" aria-hidden="true">
-                    <span class="hud__hint"><span class="only-hover">Rê vào điểm sáng để mở lối tắt</span><span class="only-touch">Chạm điểm sáng để đi tới</span> · chạm lõi cầu</span>
+                <div class="hud">
+                    <button type="button" class="hud__hint" id="piTrigger" hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="6"/></svg>
+                        <span>Khám phá số π</span>
+                    </button>
                     <span class="hud__value"><b id="hudClock">--:--:--</b> · <span id="hudPhase">Đồng hồ quỹ đạo</span></span>
-                </p>
+                    <button id="orbitToggle" type="button" class="icon-btn" aria-label="Tạm dừng quỹ đạo" title="Tạm dừng quỹ đạo" hidden>
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z"/><path class="play-icon" d="M6 3l14 9-14 9z"/></svg>
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -631,7 +634,6 @@
 
     <noscript>
         <style>
-            .loader { display: none !important; }
             [data-reveal], .intro-item, .word__inner { opacity: 1 !important; transform: none !important; filter: none !important; }
             .cosmos-fallback { opacity: 1 !important; }
         </style>

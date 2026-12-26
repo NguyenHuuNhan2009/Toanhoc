@@ -11,7 +11,8 @@
      orbit.setStage(s)      → s = 0 (Hero) … 5 (Liên hệ), số thực theo vị trí cuộn
      orbit.setPointer(x, y) → con trỏ chuẩn hoá −1…1
      orbit.setTheme('dark' | 'light')
-     orbit.setFocus(ndcY)   → đặt tâm hệ ngang với tên ở Hero (toạ độ −1…1)
+     orbit.setFocus(y, endY, x) → tâm hệ ở đầu và cuối trang (toạ độ −1…1)
+     orbit.setPaused(on)    → tạm dừng chuyển động, vẫn cho cuộn và đổi giao diện
      orbit.pick(x, y)       → điểm sáng / lõi dưới con trỏ (toạ độ màn hình), hoặc null
      orbit.setHover(id)     → làm nổi điểm sáng đang được trỏ, thời gian chậm lại để dễ bấm
      orbit.beaconScreen(id) → toạ độ màn hình của một điểm sáng
@@ -29,7 +30,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 /* ---------- Bảng màu theo giao diện ---------- */
 const THEMES = {
     dark: {
-        clear: 0x0a0a0b,
+        clear: 0x080913,
         exposure: 1.0,
         bloom: true,
         envRoom: 0x040405,
@@ -41,10 +42,10 @@ const THEMES = {
         dustA: 0xcfdcec,
         dustB: 0xe9d6ab,
         dustOpacity: 0.9,
-        band: [0.86, 0.80, 0.68],
-        bandOpacity: 0.16,
+        band: [1.0, 0.72, 0.41],
+        bandOpacity: 0.31,
         solids: 0xb9c0c9,
-        solidsOpacity: 0.13,
+        solidsOpacity: 0.08,
         sat: 0xfff4de,
         beacon: 0xf6dca2,
         nebula: true,
@@ -96,7 +97,7 @@ const STAGES = [
     { x: -4.3, y: 0.0, rx: 1.36, rz: 0.26, s: 0.9, dim: 0.68 }, // Sở thích
     { x: 4.3, y: 0.4, rx: 1.28, rz: -0.12, s: 0.8, dim: 0.66 }, // Kỹ năng
     { x: 0.0, y: -0.2, rx: 1.5, rz: 0.04, s: 1.5, dim: 0.74 }, // Dự án
-    { x: 0.0, y: 0.0, rx: 0.5, rz: -0.06, s: 0.56, dim: 0.0 } // Liên hệ: lõi nằm sau nút "Kết nối" 
+    { x: 0.0, y: 0.0, rx: 0.5, rz: -0.06, s: 0.43, dim: 0.18 } // Liên hệ: lõi nằm sau nút "Kết nối"
 ];
 
 const TAU = Math.PI * 2;
@@ -319,10 +320,11 @@ function bakeNebula(renderer, w, h, seed, octaves = 7) {
                 float n = fbm(p + 2.4 * r);
                 // dải Ngân Hà chạy chéo + các vệt bụi tối cắt ngang
                 float along = (vUv.y - 0.5) - (vUv.x - 0.5) * 0.62;
-                float band = exp(-pow(along * 4.6 + (n - 0.5) * 0.9, 2.0));
+                float d = along * 4.6 + (n - 0.5) * 0.9;
+                float band = exp(-d * d);
                 float lanes = smoothstep(0.52, 0.78, fbm(p * 3.1 + r * 1.6));
-                vec3 deep = vec3(0.09, 0.14, 0.30);
-                vec3 violet = vec3(0.24, 0.12, 0.30);
+                vec3 deep = vec3(0.04, 0.16, 0.56);
+                vec3 violet = vec3(0.30, 0.12, 0.58);
                 vec3 warm = vec3(0.42, 0.30, 0.18);
                 vec3 col = mix(deep, violet, smoothstep(0.35, 0.75, r.x));
                 col = mix(col, warm, smoothstep(0.55, 0.95, q.y) * 0.6);
@@ -333,11 +335,11 @@ function bakeNebula(renderer, w, h, seed, octaves = 7) {
                 // hạt mịn của muôn vàn sao xa không phân giải được
                 float grain = pow(hash(gl_FragCoord.xy * 0.731), 70.0) * band * band * 0.9;
                 neb += vec3(grain);
-                neb *= 0.3; // tinh vân là hậu cảnh: rất mờ, giữ nền đen sâu
+                neb *= vec3(0.20, 0.27, 0.48);
                 // tối dần ra rìa
                 vec2 c = vUv - 0.5;
                 neb *= 1.0 - smoothstep(0.35, 0.78, length(c * vec2(1.0, 1.25)));
-                gl_FragColor = vec4(neb, 1.0);
+                gl_FragColor = vec4(neb + vec3(0.003, 0.004, 0.014), 1.0);
             }`,
         depthTest: false,
         depthWrite: false
@@ -576,13 +578,14 @@ function bandMaterial(inner, outer) {
             void main() {
                 float r = length(vP);
                 float t = (r - uInner) / (uOuter - uInner);
-                float edge = smoothstep(0.0, 0.18, t) * smoothstep(1.0, 0.7, t);
-                float stripes = 0.55 + 0.45 * sin(t * 150.0 + sin(t * 21.0) * 2.4);
-                float fine = 0.75 + 0.25 * sin(t * 520.0);
-                float gap = 1.0 - 0.85 * smoothstep(0.035, 0.0, abs(t - 0.62));
+                float edge = smoothstep(0.0, 0.18, t) * (1.0 - smoothstep(0.7, 1.0, t));
+                float stripes = 0.56 + 0.38 * sin(t * 56.0 + sin(t * 20.0) * 2.4);
+                float fine = 0.75 + 0.25 * sin(t * 126.0);
+                float gap = 0.15 + 0.85 * smoothstep(0.0, 0.035, abs(t - 0.62));
                 float ang = atan(vP.y, vP.x);
                 float wave = 0.78 + 0.22 * sin(ang * 3.0 - uTime * 0.25);
-                float a = edge * stripes * fine * gap * wave * uOpacity;
+                float sweep = pow(max(0.0, cos(ang - uTime * 0.17 + t * 0.4)), 12.0);
+                float a = edge * (0.18 + stripes * fine) * gap * (wave + sweep) * uOpacity;
                 gl_FragColor = vec4(uColor, a);
                 #include <tonemapping_fragment>
                 #include <colorspace_fragment>
@@ -612,8 +615,15 @@ function haloMaterial() {
             void main() {
                 float k = abs(dot(normalize(vN), normalize(vV)));
                 float x = sqrt(max(0.0, 1.0 - k * k));          // khoảng cách tới tâm / bán kính vỏ
-                float g = pow(clamp((1.0 - x) / 0.2, 0.0, 1.0), 2.2);
-                gl_FragColor = vec4(uColor * g * uStrength, g);
+                // Viền ánh sáng ấm ở góc trên trái, tản dần vào quầng sáng lạnh.
+                float dist = max(0.0, x * 1.55 - 1.0);
+                float rim = exp(-dist * 22.0);
+                float haze = exp(-dist * 6.0) * (1.0 - smoothstep(0.82, 1.0, x));
+                vec2 dir = normalize(vN.xy + 0.0001);
+                float arc = pow(max(0.0, dot(dir, vec2(-0.6, 0.8))), 5.0);
+                vec3 light = mix(uColor, vec3(1.0, 0.55, 0.21), arc);
+                float g = (rim + haze * 0.38) * (0.6 + 1.7 * arc);
+                gl_FragColor = vec4(light * g * uStrength, min(1.0, g * 2.0));
                 #include <tonemapping_fragment>
                 #include <colorspace_fragment>
             }`,
@@ -672,26 +682,26 @@ function dustMaterial(pixelRatio) {
    ===================================================================== */
 export function createOrbital(canvas, options = {}) {
     const opts = Object.assign({ theme: 'dark', reducedMotion: false, lowPower: false, onFrame: null, beacons: {}, clockOffsetMs: 0 }, options);
-    const clockNow = () => new Date(Date.now() + opts.clockOffsetMs);
+    let pausedAt = null;
+    const clockNow = () => new Date((pausedAt ?? Date.now()) + opts.clockOffsetMs);
     const rand = mulberry32(20090);
     const low = opts.lowPower;
 
     /* ---- Renderer ---- */
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    // Để trình duyệt chọn GPU theo chế độ nguồn của máy.
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     // Độ phân giải động: máy mạnh vẽ tới ~4K (8,3 triệu điểm ảnh), máy yếu tự hạ để luôn mượt
     const DPR = window.devicePixelRatio || 1;
-    // điện thoại: tới 2,25× mật độ điểm ảnh (trước 1,6× → hình bị phóng ra, mờ); máy đo được yếu sẽ tự hạ dưới màn chờ
+    // Điện thoại tới 2,25× mật độ điểm ảnh, sau đó tự hạ theo nhịp vẽ.
     const PR_MAX = Math.min(DPR, low ? 2.25 : 2.5);
     // ngân sách điểm ảnh đủ cho "chế độ máy tính" trên điện thoại (trang rộng 980px) vẫn nét đúng màn hình thật
     const PX_BUDGET = low ? 2.6e6 : 8.4e6;
-    // bloom trên điện thoại chỉ khi máy mạnh (≥ 8 nhân và ≥ 6 GB RAM); máy khác dùng quầng sáng sẵn có
-    const strongPhone = (navigator.hardwareConcurrency || 4) >= 8 && (navigator.deviceMemory || 4) >= 6;
-    // điện thoại bắt đầu ở độ nét cao nhất rồi đo thật dưới màn chờ; máy tính bắt đầu vừa sức rồi tự nâng
+    // Dùng quầng sáng sẵn có trên máy yếu, tránh cấp phát thêm bộ đệm cho bloom.
     let prScale = low ? 1 : 0.8;
-    let noBloom = low && !strongPhone;
+    let noBloom = low;
     let pixelRatio = Math.min(DPR, PR_MAX);
     let width = 0, height = 0;
 
@@ -746,11 +756,18 @@ export function createOrbital(canvas, options = {}) {
     system.add(core);
 
     const halo = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 40), haloMaterial());
-    halo.scale.setScalar(1.2);
+    halo.scale.setScalar(1.55);
     system.add(halo);
 
     // Vành đai
     const glowTex = glowTexture();
+    const spikeTex = spikeTexture();
+    // Tia sáng sát mép lõi. Đặt theo hướng nhìn để bám vào đường chân trời khi nghiêng.
+    const flare = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: spikeTex, color: 0xffdfab, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    const view = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3();
+    scene.add(flare);
     const rings = [];
     const tubular = low ? 220 : 720; // vòng mịn, không lộ cạnh gãy ở 4K (điện thoại: màn nhỏ, ít đoạn hơn)
     RINGS.forEach((cfg, index) => {
@@ -776,7 +793,7 @@ export function createOrbital(canvas, options = {}) {
         } else {
             const uniforms = {
                 uHead: { value: 0 },
-                uLen: { value: cfg.kind === 'light' ? 22 : 30 },
+                uLen: { value: cfg.kind === 'light' ? 14 : 20 },
                 uStreakColor: { value: new THREE.Color() }
             };
             const arc = (cfg.arc || 1) * TAU;
@@ -1009,7 +1026,9 @@ export function createOrbital(canvas, options = {}) {
 
     // Tinh vân + dải Ngân Hà (shader, vẽ một lần vào texture lớn) — tấm nền gắn với camera
     // điện thoại: 960×540, 5 tầng (tinh vân vốn mờ, nhìn như nhau, dựng nhanh hơn ~3 lần lúc mở trang)
-    const nebulaRT = bakeNebula(renderer, low ? 960 : 2880, low ? 540 : 1620, (Date.now() % 997) / 997, low ? 5 : 7);
+    // Tinh vân mềm, không cần tạo texture 2880 px cho màn hình laptop HD.
+    const nebWidth = low ? 960 : Math.min(2560, Math.max(1280, Math.round(window.innerWidth * DPR)));
+    const nebulaRT = bakeNebula(renderer, nebWidth, Math.round(nebWidth * 9 / 16), (Date.now() % 997) / 997, low ? 5 : 7);
     const nebula = new THREE.Mesh(
         new THREE.PlaneGeometry(1, 1),
         new THREE.MeshBasicMaterial({ map: nebulaRT.texture, depthWrite: false, toneMapped: false })
@@ -1053,7 +1072,6 @@ export function createOrbital(canvas, options = {}) {
     scene.add(starField);
 
     // Sao sáng có tia nhiễu xạ
-    const spikeTex = spikeTexture();
     const spikeStars = [];
     for (let i = 0; i < (low ? 7 : 16); i++) {
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: spikeTex, color: new THREE.Color().setRGB(...starColor(rand)), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
@@ -1249,6 +1267,7 @@ export function createOrbital(canvas, options = {}) {
         [hourGlow, minGlow, secGlow].forEach((g) => (g.visible = !lightTheme));
         secCore.material.color.set(lightTheme ? 0x3f6f9e : new THREE.Color(2.2, 2.3, 2.6));
         halo.visible = p.halo;
+        flare.visible = p.halo;
         coreLight.intensity = themeName === 'light' ? 2 : 6;
 
         bloomEnabled = p.bloom && !noBloom;
@@ -1268,7 +1287,7 @@ export function createOrbital(canvas, options = {}) {
         const byWidth = (viewW * (narrowView ? 0.8 : 0.42)) / cons.width;
         const byHeight = ((sky.h * viewH) / 2) * 0.78; // chữ cao 1 đơn vị
         consGroup.scale.setScalar(Math.min(byWidth, byHeight));
-        consGroup.position.y = (sky.y * viewH) / 2;
+        consGroup.position.y = ((sky.y - target.endOffset) * viewH) / 2;
     }
     // số điểm ảnh thật trên mỗi điểm CSS (tính cả thu phóng của "chế độ máy tính" trên điện thoại)
     function physRatio() {
@@ -1325,7 +1344,7 @@ export function createOrbital(canvas, options = {}) {
     }
 
     /* ---- Trạng thái tương tác ---- */
-    const target = { stage: 0, px: 0, py: 0, focusY: 0, focusEndY: 0 };
+    const target = { stage: 0, px: 0, py: 0, focusX: 0, focusY: 0, focusEndY: 0, endOffset: 2 };
     const cur = { x: 0, y: 0, rx: STAGES[0].rx, rz: 0, s: 1, dim: 0, px: 0, py: 0, form: 0 };
     let lastDim = -1;
     let snapNext = true; // khung đầu tiên: đặt thẳng vào vị trí, không trượt
@@ -1347,8 +1366,8 @@ export function createOrbital(canvas, options = {}) {
     let last = performance.now();
     let running = false, rafId = 0, needsRender = true;
     const drs = { acc: 0, n: 0, skip: 20, checks: 0, lockUntil: 0 };
-    // cảnh là nền mờ phía sau nội dung (giữa trang): vẽ 30 hình/giây là đủ mượt, nhường GPU cho trang
-    let lastDraw = 0;
+    const frameMs = 1000 / 60;
+    let nextDraw = 0, stride = 1, activeUntil = 0;
 
     let hovered = null; // id điểm sáng đang được trỏ
     let timeScale = 1;
@@ -1357,13 +1376,14 @@ export function createOrbital(canvas, options = {}) {
     function update(dt) {
         // Đang trỏ vào một điểm sáng: thời gian chậm lại để dễ bấm trúng
         timeScale = dampTo(timeScale, hovered ? 0.1 : 1, 5, dt);
-        if (!opts.reducedMotion) time += dt * timeScale;
+        const frozen = opts.reducedMotion || pausedAt !== null;
+        if (!frozen) time += dt * timeScale;
         boost = Math.max(0, boost - dt * 0.9);
 
         // Khung hình theo vị trí cuộn (giảm chuyển động: hệ đứng yên ở khung Hero, chỉ đổi độ mờ)
         const stDim = sampleStage(target.stage).dim;
         const st = opts.reducedMotion ? sampleStage(0) : sampleStage(target.stage);
-        const snap = snapNext || opts.reducedMotion;
+        const snap = snapNext || frozen;
         snapNext = false;
         const damp = (a, b, lambda, d) => (snap ? b : dampTo(a, b, lambda, d));
         const narrow = camera.aspect < 0.9;
@@ -1373,14 +1393,20 @@ export function createOrbital(canvas, options = {}) {
         const stageNow = opts.reducedMotion ? 0 : target.stage;
         const heroWeight = Math.max(0, 1 - Math.min(stageNow, 1));
         const endWeight = Math.max(0, stageNow - (STAGES.length - 2));
-        const focusWorldY = (target.focusY * heroWeight + target.focusEndY * endWeight) * tanHalf * viewDist;
+        const focusWorldY = (target.focusY * heroWeight + (target.focusEndY - target.endOffset) * endWeight) * tanHalf * viewDist;
+        const halfWidth = tanHalf * viewDist * camera.aspect;
+        const splitWeight = target.focusX ? heroWeight : 0;
+        const focusWorldX = target.focusX * halfWidth * splitWeight;
+        // Vòng ngoài chiếm khoảng nửa chiều rộng màn hình.
+        const heroScale = Math.min(0.78, halfWidth * 0.505 / RINGS[RINGS.length - 1].r);
         const lam = 3.2;
-        cur.x = damp(cur.x, st.x * xScale, lam, dt);
-        cur.y = damp(cur.y, st.y + focusWorldY, lam, dt);
+        cur.x = damp(cur.x, st.x * xScale + focusWorldX, lam, dt);
+        cur.y = damp(cur.y, st.y + focusWorldY, lam + endWeight * 5, dt);
         cur.rx = damp(cur.rx, st.rx, lam, dt);
-        cur.rz = damp(cur.rz, st.rz, lam, dt);
-        cur.s = damp(cur.s, st.s * (narrow ? 0.92 : 1), lam, dt);
-        cur.dim = damp(cur.dim, Math.min(0.85, stDim + (narrow && target.stage > 0.5 ? 0.12 : 0)), lam, dt);
+        cur.rz = damp(cur.rz, st.rz + splitWeight * 0.34, lam, dt);
+        cur.s = damp(cur.s, lerp(st.s * (narrow ? 0.92 : 1), heroScale, splitWeight), lam, dt);
+        const fade = opts.reducedMotion ? Math.min(0.68, target.stage * 0.5) : 0;
+        cur.dim = damp(cur.dim, Math.min(0.85, Math.max(fade, stDim) + (narrow && target.stage > 0.5 ? 0.12 : 0)), lam, dt);
         const pl = 2.4;
         cur.px = damp(cur.px, opts.reducedMotion ? 0 : target.px, pl, dt);
         cur.py = damp(cur.py, opts.reducedMotion ? 0 : target.py, pl, dt);
@@ -1395,8 +1421,20 @@ export function createOrbital(canvas, options = {}) {
 
         core.rotation.y = time * 0.07;
         const b = boost * boost;
-        core.scale.setScalar(1 + b * 0.05);
-        halo.material.uniforms.uStrength.value = 0.55 + b * 2.2;
+        core.scale.setScalar(1 + splitWeight * 0.16 + b * 0.05);
+        halo.scale.setScalar(core.scale.x * 1.55);
+        halo.material.uniforms.uStrength.value = 0.88 + b * 2.2;
+        if (flare.visible) {
+            view.subVectors(camera.position, system.position).normalize();
+            side.crossVectors(camera.up, view).normalize();
+            up.crossVectors(view, side);
+            const angle = 2.22 + 0.24 * cur.px + 0.08 * Math.sin(time * 0.45);
+            const radius = cur.s * core.scale.x;
+            flare.position.copy(system.position).addScaledVector(side, radius * Math.cos(angle))
+                .addScaledVector(up, radius * Math.sin(angle)).addScaledVector(view, radius * 0.14);
+            flare.scale.setScalar(radius * (1.34 + 0.17 * Math.sin(time * 1.6) + 1.8 * b));
+            flare.material.opacity = 0.84 + 0.14 * Math.cos(time * 1.6);
+        }
 
         rings.forEach((ring) => {
             const c = ring.cfg;
@@ -1412,10 +1450,10 @@ export function createOrbital(canvas, options = {}) {
                 const u = ((head + sat.offset) % 1) * TAU * (c.arc || 1);
                 sat.sprite.position.set(c.r * Math.cos(u), 0, c.r * Math.sin(u));
                 const pulse = 0.85 + 0.15 * Math.sin(time * 2.1 + c.phase * 3);
-                const base = sat.beacon ? 0.34 : c.kind === 'light' ? 0.2 : 0.26;
+                const base = sat.beacon ? 0.44 : c.kind === 'light' ? 0.2 : 0.26;
                 sat.grow = snap ? (sat.beacon && sat.beacon === hovered ? 2 : 1) : dampTo(sat.grow, sat.beacon && sat.beacon === hovered ? 2 : 1, 8, dt);
                 // điểm sáng là lối tắt: nhịp đập rõ hơn một chút để mời bấm
-                const beat = sat.beacon ? 0.9 + 0.22 * Math.max(0, Math.sin(performance.now() / 520 + c.phase)) : pulse;
+                const beat = sat.beacon ? 0.9 + 0.22 * Math.max(0, Math.sin(time * 1.9 + c.phase)) : pulse;
                 sat.sprite.scale.setScalar(base * beat * sat.grow);
             });
         });
@@ -1435,7 +1473,7 @@ export function createOrbital(canvas, options = {}) {
         galDisk.rotation.y = time * 0.012;
         placeRocks(time);
         // sao băng
-        if (!opts.reducedMotion && themeName === 'dark') {
+        if (!frozen && themeName === 'dark') {
             met.next -= dt;
             if (met.next <= 0 && !met.life) {
                 const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -1480,7 +1518,7 @@ export function createOrbital(canvas, options = {}) {
         hourArcMat.uniforms.uArc.value = hr / 12;
         minArcMat.uniforms.uArc.value = min / 60;
         secTrailMat.uniforms.uHead.value = sec / 60;
-        secBody.visible = !opts.reducedMotion; // giảm chuyển động: không có kim giây quét liên tục
+        secBody.visible = !frozen;
 
         // Ánh sáng theo buổi trong ngày
         skyAt(now.getHours() + min / 60, skyLight);
@@ -1497,8 +1535,7 @@ export function createOrbital(canvas, options = {}) {
         }
 
         // Chòm sao "NHN" tụ lại ở phần Liên hệ
-        const lastStage = STAGES.length - 1;
-        const fe = Math.min(1, Math.max(0, (target.stage - (lastStage - 0.55)) / 0.45));
+        const fe = 1 - Math.min(1, target.endOffset);
         const formTarget = fe * fe * (3 - 2 * fe);
         cur.form = snap ? formTarget : dampTo(cur.form, formTarget, 1.7, dt);
         consMat.uniforms.uForm.value = cur.form;
@@ -1531,14 +1568,9 @@ export function createOrbital(canvas, options = {}) {
     }
 
     // Hạ tải một bậc theo mức chậm đo được (avg = giây/khung ở nhịp 60):
-    // điện thoại bỏ bloom trước (giữ hình sắc) → hạ độ nét vừa đủ → nhịp đều 30; máy tính hạ độ nét rồi mới bỏ bloom
+    // Máy yếu đã tắt bloom từ đầu. Giảm dần độ phân giải trước khi hạ nhịp vẽ.
     let prCeil = Infinity;
     function lighten(avg) {
-        if (low && bloomEnabled) {
-            noBloom = true;
-            bloomEnabled = false;
-            return true;
-        }
         const floor = prFloor();
         if (pixelRatio > floor + 0.05) {
             // nhớ mức đã thấy chậm: về sau không tự nâng lại tới đó (tránh nâng-hạ lặp lại, mỗi lần là một cú khựng)
@@ -1561,40 +1593,48 @@ export function createOrbital(canvas, options = {}) {
         return false;
     }
 
-    let throttled = false;
     // Điện thoại đã hạ tới độ nét tối thiểu mà vẫn không đủ ~50 hình/giây: giữ nhịp đều 30 hình/giây
     // (nhịp đều 30 trông mượt hơn hẳn 40–55 lúc lên lúc xuống)
     let steady30 = false;
     function frame(now) {
         rafId = 0;
-        // Giữa trang (cảnh đã mờ làm nền) và không có tương tác: 30 hình/giây
-        throttled = !opts.reducedMotion && ((target.stage > 0.85 && target.stage < STAGES.length - 1.6 && !hovered && boost <= 0) || steady30);
-        if (throttled && now - lastDraw < 30) {
-            if (running) rafId = requestAnimationFrame(frame);
+        if (!running) return;
+        // 60 hình/giây khi mở trang, cuộn, rê chuột hoặc bấm lõi. Khi đọc, chỉ vẽ 30.
+        // Cộng dồn mốc vẽ để giữ đúng nhịp cả trên màn hình 120/144/165 Hz.
+        const paused = pausedAt !== null;
+        const nextStride = steady30 || (now >= activeUntil && boost <= 0) ? 2 : 1;
+        if (!opts.reducedMotion && !paused && nextStride >= stride && now + 0.5 < nextDraw) {
+            rafId = requestAnimationFrame(frame);
             return;
         }
-        lastDraw = now;
-        const dt = Math.min(0.05, (now - last) / 1000);
+        const dt = paused ? 0 : Math.max(0, Math.min(0.05, (now - last) / 1000));
+        // Khoảng vừa qua thuộc nhịp cũ. Chuẩn hoá từng mẫu trước khi lấy trung bình
+        // để đổi nhịp giữa chừng không bị hiểu nhầm là máy chậm.
+        const frameCost = dt / stride;
+        const interval = frameMs * nextStride;
+        if (nextStride !== stride || now - nextDraw >= interval) nextDraw = now;
+        nextDraw += interval;
+        stride = nextStride;
         last = now;
         update(dt);
         render();
         needsRender = false;
 
-        // Độ phân giải động: đo trung bình 90 khung, chậm thì hạ, dư sức thì nâng lại (tới 4K)
-        if (!opts.reducedMotion) {
+        // Độ phân giải động: chậm thì hạ, dư sức thì nâng lại (tới 4K)
+        if (!opts.reducedMotion && !paused) {
             if (drs.skip > 0) drs.skip--;
             else {
-                drs.acc += dt;
+                drs.acc += frameCost;
                 drs.n++;
-                if (drs.n >= (drs.checks < 3 ? 36 : 60)) {
-                    const avg = drs.acc / drs.n;
+                // Đo bằng các khung hình thực, không chặn luồng chính để đọc lại GPU.
+                if (drs.n >= (drs.checks === 0 ? 8 : drs.checks < 3 ? 36 : 60)) {
+                    const norm = drs.acc / drs.n;
                     drs.acc = drs.n = 0;
                     drs.checks++;
-                    const norm = avg / (throttled ? 2 : 1);
                     if (norm > (low ? 0.0195 : 0.024)) {
                         drs.lockUntil = now + 25000;
                         lighten(norm);
-                    } else if (norm < 0.0175 && prScale < 1 && drs.checks > 1 && now > drs.lockUntil && pixelRatio < Math.min(PR_MAX, prCeil) - 0.1) {
+                    } else if (stride === 1 && norm < 0.0175 && prScale < 1 && drs.checks > 1 && now > drs.lockUntil && pixelRatio < Math.min(PR_MAX, prCeil) - 0.1) {
                         const next = Math.min(1, prScale + 0.1, (prCeil - 0.06) / PR_MAX);
                         if (next > prScale + 0.02) {
                             prScale = next;
@@ -1606,21 +1646,23 @@ export function createOrbital(canvas, options = {}) {
         }
 
         if (opts.onFrame) opts.onFrame(rings[0] ? ((rings[0].uniforms.uHead.value * 360) % 360) : 0);
-        if (running && !opts.reducedMotion) rafId = requestAnimationFrame(frame);
-        else if (running && (needsRender || boost > 0)) rafId = requestAnimationFrame(frame);
+        // resize() trong lúc điều chỉnh độ nét có thể đã hẹn khung tiếp theo.
+        if (running && !rafId && ((!opts.reducedMotion && !paused) || needsRender)) rafId = requestAnimationFrame(frame);
     }
 
     function requestRender() {
         needsRender = true;
+        activeUntil = Math.max(activeUntil, performance.now() + 1000);
         if (running && !rafId) rafId = requestAnimationFrame(frame);
     }
 
     function start() {
-        if (running) return;
+        if (running || document.hidden) return;
         running = true;
         drs.acc = drs.n = 0;
         drs.skip = 10; // bỏ qua vài khung đầu sau khi quay lại tab
-        last = performance.now();
+        nextDraw = last = performance.now();
+        activeUntil = last + 3000;
         rafId = requestAnimationFrame(frame);
     }
     function stop() {
@@ -1650,7 +1692,7 @@ export function createOrbital(canvas, options = {}) {
         // sao băng đang ẩn cũng được biên dịch luôn, để lần đầu nó xuất hiện không bị khựng
         meteor.visible = true;
         try {
-            // biên dịch song song nếu trình duyệt hỗ trợ (không chặn màn chờ), nếu không thì biên dịch thường
+            // biên dịch song song nếu trình duyệt hỗ trợ (không chặn trang), nếu không thì biên dịch thường
             if (renderer.compileAsync && renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera);
             else renderer.compile(scene, camera);
         } catch (err) {
@@ -1659,67 +1701,7 @@ export function createOrbital(canvas, options = {}) {
         meteor.visible = false;
         start();
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        if (!opts.reducedMotion) await calibrate();
     })();
-
-    // Thời gian GPU vẽ thật một khung: vẽ rồi đọc 1 điểm ảnh (buộc chờ GPU xong).
-    // Đo được cả khi lớp 3D còn ẩn dưới màn chờ — lúc đó nhịp khung (rAF) không phản ánh sức GPU.
-    const px1 = new Uint8Array(4);
-    function timeFrames(maxMs) {
-        const gl = renderer.getContext();
-        const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px1);
-        // khung khởi động: tải nốt kết cấu / bộ đệm mới
-        update(1 / 60);
-        render();
-        sync();
-        const times = [];
-        const t0 = performance.now();
-        while (times.length < 5 && (times.length < 2 || performance.now() - t0 < maxMs)) {
-            const a = performance.now();
-            update(1 / 60);
-            render();
-            sync();
-            times.push(performance.now() - a);
-        }
-        times.sort((x, y) => x - y);
-        return times[times.length >> 1];
-    }
-    // Chọn độ nét + bloom + nhịp ngay dưới màn chờ, để sau khi trang hiện ra không còn
-    // đổi độ phân giải (mỗi lần đổi là một cú khựng) đúng lúc tên đang bay lên
-    async function calibrate() {
-        drs.skip = 1e9; // tạm dừng độ phân giải động trong lúc đo
-        // ngân sách GPU cho một khung 60 hình/giây, chừa phần cho trình duyệt vẽ chữ, nút…
-        const BUDGET = low ? 12.5 : 14;
-        const t0 = performance.now();
-        try {
-            for (let round = 0; round < 4; round++) {
-                const ms = timeFrames(200);
-                if (!(ms > BUDGET)) {
-                    // máy tính dư sức ngay lần đo đầu: lên thẳng độ nét tối đa (khỏi nâng dần giữa chừng)
-                    if (round === 0 && !low && ms < BUDGET * 0.4 && prScale < 1 && pixelRatio < PR_MAX - 0.05) {
-                        prScale = 1;
-                        resize(true);
-                        continue;
-                    }
-                    break;
-                }
-                if (!lighten((ms / BUDGET) * 0.0167)) break;
-                if (performance.now() - t0 > 900) {
-                    // hết giờ đo mà vẫn chậm rõ: điện thoại giữ nhịp đều 30
-                    if (low && ms > BUDGET * 1.6) steady30 = true;
-                    break;
-                }
-                // nhường một khung cho màn chờ chạy tiếp
-                await new Promise((r) => requestAnimationFrame(r));
-            }
-        } catch (err) {
-            /* không đo được: giữ nguyên, độ phân giải động sẽ lo */
-        }
-        drs.acc = drs.n = drs.checks = 0;
-        drs.lockUntil = performance.now() + 8000;
-        // vài giây đầu sau khi trang hiện (tên bay lên) không đổi gì nữa
-        drs.skip = 150;
-    }
 
     /* ---- Chọn bằng con trỏ: tính trong không gian màn hình (dễ trúng hơn raycast với điểm nhỏ) ---- */
     const tmpV = new THREE.Vector3();
@@ -1734,7 +1716,7 @@ export function createOrbital(canvas, options = {}) {
         const c = toScreen(coreV);
         const dist = camera.position.distanceTo(coreV);
         const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-        const radius = (cur.s / (dist * tanHalf)) * (canvas.getBoundingClientRect().height / 2);
+        const radius = (cur.s * core.scale.x / (dist * tanHalf)) * (canvas.getBoundingClientRect().height / 2);
         return { x: c.x, y: c.y, radius, dist };
     }
     function beaconList() {
@@ -1784,16 +1766,29 @@ export function createOrbital(canvas, options = {}) {
             return coreInfo();
         },
         pulse() {
+            if (opts.reducedMotion || pausedAt !== null) return;
             boost = 1;
             requestRender();
         },
-        setStage(s) {
+        setPaused(on) {
+            pausedAt = on ? Date.now() : null;
+            boost = 0;
+            last = nextDraw = performance.now();
+            requestRender();
+        },
+        setStage(s, endOffset = 0) {
             target.stage = s;
+            if (target.endOffset !== endOffset) {
+                target.endOffset = endOffset;
+                placeConstellation();
+            }
             requestRender();
         },
         setPointer(x, y) {
+            if (opts.reducedMotion || pausedAt !== null || (x === target.px && y === target.py)) return;
             target.px = x;
             target.py = y;
+            requestRender();
         },
         setSky(ndcY, ndcH) {
             sky.y = ndcY;
@@ -1801,7 +1796,8 @@ export function createOrbital(canvas, options = {}) {
             placeConstellation();
             requestRender();
         },
-        setFocus(ndcY, endNdcY = 0) {
+        setFocus(ndcY, endNdcY = 0, ndcX = 0) {
+            target.focusX = ndcX;
             target.focusY = ndcY;
             target.focusEndY = endNdcY;
             requestRender();
