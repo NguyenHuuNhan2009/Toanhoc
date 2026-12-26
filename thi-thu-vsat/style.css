@@ -304,6 +304,44 @@ h3 {
   font-size: clamp(23px, 2.1vw, 29px);
   letter-spacing: -0.8px;
 }
+.exam-credit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 13px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #345365;
+}
+.exam-credit > span + span {
+  border-left: 1px solid #9acbc4;
+  padding-left: 13px;
+}
+.exam-credit + .meta {
+  margin-top: 12px;
+}
+.source-info {
+  color: #006c66;
+  gap: 5px;
+  padding-block: 3px;
+}
+.source-info:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.results .exam-credit {
+  margin: 22px 0 8px;
+}
+.edit-list {
+  padding-left: 20px;
+  margin-bottom: 0;
+}
+.edit-list li {
+  margin-top: 9px;
+}
+.edit-list li::marker {
+  color: var(--strong);
+}
 .hero-art {
   position: absolute;
   right: 14px;
@@ -563,6 +601,64 @@ h3 {
   max-height: 405px;
   object-fit: contain;
   margin: 8px auto 20px;
+}
+.exam-figure {
+  margin: 12px auto 20px;
+  text-align: center;
+}
+.exam-figure svg {
+  max-width: 100%;
+  height: auto;
+}
+.table-scroll {
+  overflow-x: auto;
+  margin: 16px 0;
+}
+.question-table {
+  width: min(100%, 475px);
+  margin-inline: auto;
+  text-align: center;
+  border-spacing: 0;
+  border: 1px solid #cadde4;
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.question-table :is(td, th) {
+  padding: 7px 11px;
+  font-weight: 500;
+}
+.question-table thead th {
+  background: #eff9f7;
+  font-weight: 600;
+  color: #126c66;
+}
+.question-table tbody :is(td, th) {
+  border-top: 1px solid #dce7eb;
+}
+.question-table :is(td, th) + :is(td, th) {
+  border-left: 1px solid #dce7eb;
+}
+@media (max-width: 530px) {
+  .hero .exam-credit {
+    font-size: 12px;
+    gap: 3px 10px;
+    width: 76%;
+  }
+  .hero .exam-credit > span + span {
+    padding-left: 0;
+    border: 0;
+  }
+  .hero .exam-credit .source-info {
+    padding-block: 4px;
+  }
+  .question-table {
+    font-size: 13px;
+  }
+  .question-table :is(td, th) {
+    padding: 7px;
+  }
 }
 .tablebox {
   border: 1px solid #dce5ec;

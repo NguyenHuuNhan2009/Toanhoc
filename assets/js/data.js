@@ -36,6 +36,7 @@ export const projects = [
         image: 'thi-thu-vsat/xem-truoc.svg',
         imageAlt: 'Phiếu thi thử V-SAT Toán với câu Đúng/Sai còn hai ý chưa trả lời',
         href: 'thi-thu-vsat/',
+        links: [{ label: 'Làm đề 07', href: 'thi-thu-vsat/?de=07' }],
         tags: ['V-SAT', 'Toán THPT', 'KaTeX']
     },
     {

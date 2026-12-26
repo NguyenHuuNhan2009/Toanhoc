@@ -1,7 +1,7 @@
 const fs = require('node:fs'),
   path = require('node:path');
 const root = path.join(__dirname, '.');
-const get = (s, txt = 'utf8') => fs.readFileSync(path.join(root, s), txt);
+const get = (s, txt = 'utf8') => fs.readFileSync(path.join(root, s.split('?')[0]), txt);
 const save = (s, v) => fs.writeFileSync(path.join(root, s), v);
 const E = require(path.join(root, 'engine.js'));
 const Pdf = require(path.join(root, 'pdf-key.js'));
@@ -20,6 +20,7 @@ html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, file) => {
   return '<style>\n' + styles + '\n</style>';
 });
 function insertScript(file) {
+  file = file.split('?')[0];
   const code = get(file).replace(/<\/script/gi, '<\\/script');
   return '<script data-source="' + file + '">\n' + code + '\n</script>';
 }
@@ -44,6 +45,7 @@ html = html.replace(
     '</script>\n</body>',
 );
 save('../ThiThu.html', html);
+save('../De-luyen-VSAT-07.html', html.replace('<body>', '<body data-exam="07">'));
 fs.mkdirSync(path.join(root, 'mau'), { recursive: true });
 save('mau/De-mau.txt', '\uFEFF' + E.template.replace(/\n/g, '\r\n'));
 save('mau/De-mau.json', JSON.stringify(E.parseFileText(E.template), null, 2));
