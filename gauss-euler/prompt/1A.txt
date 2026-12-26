@@ -1,0 +1,22 @@
+GAUSS VS EULER · bộ prompt (sinh từ nguon/prompts.py — sửa ở đó rồi chạy lại)
+Mỗi khối === … === là một lượt tạo. Ảnh tham chiếu R1–R8 tạo TRƯỚC, rồi đính kèm theo dòng "Đính kèm".
+
+=== 1A · Shot 1 Quả táo định mệnh · 0.0–3.6 s (dùng 3.6 s) ===
+Máy quay: Establishing → tilt xuống tán lá → quả táo → hai người hai bên
+Bắt đầu: CẮT/MỞ — tạo ảnh khung đầu mới
+Đính kèm ảnh tham chiếu: R6, R1, R4
+Độ dài nên tạo: 5 s · tỉ lệ 16:9 · tắt tiếng của công cụ AI
+
+[ẢNH KHUNG ĐẦU — dán vào công cụ tạo ảnh]
+Anime film frame. Close view inside the lush green canopy of a large apple tree against a bright blue sky with white clouds, sunbeams streaming through the leaves, a single red apple visible at the bottom of the frame. No people. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[ẢNH KHUNG CUỐI — tùy chọn, cho chế độ Start + End frame]
+Anime film frame, wide two-shot in the apple garden at midday: Gauss (navy frock coat with silver embroidery, short grey-brown hair, clean-shaven) stands on the LEFT and Euler (dark-brown 18th-century coat with gold trim, silver-white hair tied back with a black ribbon, clean-shaven) stands on the RIGHT, facing each other three metres apart, the large apple tree between and behind them, a single red apple hanging between them at head height; Gauss holds his right hand forward, palm up; Euler points his index finger at the apple; white balustrade and turquoise sea behind. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[PROMPT VIDEO — dán vào công cụ tạo video, kèm ảnh khung đầu]
+Slow, smooth crane-down shot. The camera starts inside the sunlit canopy, leaves swaying in a light breeze, dappled light flickering. It glides down past the branches to a bright red apple, then continues down and back to reveal Gauss (navy frock coat with silver embroidery, short grey-brown hair, clean-shaven) on the left and Euler (dark-brown 18th-century coat with gold trim, silver-white hair tied back with a black ribbon, clean-shaven) on the right. As they come into view, Gauss slowly raises his right hand, palm up; Euler lifts his arm and points at the apple. A calm, silent moment; gentle wind moves their coats and the leaves. No cuts. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[NEGATIVE PROMPT]
+low quality, low resolution, blurry faces, inconsistent character design, changing costumes, changing hairstyles, incorrect historical appearance, incorrect character proportions, distorted anatomy, extra fingers, missing fingers, fused fingers, broken hands, duplicated characters, swapped characters, floating feet, foot sliding, robotic movement, unnatural body mechanics, stiff animation, frozen facial expression, excessive camera shake, random zoom, sudden teleportation, flickering textures, morphing, inconsistent lighting, flat 2D geometry, beard, long beard, moustache, young-looking Gauss, young-looking Euler, meaningless symbols, incorrect equations, unreadable text, random text, letters, numbers, subtitles, watermark, TikTok logo, creator username, signature, excessive motion blur, plastic 3D cartoon appearance, photorealistic live-action appearance, childish animation, gore, blood, graphic injury
+
+Mẹo: Dùng chế độ Khung đầu + Khung cuối (Start/End frame). Nếu nhân vật hiện ra bị méo, tách làm hai: tạo riêng đoạn lá → táo, rồi đoạn hai người.

@@ -1,0 +1,13 @@
+{
+  "name": "gauss-vs-euler",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gauss vs Euler — lớp hiệu ứng toán (công thức chính xác), bản dựng thô 48,5 s và ghép phim từ các cú máy tạo bằng AI.",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.2.8",
+    "@fontsource/jetbrains-mono": "^5.2.8",
+    "mathjax": "^3.2.2",
+    "three": "0.160.0"
+  }
+}
