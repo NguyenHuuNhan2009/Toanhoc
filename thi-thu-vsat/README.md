@@ -10,6 +10,14 @@ Mở `index.html` bằng Chrome hoặc Edge. Nếu nhận được gói ZIP, hã
 
 Phiên bản một tệp `ThiThu.html` có thể mở độc lập. Hãy dùng cùng một phiên bản, cùng trình duyệt và cùng vị trí tệp để dễ tìm lại đề và bài đã lưu. Trình duyệt có thể tách dữ liệu giữa những địa chỉ hoặc tệp HTML khác nhau.
 
+## Đề luyện V-SAT môn Toán số 07
+
+Vào **Kho đề thi** và mở **Đề số 07**, hoặc [mở thẳng đề 07 trên web](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?de=07). Trang mở đề mà chưa bắt đầu tính giờ. Đề số 1 và đề số 07 có tiến độ riêng.
+
+Nguồn đề là **PEDA EDU**. Bản tương tác có 25 câu trong 90 phút, gồm 9 câu Đúng/Sai, 6 câu trắc nghiệm, 5 câu ghép cột và 5 câu trả lời ngắn. Phần IV được đánh số tiếp từ 21 đến 25. Đề gốc không kèm đáp án. ThiThử tự biên soạn đáp án và lời giải tham khảo, chấm theo thang điểm luyện tập. Câu 17 có 3 ý, mỗi ý đúng được 2 điểm.
+
+Chọn **Xem hiệu đính** dưới tên đề để xem những chỗ đã làm rõ ở câu 2, 11, 14, 16, 17, 19 và 25. Bảng số liệu và hình minh họa được dựng lại. Kho công khai không chứa bản PDF gốc.
+
 ## Làm bài
 
 - Chọn **Bắt đầu làm bài** hoặc trả lời câu đầu tiên để tính giờ. Xem trước đề, chuyển câu và đánh dấu không làm đồng hồ chạy.
@@ -56,6 +64,7 @@ Nếu chưa có đáp án, chọn **Làm bài trước, thêm đáp án sau**. N
 - `index.html` và `style.css` điều khiển bố cục, màu và kích thước màn hình.
 - `app.js` xử lý phòng thi, tiến độ, nộp bài, lịch sử và nhập tệp.
 - `engine.js` kiểm tra dữ liệu và chấm bài. `data.js` chứa đề tự soạn ban đầu.
+- `de-07.js` chứa các câu hỏi, đáp án và lời giải tham khảo của đề 07. `figures.js` vẽ các hình minh họa. Trường `table` của một câu hỏi chứa các hàng dữ liệu với hàng tiêu đề ở đầu.
 - `pdf-key.js` tạo phiếu trả lời. `pdf-view.js` và `pdf-view.css` hiển thị PDF.
 - Thư mục `assets` chứa Be Vietnam Pro, biểu tượng Lucide, KaTeX, PDF.js, Mammoth, các tệp giấy phép và minh họa SVG.
 
@@ -64,7 +73,7 @@ Nếu chưa có đáp án, chọn **Làm bài trước, thêm đáp án sau**. N
 Nếu phát triển tiếp, mở dòng lệnh trong thư mục chứa `index.html`. Dùng Node.js để chạy các kiểm thử và tạo lại bản một tệp. Không cần cài gói bổ sung.
 
 ```text
-node --test tests/test-engine.cjs tests/test-pdf.cjs
+node --test tests/test-engine.cjs tests/test-pdf.cjs tests/test-07.cjs
 node build.cjs
 ```
 

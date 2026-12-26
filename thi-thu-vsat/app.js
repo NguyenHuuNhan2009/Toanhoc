@@ -9,8 +9,11 @@
   const symbols = { tf: 'CircleCheck', choice: 'ListTodo', match: 'ArrowLeftRight', short: 'PenLine' };
   const types = Object.keys(labels),
     sample = E.normalizeExam(window.SAMPLE_EXAM);
-  const exams = [sample],
+  const publicExams = new Map([['01', sample]]);
+  if (window.VSAT_07) publicExams.set('07', E.normalizeExam(window.VSAT_07));
+  const exams = [...publicExams.values()].reverse(),
     prefix = 'thithu.2.';
+  const publicCode = (ex) => [...publicExams].find(([, item]) => item === ex)?.[0];
   const esc = (s) =>
     String(s ?? '').replace(
       /[&<>"']/g,
@@ -105,12 +108,23 @@
     draft = null,
     uploadVersion = 0;
   const fresh = () => ({ index: 0, started: 0, answers: [], marks: [], finished: 0 });
-  function choose(ex) {
+  function choose(ex, updateLink = true) {
     exam = ex;
     session = read('session.' + ex.id) || fresh();
     if (session.index >= ex.questions.length) session = fresh();
     save('selected', exam.id);
     record = null;
+    if (updateLink && ['http:', 'https:', 'file:'].includes(location.protocol)) {
+      const url = new URL(location.href);
+      const code = publicCode(ex);
+      if (code) url.searchParams.set('de', code);
+      else url.searchParams.delete('de');
+      try {
+        history.replaceState(history.state, '', url);
+      } catch {
+        // Some browsers disallow updating URLs of local files.
+      }
+    }
   }
   const persist = () => save('session.' + exam.id, session);
   const isReview = () => view === 'review';
@@ -165,8 +179,23 @@
     .join('')}</nav>
   <div class="nav-tools">${btn('upload', icon('CloudUpload', 20) + 'Tải đề lên', 'outline teal')}<span class="divider"></span>${btn('profile', `<span class="avatar">${avatar}</span>${icon('ChevronDown', 16)}`, 'user', 'aria-label="Thông tin người làm bài"')}</div>`;
   }
+  function attribution() {
+    if (!exam.source) return '';
+    const more = exam.edits ? btn('exam-info', icon('Info', 15) + 'Xem hiệu đính', 'source-info') : '';
+    return `<div class="exam-credit"><span>Nguồn đề <b>${esc(exam.source)}</b></span>${exam.ungraded ? '' : '<span>Đáp án tham khảo</span>'}${more}</div>`;
+  }
+  function examInfo() {
+    if (!exam.edits) return;
+    modal(
+      'Nguồn đề và hiệu đính',
+      `<p class="lead">${esc(exam.title)} · ${esc(exam.source)}</p>
+      <p>Bản gốc không kèm đáp án. ThiThử biên soạn lời giải và đáp án tham khảo để bạn tự luyện. Mỗi câu có 6 điểm, chia đều cho các ý trong câu.</p>
+      <ul class="edit-list">${exam.edits.map((line) => '<li>' + esc(line) + '</li>').join('')}</ul>`,
+      btn('close', 'Đã hiểu', 'primary'),
+    );
+  }
   function hero() {
-    return `<div class="hero"><div><h1>${esc(exam.title)}</h1><div class="meta"><span>${icon('Clock3')}${exam.duration} phút</span><i></i><span>${icon('FileText')}${exam.questions.length} câu hỏi</span><i></i><span>${icon(exam.ungraded ? 'FileText' : 'Target')}${exam.ungraded ? 'Chưa có đáp án' : '150 điểm'}</span><i class="last-div"></i>${btn('preview', icon('Eye', 18) + 'Xem toàn bộ đề', 'see')}</div></div><img src="assets/books.svg" alt="" class="hero-art"></div>`;
+    return `<div class="hero"><div><h1>${esc(exam.title)}</h1>${attribution()}<div class="meta"><span>${icon('Clock3')}${exam.duration} phút</span><i></i><span>${icon('FileText')}${exam.questions.length} câu hỏi</span><i></i><span>${icon(exam.ungraded ? 'FileText' : 'Target')}${exam.ungraded ? 'Chưa có đáp án' : '150 điểm'}</span><i class="last-div"></i>${btn('preview', icon('Eye', 18) + 'Xem toàn bộ đề', 'see')}</div></div><img src="assets/books.svg" alt="" class="hero-art"></div>`;
   }
   function tabs(i) {
     return `<div class="tabs" role="group" aria-label="Dạng câu hỏi">${activeTypes(exam)
@@ -248,8 +277,24 @@
     const review = mode === 'review';
     return `<div class="short"><label for="short">${review ? 'Câu trả lời của bạn' : 'Câu trả lời'}</label><input id="short" aria-describedby="number-hint" inputmode="text" maxlength="60" placeholder="${review ? 'Chưa trả lời' : 'Nhập đáp án'}" value="${esc(a)}" autocomplete="off" ${review ? 'disabled' : ''}><small id="number-hint">${review ? '' : 'Nhập số, dùng dấu phẩy hoặc dấu chấm cho phần thập phân.'}</small></div>`;
   }
+  function questionTable(rows) {
+    if (!rows) return '';
+    const [titles, ...values] = rows;
+    const head = titles.map((v) => `<th scope="col">${math(v)}</th>`).join('');
+    const body = values.map(([row, ...cells]) =>
+      `<tr><th scope="row">${math(row)}</th>${cells.map((v) => `<td>${math(v)}</td>`).join('')}</tr>`,
+    ).join('');
+    return `<div class="table-scroll"><table class="question-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
   function problem(q, a, mode) {
-    const prompt = `${q.context ? `<div class="context">${math(q.context)}</div>` : ''}<div class="prompt">${math(q.prompt)}</div>${q.image ? `<img alt="Hình minh họa cho câu hỏi" src="${q.image}" class="question-img">` : ''}`;
+    const context = q.context ? `<div class="context">${math(q.context)}</div>` : '';
+    const data = questionTable(q.table);
+    const figure = q.figure && window.EXAM_FIGURES?.[q.figure];
+    const alt = esc(q.imageAlt || 'Hình minh họa cho câu hỏi');
+    const diagram = figure ? `<div class="exam-figure" role="img" aria-label="${alt}">${figure}</div>` : '';
+    const image = q.image ? `<img alt="${alt}" src="${q.image}" class="question-img">` : '';
+    const prompt = context + (context ? data : '') + `<div class="prompt">${math(q.prompt)}</div>` +
+      (context ? '' : data) + diagram + image;
     const controls = { tf: truth, choice, match: matching, short }[q.type](q, a, mode);
     if (mode !== 'review' || exam.ungraded) return prompt + controls;
     const key = Array.isArray(q.answer)
@@ -263,7 +308,7 @@
     return (
       prompt +
       controls +
-      `<div class="solution"><b>${icon('CircleCheckBig')}Đáp án đúng</b> <strong>${key}</strong>${result.possible > 1 ? `<small>Bạn đúng ${result.earned}/${result.possible} ý</small>` : ''}${q.explanation ? `<p><b>Lời giải</b>${math(q.explanation)}</p>` : ''}</div>`
+      `<div class="solution"><b>${icon('CircleCheckBig')}${exam.edits ? 'Đáp án tham khảo' : 'Đáp án đúng'}</b> <strong>${key}</strong>${result.possible > 1 ? `<small>Bạn đúng ${result.earned}/${result.possible} ý</small>` : ''}${q.explanation ? `<p><b>Lời giải</b>${math(q.explanation)}</p>` : ''}</div>`
     );
   }
   function question() {
@@ -602,6 +647,7 @@
         );
       })
       .join('')}</div>
+    ${attribution()}
     <p class="note">Điểm luyện tập trên thang 150. Mỗi câu có trọng số như nhau. Phần Đúng / Sai và Ghép cột được tính theo tỉ lệ số ý đúng.</p>
     <div class="row-buttons">${btn('retry', icon('RotateCcw', 17) + 'Làm lại', 'outline')}${btn('review', icon('BookOpenCheck', 18) + 'Xem đáp án và lời giải', 'primary')}</div></section>`;
   }
@@ -611,7 +657,12 @@
         const ss = read('session.' + ex.id),
           running = ss?.started && !ss.finished;
         const status = running ? 'Tiếp tục làm bài' : 'Mở đề thi';
-        return `<article class="list-row"><div class="feature-icon">${icon(ex.pdf ? 'FileText' : 'BookOpenCheck', 24)}</div><div class="row-text"><h3>${esc(ex.title)}</h3><p>${i === 0 ? 'Đề mẫu' : ex.pdf ? 'Đề PDF' : 'Đề đã thêm'} · ${ex.questions.length} câu · ${ex.duration} phút${running ? ' · Đang tính giờ' : ''}</p></div><div class="row-buttons">${btn('open-exam', status + icon('ArrowRight', 17), running ? 'primary' : 'outline', `data-i="${i}"`)}${ex.ungraded ? btn('add-key', 'Thêm đáp án', 'text', `data-i="${i}"`) : ''}${i !== 0 ? btn('remove', icon('Trash2', 17), 'close', 'aria-label="Gỡ đề ' + esc(ex.title) + '" data-i="' + i + '"') : ''}</div></article>`;
+        const code = publicCode(ex);
+        const origin = ex === sample ? 'Đề mẫu' : code ? esc(ex.source) : ex.pdf ? 'Đề PDF' : 'Đề đã thêm';
+        const remove = code ? '' : btn('remove', icon('Trash2', 17), 'close', `aria-label="Gỡ đề ${esc(ex.title)}" data-i="${i}"`);
+        const addKey = ex.ungraded ? btn('add-key', 'Thêm đáp án', 'text', `data-i="${i}"`) : '';
+        const open = btn('open-exam', status + icon('ArrowRight', 17), running ? 'primary' : 'outline', `data-i="${i}"`);
+        return `<article class="list-row"><div class="feature-icon">${icon(ex.pdf ? 'FileText' : 'BookOpenCheck', 24)}</div><div class="row-text"><h3>${esc(ex.title)}</h3><p>${origin} · ${ex.questions.length} câu · ${ex.duration} phút${ex.edits ? ' · Đáp án tham khảo' : ''}${running ? ' · Đang tính giờ' : ''}</p></div><div class="row-buttons">${open}${addKey}${remove}</div></article>`;
       })
       .join('');
     main.innerHTML = `<section class="panel collection"><div class="section-head"><h1>Kho đề thi</h1>${btn('upload', icon('Plus', 18) + 'Thêm đề', 'primary')}</div>${cards}<p class="note">Đề bạn thêm chỉ được lưu trên trình duyệt và thiết bị này.</p></section>`;
@@ -932,6 +983,9 @@
       case 'preview':
         preview();
         break;
+      case 'exam-info':
+        examInfo();
+        break;
       case 'start':
         close();
         start();
@@ -1016,7 +1070,7 @@
         await applyKey(i, el);
         break;
       case 'remove':
-        if (i > 0)
+        if (exams[i] && !publicCode(exams[i]))
           modal(
             'Gỡ đề khỏi kho?',
             `<p>Gỡ “${esc(exams[i].title)}” và bài đang làm khỏi trình duyệt này? Điểm đã lưu trong lịch sử vẫn còn, nhưng bạn sẽ không xem lại được lời giải của đề đã gỡ.</p>`,
@@ -1024,7 +1078,7 @@
           );
         break;
       case 'confirm-remove': {
-        if (i <= 0 || !exams[i]) break;
+        if (!exams[i] || publicCode(exams[i])) break;
         const ex = exams[i];
         try {
           if (db) await storeExam('delete', ex.id);
@@ -1087,8 +1141,14 @@
       const ex = exams.find((x) => x.id === row.examId);
       if (ex && !ex.ungraded && !row.score) row.score = E.score(ex, row.answers);
     }
-    choose(exams.find((x) => x.id === read('selected')) || sample);
+    const requested = new URLSearchParams(location.search).get('de') || document.body.dataset.exam;
+    const linked = publicExams.get(requested);
+    choose(linked || exams.find((x) => x.id === read('selected')) || sample, false);
     openRoom();
+    if (requested && !linked) {
+      navigate('library');
+      notify('Không tìm thấy đề theo liên kết. Hãy chọn một đề trong kho.', true);
+    }
     setInterval(checkTimer, 500);
     document.addEventListener('visibilitychange', checkTimer);
   }

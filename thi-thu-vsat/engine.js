@@ -109,10 +109,23 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
       if (!raw || typeof raw !== 'object') throw new Error('Thiếu dữ liệu câu hỏi.');
       const type = questionType(raw.type);
       const q = { type, prompt: requiredString(raw.prompt, 'Nội dung câu hỏi') };
-      for (const field of ['context', 'explanation']) {
+      for (const field of ['context', 'explanation', 'imageAlt']) {
         if (raw[field] != null && raw[field] !== '') {
-          q[field] = requiredString(raw[field], field === 'context' ? 'Ngữ liệu' : 'Lời giải');
+          const title = { context: 'Ngữ liệu', explanation: 'Lời giải', imageAlt: 'Mô tả hình' }[field];
+          q[field] = requiredString(raw[field], title);
         }
+      }
+      if (raw.table != null) {
+        const width = raw.table?.[0]?.length;
+        if (!Array.isArray(raw.table) || raw.table.length < 2 || !width ||
+            !raw.table.every((row) => Array.isArray(row) && row.length === width))
+          throw new Error('Bảng cần có tiêu đề và các hàng cùng số cột.');
+        q.table = raw.table.map((row) => row.map((s) => requiredString(s, 'Ô dữ liệu')));
+      }
+      if (raw.figure != null) {
+        if (!['variation2', 'variation16', 'derivative', 'ladder', 'core'].includes(raw.figure))
+          throw new Error('Không tìm thấy hình minh họa trong thư viện.');
+        q.figure = raw.figure;
       }
       if (raw.image != null && raw.image !== '') {
         if (
@@ -183,6 +196,10 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
       questions: Array.from(raw.questions, (q, i) => normalizeQuestion(q, i, raw.ungraded === true)),
     };
     if (raw.ungraded === true) exam.ungraded = true;
+    if (raw.source != null) exam.source = requiredString(raw.source, 'Nguồn đề');
+    if (Array.isArray(raw.edits) && raw.edits.length) {
+      exam.edits = raw.edits.map((line) => requiredString(line, 'Ghi chú hiệu đính'));
+    }
     if (typeof raw.id === 'string' && /^[a-zA-Z0-9_-]+$/.test(raw.id) && !(raw.id in Object.prototype)) {
       exam.id = raw.id;
     } else {
