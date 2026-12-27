@@ -1,0 +1,137 @@
+// Practice and progress use the same answer checks as a timed paper.
+(function () {
+  'use strict';
+  const E = typeof window === 'undefined' ? require('./engine.js') : window.ExamEngine;
+
+  function words(value) {
+    return String(value ?? '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replaceAll('đ', 'd')
+      .replace(/v[\s-]*sat/g, 'vsat')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .replace(/\b0+(?=\d)/g, '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+  }
+  // Treat numbers as whole words so looking for 1 won't pull in 17, 18 and 19.
+  function matches(query, ...fields) {
+    const tokens = words(fields.join(' '));
+    return words(query).every((key) =>
+      /^\d+$/.test(key) ? tokens.includes(key) : tokens.some((token) => token.includes(key)),
+    );
+  }
+  function summary(ex, attempt) {
+    const result = { done: [], partial: [], empty: [], states: [] };
+    ex.questions.forEach((q, i) => {
+      const state = E.progress(q, attempt.answers[i]);
+      result[state].push(i);
+      result.states.push(state);
+    });
+    return result;
+  }
+  function due(ex, session, now) {
+    return Math.max(
+      0,
+      ex.duration * 60 - (session?.started ? Math.floor((now - session.started) / 1000) : 0),
+    );
+  }
+  function groups(ex, rec) {
+    const result = { missed: [], wrong: [], blank: [], flagged: [], all: [] };
+    if (ex.ungraded || !rec?.score || rec.examId !== ex.id) return result;
+    const marks = new Set(rec.marks);
+    ex.questions.forEach((q, i) => {
+      result.all.push(i);
+      if (marks.has(i)) result.flagged.push(i);
+      if (E.grade(q, rec.answers[i]).correct) return;
+      result.missed.push(i);
+      result[E.progress(q, rec.answers[i]) === 'empty' ? 'blank' : 'wrong'].push(i);
+    });
+    return result;
+  }
+  function nextIndex(indices, current) {
+    return indices.find((i) => i > current) ?? indices[0];
+  }
+  function validIndex(ex, index) {
+    return Number.isInteger(index) && index >= 0 && index < ex.questions.length;
+  }
+  function saved(ex, data) {
+    if (
+      ex.ungraded ||
+      !data ||
+      data.examId !== ex.id ||
+      !Array.isArray(data.order) ||
+      !data.order.length ||
+      data.order.length > ex.questions.length ||
+      !data.order.includes(data.index) ||
+      !Array.isArray(data.answers) ||
+      !Array.isArray(data.checked) ||
+      !Array.isArray(data.marks)
+    )
+      return null;
+    const indices = new Set(data.order);
+    if (indices.size !== data.order.length || data.order.some((i) => !validIndex(ex, i))) return null;
+    if (
+      [data.checked, data.marks].some(
+        (arr) => new Set(arr).size !== arr.length || arr.some((i) => !indices.has(i)),
+      )
+    )
+      return null;
+    return data;
+  }
+  function pick(ex, indices, limit, shuffle, random = Math.random) {
+    if (ex.ungraded) return [];
+    const order = [...new Set(indices.filter((i) => validIndex(ex, i)))];
+    if (shuffle) {
+      for (let i = order.length - 1; i > 0; --i) {
+        const j = Math.floor(random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+    }
+    return Number.isInteger(limit) && limit > 0 ? order.slice(0, limit) : order;
+  }
+  function begin(ex, order, name, recordId = null) {
+    const data = {
+      examId: ex.id,
+      name,
+      order: [...order],
+      recordId,
+      index: order[0],
+      answers: [],
+      checked: [],
+      marks: [],
+    };
+    return saved(ex, data);
+  }
+  function drillStats(ex, drill) {
+    const checked = new Set(drill.checked);
+    const stats = { correct: [], incorrect: [], todo: [], statuses: {}, next: null };
+    for (const i of drill.order) {
+      const status = !checked.has(i)
+        ? 'todo'
+        : E.grade(ex.questions[i], drill.answers[i]).correct
+          ? 'correct'
+          : 'incorrect';
+      stats[status].push(i);
+      stats.statuses[i] = status;
+    }
+    const position = drill.order.indexOf(drill.index);
+    stats.next = drill.order.slice(position + 1).find((i) => !checked.has(i)) ?? stats.todo[0] ?? null;
+    return stats;
+  }
+  function totals(attempts) {
+    const graded = attempts.filter((r) => r.score && Number.isFinite(r.score.points));
+    const points = graded.map((r) => r.score.points);
+    return {
+      graded: graded.length,
+      average: points.length ? points.reduce((sum, p) => sum + p, 0) / points.length : null,
+      best: points.length ? Math.max(...points) : null,
+      recent: graded.slice(0, 10).reverse(),
+    };
+  }
+  const api = { matches, summary, due, groups, nextIndex, saved, pick, begin, drillStats, totals };
+  if (typeof window !== 'undefined') window.ExamStudy = api;
+  if (typeof module === 'object' && module.exports) module.exports = api;
+})();

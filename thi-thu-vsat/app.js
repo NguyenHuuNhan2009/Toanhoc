@@ -1,4 +1,4 @@
-(() => {
+window.startExamApp = async function (account, papers, signOut) {
   'use strict';
   const E = window.ExamEngine,
     $ = (sel) => document.querySelector(sel);
@@ -8,18 +8,27 @@
   const labels = { tf: 'Đúng / Sai', choice: 'Trắc nghiệm', match: 'Ghép cột', short: 'Trả lời ngắn' };
   const symbols = { tf: 'CircleCheck', choice: 'ListTodo', match: 'ArrowLeftRight', short: 'PenLine' };
   const types = Object.keys(labels),
-    sample = E.normalizeExam(window.SAMPLE_EXAM);
+    sample = E.normalizeExam(papers.SAMPLE_EXAM);
   // Keep the original sample link and its progress separate from the Lê Hoàng papers.
   const publicExams = new Map();
   for (const [code, raw] of [
-    ['lh01', window.VSAT_01], ['lh02', window.VSAT_02], ['07', window.VSAT_07],
-    ['17', window.VSAT_17], ['18', window.VSAT_18], ['19', window.VSAT_19],
+    ['lh01', papers.VSAT_01], ['lh02', papers.VSAT_02], ['07', papers.VSAT_07],
+    ['17', papers.VSAT_17], ['18', papers.VSAT_18], ['19', papers.VSAT_19],
   ]) {
     if (raw) publicExams.set(code, E.normalizeExam(raw));
   }
   publicExams.set('01', sample);
   const exams = [...publicExams.values()],
-    prefix = 'thithu.2.';
+    prefix = account.admin ? 'thithu.2.' : 'thithu.2.student.' + account.id + '.';
+  const S = window.ExamStudy;
+  let ended = false;
+  function authorized() {
+    if (ended) return false;
+    if (!account.expires || Date.now() < account.expires) return true;
+    ended = true;
+    signOut(true);
+    return false;
+  }
   const publicCode = (ex) => [...publicExams].find(([, item]) => item === ex)?.[0];
   const esc = (s) =>
     String(s ?? '').replace(
@@ -50,7 +59,7 @@
     [Math.floor(s / 3600), Math.floor((s % 3600) / 60), Math.floor(s % 60)]
       .map((n) => String(n).padStart(2, '0'))
       .join(':');
-  const timeOf = (t) => new Date(t).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+  const timeOf = (t) => new Date(t).toLocaleString('vi-VN', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
   const scoreText = (s) => s.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
   const newId = () => 'exam-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
   let toastTimeout;
@@ -88,7 +97,7 @@
   let db;
   function openDB() {
     return new Promise((resolve, reject) => {
-      const req = indexedDB.open('ThiThu.2', 1);
+      const req = indexedDB.open(account.admin ? 'ThiThu.2' : 'ThiThu.2.student.' + account.id, 1);
       req.onupgradeneeded = () => req.result.createObjectStore('exams', { keyPath: 'id' });
       req.onsuccess = () => {
         db = req.result;
@@ -109,7 +118,7 @@
     session,
     view = 'room',
     past = read('history', []),
-    profile = read('profile', ''),
+    profile = account.admin ? read('profile', '') || account.name : account.name,
     record = null;
   let pdfDraft = null,
     draft = null,
@@ -118,14 +127,16 @@
   function choose(ex, updateLink = true) {
     exam = ex;
     session = read('session.' + ex.id) || fresh();
-    if (session.index >= ex.questions.length) session = fresh();
+    if (!Number.isInteger(session.index) || !ex.questions[session.index] || !Array.isArray(session.marks) || !Array.isArray(session.answers)) session = fresh();
     save('selected', exam.id);
     record = null;
     if (updateLink) updateAddress(publicCode(ex));
   }
-  function updateAddress(code, libraryView = false) {
+  function updateAddress(code, libraryView = false, adminView = false) {
     if (['http:', 'https:', 'file:'].includes(location.protocol)) {
       const url = new URL(location.href);
+      if (adminView) url.searchParams.set('quantri', '1');
+      else url.searchParams.delete('quantri');
       if (libraryView) url.searchParams.set('kho', '1');
       else url.searchParams.delete('kho');
       if (code) url.searchParams.set('de', code);
@@ -137,24 +148,15 @@
       }
     }
   }
-  const persist = () => save('session.' + exam.id, session);
+  const persist = () => {
+    session.updated = Date.now();
+    save('session.' + exam.id, session);
+  };
   const isReview = () => view === 'review';
   const current = () => (isReview() ? record : session);
   const gradedReview = () => isReview() && !exam.ungraded;
-  const remaining = () =>
-    Math.max(
-      0,
-      exam.duration * 60 - (session.started ? Math.floor((Date.now() - session.started) / 1000) : 0),
-    );
-  function progressSummary(s) {
-    const groups = { done: [], partial: [], empty: [] };
-    const states = exam.questions.map((q, i) => {
-      const state = E.progress(q, s.answers[i]);
-      groups[state].push(i);
-      return state;
-    });
-    return { ...groups, states };
-  }
+  const remaining = () => S.due(exam, session, Date.now());
+  const progressSummary = (attempt) => S.summary(exam, attempt);
   function missingLabel(q, answer) {
     if (!q.items) return 'Đáp án chưa hợp lệ';
     return `Còn ${E.missingParts(q, answer).length}/${q.items.length} ý chưa trả lời`;
@@ -169,6 +171,8 @@
   function close() {
     returnPdf();
     if (dlg.open) dlg.close();
+    admin?.clear();
+    dlg.replaceChildren();
     uploadVersion++;
     draft = null;
     pdfDraft = null;
@@ -176,7 +180,7 @@
   const cancel = btn('close', 'Quay lại', 'outline');
   function header() {
     const active = (s) =>
-      view === s || (s === 'room' && ['review', 'result'].includes(view)) ? 'active' : '';
+      view === s || (s === 'room' && ['review', 'result', 'practice'].includes(view)) ? 'active' : '';
     const avatar = profile
       ? esc(profile.trim().split(/\s+/).slice(-1)[0][0].toUpperCase())
       : icon('UserRound', 21);
@@ -188,7 +192,7 @@
   ]
     .map(([id, ic, l]) => btn(id, icon(ic) + l, active(id)))
     .join('')}</nav>
-  <div class="nav-tools">${btn('upload', icon('CloudUpload', 20) + 'Tải đề lên', 'outline teal')}<span class="divider"></span>${btn('profile', `<span class="avatar">${avatar}</span>${icon('ChevronDown', 16)}`, 'user', 'aria-label="Thông tin người làm bài"')}</div>`;
+  <div class="nav-tools">${admin ? btn('admin', icon('ShieldCheck', 18) + 'Cấp mã', 'text admin-link', `aria-pressed="${view==='admin'}"`) : ''}${btn('upload', icon('CloudUpload', 20) + 'Tải đề lên', 'outline teal', 'aria-label="Tải đề lên"')}<span class="divider"></span>${btn('profile', `<span class="avatar">${avatar}</span>${icon('ChevronDown', 16)}`, 'user', 'aria-label="Thông tin người làm bài"')}</div>`;
   }
   const keyLabel = (ex) => ex.keyNote ? 'Đáp án đã đối chiếu' : 'Đáp án tham khảo';
   function attribution() {
@@ -264,7 +268,7 @@
           'option',
           `<b>${l}</b><span>${math(s)}</span>`,
           'option ' + cls,
-          `aria-pressed="${checked}" data-value="${l}" ${mode === 'room' ? '' : 'disabled'}`,
+          `aria-pressed="${checked}" data-value="${l}" ${['room','practice'].includes(mode) ? '' : 'disabled'}`,
         );
       })
       .join('')}</div>`;
@@ -301,7 +305,7 @@
   function problem(q, a, mode) {
     const context = q.context ? `<div class="context">${math(q.context)}</div>` : '';
     const data = questionTable(q.table);
-    const figure = q.figure && window.EXAM_FIGURES?.[q.figure];
+    const figure = q.figure && papers.EXAM_FIGURES?.[q.figure];
     const alt = esc(q.imageAlt || 'Hình minh họa cho câu hỏi');
     const diagram = figure ? `<div class="exam-figure" role="img" aria-label="${alt}">${figure}</div>` : '';
     const image = q.image ? `<img alt="${alt}" src="${q.image}" class="question-img">` : '';
@@ -430,9 +434,11 @@
             `data-i="${next}" data-resume aria-label="${partial.length} câu chưa làm hết. Đến câu ${next + 1}"`,
           )
         : '';
+    const flagged = !isReview() && s.marks.length
+      ? btn('jump', icon('Flag', 16) + s.marks.length + ' câu đã đánh dấu' + icon('ArrowRight', 15), 'flag-shortcut', `data-i="${S.nextIndex([...s.marks].sort((a,b) => a-b), s.index)}"`) : '';
     return `<div class="map-title"><h3>${review ? 'Câu đúng' : 'Danh sách câu hỏi'}</h3><strong>${done}/${all}</strong></div>
     <div class="progress"><div style="width:${(done / all) * 100}%"></div></div><div class="numbers">${rows}</div>
-    <div class="legend"><span><i class="done"></i>${review ? 'Đúng' : 'Đã làm'}</span><span><i class="empty"></i>${review ? 'Bỏ trống' : 'Chưa làm'}</span>${review ? '<span><i class="incorrect"></i>Chưa đúng</span>' : '<span><i class="marked"></i>Đánh dấu</span>'}</div>${shortcut}`;
+    <div class="legend"><span><i class="done"></i>${review ? 'Đúng' : 'Đã làm'}</span><span><i class="empty"></i>${review ? 'Bỏ trống' : 'Chưa làm'}</span>${review ? '<span><i class="incorrect"></i>Chưa đúng</span>' : '<span><i class="marked"></i>Đánh dấu</span>'}</div>${shortcut}${flagged}`;
   }
   function clock() {
     return `<div class="timer"><span>${icon('Clock3', 20)}${session.started ? 'Thời gian còn lại' : 'Thời gian làm bài'}</span><strong class="time">${formatTime(remaining())}</strong></div>`;
@@ -486,9 +492,16 @@
   function navigate(page) {
     close();
     window.PdfView?.close();
+    if (view !== page && !storageWarning) {
+      clearTimeout(toastTimeout);
+      $('#toast').className='';
+      $('#toast').textContent='';
+    }
     view = page;
-    if (view === 'library') updateAddress(null, true);
-    else if (new URLSearchParams(location.search).has('kho')) updateAddress(publicCode(exam));
+    if (view === 'admin' && !admin) view = 'library';
+    if (view === 'admin') updateAddress(null, false, true);
+    else if (view === 'library') updateAddress(null, true);
+    else updateAddress(publicCode(exam));
     header();
     document.title =
       (view === 'library'
@@ -498,7 +511,9 @@
           : view === 'result'
             ? 'Kết quả thi'
             : exam.title) + ' | ThiThử';
-    ({ room, library, history: historyPage, review: room, result })[view]();
+    if (view === 'admin') document.title = 'Cấp mã học sinh | ThiThử';
+    if (view === 'practice') document.title = 'Luyện tập · ' + exam.title + ' | ThiThử';
+    ({ room, library, history: historyPage, review: room, result, admin: admin?.render, practice: practice.render })[view]();
     window.scrollTo(0, 0);
   }
   function start(implicit = false) {
@@ -533,17 +548,20 @@
       return;
     }
     start(true);
-    const i = session.index;
-    if (part !== undefined) {
-      const row = (session.answers[i] ??= []);
-      row[part] = exam.questions[i].type === 'tf' && row[part] === value ? null : value;
-    } else session.answers[i] = value;
+    paintAnswer(session,value,part);
     persist();
     refreshAside();
+  }
+  function paintAnswer(attempt,value,part) {
+    const i = attempt.index;
+    if (part !== undefined) {
+      const row = (attempt.answers[i] ??= []);
+      row[part] = exam.questions[i].type === 'tf' && row[part] === value ? null : value;
+    } else attempt.answers[i] = value;
     const q = exam.questions[i];
-    if (q.items) updatePartStatus(q, session.answers[i]);
+    if (q.items) updatePartStatus(q, attempt.answers[i]);
     if (q.type === 'short') {
-      shortFeedback();
+      shortFeedback(q);
       return;
     }
     if (q.type === 'match') {
@@ -556,14 +574,13 @@
       const checked =
         q.type === 'choice'
           ? value === el.dataset.value
-          : session.answers[i][el.dataset.part] === (el.dataset.value === 'true');
+          : attempt.answers[i][el.dataset.part] === (el.dataset.value === 'true');
       el.classList.toggle('chosen', checked);
       el.setAttribute('aria-pressed', checked);
       if (q.type === 'tf') el.firstElementChild.innerHTML = checked ? icon('Check', 15) : '';
     });
   }
-  function shortFeedback() {
-    const q = exam.questions[session.index];
+  function shortFeedback(q = exam.questions[session.index]) {
     const invalid = E.progress(q, $('#short').value) === 'partial';
     $('#short').setAttribute('aria-invalid', invalid);
     const hint = q.format === 'expression'
@@ -620,7 +637,7 @@
       idx: attempt.attempt || newId(),
       auto,
       index: 0,
-      name: profile,
+      name: account.admin ? profile : '',
       total: ex.questions.length,
       score: E.score(ex, attempt.answers),
     };
@@ -648,8 +665,11 @@
       return;
     }
     const s = record.score;
+    const groups = S.groups(exam,record);
+    const repeat = groups.missed.length ? btn('practice-result', icon('RotateCcw',16)+'Luyện lại '+groups.missed.length+' câu sai hoặc bỏ trống','text','data-group="missed"') : '';
+    const flags = groups.flagged.length ? btn('practice-result',icon('Flag',16)+'Luyện '+groups.flagged.length+' câu đã đánh dấu','text','data-group="flagged"') : '';
     const elapsed = formatTime(Math.max(0, Math.floor((record.finished - record.started) / 1000)));
-    main.innerHTML = `<section class="panel results"><div class="summary"><div class="ring" style="--angle:${(s.points / 150) * 360}deg"><div><strong>${scoreText(s.points)}</strong><span>/ 150 điểm</span></div></div><div><div class="accent">${icon('CircleCheckBig', 18)} ${record.auto ? 'Đã tự nộp khi hết giờ' : 'Đã nộp bài'}</div><h1>${esc(record.title)}</h1><p>${record.name ? esc(record.name) + ' · ' : ''}${timeOf(record.finished)} · Thời gian làm bài ${elapsed}</p></div></div>
+    main.innerHTML = `<section class="panel results"><div class="summary"><div class="ring" style="--angle:${(s.points / 150) * 360}deg"><div><strong>${scoreText(s.points)}</strong><span>/ 150 điểm</span></div></div><div><div class="accent">${icon('CircleCheckBig', 18)} ${record.auto ? 'Đã tự nộp khi hết giờ' : 'Đã nộp bài'}</div><h1>${esc(record.title)}</h1><p>${!account.admin || record.name ? esc(account.admin ? record.name : account.name) + ' · ' : ''}${timeOf(record.finished)} · Thời gian làm bài ${elapsed}</p></div></div>
     <div class="counts"><div><b>${s.correct}</b>Đúng cả câu</div><div><b>${s.wrong}</b>Chưa đúng hết</div><div><b>${s.empty}</b>Bỏ trống</div></div>
     <div class="breakdown"><h2>Kết quả theo dạng câu hỏi</h2>${activeTypes(exam)
       .map((t) => {
@@ -665,36 +685,16 @@
         );
       })
       .join('')}</div>
+    <div class="result-practice">${repeat}${flags}${btn('practice-result',icon('NotebookPen',16)+'Luyện theo dạng','text','data-group="all"')}</div>
     ${attribution()}
     <p class="note">Điểm luyện tập trên thang 150. Mỗi câu có trọng số như nhau. Phần Đúng / Sai và Ghép cột được tính theo tỉ lệ số ý đúng.</p>
     <div class="row-buttons">${btn('retry', icon('RotateCcw', 17) + 'Làm lại', 'outline')}${btn('review', icon('BookOpenCheck', 18) + 'Xem đáp án và lời giải', 'primary')}</div></section>`;
   }
-  function library() {
-    const cards = exams
-      .map((ex, i) => {
-        const ss = read('session.' + ex.id),
-          running = ss?.started && !ss.finished;
-        const status = running ? 'Tiếp tục làm bài' : 'Mở đề thi';
-        const code = publicCode(ex);
-        const origin = ex === sample ? 'Đề mẫu' : code ? esc(ex.source) : ex.pdf ? 'Đề PDF' : 'Đề đã thêm';
-        const remove = code ? '' : btn('remove', icon('Trash2', 17), 'close', `aria-label="Gỡ đề ${esc(ex.title)}" data-i="${i}"`);
-        const addKey = ex.ungraded ? btn('add-key', 'Thêm đáp án', 'text', `data-i="${i}"`) : '';
-        const open = btn('open-exam', status + icon('ArrowRight', 17), running ? 'primary' : 'outline', `data-i="${i}" data-code="${code || ''}" aria-label="${status} · ${esc(ex.title)}"`);
-        const title = code ? `<a href="?de=${code}">${esc(ex.title)}</a>` : esc(ex.title);
-        return `<article class="list-row"><div class="feature-icon">${icon(ex.pdf ? 'FileText' : 'BookOpenCheck', 24)}</div><div class="row-text"><h3>${title}</h3><p>${origin} · ${ex.questions.length} câu · ${ex.duration} phút${ex.edits ? ' · ' + keyLabel(ex) : ''}${running ? ' · Đang tính giờ' : ''}</p></div><div class="row-buttons">${open}${addKey}${remove}</div></article>`;
-      })
-      .join('');
-    main.innerHTML = `<section class="panel collection"><div class="section-head"><h1>Kho đề thi</h1>${btn('upload', icon('Plus', 18) + 'Thêm đề', 'primary')}</div>${cards}<p class="note">Đề bạn thêm chỉ được lưu trên trình duyệt và thiết bị này.</p></section>`;
-  }
-  function historyPage() {
-    const rows = past
-      .map(
-        (r, i) =>
-          `<article class="list-row"><div class="feature-icon">${icon('Trophy', 22)}</div><div class="row-text"><h3>${esc(r.title)}</h3><p>${timeOf(r.finished)} · ${r.score ? r.score.correct + '/' + r.total + ' câu đúng' : 'Đã lưu phiếu trả lời'}${r.name ? ' · ' + esc(r.name) : ''}</p></div><div class="row-buttons"><b class="accent">${r.score ? scoreText(r.score.points) + '/150' : 'Chưa chấm'}</b>${exams.some((ex) => ex.id === r.examId) ? btn('open-result', 'Xem lại' + icon('ChevronRight', 16), 'outline', `data-i="${i}"`) : '<small>Đã gỡ đề</small>'}</div></article>`,
-      )
-      .join('');
-    main.innerHTML = `<section class="panel collection"><div class="section-head"><h1>Lịch sử thi</h1>${btn('library', icon('LibraryBig', 18) + 'Kho đề thi', 'outline')}</div>${rows || `<div class="empty-state"><div class="feature-icon">${icon('History', 25)}</div><h2>Bạn chưa nộp bài thi nào</h2><p>Hoàn thành một đề để xem điểm và lời giải tại đây.</p>${btn('room', 'Đến phòng thi' + icon('ArrowRight', 17), 'primary')}</div>`}<p class="note">Lưu tối đa 100 lượt thi gần nhất trên trình duyệt này.</p></section>`;
-  }
+  const catalog = window.createExamCatalog({exams,getPast:()=>past,read,save,btn,esc,icon,publicCode,sample,scoreText,timeOf,formatTime});
+  const {library,historyPage} = catalog;
+  const admin = account.admin ? window.createExamAdmin({account,btn,icon,esc,modal,close,notify,timeOf}) : null;
+  const practice = window.createExamPractice({read,save,btn,icon,esc,labels,symbols,modal,close,notify,
+    open: (paper) => {choose(paper); navigate('practice');},problem,paintAnswer,shortFeedback,updatePartStatus});
   function preview() {
     const body = exam.pdf
       ? '<div id="preview-pdf"></div>'
@@ -911,8 +911,9 @@
     }
   }
   function checkTimer() {
-    if (!session) return;
+    if (!session || !authorized()) return;
     const now = Date.now();
+    if (view === 'library') catalog.tick(now);
     let changed = false;
     for (const ex of exams) {
       const active = ex.id === exam.id;
@@ -949,20 +950,18 @@
     openRoom();
   }
   function profileDialog() {
-    modal(
-      'Thông tin người làm bài',
-      `<label class="field-label" for="profile-name">Tên hiển thị</label><input id="profile-name" maxlength="60" placeholder="Nhập tên của bạn" value="${esc(profile)}"><p class="note">Tên này chỉ hiển thị trong các lượt thi của bạn trên trình duyệt này.</p>`,
-      cancel + btn('save-profile', 'Lưu tên', 'primary'),
-    );
+    const description = admin
+      ? `<b>${icon('ShieldCheck',18)} Quản trị viên</b><label for="profile-name" class="field-label">Tên hiển thị khi thi</label><input id="profile-name" maxlength="60" value="${esc(profile)}">`
+      : `<h3>${esc(account.name)}</h3><p>Học sinh · Mã có hiệu lực đến ${timeOf(account.expires)}.</p>`;
+    modal('Tài khoản', `<div class="account-menu">${description}<p class="note">Bài làm được lưu trên trình duyệt này. Đồng hồ thi vẫn chạy sau khi đăng xuất.</p></div>`,
+      btn('logout',icon('LogOut',17)+'Đăng xuất','outline') + (admin ? btn('save-profile','Lưu tên','primary') : btn('close','Đóng','primary')));
   }
   function returnPdf() {
     const pdf = $('#preview-pdf #pdf');
     if (pdf && $('.workspace')) $('.workspace').prepend(pdf);
   }
-  dlg.addEventListener('cancel', () => {
-    returnPdf();
-    uploadVersion++;
-  });
+  dlg.addEventListener('cancel', (e) => {e.preventDefault(); close();});
+  dlg.addEventListener('close', () => { if (!dlg.open) {admin?.clear();dlg.replaceChildren();} });
   dlg.addEventListener('click', (e) => {
     if (e.target === dlg) {
       const r = dlg.getBoundingClientRect();
@@ -971,14 +970,52 @@
   });
   document.addEventListener('click', async (e) => {
     const el = e.target.closest('[data-do]');
-    if (!el || el.disabled) return;
+    if (!el || el.disabled || !authorized()) return;
+    if (el.tagName === 'A') {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+    }
     const a = el.dataset.do,
       i = Number(el.dataset.i || 0);
     if (view === 'room' && session.started && !remaining()) {
       finish(true);
       return;
     }
+    if (view === 'library' && catalog.action(a,el)) return;
+    if (a.startsWith('drill-')) { practice.action(a,el); return; }
+    if (view === 'practice' && ['option','tf'].includes(a)) {
+      if (a === 'tf') practice.answer(el.dataset.value === 'true',Number(el.dataset.part));
+      else practice.answer(el.dataset.value);
+      return;
+    }
     switch (a) {
+      case 'logout':
+        ended = true;
+        close();
+        db?.close();
+        signOut();
+        break;
+      case 'admin':
+        if (admin) navigate('admin');
+        break;
+      case 'show-ticket': case 'renew-ticket': case 'confirm-renew': case 'copy-ticket':
+      case 'backup-roster': case 'download-ticket': case 'find-student': case 'new-student':
+        if (admin && view === 'admin') await admin.action(a,el);
+        break;
+      case 'practice':
+        practice.setup(exams[i]);
+        break;
+      case 'practice-result':
+        if (view === 'result' && record) practice.setup(exam,record,el.dataset.group);
+        break;
+      case 'resume-incomplete': case 'resume-flagged': {
+        if (!exams[i]) break;
+        chooseByIndex(i);
+        if (view !== 'room') break;
+        const target = a === 'resume-incomplete' ? progressSummary(session).partial[0] : session.marks[0];
+        if (target !== undefined) jump(target, a === 'resume-incomplete');
+        break;
+      }
       case 'close':
         close();
         break;
@@ -993,7 +1030,8 @@
         profileDialog();
         break;
       case 'save-profile':
-        profile = $('#profile-name').value.trim();
+        if (!admin || !$('#profile-name')) return;
+        profile = $('#profile-name').value.trim() || account.name;
         save('profile', profile);
         header();
         close();
@@ -1102,6 +1140,8 @@
         try {
           if (db) await storeExam('delete', ex.id);
           save('session.' + ex.id, null);
+          save('practice.' + ex.id, null);
+          catalog.forget(ex.id);
           exams.splice(i, 1);
           if (ex.id === exam.id) choose(sample);
           navigate('library');
@@ -1115,6 +1155,8 @@
   });
   document.addEventListener('change', (e) => {
     const el = e.target;
+    if (!authorized()) return;
+    if (el.matches('.matching select') && view === 'practice') practice.answer(el.value || null, Number(el.dataset.part));
     if (el.id === 'file') parseFile(el.files[0]);
     if (el.id === 'no-key') {
       $('#with-key').hidden = el.checked;
@@ -1123,6 +1165,8 @@
     if (el.matches('.matching select') && view === 'room') answer(el.value || null, Number(el.dataset.part));
   });
   main.addEventListener('input', (e) => {
+    if (!authorized()) return;
+    if (e.target.id === 'short' && view === 'practice') practice.answer(e.target.value);
     if (e.target.id === 'short' && view === 'room') answer(e.target.value);
   });
   document.addEventListener('keydown', (e) => {
@@ -1132,15 +1176,18 @@
       e.altKey ||
       e.metaKey ||
       e.target.matches('input,textarea,select') ||
-      !['room', 'review'].includes(view)
+      !authorized() || !['room', 'review', 'practice'].includes(view)
     )
       return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
-      jump(current().index + (e.key === 'ArrowLeft' ? -1 : 1));
+      const delta = e.key === 'ArrowLeft' ? -1 : 1;
+      if (view === 'practice') practice.move(delta);
+      else jump(current().index + delta);
     }
   });
   async function init() {
+    await admin?.load();
     try {
       await openDB();
       const stored = await storeExam('getAll');
@@ -1163,14 +1210,17 @@
     const params = new URLSearchParams(location.search);
     const requested = params.get('de') || document.body.dataset.exam;
     const linked = publicExams.get(requested === '02' ? 'lh02' : requested?.toLowerCase());
-    choose(linked || exams.find((x) => x.id === read('selected')) || sample, false);
-    if (params.get('kho') === '1') navigate('library');
+    const prior = exams.find((x) => x.id === read('selected'));
+    choose(linked || prior || sample, false);
+    if (params.get('quantri') === '1' || document.body.dataset.admin === '1') navigate(admin ? 'admin' : 'library');
+    else if (params.get('kho') === '1' || (!requested && !prior)) navigate('library');
     else if (requested && !linked) {
       navigate('library');
       notify('Không tìm thấy đề theo liên kết. Hãy chọn một đề trong kho.', true);
     } else openRoom();
+    checkTimer();
     setInterval(checkTimer, 500);
     document.addEventListener('visibilitychange', checkTimer);
   }
-  init();
-})();
+  await init();
+};

@@ -139,20 +139,21 @@ test('Invalid imports fail before creating an exam and report Vietnamese diagnos
   badQuestion({ image: 'data:image/svg+xml;base64,QUJD' }, /base64/);
 });
 
-test('Classic script exposes the API in a browser and validates the actual 25-question exam', () => {
-  const ctx = vm.createContext({ window: {} });
-  for (const name of ['engine.js', 'data.js'])
+test('Classic scripts publish the grader and encrypted payload only', () => {
+  const ctx = vm.createContext({window:{}});
+  for (const name of ['engine.js','data.js','figures.js',...['01','02','07','17','18','19'].map(id=>'de-'+id+'.js')])
     vm.runInContext(fs.readFileSync(path.join(root, name), 'utf8'), ctx);
   assert.equal(ctx.window.ExamEngine.template, template);
-  const sample = normalizeExam(ctx.window.SAMPLE_EXAM);
-  assert.equal(sample.id, 'toan-01');
-  assert.equal(sample.questions.length, 25);
-  assert.deepEqual(
-    score(
-      sample,
-      sample.questions.map((q) => q.answer),
-    ),
-    { points: 150, max: 150, correct: 25, wrong: 0, empty: 0 },
-  );
-  assert.deepEqual(score(sample, [[true, false]]), { points: 3, max: 150, correct: 0, wrong: 1, empty: 24 });
+  assert.equal(ctx.window.SAMPLE_EXAM, undefined);
+  const vault = ctx.window.ExamVault;
+  assert.equal(vault.publicKey.crv, 'P-256');
+  assert.equal(vault.publicKey.d, undefined);
+  assert.equal(Object.keys(vault.parts).length,8);
+  for(const [id,encoded] of Object.entries(vault.parts)) {
+    const parts=encoded.split('.');
+    assert.equal(parts.length,5);
+    const header=JSON.parse(Buffer.from(parts[0],'base64url'));
+    assert.deepEqual(header,{alg:'dir',enc:'A256GCM',typ:'thithu-'+id,kid:vault.site});
+    assert.ok(parts[3].length>100);
+  }
 });

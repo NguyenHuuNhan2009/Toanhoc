@@ -32,7 +32,7 @@ export const projects = [
     {
         title: 'Thi thử V-SAT Toán',
         kind: 'Phòng thi trực tuyến',
-        description: 'Chọn đề 01, 02, 07, 17, 18 hoặc 19 trong kho để luyện 25 câu Toán trong 90 phút. Đánh dấu câu làm dở, nộp bài và xem lời giải từng câu. Bạn cũng có thể tải đề riêng lên.',
+        description: 'Đăng nhập bằng tên và mã học sinh để thi thử 25 câu Toán trong 90 phút. Chọn một trong 7 đề, đánh dấu câu làm dở và luyện lại câu sai sau khi nộp bài.',
         image: 'thi-thu-vsat/xem-truoc.svg',
         imageAlt: 'Phiếu thi thử V-SAT Toán với câu Đúng/Sai còn hai ý chưa trả lời',
         href: 'thi-thu-vsat/',

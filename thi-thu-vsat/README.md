@@ -4,6 +4,25 @@
 
 Bản GitHub Pages nhúng phông chữ trực tiếp trong CSS. Để sử dụng ngoại tuyến, tải thư mục này về máy và giữ nguyên cấu trúc tệp.
 
+## Đăng nhập
+
+[Học sinh vào kho đề](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?kho=1) · [Quản trị viên cấp mã](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?quantri=1)
+
+- Học sinh nhập tên như lúc được cấp mã, bao gồm dấu tiếng Việt. Dán mã hoặc chọn tệp `.txt`, rồi bấm **Đăng nhập**. Liên kết riêng đến từng đề cũng yêu cầu đăng nhập.
+- Chỉ chọn **Giữ đăng nhập trong thẻ này** trên máy riêng. Mở ảnh đại diện và bấm **Đăng xuất** khi đã xong. Nếu mã hết hạn trong lúc thi, hãy xin cấp lại để sử dụng tiếp dữ liệu đã lưu. Đồng hồ thi vẫn chạy khi rời trang.
+- Quản trị viên chọn tệp khóa JSON riêng để đăng nhập. Tệp được xử lý trong trình duyệt. Không tải khóa lên GitHub, không gửi khóa cho học sinh và không gửi khóa qua tin nhắn. Giữ một bản sao ở nơi an toàn.
+
+### Cấp mã và giữ danh sách
+
+1. Mở **Cấp mã**, nhập tên và chọn thời hạn 1, 7, 30, 90, 180 hoặc 365 ngày. Mặc định là 30 ngày.
+2. Bấm **Tạo mã học sinh**, sau đó **Sao chép mã** hoặc **Tải tệp .txt**. Gửi riêng tên, mã và đường dẫn phòng thi cho đúng người. Mã dài nên dùng thao tác dán hoặc chọn tệp.
+3. Trong danh sách, **Xem mã** mở lại mã còn hạn. **Cấp lại** giữ mã định danh của học sinh để dùng tiếp bài đã lưu trên cùng thiết bị và trình duyệt. Mã cũ vẫn có hiệu lực đến hạn ghi trên mã. Với hai học sinh trùng tên, dùng **Tạo mã riêng** để tách lịch sử.
+4. Bấm **Sao lưu** để tải danh sách đã mã hóa dạng `.vsat`. Khi đổi máy, đăng nhập bằng cùng tệp khóa, chọn **Khôi phục** rồi mở bản sao lưu. Danh sách sẽ được gộp theo từng tài khoản và giữ mã được cấp gần nhất. Tệp sao lưu không chứa khóa quản trị hoặc bài làm của học sinh.
+
+### Phạm vi bảo vệ
+
+Trang chạy trên GitHub Pages. Các đề và hình minh họa hiện được mã hóa. Trình duyệt xác minh chữ ký và thời hạn của mã học sinh trước khi mở bộ đề. Khóa ký riêng thuộc về người quản trị. Trang không có máy chủ xác thực hay đồng bộ điểm. Học sinh đã được cấp quyền có thể chia sẻ mã, sao chép nội dung hoặc lưu bản đã mở. Thời hạn phụ thuộc vào đồng hồ thiết bị. Không thể thu hồi ngay mã đã phát hành. Những bản đề đã công bố trước đây vẫn có thể tồn tại trong lịch sử Git hoặc bản tải xuống. Dùng cho tự luyện.
+
 ## Mở trang thi
 
 Mở `index.html` bằng Chrome hoặc Edge. Nếu nhận được gói ZIP, hãy giải nén trước và giữ các thư mục con ở cạnh tệp này. Trang dùng phông chữ, công thức toán và bộ đọc tài liệu có sẵn trong thư mục `assets`. Bạn không cần cài Node.js.
@@ -32,7 +51,7 @@ Vào **Kho đề thi** và mở **Đề số 07**, hoặc [mở thẳng đề 07
 
 Nguồn đề là **PEDA EDU**. Bản tương tác có 25 câu trong 90 phút, gồm 9 câu Đúng/Sai, 6 câu trắc nghiệm, 5 câu ghép cột và 5 câu trả lời ngắn. Phần IV được đánh số tiếp từ 21 đến 25. Đề gốc không kèm đáp án. ThiThử tự biên soạn đáp án và lời giải tham khảo, chấm theo thang điểm luyện tập. Câu 17 có 3 ý, mỗi ý đúng được 2 điểm.
 
-Chọn **Xem hiệu đính** dưới tên đề để xem những chỗ đã làm rõ ở câu 2, 11, 14, 16, 17, 19 và 25. Bảng số liệu và hình minh họa được dựng lại. Kho công khai không chứa bản PDF gốc.
+Chọn **Xem hiệu đính** dưới tên đề để xem những chỗ đã làm rõ ở câu 2, 11, 14, 16, 17, 19 và 25. Bảng số liệu và hình minh họa được dựng lại. Trang không chứa bản PDF gốc.
 
 ## Làm bài
 
@@ -46,6 +65,14 @@ Chọn **Xem hiệu đính** dưới tên đề để xem những chỗ đã là
 - Chọn **câu chưa làm hết** bên dưới bảng số để đến ý còn thiếu tiếp theo. Trên điện thoại, số trên nút mở bảng câu hỏi cho biết còn bao nhiêu câu làm dở. Nút **Đánh dấu** riêng của bạn tạo góc vàng trên ô số câu và được giữ đến khi bạn tự bỏ cờ.
 - Bấm **Nộp bài** để xem danh sách câu còn thiếu ý. Chọn từng câu để quay lại làm tiếp hoặc xác nhận nộp. Bài đang làm được lưu tự động. Đồng hồ vẫn chạy khi đóng trang. Nếu thời gian đã hết, bài sẽ được nộp lúc mở lại.
 - Vào **Lịch sử thi** để xem lại đáp án hoặc bắt đầu lượt mới. Tối đa 100 lượt gần nhất được giữ trên trình duyệt này.
+
+## Tìm đề và luyện tập
+
+Tìm theo số đề, tên hoặc nguồn, có thể gõ không dấu. Bấm biểu tượng dấu trang để thêm vào **Yêu thích**. Chọn **Đang làm** để quay lại bài thi, câu làm dở hoặc lượt luyện đã lưu.
+
+Chọn **Luyện tập** để lọc theo dạng, số câu và thứ tự. Dùng **Kiểm tra** sau khi trả lời, hoặc **Xem lời giải** rồi **Làm lại câu**. Sau khi nộp bài thi, bạn có thể luyện riêng câu sai, bỏ trống hoặc đã đánh dấu. Lượt luyện không làm thay đổi điểm đã nộp. Mỗi đề giữ một lượt luyện dở. Khi bắt đầu lượt mới, lượt luyện cũ của đề đó sẽ được thay thế. Đề PDF cần có đáp án trước khi luyện tập.
+
+Trong **Lịch sử thi**, lọc từng đề để so sánh các lần làm. Điểm trung bình và cao nhất chỉ tính bài đã chấm. Chọn cột điểm để xem chi tiết lượt thi.
 
 ## Thêm đề
 
@@ -74,14 +101,15 @@ Nếu chưa có đáp án, chọn **Làm bài trước, thêm đáp án sau**. N
 
 Đề mẫu Toán có 25 câu tự soạn, thời gian 90 phút. Điểm luyện tập được chia đều trên thang 150. Câu nhiều ý được tính theo tỉ lệ ý đúng. Với đề mẫu, mỗi câu 6 điểm và mỗi ý trong câu 4 ý được 1,5 điểm. Đây là quy ước của bản luyện tập. Bạn có thể sửa hàm `score` trong `engine.js` nếu có thang điểm riêng.
 
-Đề tải lên nằm trong IndexedDB. Tiến độ, tên hiển thị và lịch sử nằm trong bộ nhớ cục bộ của trình duyệt. Hãy giữ bản gốc của đề và đáp án. Xóa dữ liệu trang, dùng chế độ riêng tư hoặc chuyển thiết bị có thể làm mất quyền truy cập dữ liệu đã lưu. Không có đồng bộ, tài khoản trực tuyến hay máy chủ nhận tệp. Mã và đáp án có thể được xem trên thiết bị nên bản này phù hợp cho tự luyện.
+Đề tải lên nằm trong IndexedDB. Tiến độ, tên hiển thị và lịch sử nằm trong bộ nhớ cục bộ của trình duyệt. Hãy giữ bản gốc của đề và đáp án. Xóa dữ liệu trang, dùng chế độ riêng tư hoặc chuyển thiết bị có thể làm mất quyền truy cập dữ liệu đã lưu. Mỗi tài khoản học sinh có vùng lưu bài riêng. Người có quyền truy cập dữ liệu trình duyệt trên thiết bị dùng chung có thể đọc bài đã lưu.
 
 ## Cấu trúc mã nguồn
 
 - `index.html` và `style.css` điều khiển bố cục, màu và kích thước màn hình.
-- `app.js` xử lý phòng thi, tiến độ, nộp bài, lịch sử và nhập tệp.
-- `engine.js` kiểm tra dữ liệu và chấm bài. `data.js` chứa đề tự soạn ban đầu.
-- Mỗi tệp `de-XX.js` chứa các câu hỏi, đáp án và lời giải của một đề. `figures.js` vẽ hình minh họa. Trường `table` chứa các hàng dữ liệu với hàng tiêu đề ở đầu. Câu ngắn trong JSON có thể đặt `format` là `expression` cho phân thức một biến hoặc `interval` cho nửa khoảng vô hạn.
+- `app.js` xử lý phòng thi, tiến độ, nộp bài và nhập tệp. `study.js`, `catalog.js`, `practice.js` và `study.css` phụ trách kho đề, luyện tập và lịch sử.
+- `login.js`, `admin.js`, `access.js` và `login.css` quản lý đăng nhập và cấp mã. Thư viện jose dùng chữ ký ES256 và mã hóa A256GCM.
+- `engine.js` kiểm tra dữ liệu và chấm bài. `data.js` chứa khóa xác minh công khai và đề mẫu đã mã hóa.
+- Các tệp `de-XX.js` và `figures.js` chứa dữ liệu đã mã hóa của các đề và hình minh họa. Trường `table` chứa các hàng dữ liệu với hàng tiêu đề ở đầu. Câu ngắn trong JSON có thể đặt `format` là `expression` cho phân thức một biến hoặc `interval` cho nửa khoảng vô hạn.
 - `pdf-key.js` tạo phiếu trả lời. `pdf-view.js` và `pdf-view.css` hiển thị PDF.
 - Thư mục `assets` chứa Be Vietnam Pro, biểu tượng Lucide, KaTeX, PDF.js, Mammoth, các tệp giấy phép và minh họa SVG.
 
@@ -90,9 +118,9 @@ Nếu chưa có đáp án, chọn **Làm bài trước, thêm đáp án sau**. N
 Nếu phát triển tiếp, mở dòng lệnh trong thư mục chứa `index.html`. Dùng Node.js để chạy các kiểm thử và tạo lại bản một tệp. Không cần cài gói bổ sung.
 
 ```text
-node --test tests/test-engine.cjs tests/test-pdf.cjs tests/test-07.cjs tests/test-library.cjs
+node --test tests/test-engine.cjs tests/test-pdf.cjs tests/test-study.cjs tests/test-access.cjs
 node build.cjs
 ```
 
-Lệnh đóng gói ghi `ThiThu.html` ở thư mục cha và tạo lại các tệp mẫu trong `mau`. Nó chỉ đóng gói dữ liệu trong mã nguồn. Lịch sử, tên và tài liệu riêng đã tải lên trong trình duyệt không được đưa vào bản phát hành.
+Dùng Node.js 24 để chạy kiểm thử. Các kiểm thử cấp mã tự tạo khóa tạm. Lệnh đóng gói ghi `ThiThu.html`, `ThiThu-QuanTri.html`, `De-luyen-VSAT-07.html` ở thư mục cha và tạo lại các tệp mẫu trong `mau`. Cả ba bản đều yêu cầu đăng nhập. Nó chỉ đóng gói dữ liệu trong mã nguồn. Lịch sử, tên và tài liệu riêng đã tải lên trong trình duyệt không được đưa vào bản phát hành.
 
