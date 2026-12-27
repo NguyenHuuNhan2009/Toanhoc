@@ -13,6 +13,9 @@
     if (/^[+−-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(text)) {
       return { type: 'short', prompt: 'Nhập đáp án cho ' + ref, answer: text };
     }
+    if (/^[+−-]?\d{1,100}\s*[/⁄]\s*[+−-]?\d{1,100}$/.test(text) && !/[/⁄]\s*[+−-]?0+$/.test(text)) {
+      return { type: 'short', prompt: 'Nhập đáp án cho ' + ref, answer: text };
+    }
     const upper = text.toUpperCase();
     // A single D is the fourth choice. D in a sequence of D/S means Đúng.
     if (/^[A-D]$/.test(upper)) {
@@ -48,7 +51,7 @@
     throw new Error(
       'Câu ' +
         n +
-        ' có đáp án không hợp lệ. Hãy nhập Đ S Đ S, một chữ A–D, các chữ ghép cột A–H hoặc một số như −2,5.',
+        ' có đáp án không hợp lệ. Hãy nhập Đ S Đ S, một chữ A–D, các chữ ghép cột A–H hoặc một số như −2,5 hay 3/4.',
     );
   }
 

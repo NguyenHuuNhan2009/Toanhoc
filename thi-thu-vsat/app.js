@@ -9,9 +9,16 @@
   const symbols = { tf: 'CircleCheck', choice: 'ListTodo', match: 'ArrowLeftRight', short: 'PenLine' };
   const types = Object.keys(labels),
     sample = E.normalizeExam(window.SAMPLE_EXAM);
-  const publicExams = new Map([['01', sample]]);
-  if (window.VSAT_07) publicExams.set('07', E.normalizeExam(window.VSAT_07));
-  const exams = [...publicExams.values()].reverse(),
+  // Keep the original sample link and its progress separate from the Lê Hoàng papers.
+  const publicExams = new Map();
+  for (const [code, raw] of [
+    ['lh01', window.VSAT_01], ['lh02', window.VSAT_02], ['07', window.VSAT_07],
+    ['17', window.VSAT_17], ['18', window.VSAT_18], ['19', window.VSAT_19],
+  ]) {
+    if (raw) publicExams.set(code, E.normalizeExam(raw));
+  }
+  publicExams.set('01', sample);
+  const exams = [...publicExams.values()],
     prefix = 'thithu.2.';
   const publicCode = (ex) => [...publicExams].find(([, item]) => item === ex)?.[0];
   const esc = (s) =>
@@ -114,9 +121,13 @@
     if (session.index >= ex.questions.length) session = fresh();
     save('selected', exam.id);
     record = null;
-    if (updateLink && ['http:', 'https:', 'file:'].includes(location.protocol)) {
+    if (updateLink) updateAddress(publicCode(ex));
+  }
+  function updateAddress(code, libraryView = false) {
+    if (['http:', 'https:', 'file:'].includes(location.protocol)) {
       const url = new URL(location.href);
-      const code = publicCode(ex);
+      if (libraryView) url.searchParams.set('kho', '1');
+      else url.searchParams.delete('kho');
       if (code) url.searchParams.set('de', code);
       else url.searchParams.delete('de');
       try {
@@ -179,17 +190,18 @@
     .join('')}</nav>
   <div class="nav-tools">${btn('upload', icon('CloudUpload', 20) + 'Tải đề lên', 'outline teal')}<span class="divider"></span>${btn('profile', `<span class="avatar">${avatar}</span>${icon('ChevronDown', 16)}`, 'user', 'aria-label="Thông tin người làm bài"')}</div>`;
   }
+  const keyLabel = (ex) => ex.keyNote ? 'Đáp án đã đối chiếu' : 'Đáp án tham khảo';
   function attribution() {
     if (!exam.source) return '';
     const more = exam.edits ? btn('exam-info', icon('Info', 15) + 'Xem hiệu đính', 'source-info') : '';
-    return `<div class="exam-credit"><span>Nguồn đề <b>${esc(exam.source)}</b></span>${exam.ungraded ? '' : '<span>Đáp án tham khảo</span>'}${more}</div>`;
+    return `<div class="exam-credit"><span>Nguồn đề <b>${esc(exam.source)}</b></span>${exam.ungraded ? '' : '<span>' + keyLabel(exam) + '</span>'}${more}</div>`;
   }
   function examInfo() {
     if (!exam.edits) return;
     modal(
       'Nguồn đề và hiệu đính',
       `<p class="lead">${esc(exam.title)} · ${esc(exam.source)}</p>
-      <p>Bản gốc không kèm đáp án. ThiThử biên soạn lời giải và đáp án tham khảo để bạn tự luyện. Mỗi câu có 6 điểm, chia đều cho các ý trong câu.</p>
+      <p>${esc(exam.keyNote || 'Bản gốc không kèm đáp án. ThiThử biên soạn lời giải và đáp án tham khảo để bạn tự luyện.')} Mỗi câu có ${scoreText(150 / exam.questions.length)} điểm, chia đều cho các ý trong câu.</p>
       <ul class="edit-list">${exam.edits.map((line) => '<li>' + esc(line) + '</li>').join('')}</ul>`,
       btn('close', 'Đã hiểu', 'primary'),
     );
@@ -275,7 +287,7 @@
     if (mode === 'preview')
       return '<div class="short-preview">Trả lời ........................................</div>';
     const review = mode === 'review';
-    return `<div class="short"><label for="short">${review ? 'Câu trả lời của bạn' : 'Câu trả lời'}</label><input id="short" aria-describedby="number-hint" inputmode="text" maxlength="60" placeholder="${review ? 'Chưa trả lời' : 'Nhập đáp án'}" value="${esc(a)}" autocomplete="off" ${review ? 'disabled' : ''}><small id="number-hint">${review ? '' : 'Nhập số, dùng dấu phẩy hoặc dấu chấm cho phần thập phân.'}</small></div>`;
+    return `<div class="short"><label for="short">${review ? 'Câu trả lời của bạn' : 'Câu trả lời'}</label><input id="short" aria-describedby="number-hint" inputmode="text" maxlength="120" autocapitalize="off" spellcheck="false" placeholder="${review ? 'Chưa trả lời' : 'Nhập đáp án'}" value="${esc(a)}" autocomplete="off" ${review ? 'disabled' : ''}><small id="number-hint"></small></div>`;
   }
   function questionTable(rows) {
     if (!rows) return '';
@@ -308,7 +320,7 @@
     return (
       prompt +
       controls +
-      `<div class="solution"><b>${icon('CircleCheckBig')}${exam.edits ? 'Đáp án tham khảo' : 'Đáp án đúng'}</b> <strong>${key}</strong>${result.possible > 1 ? `<small>Bạn đúng ${result.earned}/${result.possible} ý</small>` : ''}${q.explanation ? `<p><b>Lời giải</b>${math(q.explanation)}</p>` : ''}</div>`
+      `<div class="solution"><b>${icon('CircleCheckBig')}${exam.edits ? keyLabel(exam) : 'Đáp án đúng'}</b> <strong>${key}</strong>${result.possible > 1 ? `<small>Bạn đúng ${result.earned}/${result.possible} ý</small>` : ''}${q.explanation ? `<p><b>Lời giải</b>${math(q.explanation)}</p>` : ''}</div>`
     );
   }
   function question() {
@@ -475,6 +487,8 @@
     close();
     window.PdfView?.close();
     view = page;
+    if (view === 'library') updateAddress(null, true);
+    else if (new URLSearchParams(location.search).has('kho')) updateAddress(publicCode(exam));
     header();
     document.title =
       (view === 'library'
@@ -549,11 +563,15 @@
     });
   }
   function shortFeedback() {
-    const invalid = E.progress(exam.questions[session.index], $('#short').value) === 'partial';
+    const q = exam.questions[session.index];
+    const invalid = E.progress(q, $('#short').value) === 'partial';
     $('#short').setAttribute('aria-invalid', invalid);
-    $('#number-hint').textContent = invalid
-      ? 'Đáp án chưa hợp lệ. Hãy nhập một số, ví dụ −2,5.'
-      : 'Nhập số, dùng dấu phẩy hoặc dấu chấm cho phần thập phân.';
+    const hint = q.format === 'expression'
+      ? 'Dùng x, dấu ^ cho lũy thừa và dấu / cho phép chia. Đặt tử và mẫu trong ngoặc, ví dụ (2x+1)/(x+3)^2.'
+      : q.format === 'interval'
+        ? 'Nhập bất phương trình hoặc khoảng nghiệm, ví dụ x>3 hoặc (3;+∞). Có thể gõ oo thay cho ∞.'
+        : 'Nhập số hoặc phân số, ví dụ −2,5 hoặc 3/4. Có thể dùng dấu chấm thay dấu phẩy.';
+    $('#number-hint').textContent = (invalid ? 'Đáp án chưa hợp lệ. ' : '') + hint;
   }
   function askSubmit() {
     const { done, partial, empty } = progressSummary(session);
@@ -661,8 +679,9 @@
         const origin = ex === sample ? 'Đề mẫu' : code ? esc(ex.source) : ex.pdf ? 'Đề PDF' : 'Đề đã thêm';
         const remove = code ? '' : btn('remove', icon('Trash2', 17), 'close', `aria-label="Gỡ đề ${esc(ex.title)}" data-i="${i}"`);
         const addKey = ex.ungraded ? btn('add-key', 'Thêm đáp án', 'text', `data-i="${i}"`) : '';
-        const open = btn('open-exam', status + icon('ArrowRight', 17), running ? 'primary' : 'outline', `data-i="${i}"`);
-        return `<article class="list-row"><div class="feature-icon">${icon(ex.pdf ? 'FileText' : 'BookOpenCheck', 24)}</div><div class="row-text"><h3>${esc(ex.title)}</h3><p>${origin} · ${ex.questions.length} câu · ${ex.duration} phút${ex.edits ? ' · Đáp án tham khảo' : ''}${running ? ' · Đang tính giờ' : ''}</p></div><div class="row-buttons">${open}${addKey}${remove}</div></article>`;
+        const open = btn('open-exam', status + icon('ArrowRight', 17), running ? 'primary' : 'outline', `data-i="${i}" data-code="${code || ''}" aria-label="${status} · ${esc(ex.title)}"`);
+        const title = code ? `<a href="?de=${code}">${esc(ex.title)}</a>` : esc(ex.title);
+        return `<article class="list-row"><div class="feature-icon">${icon(ex.pdf ? 'FileText' : 'BookOpenCheck', 24)}</div><div class="row-text"><h3>${title}</h3><p>${origin} · ${ex.questions.length} câu · ${ex.duration} phút${ex.edits ? ' · ' + keyLabel(ex) : ''}${running ? ' · Đang tính giờ' : ''}</p></div><div class="row-buttons">${open}${addKey}${remove}</div></article>`;
       })
       .join('');
     main.innerHTML = `<section class="panel collection"><div class="section-head"><h1>Kho đề thi</h1>${btn('upload', icon('Plus', 18) + 'Thêm đề', 'primary')}</div>${cards}<p class="note">Đề bạn thêm chỉ được lưu trên trình duyệt và thiết bị này.</p></section>`;
@@ -796,7 +815,7 @@
  <details><summary>Số ý và phương án mỗi câu</summary><div class="configure"><label>Ý Đúng / Sai<input id="n-tf-parts" type="number" min="1" max="12" value="4"></label><label>Ý ghép cột<input id="n-matches" type="number" min="1" max="12" value="4"></label><label>Số lựa chọn ở cột II<input id="n-choices" type="number" min="2" max="8" value="5"></label></div></details></div></div>`;
   }
   function keyHelp() {
-    return `<p class="note">Mỗi dòng bắt đầu bằng số câu. Dùng Đ và S cho Đúng / Sai, một chữ A–D cho trắc nghiệm, nhiều chữ cho ghép cột hoặc một số cho trả lời ngắn.</p>`;
+    return `<p class="note">Mỗi dòng bắt đầu bằng số câu. Dùng Đ và S cho Đúng / Sai, một chữ A–D cho trắc nghiệm, nhiều chữ cho ghép cột hoặc số thập phân hay phân số cho trả lời ngắn.</p>`;
   }
   function keyDialog(i) {
     const ex = exams[i];
@@ -1141,14 +1160,15 @@
       const ex = exams.find((x) => x.id === row.examId);
       if (ex && !ex.ungraded && !row.score) row.score = E.score(ex, row.answers);
     }
-    const requested = new URLSearchParams(location.search).get('de') || document.body.dataset.exam;
-    const linked = publicExams.get(requested);
+    const params = new URLSearchParams(location.search);
+    const requested = params.get('de') || document.body.dataset.exam;
+    const linked = publicExams.get(requested === '02' ? 'lh02' : requested?.toLowerCase());
     choose(linked || exams.find((x) => x.id === read('selected')) || sample, false);
-    openRoom();
-    if (requested && !linked) {
+    if (params.get('kho') === '1') navigate('library');
+    else if (requested && !linked) {
       navigate('library');
       notify('Không tìm thấy đề theo liên kết. Hãy chọn một đề trong kho.', true);
-    }
+    } else openRoom();
     setInterval(checkTimer, 500);
     document.addEventListener('visibilitychange', checkTimer);
   }

@@ -1127,6 +1127,7 @@ h3 {
 }
 .short small {
   display: block;
+  line-height: 1.65;
   margin-top: 9px;
   color: var(--muted);
   font-size: 13px;
@@ -1433,6 +1434,15 @@ textarea::placeholder,
 }
 .row-text {
   flex: auto;
+}
+.row-text h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.row-text h3 a:is(:hover, :focus-visible) {
+  color: var(--strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .row-text h3 {
   font-size: 17px;

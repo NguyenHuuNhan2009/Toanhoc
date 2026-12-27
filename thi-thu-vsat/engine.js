@@ -104,6 +104,136 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
     return sign + left + (right ? '.' + right : '');
   }
 
+  // Exact rational values, including fractions typed with either decimal separator.
+  function rational(value) {
+    if (typeof value !== 'string' && typeof value !== 'number') return null;
+    const text = String(value).trim().replaceAll('−', '-').replaceAll('⁄', '/');
+    const number = decimal(text);
+    if (number !== null) return [number.replace('.', ''), '1' + '0'.repeat(number.split('.')[1]?.length || 0)];
+    const pair = text.match(/^([+-]?\d{1,100})\s*\/\s*([+-]?\d{1,100})$/);
+    return pair && BigInt(pair[2]) !== 0n ? [pair[1], pair[2]] : null;
+  }
+
+  // Arithmetic on small polynomials. No student input is executed as JavaScript.
+  function multiply(a, b) {
+    if (a.length + b.length > 50) throw new Error('Bậc quá cao');
+    const out = Array(a.length + b.length - 1).fill(0n);
+    a.forEach((x, i) => b.forEach((y, j) => (out[i + j] += x * y)));
+    if (out.some((c) => c.toString().length > 512)) throw new Error('Hệ số quá lớn');
+    return out;
+  }
+  function combine(a, b, sign) {
+    const out = Array.from({ length: Math.max(a.length, b.length) }, (_, i) =>
+      (a[i] ?? 0n) + sign * (b[i] ?? 0n));
+    while (out.length > 1 && out.at(-1) === 0n) out.pop();
+    return out;
+  }
+  function expression(value) {
+    const raw = String(value ?? '').trim();
+    if (!raw || raw.length > 120 || /\d\s+\d/.test(raw)) return null;
+    const text = raw.toLowerCase().replace(/\s+/g, '').replace(/^[yf]['′’](?:\(x\))?=/, '')
+      .replace(/[−–]/g, '-').replace(/[×·⋅]/g, '*').replace(/²/g, '^2').replace(/³/g, '^3')
+      .replace(/\*\*/g, '^').replace(/[\[{]/g, '(').replace(/[\]}]/g, ')').replace(/,/g, '.');
+    const tokens = text.match(/\d+(?:\.\d+)?|[x()+\-*/^]/g);
+    if (!tokens || tokens.join('') !== text) return null;
+    let i = 0;
+    function factor() {
+      const token = tokens[i++];
+      if (token === '+' || token === '-') {
+        const [a, b] = factor();
+        return [token === '-' ? a.map((c) => -c) : a, b];
+      }
+      let pair;
+      if (token === '(') {
+        pair = sum();
+        if (tokens[i++] !== ')') throw new Error('Thiếu dấu ngoặc');
+      } else if (token === 'x') pair = [[0n, 1n], [1n]];
+      else if (/^\d/.test(token)) {
+        const [a, b] = rational(token);
+        pair = [[BigInt(a)], [BigInt(b)]];
+      } else throw new Error('Thiếu toán hạng');
+      if (tokens[i] !== '^') return pair;
+      i++;
+      const wrapped = tokens[i] === '(';
+      if (wrapped) i++;
+      const negative = tokens[i] === '-';
+      if (negative) i++;
+      const n = tokens[i++];
+      if (!/^[0-8]$/.test(n) || (wrapped && tokens[i++] !== ')')) throw new Error('Số mũ không hợp lệ');
+      if (negative) pair.reverse();
+      if (pair[1].every((v) => !v)) throw new Error('Mẫu bằng 0');
+      return pair.map((p) => {
+        let result = [1n];
+        for (let k = 0; k < Number(n); k++) result = multiply(result, p);
+        return result;
+      });
+    }
+    function product() {
+      let [a, b] = factor();
+      while (['*', '/', '(', 'x'].includes(tokens[i])) {
+        const op = tokens[i];
+        if (op === '*' || op === '/') i++;
+        const [c, d] = factor();
+        if (op === '/' && c.every((v) => !v)) throw new Error('Mẫu bằng 0');
+        a = multiply(a, op === '/' ? d : c);
+        b = multiply(b, op === '/' ? c : d);
+      }
+      return [a, b];
+    }
+    function sum() {
+      let [a, b] = product();
+      while (tokens[i] === '+' || tokens[i] === '-') {
+        const sign = tokens[i++] === '+' ? 1n : -1n;
+        const [c, d] = product();
+        a = combine(multiply(a, d), multiply(b, c), sign);
+        b = multiply(b, d);
+      }
+      return [a, b];
+    }
+    try {
+      const [a, b] = sum();
+      return i === tokens.length && a.length <= 24 && b.length <= 24 ? [a, b] : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // A half-line can be written as an inequality in either direction or as an interval.
+  function halfLine(value) {
+    const raw = String(value ?? '').trim().toLowerCase();
+    if (raw.length > 120 || /\d\s+\d/.test(raw)) return null;
+    const s = raw.replace(/\s+/g, '').replace(/^(?:s=|x∈|xin)/, '').replace(/−/g, '-')
+      .replace(/\\?(?:infty|infinity|inf)|oo/g, '∞').replace(/≥/g, '>=').replace(/≤/g, '<=')
+      .replace(/e\^(?:1|\(1\))|exp\(1\)/g, 'e');
+    const bound = (x) => x === 'e' ? 'e' : decimal(x);
+    let match = s.match(/^x([<>]=?)(.+)$/);
+    if (match && bound(match[2]) !== null) return match[1] + bound(match[2]);
+    match = s.match(/^(.+?)([<>]=?)x$/);
+    if (match && bound(match[1]) !== null) return (match[2][0] === '<' ? '>' : '<') + match[2].slice(1) + bound(match[1]);
+    match = s.match(/^([([\]])(.+)[;,]\+?∞[)\[]$/);
+    if (match && bound(match[2]) !== null) return (match[1] === '[' ? '>=' : '>') + bound(match[2]);
+    match = s.match(/^[([]-∞[;,](.+)([)\][(])$/);
+    if (match && bound(match[1]) !== null) return (match[2] === ']' ? '<=' : '<') + bound(match[1]);
+    return null;
+  }
+  function shortValue(q, response) {
+    if (q.format === 'expression') return expression(response);
+    if (q.format === 'interval') return halfLine(response);
+    return rational(response);
+  }
+  function sameShort(q, response) {
+    const given = shortValue(q, response), expected = shortValue(q, q.answer);
+    if (given === null || expected === null) return false;
+    if (q.format === 'interval') return given === expected;
+    if (q.format === 'expression') {
+      try {
+        return combine(multiply(given[0], expected[1]), multiply(expected[0], given[1]), -1n)
+          .every((v) => v === 0n);
+      } catch { return false; }
+    }
+    return BigInt(given[0]) * BigInt(expected[1]) === BigInt(expected[0]) * BigInt(given[1]);
+  }
+
   function normalizeQuestion(raw, index, ungraded = false) {
     try {
       if (!raw || typeof raw !== 'object') throw new Error('Thiếu dữ liệu câu hỏi.');
@@ -123,7 +253,10 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
         q.table = raw.table.map((row) => row.map((s) => requiredString(s, 'Ô dữ liệu')));
       }
       if (raw.figure != null) {
-        if (!['variation2', 'variation16', 'derivative', 'ladder', 'core'].includes(raw.figure))
+        if (!['variation2', 'variation16', 'derivative', 'ladder', 'core',
+          'lh1q2', 'lh1q8', 'lh1q16', 'lh1q20', 'lh2q19', 'lh2q23',
+          'd18q8', 'd18q17', 'd18q20', 'd18q23', 'd18q24', 'd18q25',
+          'd19q16', 'd19q18', 'd19q23'].includes(raw.figure))
           throw new Error('Không tìm thấy hình minh họa trong thư viện.');
         q.figure = raw.figure;
       }
@@ -157,6 +290,10 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
       } else if (raw.options?.length) {
         throw new Error('Câu này không dùng phương án A, B, C. Hãy kiểm tra dạng câu hỏi.');
       }
+      if (type === 'short' && raw.format != null) {
+        if (!['expression', 'interval'].includes(raw.format)) throw new Error('Kiểu trả lời ngắn chưa được hỗ trợ.');
+        q.format = raw.format;
+      }
       if (ungraded) return q;
       const letterKey = (value) => {
         const key = option(value, q.options.length);
@@ -170,7 +307,9 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
       if (type === 'match') q.answer = Array.from(raw.answer, letterKey);
       if (type === 'choice') q.answer = letterKey(raw.answer);
       if (type === 'short') {
-        if (decimal(raw.answer) === null) throw new Error('Đáp án ngắn phải là một số, ví dụ −2,5.');
+        if (shortValue(q, raw.answer) === null) throw new Error(q.format
+          ? 'Đáp án không đúng định dạng của câu hỏi.'
+          : 'Đáp án ngắn phải là một số hoặc phân số, ví dụ −2,5 hoặc 3/4.');
         q.answer = String(raw.answer).trim();
       }
       return q;
@@ -197,6 +336,7 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
     };
     if (raw.ungraded === true) exam.ungraded = true;
     if (raw.source != null) exam.source = requiredString(raw.source, 'Nguồn đề');
+    if (raw.keyNote != null) exam.keyNote = requiredString(raw.keyNote, 'Ghi chú đáp án');
     if (Array.isArray(raw.edits) && raw.edits.length) {
       exam.edits = raw.edits.map((line) => requiredString(line, 'Ghi chú hiệu đính'));
     }
@@ -331,7 +471,7 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
       return remaining === q.items.length ? 'empty' : remaining === 0 ? 'done' : 'partial';
     }
     if (response == null || String(response).trim() === '') return 'empty';
-    const valid = q.type === 'short' ? decimal(response) !== null : !!option(response, q.options.length);
+    const valid = q.type === 'short' ? shortValue(q, response) !== null : !!option(response, q.options.length);
     return valid ? 'done' : 'partial';
   }
 
@@ -346,7 +486,7 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
     } else if (q.type === 'choice') {
       parts = [option(response, q.options.length) === q.answer];
     } else {
-      parts = [decimal(response) !== null && decimal(response) === decimal(q.answer)];
+      parts = [sameShort(q, response)];
     }
     const earned = parts.filter(Boolean).length;
     return { earned, possible: parts.length, correct: earned === parts.length, parts };
