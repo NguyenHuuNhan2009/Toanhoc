@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#007d75">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://raw.githubusercontent.com/NguyenHuuNhan2009/Toanhoc/ https://api.github.com/repos/NguyenHuuNhan2009/Toanhoc/ http://127.0.0.1:49841; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Thi thử V-SAT môn Toán với 25 câu trong 90 phút. Chọn đề trong kho hoặc tải đề riêng, kiểm tra những ý còn thiếu và xem lời giải sau khi nộp.">
   <title>Đăng nhập | ThiThử V-SAT Toán</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/font.css">
   <link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="pdf-view.css">
-  <link rel="stylesheet" href="style.css?v=201">
-  <link rel="stylesheet" href="study.css?v=201">
-  <link rel="stylesheet" href="login.css?v=201">
+  <link rel="stylesheet" href="style.css?v=212">
+  <link rel="stylesheet" href="study.css?v=212">
+  <link rel="stylesheet" href="login.css?v=212">
 </head>
 <body>
-  <div id="gate">
+  <div id="gate" inert>
     <div class="entry-shell">
       <div class="entry-brand"><div class="logo"><img src="assets/mark.svg" alt=""><span>Thi<b>Thử</b></span></div>
         <button type="button" id="access-help"><span data-symbol="CircleHelp"></span>Hướng dẫn</button>
@@ -43,7 +43,7 @@
             <div class="label-pair"><label for="student-code">Mã truy cập</label>
               <label class="load-code"><span data-symbol="FileUp"></span>Chọn tệp mã<input type="file" id="code-file" accept=".txt,text/plain" aria-label="Chọn tệp mã học sinh"></label>
             </div>
-            <div class="login-field"><span data-symbol="KeyRound"></span><input type="password" id="student-code" maxlength="2500" required placeholder="Dán mã truy cập" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="show-code" type="button" aria-label="Hiện mã" aria-pressed="false"><span data-symbol="Eye"></span></button></div>
+            <div class="login-field"><span data-symbol="KeyRound"></span><input type="password" id="student-code" maxlength="2500" required placeholder="Nhập mã XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button id="show-code" type="button" aria-label="Hiện mã" aria-pressed="false"><span data-symbol="Eye"></span></button></div>
             <label class="remember-tab"><input type="checkbox" id="remember-tab">Giữ đăng nhập trong thẻ này</label>
             <button class="primary enter-button" type="submit" disabled><span>Đăng nhập</span><span data-symbol="ArrowRight"></span></button>
           </form>
@@ -68,24 +68,25 @@
   <script src="assets/icons.js"></script>
   <script src="assets/katex.min.js"></script>
   <script src="assets/jose.min.js"></script>
-  <script src="engine.js?v=201"></script>
-  <script src="pdf-key.js?v=201"></script>
+  <script src="engine.js?v=212"></script>
+  <script src="pdf-key.js?v=212"></script>
   <script src="pdf-view.js"></script>
-  <script src="data.js?v=201"></script>
-  <script src="figures.js?v=201"></script>
-  <script src="de-01.js?v=201"></script>
-  <script src="de-02.js?v=201"></script>
-  <script src="de-07.js?v=201"></script>
-  <script src="de-17.js?v=201"></script>
-  <script src="de-18.js?v=201"></script>
-  <script src="de-19.js?v=201"></script>
-  <script src="access.js?v=201"></script>
-  <script src="study.js?v=201"></script>
-  <script src="covers.js?v=201"></script>
-  <script src="catalog.js?v=201"></script>
-  <script src="practice.js?v=201"></script>
-  <script src="admin.js?v=201"></script>
-  <script src="app.js?v=201"></script>
-  <script src="login.js?v=201"></script>
+  <script src="data.js?v=212"></script>
+  <script src="figures.js?v=212"></script>
+  <script src="de-01.js?v=212"></script>
+  <script src="de-02.js?v=212"></script>
+  <script src="de-07.js?v=212"></script>
+  <script src="de-17.js?v=212"></script>
+  <script src="de-18.js?v=212"></script>
+  <script src="de-19.js?v=212"></script>
+  <script src="registry.js?v=212"></script>
+  <script src="access.js?v=212"></script>
+  <script src="study.js?v=212"></script>
+  <script src="covers.js?v=212"></script>
+  <script src="catalog.js?v=212"></script>
+  <script src="practice.js?v=212"></script>
+  <script src="admin.js?v=212"></script>
+  <script src="app.js?v=212"></script>
+  <script src="login.js?v=212"></script>
 </body>
 </html>

@@ -1,16 +1,55 @@
-// The public site has a verification key only. Private signing stays in the owner's browser.
+// Only the owner can sign a new directory. Student credentials and the admin roster
+// use different encryption keys. All short-code lookups happen on the student's device.
 (function () {
   'use strict';
   const encoder = new TextEncoder(),
     decoder = new TextDecoder();
   const nameOf = (s) => (typeof s === 'string' ? s.normalize('NFC').trim().replace(/\s+/gu, ' ') : '');
   const validName = (name) => name.length > 0 && name.length <= 60 && !/[\u0000-\u001f\u007f<>]/u.test(name);
-  const audience = 'thithu-vsat';
+  const validId = (s) => typeof s === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(s);
+  const audience = 'thithu-vsat',
+    alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const seconds = () => Math.floor(Date.now() / 1000);
-  function createAccess(lib, vault) {
+  const validTime = (r) =>
+    Number.isSafeInteger(r.issued) && Number.isSafeInteger(r.expires) && r.issued > 0 && r.expires > r.issued;
+  const isLong = (s) => typeof s === 'string' && s.length <= 2400 && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(s);
+  const isIndex = (s) => typeof s === 'string' && /^[A-Za-z0-9_-]{22}$/.test(s);
+  const expired = () => Error('Mã đã hết hạn. Hãy nhờ quản trị viên cấp lại mã.');
+  const invalid = () => Error('Tên hoặc mã chưa đúng. Hãy kiểm tra dấu tiếng Việt và mã được cấp.');
+  const cancelled = () =>
+    Object.assign(Error('Mã đã bị hủy hoặc được cấp lại. Hãy liên hệ quản trị viên để lấy mã mới.'), {
+      code: 'REVOKED',
+    });
+  const unavailable = () =>
+    Object.assign(Error('Chưa kiểm tra được mã. Hãy kiểm tra kết nối mạng rồi thử lại.'), {
+      code: 'UNAVAILABLE',
+    });
+  const conflict = () => Error('Danh sách đã thay đổi. Hãy bấm Làm mới rồi thử lại.');
+  function clean(code) {
+    if (typeof code !== 'string' || code.length > 2500) return '';
+    const raw = code.replace(/\s+/gu, '');
+    if (isLong(raw)) return raw;
+    const plain = raw.replace(/[-‐‑–—]/gu, '').toUpperCase();
+    if (!/^[A-HJ-NP-Z2-9]{12}$/.test(plain)) return '';
+    return plain.match(/.{4}/g).join('-');
+  }
+  function randomCode() {
+    const bytes = crypto.getRandomValues(new Uint8Array(12));
+    return clean(Array.from(bytes, (b) => alphabet[b & 31]).join(''));
+  }
+  function createAccess(lib, vault, sync) {
     const publicKey = lib.importJWK(vault.publicKey, 'ES256');
     const issuer = 'urn:thithu:' + vault.site;
     const algorithms = { keyManagementAlgorithms: ['dir'], contentEncryptionAlgorithms: ['A256GCM'] };
+    const digest = async (data) =>
+      lib.base64url.encode(new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(data))));
+    const legacyKey = async (id) => (await digest(issuer + ':legacy:' + id)).slice(0, 22);
+    const metadata = (kind) => ({ alg: 'dir', enc: 'A256GCM', kid: vault.site, typ: 'thithu-' + kind });
+    async function sealBox(data, secret, kind) {
+      return new lib.CompactEncrypt(encoder.encode(JSON.stringify(data)))
+        .setProtectedHeader(metadata(kind))
+        .encrypt(secret);
+    }
     async function openBox(cipher, secret, kind) {
       const box = await lib.compactDecrypt(cipher, secret, algorithms);
       if (box.protectedHeader.kid !== vault.site || box.protectedHeader.typ !== 'thithu-' + kind)
@@ -28,47 +67,195 @@
       );
       return Object.fromEntries(files);
     }
-    async function student(enteredName, ticket) {
-      const name = nameOf(enteredName);
-      if (!validName(name)) throw Error('Nhập tên được ghi trên mã của bạn.');
-      const code = String(ticket || '').replace(/\s+/g, '');
-      if (!code || code.length > 2400) throw Error('Hãy nhập mã học sinh do quản trị viên cấp.');
-      let payload;
+    // Generate an opaque record locator and a separate secret. A public directory contains
+    // neither a fast hash of the code nor a plaintext name, code, bank key or account ID.
+    async function derive(name, code) {
+      const password = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(code.replaceAll('-', '')),
+        'PBKDF2',
+        false,
+        ['deriveBits'],
+      );
+      const bits = await crypto.subtle.deriveBits(
+        {
+          name: 'PBKDF2',
+          hash: 'SHA-256',
+          iterations: 600000,
+          salt: encoder.encode(issuer + ':pass-v2:' + name.toLowerCase()),
+        },
+        password,
+        256,
+      );
+      const seed = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveBits']);
+      const expanded = new Uint8Array(
+        await crypto.subtle.deriveBits(
+          {
+            name: 'HKDF',
+            hash: 'SHA-256',
+            salt: encoder.encode(issuer),
+            info: encoder.encode('thithu-pass-v2'),
+          },
+          seed,
+          384,
+        ),
+      );
+      return { index: lib.base64url.encode(expanded.slice(0, 16)), secret: expanded.slice(16) };
+    }
+    const revisionKey = 'thithu.directory.' + vault.site;
+    let last = null;
+    function newest() {
       try {
-        ({ payload } = await lib.jwtVerify(code, await publicKey, {
+        const saved = JSON.parse(localStorage.getItem(revisionKey));
+        if (
+          Number.isSafeInteger(saved?.revision) &&
+          validId(saved.id) &&
+          (!last || saved.revision > last.revision)
+        )
+          last = saved;
+      } catch {
+        /* Keep the in-memory version when storage is disabled. */
+      }
+      return last;
+    }
+    async function parseDirectory(text) {
+      if (typeof text !== 'string' || text.length > 8 * 1024 * 1024) throw Error();
+      const [header, body, ...extra] = text.trim().split(/\r?\n/);
+      if (!header || header.length > 1600 || !body || extra.length) throw Error();
+      const { payload: p } = await lib.jwtVerify(header, await publicKey, {
+        issuer,
+        audience,
+        algorithms: ['ES256'],
+        typ: 'thithu-directory+jwt',
+        requiredClaims: ['jti', 'iat', 'revision', 'previous', 'hash'],
+      });
+      if (
+        !validId(p.jti) ||
+        !Number.isSafeInteger(p.revision) ||
+        p.revision < 1 ||
+        (p.revision === 1 ? p.previous !== 'root' : !validId(p.previous)) ||
+        p.hash !== (await digest(body))
+      )
+        throw Error();
+      const { active, retired, roster } = JSON.parse(body);
+      if (
+        !active ||
+        typeof active !== 'object' ||
+        Array.isArray(active) ||
+        !Array.isArray(retired) ||
+        !retired.every(isIndex) ||
+        typeof roster !== 'string' ||
+        !roster ||
+        Object.entries(active).some(
+          ([id, box]) => !isIndex(id) || typeof box !== 'string' || !box || box.length > 2800,
+        )
+      )
+        throw Error();
+      const blocked = new Set(retired);
+      if (Object.keys(active).some((id) => blocked.has(id))) throw Error();
+      return { header, id: p.jti, revision: p.revision, previous: p.previous, active, blocked, roster };
+    }
+    async function readDirectory(previous) {
+      try {
+        const raw = await sync.read(previous?.header);
+        const page = previous && raw === previous.header ? previous : await parseDirectory(raw);
+        const seen = newest();
+        if (
+          seen &&
+          (page.revision < seen.revision || (page.revision === seen.revision && seen.id !== page.id))
+        )
+          throw Error();
+        if (!seen || page.revision > seen.revision) {
+          last = { revision: page.revision, id: page.id };
+          try {
+            localStorage.setItem(revisionKey, JSON.stringify(last));
+          } catch {
+            /* private mode */
+          }
+        }
+        return page;
+      } catch {
+        throw unavailable();
+      }
+    }
+    async function legacy(name, code) {
+      try {
+        const { payload: p } = await lib.jwtVerify(code, await publicKey, {
           issuer,
           audience,
           algorithms: ['ES256'],
           typ: 'thithu-student+jwt',
           requiredClaims: ['sub', 'jti', 'iat', 'exp', 'name', 'bank'],
-        }));
+        });
         if (
-          typeof payload.name !== 'string' ||
-          !validName(payload.name) ||
-          payload.name.toLowerCase() !== name.toLowerCase() ||
-          !/^[a-f0-9-]{36}$/.test(payload.sub) ||
-          !Number.isSafeInteger(payload.exp) ||
-          payload.exp <= payload.iat ||
-          payload.iat > seconds() + 120
+          !validId(p.sub) ||
+          !validId(p.jti) ||
+          !Number.isSafeInteger(p.exp) ||
+          !Number.isSafeInteger(p.iat) ||
+          p.exp <= p.iat ||
+          p.iat > seconds() + 120 ||
+          typeof p.name !== 'string' ||
+          p.name.toLowerCase() !== name.toLowerCase()
         )
-          throw Error('Invalid ticket.');
+          throw Error();
+        return { id: p.sub, name: p.name, issued: p.iat * 1000, expires: p.exp * 1000, bank: p.bank };
       } catch (e) {
-        if (e.code === 'ERR_JWT_EXPIRED') throw Error('Mã đã hết hạn. Hãy nhờ quản trị viên cấp lại mã.');
-        throw Error('Tên hoặc mã chưa đúng. Hãy kiểm tra tên và dán đầy đủ mã được cấp.');
+        if (e.code === 'ERR_JWT_EXPIRED') throw expired();
+        throw invalid();
       }
+    }
+    async function student(enteredName, ticket) {
+      const name = nameOf(enteredName);
+      if (!validName(name)) throw Error('Nhập tên được ghi trên mã của bạn.');
+      if (!ticket) throw Error('Hãy nhập mã học sinh do quản trị viên cấp.');
+      const code = clean(ticket);
+      if (!code) throw invalid();
+      const old = isLong(code);
+      let pass = old ? await legacy(name, code) : null;
+      const [{ index, secret }, page] = await Promise.all([
+        old ? legacyKey(pass.id).then((index) => ({ index })) : derive(name, code),
+        readDirectory(),
+      ]);
+      if (page.blocked.has(index)) throw cancelled();
+      if (!old) {
+        if (!Object.hasOwn(page.active, index)) throw invalid();
+        try {
+          pass = await openBox(page.active[index], secret, 'pass-v2');
+        } catch {
+          throw invalid();
+        }
+      }
+      if (
+        !validId(pass.id) ||
+        !validTime(pass) ||
+        pass.issued > Date.now() + 120000 ||
+        typeof pass.name !== 'string' ||
+        !validName(pass.name) ||
+        pass.name.toLowerCase() !== name.toLowerCase()
+      )
+        throw invalid();
+      if (pass.expires <= Date.now()) throw expired();
       let papers;
       try {
-        papers = await openPapers(payload.bank);
+        papers = await openPapers(pass.bank);
       } catch {
         throw Error('Chưa mở được bộ đề. Hãy tải lại trang và thử lại.');
       }
-      if (payload.exp <= seconds()) throw Error('Mã đã hết hạn. Hãy nhờ quản trị viên cấp lại mã.');
+      if (pass.expires <= Date.now()) throw expired();
+      let current = page;
+      const original = old ? null : page.active[index];
+      async function recheck() {
+        const updated = await readDirectory(current);
+        if (updated.blocked.has(index) || (!old && updated.active[index] !== original)) throw cancelled();
+        current = updated;
+      }
       return {
         account: Object.freeze({
           admin: false,
-          name: payload.name,
-          id: payload.sub,
-          expires: payload.exp * 1000,
+          name: pass.name,
+          id: pass.id,
+          expires: pass.expires,
+          recheck,
         }),
         papers,
       };
@@ -85,49 +272,131 @@
         )
           throw Error();
         const signer = await lib.importJWK(key.signing, 'ES256', { extractable: false });
-        // A file claiming the owner's name is insufficient. Prove possession of the matching signing key.
-        const proof = await new lib.SignJWT({})
-          .setProtectedHeader({ alg: 'ES256', typ: 'thithu-proof+jwt' })
-          .setIssuer(issuer)
-          .setAudience(audience)
-          .setJti(crypto.randomUUID())
-          .setIssuedAt()
-          .setExpirationTime('60s')
-          .sign(signer);
+        const signed = (typ, payload) =>
+          new lib.SignJWT(payload)
+            .setProtectedHeader({ alg: 'ES256', typ })
+            .setIssuer(issuer)
+            .setAudience(audience)
+            .setJti(crypto.randomUUID())
+            .setIssuedAt();
+        const proof = await signed('thithu-proof+jwt', {}).setExpirationTime('60s').sign(signer);
         await lib.jwtVerify(proof, await publicKey, {
           issuer,
           audience,
           algorithms: ['ES256'],
           typ: 'thithu-proof+jwt',
         });
-        const papers = await openPapers(key.bankKey);
+        const bank = key.bankKey,
+          papers = await openPapers(bank);
         const rosterSecret = lib.base64url.decode(key.rosterKey);
         if (rosterSecret.length !== 32) throw Error();
-        const bank = key.bankKey;
+        const sealRoster = (entries) => sealBox(entries, rosterSecret, 'roster');
+        const openRoster = (value) => openBox(value, rosterSecret, 'roster');
+        function validRow(r) {
+          if (
+            !r ||
+            !validId(r.id) ||
+            !validName(nameOf(r.name)) ||
+            nameOf(r.name) !== r.name ||
+            !validTime(r)
+          )
+            return false;
+          if (r.revoked) return Number.isSafeInteger(r.revoked) && r.revoked > 0 && r.code === '';
+          return !!r.code && r.code === clean(r.code) && (isLong(r.code) || isIndex(r.index));
+        }
+        async function readRoster(text) {
+          const rows = await openRoster(text);
+          if (
+            !Array.isArray(rows) ||
+            !rows.every(validRow) ||
+            new Set(rows.map((r) => r.id)).size !== rows.length
+          )
+            throw Error();
+          return rows;
+        }
         async function issue(value, days, previousId) {
           const name = nameOf(value);
           if (!validName(name)) throw Error('Tên học sinh cần từ 1 đến 60 ký tự, không dùng dấu < hoặc >.');
           if (![1, 7, 30, 90, 180, 365].includes(days)) throw Error('Hãy chọn thời hạn của mã.');
-          const id = /^[a-f0-9-]{36}$/.test(previousId) ? previousId : crypto.randomUUID();
-          const issued = seconds(),
-            expires = issued + days * 86400;
-          const code = await new lib.SignJWT({ name, bank })
-            .setProtectedHeader({ alg: 'ES256', typ: 'thithu-student+jwt' })
-            .setIssuer(issuer)
-            .setAudience(audience)
-            .setSubject(id)
-            .setJti(crypto.randomUUID())
-            .setIssuedAt(issued)
-            .setExpirationTime(expires)
-            .sign(signer);
-          return { id, name, code, issued: issued * 1000, expires: expires * 1000 };
+          const id = validId(previousId) ? previousId : crypto.randomUUID();
+          const issued = Date.now(),
+            expires = issued + days * 86400000;
+          const code = randomCode();
+          const { index, secret } = await derive(name, code);
+          const box = await sealBox({ id, name, issued, expires, bank }, secret, 'pass-v2');
+          const entry = { id, name, code, issued, expires, index };
+          // Keep the public envelope out of backups and the local roster.
+          Object.defineProperty(entry, 'box', { value: box });
+          return Object.freeze(entry);
         }
-        async function sealRoster(entries) {
-          return new lib.CompactEncrypt(encoder.encode(JSON.stringify(entries)))
-            .setProtectedHeader({ alg: 'dir', enc: 'A256GCM', typ: 'thithu-roster', kid: vault.site })
-            .encrypt(rosterSecret);
+        async function pack(base, active, retired, entries) {
+          const body = JSON.stringify({
+            active,
+            retired: Array.from(retired),
+            roster: await sealRoster(entries),
+          });
+          const header = await signed('thithu-directory+jwt', {
+            revision: base ? base.revision + 1 : 1,
+            previous: base ? base.id : 'root',
+            hash: await digest(body),
+          }).sign(signer);
+          const content = header + '\n' + body + '\n';
+          if (content.length > 8 * 1024 * 1024) throw Error('Danh sách đã quá lớn để đồng bộ.');
+          const directory = await parseDirectory(content);
+          return { content, id: directory.id, revision: directory.revision };
         }
-        const openRoster = (value) => openBox(value, rosterSecret, 'roster');
+        async function directory() {
+          const snapshot = await readDirectory();
+          const entries = await readRoster(snapshot.roster);
+          const activeRows = entries.filter((r) => !r.revoked);
+          if (
+            activeRows.length !== Object.keys(snapshot.active).length ||
+            activeRows.some((r) => !Object.hasOwn(snapshot.active, r.index))
+          )
+            throw unavailable();
+          return { ...snapshot, entries };
+        }
+        async function plan(base, prior, next) {
+          if (
+            !base ||
+            (!prior && !next) ||
+            (next && (!next.box || !validRow(next))) ||
+            (prior && !validRow(prior))
+          )
+            throw conflict();
+          const id = prior?.id || next.id;
+          const remote = base.entries.find((r) => r.id === id);
+          if (
+            remote
+              ? !prior || remote.code !== prior.code || remote.revoked !== prior.revoked
+              : prior && !isLong(prior.code)
+          )
+            throw conflict();
+          if (next && (next.id !== id || (prior && next.name !== prior.name))) throw conflict();
+          if (!next && prior.revoked) throw conflict();
+          const active = { ...base.active },
+            retired = new Set(base.blocked);
+          if (prior) {
+            retired.add(await legacyKey(id));
+            if (prior.index) {
+              delete active[prior.index];
+              retired.add(prior.index);
+            }
+          }
+          if (next) {
+            if (Object.hasOwn(active, next.index) || retired.has(next.index)) throw conflict();
+            active[next.index] = next.box;
+          }
+          const changed = next || {
+            id,
+            name: prior.name,
+            issued: prior.issued,
+            expires: prior.expires,
+            code: '',
+            revoked: Date.now(),
+          };
+          return pack(base, active, retired, [changed, ...base.entries.filter((r) => r.id !== id)]);
+        }
         return {
           account: Object.freeze({
             admin: true,
@@ -136,6 +405,11 @@
             issue,
             sealRoster,
             openRoster,
+            readRoster,
+            directory,
+            plan,
+            initialize: () => pack(null, {}, [], []),
+            sync,
           }),
           papers,
         };
@@ -143,7 +417,7 @@
         throw Error('Tệp khóa quản trị không hợp lệ hoặc không thuộc kho đề này.');
       }
     }
-    return Object.freeze({ student, owner });
+    return Object.freeze({ student, owner, clean });
   }
   if (typeof window !== 'undefined') window.createExamAccess = createAccess;
   if (typeof module === 'object' && module.exports) module.exports = createAccess;

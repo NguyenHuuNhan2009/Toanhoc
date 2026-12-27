@@ -2,26 +2,35 @@
 
 [Mở phòng thi V-SAT Toán](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/) · [Xem các dự án khác](https://nguyenhuunhan2009.github.io/Toanhoc/#projects)
 
-Bản GitHub Pages nhúng phông chữ trực tiếp trong CSS. Để sử dụng ngoại tuyến, tải thư mục này về máy và giữ nguyên cấu trúc tệp.
+Bản GitHub Pages nhúng phông chữ trực tiếp trong CSS. Khi tải bản này về máy, học sinh vẫn cần kết nối mạng để kiểm tra mã.
 
 ## Đăng nhập
 
 [Học sinh vào kho đề](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?kho=1) · [Quản trị viên cấp mã](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?quantri=1)
 
-- Học sinh nhập tên như lúc được cấp mã, bao gồm dấu tiếng Việt. Dán mã hoặc chọn tệp `.txt`, rồi bấm **Đăng nhập**. Liên kết riêng đến từng đề cũng yêu cầu đăng nhập.
-- Chỉ chọn **Giữ đăng nhập trong thẻ này** trên máy riêng. Mở ảnh đại diện và bấm **Đăng xuất** khi đã xong. Nếu mã hết hạn trong lúc thi, hãy xin cấp lại để sử dụng tiếp dữ liệu đã lưu. Đồng hồ thi vẫn chạy khi rời trang.
-- Quản trị viên chọn tệp khóa JSON riêng để đăng nhập. Tệp được xử lý trong trình duyệt. Không tải khóa lên GitHub, không gửi khóa cho học sinh và không gửi khóa qua tin nhắn. Giữ một bản sao ở nơi an toàn.
+- Học sinh nhập đúng tên lúc được cấp mã, bao gồm dấu tiếng Việt. Mã mới có 12 ký tự theo dạng `XXXX-XXXX-XXXX`. Có thể gõ chữ thường, bỏ dấu gạch ngang, dán mã hoặc chọn tệp `.txt`. Mã dài đã cấp vẫn được chấp nhận đến khi hết hạn, bị hủy hoặc được cấp lại.
+- Học sinh cần kết nối mạng để đăng nhập và kiểm tra quyền làm bài. Chỉ chọn **Giữ đăng nhập trong thẻ này** trên máy riêng. Bấm ảnh đại diện rồi chọn **Đăng xuất** khi đã xong.
+- Quản trị viên chọn tệp khóa JSON riêng như trước. Khóa được xử lý trong trình duyệt. Giữ một bản sao an toàn, không tải khóa lên GitHub và không gửi cho học sinh.
 
-### Cấp mã và giữ danh sách
+### Cấp và hủy mã
 
-1. Mở **Cấp mã**, nhập tên và chọn thời hạn 1, 7, 30, 90, 180 hoặc 365 ngày. Mặc định là 30 ngày.
-2. Bấm **Tạo mã học sinh**, sau đó **Sao chép mã** hoặc **Tải tệp .txt**. Gửi riêng tên, mã và đường dẫn phòng thi cho đúng người. Mã dài nên dùng thao tác dán hoặc chọn tệp.
-3. Trong danh sách, **Xem mã** mở lại mã còn hạn. **Cấp lại** giữ mã định danh của học sinh để dùng tiếp bài đã lưu trên cùng thiết bị và trình duyệt. Mã cũ vẫn có hiệu lực đến hạn ghi trên mã. Với hai học sinh trùng tên, dùng **Tạo mã riêng** để tách lịch sử.
-4. Bấm **Sao lưu** để tải danh sách đã mã hóa dạng `.vsat`. Khi đổi máy, đăng nhập bằng cùng tệp khóa, chọn **Khôi phục** rồi mở bản sao lưu. Danh sách sẽ được gộp theo từng tài khoản và giữ mã được cấp gần nhất. Tệp sao lưu không chứa khóa quản trị hoặc bài làm của học sinh.
+1. Trên máy quản trị đã thiết lập, mở `Mo-Quan-Tri.cmd` trong `Downloads\ThiThu-QuanTri`. Giữ cửa sổ đồng bộ mở khi quản lý mã. Đăng nhập quản trị trên trang vừa mở. Cho phép trình duyệt kết nối với máy này nếu được hỏi. Nhìn dòng **Tự động đồng bộ** ở phần **Cấp mã**. Nếu chưa thấy, bấm **Kết nối máy này**.
+2. Điền tên và thời hạn 1, 7, 30, 90, 180 hoặc 365 ngày. Mặc định là 30 ngày. Bấm **Tạo mã học sinh**. Khi trang xác nhận đã đồng bộ, sao chép mã hoặc tải tệp `.txt`. Chỉ gửi tên, mã và liên kết phòng thi cho đúng người.
+3. Trong **Danh sách đã cấp**, tìm theo tên. Chọn **Hủy mã**, kiểm tra lại tên rồi xác nhận. Đợi trạng thái **Đã hủy**. Học sinh dùng trang mới sẽ bị từ chối khi đăng nhập và phiên đang mở sẽ bị khóa ở lần kiểm tra tiếp theo. Bài lưu trên thiết bị vẫn được giữ.
+4. Chọn **Cấp lại** để đổi sang mã ngắn mới và vô hiệu hóa mã cũ. Cùng tài khoản, thiết bị và trình duyệt sẽ mở được bài đã lưu. Khi hai học sinh trùng tên, dùng **Tạo mã riêng** để tách lịch sử. Đoạn định danh sau dấu · chỉ để quản trị viên phân biệt, học sinh không nhập phần này.
+5. Dùng **Làm mới** để xem thay đổi từ máy khác. Danh sách mới được mã hóa và đồng bộ trên nhánh `vsat-codes`. Mã dài cấp trước đợt cập nhật này chỉ xuất hiện trên trình duyệt đã tạo hoặc khi khôi phục bản sao lưu `.vsat` cũ. Dùng **Sao lưu** để tải bản danh sách mã hóa. Khi **Khôi phục**, trạng thái đã đồng bộ có ưu tiên cao nhất và mã đã hủy sẽ không được mở lại.
+
+### Trường hợp chưa kết nối tiện ích
+
+Khi có **Chờ đồng bộ**, thay đổi chưa được xác nhận. Chọn **Hoàn tất đồng bộ** và kết nối tiện ích, hoặc làm theo hướng dẫn **Đồng bộ thủ công trên GitHub**. Cần tài khoản có quyền ghi kho Toanhoc. Chỉ thay nội dung tệp `registry.txt` trên nhánh `vsat-codes` bằng bản đã mã hóa rồi chọn **Commit changes**. Tránh sửa thủ công cùng lúc từ hai máy. Bấm **Kiểm tra đồng bộ** trước khi gửi mã. Nếu kết nối chậm, đợi vài giây và kiểm tra lại. Đóng cửa sổ tiện ích sau khi quản trị xong. Học sinh không cần cài tiện ích và máy quản trị không cần bật trong lúc học sinh thi.
 
 ### Phạm vi bảo vệ
 
-Trang chạy trên GitHub Pages. Các đề và hình minh họa hiện được mã hóa. Trình duyệt xác minh chữ ký và thời hạn của mã học sinh trước khi mở bộ đề. Khóa ký riêng thuộc về người quản trị. Trang không có máy chủ xác thực hay đồng bộ điểm. Học sinh đã được cấp quyền có thể chia sẻ mã, sao chép nội dung hoặc lưu bản đã mở. Thời hạn phụ thuộc vào đồng hồ thiết bị. Không thể thu hồi ngay mã đã phát hành. Những bản đề đã công bố trước đây vẫn có thể tồn tại trong lịch sử Git hoặc bản tải xuống. Dùng cho tự luyện.
+Trang chạy trên GitHub Pages. Trình duyệt kiểm tra chữ ký của danh sách trước khi mở mã và bộ đề. Tên, mã ngắn và khóa giải mã đề không được gửi dưới dạng rõ trong yêu cầu tra cứu. Bản cập nhật lưu trên GitHub gồm dữ liệu đã mã hóa, định danh ẩn danh và thông tin phiên bản đã ký. Lịch sử Git vẫn giữ các bản cũ. Điểm và bài làm chỉ lưu trên trình duyệt của người học.
+
+Trang kiểm tra lại mã sau khoảng 30 giây và khi quay lại thẻ. Thời gian thực tế còn phụ thuộc kết nối, cập nhật của GitHub và việc trình duyệt tạm ngưng thẻ nền. Nếu không thể xác minh trong hai phút, phòng thi tạm khóa đến khi có mạng. Đồng hồ thi vẫn chạy. Hãy tải lại các thẻ mở từ trước đợt cập nhật để dùng phiên bản mới.
+
+Đây là trang tự luyện, quyền truy cập được kiểm tra trên thiết bị và thời hạn phụ thuộc đồng hồ máy. Việc hủy mã không thu hồi được nội dung đã sao chép, các bản HTML cũ hoặc đề từng công khai trong lịch sử Git. Học sinh có thể chia sẻ mã cho người khác. Trang không có máy chủ giám sát thi.
 
 ## Mở trang thi
 
@@ -107,7 +116,7 @@ Nếu chưa có đáp án, chọn **Làm bài trước, thêm đáp án sau**. N
 
 - `index.html` và `style.css` điều khiển bố cục, màu và kích thước màn hình.
 - `app.js` xử lý phòng thi, tiến độ, nộp bài và nhập tệp. `study.js`, `catalog.js`, `practice.js` và `study.css` phụ trách kho đề, luyện tập và lịch sử.
-- `login.js`, `admin.js`, `access.js` và `login.css` quản lý đăng nhập và cấp mã. Thư viện jose dùng chữ ký ES256 và mã hóa A256GCM.
+- `login.js`, `admin.js`, `access.js`, `registry.js` và `login.css` quản lý đăng nhập và cấp mã. Thư viện jose dùng chữ ký ES256 và mã hóa A256GCM.
 - `engine.js` kiểm tra dữ liệu và chấm bài. `data.js` chứa khóa xác minh công khai và đề mẫu đã mã hóa.
 - Các tệp `de-XX.js` và `figures.js` chứa dữ liệu đã mã hóa của các đề và hình minh họa. Trường `table` chứa các hàng dữ liệu với hàng tiêu đề ở đầu. Câu ngắn trong JSON có thể đặt `format` là `expression` cho phân thức một biến hoặc `interval` cho nửa khoảng vô hạn.
 - `pdf-key.js` tạo phiếu trả lời. `pdf-view.js` và `pdf-view.css` hiển thị PDF.

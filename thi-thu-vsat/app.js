@@ -23,7 +23,7 @@ window.startExamApp = async function (account, papers, signOut) {
   const S = window.ExamStudy;
   let ended = false;
   function authorized() {
-    if (ended) return false;
+    if (ended || document.body.hasAttribute('data-locked')) return false;
     if (!account.expires || Date.now() < account.expires) return true;
     ended = true;
     signOut(true);
@@ -1000,6 +1000,9 @@ window.startExamApp = async function (account, papers, signOut) {
         break;
       case 'show-ticket': case 'renew-ticket': case 'confirm-renew': case 'copy-ticket':
       case 'backup-roster': case 'download-ticket': case 'find-student': case 'new-student':
+      case 'revoke-ticket': case 'confirm-revoke': case 'refresh-roster': case 'connect-sync':
+      case 'copy-registry': case 'check-update': case 'show-pending':
+      case 'discard-update': case 'confirm-discard': case 'send-update': case 'sync-help':
         if (admin && view === 'admin') await admin.action(a,el);
         break;
       case 'practice':

@@ -89,7 +89,7 @@
     clearLogin();
     if (expired) {
       try {
-        sessionStorage.setItem('thithu.expired', '1');
+        sessionStorage.setItem('thithu.expired', expired === 'revoked' ? 'revoked' : '1');
       } catch {
         /* Private mode. */
       }
@@ -99,6 +99,85 @@
     window.PdfView?.close();
     document.body.replaceChildren();
     location.reload();
+  }
+  function watchAccess(account) {
+    let lastVerified = Date.now(),
+      attempted = lastVerified,
+      running = false,
+      frozen = false;
+    let lock, warning;
+    function hideWork() {
+      if (frozen || !signedIn) return;
+      frozen = true;
+      document.body.setAttribute('data-locked', '');
+      if (dlg.open) dlg.close();
+      lock = document.createElement('section');
+      lock.className = 'session-lock';
+      lock.innerHTML =
+        '<div class="panel"><h2>Tạm khóa phòng thi</h2><p role="alert">Chưa xác nhận được mã truy cập. Kết nối lại mạng để tiếp tục bài đã lưu. Đồng hồ thi vẫn chạy.</p><button class="primary" type="button">Kiểm tra lại</button><button class="text" type="button">Đăng xuất</button></div>';
+      document.body.append(lock);
+      lock.querySelector('.primary').onclick = () => check(true);
+      lock.querySelector('.text').onclick = () => signOut();
+      lock.querySelector('.primary').focus();
+    }
+    function reset() {
+      warning?.remove();
+      warning = null;
+      if (!frozen) return;
+      frozen = false;
+      document.body.removeAttribute('data-locked');
+      lock.remove();
+      lock = null;
+    }
+    async function check(force = false) {
+      if (!signedIn) return;
+      const now = Date.now();
+      if (now >= account.expires) return signOut(true);
+      if (now - lastVerified >= 120000 || now < lastVerified - 30000) hideWork();
+      if (running || (!force && now - attempted < 30000)) return;
+      attempted = now;
+      running = true;
+      const retry = lock?.querySelector('.primary');
+      if (retry) {
+        retry.disabled = true;
+        retry.textContent = 'Đang kiểm tra…';
+      }
+      try {
+        await account.recheck();
+        if (!signedIn) return;
+        lastVerified = Date.now();
+        if (lastVerified >= account.expires) return signOut(true);
+        reset();
+      } catch (err) {
+        if (!signedIn) return;
+        if (err.code === 'REVOKED') return signOut('revoked');
+        if (Date.now() - lastVerified >= 120000) hideWork();
+        if (!warning && !frozen) {
+          warning = document.createElement('div');
+          warning.className = 'session-warning';
+          warning.setAttribute('role', 'status');
+          warning.textContent = 'Đang kết nối lại để kiểm tra mã. Bài làm vẫn được lưu trên máy.';
+          document.body.append(warning);
+        }
+      } finally {
+        running = false;
+        if (retry) {
+          retry.disabled = false;
+          retry.textContent = 'Kiểm tra lại';
+        }
+      }
+    }
+    const focus = () => {
+      if (!document.hidden && Date.now() - attempted >= 3000) check(true);
+    };
+    document.addEventListener('visibilitychange', focus);
+    window.addEventListener('focus', focus);
+    window.addEventListener('online', () => check(true));
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'thithu.directory.' + window.ExamVault.site) check(true);
+    });
+    setInterval(() => check(), 1000);
+    check();
   }
   async function enter(auth, ticket) {
     clearLogin();
@@ -120,15 +199,7 @@
     $('.site').hidden = false;
     $('#main').hidden = false;
     window.scrollTo(0, 0);
-    if (auth.account.expires) {
-      const enforce = () => {
-        if (Date.now() >= auth.account.expires) signOut(true);
-      };
-      document.addEventListener('visibilitychange', enforce);
-      window.addEventListener('focus', enforce);
-      setInterval(enforce, 1000);
-      enforce();
-    }
+    if (auth.account.expires) watchAccess(auth.account);
     window.addEventListener('pagehide', (e) => {
       if (e.persisted) {
         document.body.hidden = true;
@@ -147,7 +218,7 @@
     const remember = !!restored || $('#remember-tab').checked;
     const file = ownerFile.files[0];
     if (!ownerMode && (!name.trim() || !ticket)) {
-      message(!name.trim() ? 'Hãy nhập tên học sinh.' : 'Hãy dán mã hoặc chọn tệp mã được cấp.');
+      message(!name.trim() ? 'Hãy nhập tên học sinh.' : 'Hãy nhập mã hoặc chọn tệp mã được cấp.');
       (!name.trim() ? studentName : studentCode).focus();
       return;
     }
@@ -164,7 +235,10 @@
     } catch (err) {
       clearLogin();
       disable(false);
-      const readable = /^(Nhập tên|Tên hoặc|Hãy nhập mã|Mã đã hết|Tệp khóa|Chưa mở được)/.test(err.message);
+      const readable =
+        /^(Nhập tên|Tên hoặc|Hãy nhập mã|Mã đã hết|Mã đã bị|Tệp khóa|Chưa mở được|Chưa kiểm tra được)/.test(
+          err.message,
+        );
       message(readable ? err.message : 'Không thể mở phòng thi. Hãy tải lại trang và thử lại.');
       if (ownerMode) ownerFile.focus();
       else if (!restored) studentCode.focus();
@@ -200,8 +274,8 @@
       if (!file.size || file.size > 2600) throw Error();
       const ticket = (await file.text()).replace(/\s+/g, '');
       if (check !== version || busy || signedIn) return;
-      if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(ticket) || ticket.length > 2400) throw Error();
-      studentCode.value = ticket;
+      if (!access.clean(ticket)) throw Error();
+      studentCode.value = access.clean(ticket);
       reveal(false);
       message('Đã đọc tệp mã. Hãy kiểm tra tên và đăng nhập.', false);
     } catch {
@@ -213,8 +287,8 @@
   $('#access-help').onclick = () => {
     dlg.className = 'access-dialog';
     dlg.innerHTML = `<header class="dialog-heading"><h2 id="d-title">Hướng dẫn đăng nhập</h2><button type="button" class="close" aria-label="Đóng">${icon('X')}</button></header>
-      <div class="dialog-body"><h3>Học sinh</h3><p>Nhập tên đúng như lúc cấp mã, bao gồm dấu tiếng Việt. Dán toàn bộ mã hoặc chọn tệp mã .txt, rồi nhấn Đăng nhập. Nếu chưa có mã hoặc mã đã hết hạn, hãy liên hệ người quản trị.</p>
-      <h3>Quản trị viên</h3><p>Trong thẻ Quản trị viên, chọn tệp khóa JSON riêng. Vào Cấp mã, nhập tên và thời hạn, rồi gửi riêng mã học sinh hoặc tệp .txt cho người nhận.</p>
+      <div class="dialog-body"><h3>Học sinh</h3><p>Nhập tên đúng như lúc cấp mã, bao gồm dấu tiếng Việt. Mã mới có 12 ký tự. Có thể nhập chữ thường và bỏ dấu gạch ngang. Bạn cũng có thể chọn tệp .txt hoặc dán mã dài cũ còn hạn. Cần có mạng để kiểm tra mã.</p>
+      <h3>Quản trị viên</h3><p>Trong thẻ Quản trị viên, chọn tệp khóa JSON riêng. Vào Cấp mã để tạo, cấp lại hoặc hủy mã. Mở tệp Mo-Quan-Tri.cmd trên máy đã thiết lập để tự đồng bộ với GitHub. Chỉ gửi mã cho học sinh khi trang báo đã đồng bộ.</p>
       <h3>Khi dùng máy chung</h3><p>Không chọn giữ đăng nhập. Khi làm xong, mở biểu tượng tài khoản và chọn Đăng xuất. Thời gian thi vẫn chạy sau khi rời trang.</p></div>`;
     dlg.querySelector('button').onclick = () => dlg.close();
     dlg.showModal();
@@ -224,6 +298,7 @@
     if (
       !window.crypto?.subtle ||
       !window.crypto.randomUUID ||
+      !window.createExamSync ||
       !window.createExamAccess ||
       !window.ExamVault ||
       Object.keys(window.ExamVault.parts).length < 8 ||
@@ -235,12 +310,18 @@
       );
       return;
     }
-    access = window.createExamAccess(ExamJOSE, window.ExamVault);
+    access = window.createExamAccess(ExamJOSE, window.ExamVault, window.createExamSync());
+    gate.removeAttribute('inert');
     disable(false);
     let previous;
     try {
-      if (sessionStorage.getItem('thithu.expired')) {
-        message('Mã đã hết hạn. Hãy nhờ quản trị viên cấp lại mã.');
+      const reason = sessionStorage.getItem('thithu.expired');
+      if (reason) {
+        message(
+          reason === 'revoked'
+            ? 'Mã đã bị hủy hoặc được cấp lại. Hãy liên hệ quản trị viên để lấy mã mới.'
+            : 'Mã đã hết hạn. Hãy nhờ quản trị viên cấp lại mã.',
+        );
         sessionStorage.removeItem('thithu.expired');
       }
       previous = JSON.parse(sessionStorage.getItem(sessionKey));
