@@ -13,6 +13,7 @@ window.createExamCatalog = function ({
   scoreText,
   timeOf,
   formatTime,
+  bookShortcut,
 }) {
   const S = window.ExamStudy;
   const $ = (s) => document.querySelector(s);
@@ -211,7 +212,7 @@ window.createExamCatalog = function ({
   function library() {
     main.innerHTML = `<section class="collection shelf" aria-labelledby="shelf-title">
       <div class="shelf-heading"><div><h1 id="shelf-title">Kho đề thi</h1><p id="shelf-total" role="status" aria-atomic="true"></p></div>
-      <div class="shelf-search">${icon('Search', 19)}<input id="paper-search" type="search" aria-label="Tìm đề theo tên, số đề hoặc nguồn" placeholder="Tìm tên đề, số đề hoặc nguồn…" value="${esc(state.search)}" autocomplete="off" maxlength="120">${btn('clear-search', icon('X', 17), 'close', 'id="search-reset" aria-label="Xóa từ khóa"')}</div></div>
+      <div class="shelf-actions">${bookShortcut()}<div class="shelf-search">${icon('Search', 19)}<input id="paper-search" type="search" aria-label="Tìm đề theo tên, số đề hoặc nguồn" placeholder="Tìm tên đề, số đề hoặc nguồn…" value="${esc(state.search)}" autocomplete="off" maxlength="120">${btn('clear-search', icon('X', 17), 'close', 'id="search-reset" aria-label="Xóa từ khóa"')}</div></div></div>
       <div class="shelf-tools"><div class="shelf-tabs" role="group" aria-label="Lọc đề thi">${Object.entries(
         filters,
       )
@@ -273,7 +274,7 @@ window.createExamCatalog = function ({
       })
       .join('');
     main.innerHTML = `<section class="collection shelf history-view"><div class="shelf-heading"><div><h1>Lịch sử thi</h1><p>${visible.length} lượt thi · Lưu trên trình duyệt này</p></div>
-      ${past.length ? `<label class="shelf-sort">${icon('ListFilter', 17)}<select id="history-filter" aria-label="Lọc lịch sử theo đề"><option value="">Tất cả đề thi</option>${[...titles].map(([id, title]) => `<option value="${esc(id)}" ${state.history === id ? 'selected' : ''}>${esc(title)}</option>`).join('')}</select>${icon('ChevronDown', 15)}</label>` : ''}</div>
+      <div class="shelf-actions">${bookShortcut()}${past.length ? `<label class="shelf-sort">${icon('ListFilter', 17)}<select id="history-filter" aria-label="Lọc lịch sử theo đề"><option value="">Tất cả đề thi</option>${[...titles].map(([id, title]) => `<option value="${esc(id)}" ${state.history === id ? 'selected' : ''}>${esc(title)}</option>`).join('')}</select>${icon('ChevronDown', 15)}</label>` : ''}</div></div>
       ${summary}<div class="panel history-list">${rows || `<div class="empty-state"><div class="feature-icon">${icon('History', 25)}</div><h2>Bạn chưa nộp bài thi nào</h2><p>Hoàn thành một đề để xem điểm và lời giải tại đây.</p>${btn('library', 'Chọn đề thi' + icon('ArrowRight', 17), 'primary')}</div>`}</div>
       ${rows ? '<p class="shelf-note">Lưu tối đa 100 lượt thi gần nhất. Điểm trung bình chỉ tính các bài đã chấm.</p>' : ''}</section>`;
   }

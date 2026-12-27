@@ -186,3 +186,51 @@ test('Expired credentials, private data from another site, unavailable state, ma
     Date.now = now;
   }
 });
+test('One signed batch publishes a whole class and revoking a single learner leaves classmates and labels intact', async () => {
+  const { admin, registry, device, write } = await fixture();
+  const rows = await Promise.all(
+    ['Bảo An', 'Khánh Vy', 'Hồng Hà'].map((n) => admin.issue(n, 30, null, 'Lớp thử 12A')),
+  );
+  const before = await admin.directory();
+  const snapshot = await admin.planBatch(before, rows);
+  assert.equal(snapshot.revision, before.revision + 1);
+  assert.equal((await admin.directory()).entries.length, 0);
+  for (const r of rows) {
+    assert.ok(
+      !snapshot.content.includes(r.code) &&
+        !snapshot.content.includes(r.group) &&
+        !snapshot.content.includes(r.name),
+    );
+  }
+  await assert.rejects(admin.planBatch(before, [rows[0], rows[0]]), /thay đổi/);
+  await assert.rejects(admin.planBatch(before, []), /thay đổi/);
+  registry.content = snapshot.content;
+  const after = await admin.directory();
+  assert.equal(after.entries.length, 3);
+  assert.ok(after.entries.every((r) => r.group === 'Lớp thử 12A'));
+  await assert.rejects(admin.planBatch(after, [rows[0]]), /thay đổi/);
+  const sessions = await Promise.all(rows.map((row) => device().student(row.name, row.code)));
+  await write(rows[1], null);
+  await sessions[0].account.recheck();
+  await sessions[2].account.recheck();
+  await assert.rejects(sessions[1].account.recheck(), /bị hủy/);
+  assert.equal((await admin.directory()).entries.find((r) => r.id === rows[1].id).group, rows[1].group);
+});
+test('Editing class metadata retains the same login, expiry and learner ID across devices and detects a stale edit', async () => {
+  const { admin, registry, device, write } = await fixture();
+  const row = await admin.issue('Đăng Khoa', 30);
+  await write(null, row);
+  const original = await admin.directory();
+  const member = (await device().student(row.name, row.code)).account;
+  registry.content = (await admin.changeGroup(original, row, '12A7')).content;
+  const updated = await admin.directory();
+  assert.equal(updated.entries[0].group, '12A7');
+  assert.equal(updated.active[row.index], original.active[row.index]);
+  assert.ok(!registry.content.includes('Đăng Khoa'));
+  await member.recheck();
+  const second = (await device().student(row.name, row.code)).account;
+  assert.equal(member.id, second.id);
+  assert.equal(member.expires, second.expires);
+  await assert.rejects(admin.changeGroup(updated, row, '12C1'), /thay đổi/);
+  await assert.rejects(admin.changeGroup(updated, updated.entries[0], '<tag>'), /Tên lớp/);
+});

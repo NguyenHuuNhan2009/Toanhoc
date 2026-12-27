@@ -1024,3 +1024,290 @@ body[data-locked] > :not(.session-lock) {
     min-height: 34px;
   }
 }
+/* Class lists and individual invitations. */
+.issue-card label small,
+.batch-meta small {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12px;
+}
+.issue-card .batch-open {
+  margin-top: 10px;
+  color: var(--strong);
+  border-color: #badbd6;
+  background: #f7fcfb;
+}
+.issue-card .batch-open:hover {
+  background: var(--soft);
+}
+#roster-filters {
+  margin: 20px 0 15px;
+  gap: 5px;
+}
+#roster-filters button {
+  padding: 8px 10px;
+  gap: 6px;
+  font-size: 13px;
+}
+.roster-order {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.roster-order select,
+.batch-dialog select,
+.ticket-destination select {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  background: #fff;
+  border: 1px solid #cedbe5;
+  border-radius: 9px;
+  min-height: 40px;
+  padding: 7px 12px;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.roster-order select {
+  font-size: 13px;
+  max-width: 50%;
+}
+.roster-order select:only-child {
+  max-width: 100%;
+}
+.learner-info h3 small,
+.roster-badge {
+  display: inline-block;
+  vertical-align: middle;
+  font-size: 11.5px;
+  border-radius: 6px;
+  font-weight: 600;
+  padding: 3px 7px;
+  line-height: 1.4;
+}
+.learner-info h3 small {
+  background: #eef2f8;
+  color: #516987;
+  max-width: 100%;
+}
+.learner-info .roster-badge {
+  background: #e6f7f1;
+  color: #086451;
+  margin: 3px 4px 3px 0;
+}
+.roster-row.soon .roster-badge {
+  color: #834600;
+  background: #fff1d3;
+}
+.roster-row.revoked .roster-badge {
+  color: #a4373d;
+  background: #fdebed;
+}
+.roster-row.expired .roster-badge,
+.roster-row.unknown .roster-badge {
+  color: #506781;
+  background: #eef2f8;
+}
+.roster-row.expired .avatar {
+  background: #eef2f8;
+  color: #536a84;
+}
+.roster-row .learner-info {
+  flex-basis: 217px;
+}
+.roster-row .learner-info p {
+  font-size: 12px;
+}
+.roster-row .row-buttons {
+  gap: 14px;
+}
+.roster-row .row-buttons .outline {
+  padding: 7px 10px;
+}
+#dialog.batch-dialog {
+  width: min(570px, calc(100% - 24px));
+}
+.batch-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.batch-dialog label,
+.ticket-destination {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.batch-dialog .batch-meta label {
+  margin-top: 14px;
+}
+.batch-meta input,
+.batch-dialog select,
+.ticket-destination select,
+.batch-form textarea {
+  margin-top: 6px;
+  width: 100%;
+  font-weight: 400;
+}
+.batch-meta select,
+.ticket-destination select {
+  height: 46px;
+}
+.batch-form textarea {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.batch-form #batch-error:not(:empty) {
+  margin-top: 10px;
+  color: #ad3336;
+  font-size: 13px;
+}
+.batch-form #batch-summary {
+  font-weight: 600;
+  color: var(--strong);
+  font-size: 14px;
+  margin-top: 11px;
+}
+#batch-preview:not(:empty) {
+  margin-top: 9px;
+  border-radius: 10px;
+  background: #fff6e8;
+  color: #824a13;
+  padding: 8px 14px;
+  font-size: 13px;
+  max-height: 140px;
+  overflow: auto;
+}
+#batch-preview div,
+.invite-row,
+.invite-single {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+#batch-preview div {
+  padding: 5px 0;
+}
+#batch-preview span,
+.invite-row span,
+#copy-status {
+  overflow-wrap: anywhere;
+}
+#batch-preview b {
+  font-weight: 500;
+}
+.invite-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 550;
+  font-size: 14px;
+}
+.invite-row:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.invite-single {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  align-items: flex-end;
+}
+.ticket-destination {
+  flex: 1 1 170px;
+  font-size: 13px;
+}
+.batch-done .ticket-destination {
+  margin: 15px 0;
+}
+.invite-copy {
+  font-size: 13px;
+  min-height: 42px;
+}
+.invite-copy.copied {
+  color: #237355;
+}
+#copy-status textarea {
+  font-size: 13px;
+  margin-top: 6px;
+}
+@media (max-width: 620px) {
+  #roster-filters {
+    gap: 4px;
+  }
+  #roster-filters button {
+    padding: 8px;
+  }
+  .batch-meta {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .batch-meta input,
+  .batch-form textarea,
+  .batch-meta select,
+  .ticket-destination select,
+  .roster-order select {
+    font-size: 16px;
+  }
+  .roster-order select {
+    max-width: calc(50% - 4px);
+    font-size: 14px;
+    padding: 6px;
+  }
+  .invite-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0;
+  }
+  .invite-single {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .invite-single .ticket-destination {
+    flex: auto;
+  }
+  .invite-single .text {
+    justify-content: flex-start;
+  }
+}
+#roster-filters {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.learner-info .roster-badge {
+  white-space: nowrap;
+}
+.ticket-head > div {
+  overflow-wrap: anywhere;
+}
+.ticket-dialog .dialog-actions .text {
+  margin-right: auto;
+}
+#class-error:not(:empty) {
+  color: #a43836;
+  font-size: 13px;
+  margin-top: 8px;
+}
+#edit-group,
+#renew-group {
+  margin-top: 6px;
+}
+@media (max-width: 680px) {
+  #roster-filters button {
+    padding: 8px 7px;
+    gap: 4px;
+  }
+  #edit-group,
+  #renew-group {
+    font-size: 16px;
+  }
+  .batch-form .note {
+    font-size: 12px;
+  }
+  .batch-dialog #batch-preview > div {
+    gap: 3px 10px;
+  }
+}

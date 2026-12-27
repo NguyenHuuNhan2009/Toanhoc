@@ -59,3 +59,48 @@ test('Only scored attempts count in the average and best score', () => {
   const rows = [{ score: { points: 120 } }, { score: null }, { score: { points: 0 } }];
   assert.deepEqual(S.totals(rows), { average: 60, best: 120, graded: 2, recent: [rows[2], rows[0]] });
 });
+test('The notebook uses the latest graded attempt, excludes removed papers and starts over on a new sitting', () => {
+  const first = { examId: ex.id, idx: 'first', score: { points: 0 }, finished: 1, answers: [], marks: [] };
+  const latest = {
+    ...first,
+    idx: 'latest',
+    finished: 2,
+    answers: [[false, null], 'B', null, '0'],
+    marks: [0, 1],
+  };
+  const removed = { ...first, idx: 'gone', examId: 'gone' };
+  const awaiting = { ...first, idx: 'no-key', finished: 3, score: null };
+  const book = S.mistakes([ex], [first, removed, latest, awaiting], () => ({
+    recordId: 'first',
+    correct: [0, 2, 3],
+  }));
+  assert.equal(book.length, 1);
+  assert.equal(book[0].rec.idx, 'latest');
+  assert.deepEqual(
+    book[0].items.map((r) => r.i),
+    [0, 2, 3],
+  );
+  assert.equal(S.filterMistakes(book, 'solved').length, 0);
+  assert.deepEqual(
+    S.filterMistakes(book, 'blank')[0].items.map((q) => q.i),
+    [2],
+  );
+  assert.deepEqual(
+    S.filterMistakes(book, 'flagged')[0].items.map((q) => q.i),
+    [0],
+  );
+  const revised = S.mistakes([ex], [latest], () => ({ recordId: 'latest', correct: [0, 0, 2, 30] }));
+  assert.deepEqual(
+    S.filterMistakes(revised, 'todo')[0].items.map((q) => q.i),
+    [3],
+  );
+  assert.deepEqual(
+    S.filterMistakes(revised, 'solved', 'match', ex.id)[0].items.map((q) => q.i),
+    [2],
+  );
+  assert.equal(S.filterMistakes(revised, 'wrong', 'tf').length, 0);
+  assert.equal(S.filterMistakes(revised, 'todo', 'short', 'another').length, 0);
+  const perfect = { ...latest, answers: ex.questions.map((q) => q.answer), idx: 'perfect', finished: 4 };
+  assert.equal(S.mistakes([ex], [first, perfect, latest]).length, 0);
+  assert.equal(S.mistakes([{ ...ex, ungraded: true }], [first]).length, 0);
+});

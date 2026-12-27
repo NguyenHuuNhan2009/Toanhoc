@@ -16,6 +16,7 @@ window.createExamPractice = function ({
   paintAnswer,
   shortFeedback,
   updatePartStatus,
+  recordCorrect,
 }) {
   const E = window.ExamEngine,
     S = window.ExamStudy;
@@ -25,7 +26,7 @@ window.createExamPractice = function ({
   const saved = (paper) => S.saved(paper, read('practice.' + paper.id));
   function persist() {
     drill.updated = Date.now();
-    save('practice.' + ex.id, drill);
+    save((drill.notebook ? 'book-session.' : 'practice.') + ex.id, drill);
   }
   function setup(paper, record = null, preferred = 'all') {
     if (!paper || paper.ungraded) return;
@@ -83,6 +84,29 @@ window.createExamPractice = function ({
     $('#drill-type').onchange = counts;
     counts();
   }
+  function fromBook(paper, record, indices, resume = false) {
+    if (!paper || paper.ungraded || !record?.idx || !indices.length) return;
+    const prior = S.saved(paper, read('book-session.' + paper.id));
+    const continuing =
+      prior?.notebook && prior.recordId === record.idx && prior.checked.length < prior.order.length;
+    if (resume && continuing) return launch(paper, prior);
+    const active = read('session.' + paper.id)?.started;
+    const next = S.begin(paper, S.pick(paper, indices), 'Sổ câu sai', record.idx);
+    if (!next) return;
+    next.notebook = true;
+    if (!continuing && !active) return launch(paper, next);
+    options = { paper, prior: continuing ? prior : null, next };
+    modal(
+      'Ôn lại trong Sổ câu sai',
+      `<p class="lead">${esc(paper.title)}</p>
+      <p>Ôn ${indices.length} câu đã chọn. Điểm thi và lượt luyện tập thông thường được giữ nguyên.</p>
+      ${active ? '<p class="practice-notice">Đồng hồ của lượt thi đang làm vẫn chạy.</p>' : ''}
+      ${continuing ? `<p>Lượt ôn đang lưu đã kiểm tra ${prior.checked.length}/${prior.order.length} câu. Bắt đầu lượt mới sẽ thay lượt ôn đó.</p>` : ''}`,
+      (continuing ? btn('drill-resume', 'Luyện tiếp', 'outline') : btn('close', 'Quay lại', 'outline')) +
+        btn('drill-book-begin', continuing ? 'Bắt đầu lượt mới' : 'Bắt đầu ôn', 'primary'),
+      'practice-dialog',
+    );
+  }
   function launch(paper, data) {
     if (!data) return;
     ex = paper;
@@ -92,7 +116,7 @@ window.createExamPractice = function ({
     open(paper);
   }
   function render() {
-    main.innerHTML = `<section class="study-header"><div><div class="study-heading">${icon('NotebookPen', 17)} Luyện tập · ${esc(drill.name)}</div><h1>${esc(ex.title)}</h1></div>${btn('library', icon('LibraryBig', 17) + 'Kho đề thi', 'outline')}</section>
+    main.innerHTML = `<section class="study-header"><div><div class="study-heading">${icon('NotebookPen', 17)} Luyện tập · ${esc(drill.name)}</div><h1>${esc(ex.title)}</h1></div>${drill.notebook ? btn('notebook', icon('BookMarked', 17) + 'Sổ câu sai', 'outline') : btn('library', icon('LibraryBig', 17) + 'Kho đề thi', 'outline')}</section>
       <div id="toolbar"></div><div class="workspace drill-work ${ex.pdf ? 'with-pdf' : ''}">${ex.pdf ? '<div class="panel" id="pdf"></div>' : ''}<div class="panel" id="question"></div><aside class="panel" id="aside"></aside></div>`;
     question();
     if (ex.pdf) window.PdfView.open($('#pdf'), ex.pdf);
@@ -133,7 +157,11 @@ window.createExamPractice = function ({
   }
   function sidebar(stats) {
     const action = stats.todo.length
-      ? btn('library', icon('Save', 17) + 'Lưu và về kho', 'outline wide')
+      ? btn(
+          drill.notebook ? 'notebook' : 'library',
+          icon('Save', 17) + (drill.notebook ? 'Lưu và về sổ' : 'Lưu và về kho'),
+          'outline wide',
+        )
       : btn('drill-finish', 'Xem tổng kết', 'primary wide');
     const old = $('#aside .numbers')?.scrollTop || 0;
     $('#aside').innerHTML =
@@ -210,10 +238,14 @@ window.createExamPractice = function ({
       `<p class="lead">${esc(ex.title)}</p><div class="counts"><div><b>${drill.order.length}</b>Đã luyện</div><div><b>${stats.correct.length}</b>Đúng</div><div><b>${stats.incorrect.length}</b>Chưa đúng</div></div>
       ${items ? `<div class="check-partial"><h3>Xem lại câu chưa đúng</h3><div>${items}</div></div>` : '<p>Bạn đã trả lời đúng tất cả các câu trong lượt luyện này.</p>'}
       <p class="note">Lượt luyện không tính vào lịch sử thi.</p>`,
-      btn('library', 'Về kho đề', 'outline') +
+      (drill.notebook
+        ? btn('notebook', 'Về sổ câu sai', 'outline')
+        : btn('library', 'Về kho đề', 'outline')) +
         (stats.incorrect.length
           ? btn('drill-missed', 'Luyện lại ' + stats.incorrect.length + ' câu', 'primary')
-          : btn('drill-new', 'Luyện thêm', 'primary')),
+          : drill.notebook
+            ? btn('library', 'Kho đề thi', 'primary')
+            : btn('drill-new', 'Luyện thêm', 'primary')),
     );
   }
   function jump(i) {
@@ -225,6 +257,10 @@ window.createExamPractice = function ({
     if ($('#question').getBoundingClientRect().top < 0) $('#question').scrollIntoView({ block: 'start' });
   }
   function action(a, el) {
+    if (a === 'drill-book-begin' && options?.next) {
+      launch(options.paper, options.next);
+      return;
+    }
     if (a === 'drill-resume' && options?.prior) {
       launch(options.paper, options.prior);
       return;
@@ -269,6 +305,8 @@ window.createExamPractice = function ({
         }
         close();
         drill.checked.push(i);
+        if (a === 'drill-check' && drill.recordId && E.grade(ex.questions[i], drill.answers[i]).correct)
+          recordCorrect(ex, drill.recordId, i);
         persist();
         question();
         $('#question .solution')?.scrollIntoView({ block: 'nearest' });
@@ -285,12 +323,16 @@ window.createExamPractice = function ({
         setup(ex);
         break;
       case 'drill-missed':
-        launch(ex, S.begin(ex, S.drillStats(ex, drill).incorrect, 'Câu chưa đúng'));
+        {
+          const retry = S.begin(ex, S.drillStats(ex, drill).incorrect, 'Câu chưa đúng', drill.recordId);
+          if (retry && drill.notebook) retry.notebook = true;
+          launch(ex, retry);
+        }
         break;
     }
   }
   function move(delta) {
     jump(drill.order[drill.order.indexOf(drill.index) + delta]);
   }
-  return { setup, render, action, answer, move };
+  return { setup, fromBook, render, action, answer, move };
 };

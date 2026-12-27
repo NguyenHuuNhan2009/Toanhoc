@@ -52,6 +52,10 @@
   if (Object.hasOwn(requestedExam, requested) && !params.has('kho')) {
     $('#entry-description').textContent = requestedExam[requested] + ' · 25 câu hỏi · 90 phút';
   }
+  if (params.get('so') === '1' && !requested) {
+    $('#entry-description').textContent =
+      'Mở Sổ câu sai để luyện lại các câu chưa đúng hoặc bỏ trống trong những bài đã nộp trên máy này.';
+  }
   function disable(value) {
     busy = value;
     for (const el of gate.querySelectorAll('button,input')) el.disabled = value;
@@ -288,7 +292,7 @@
     dlg.className = 'access-dialog';
     dlg.innerHTML = `<header class="dialog-heading"><h2 id="d-title">Hướng dẫn đăng nhập</h2><button type="button" class="close" aria-label="Đóng">${icon('X')}</button></header>
       <div class="dialog-body"><h3>Học sinh</h3><p>Nhập tên đúng như lúc cấp mã, bao gồm dấu tiếng Việt. Mã mới có 12 ký tự. Có thể nhập chữ thường và bỏ dấu gạch ngang. Bạn cũng có thể chọn tệp .txt hoặc dán mã dài cũ còn hạn. Cần có mạng để kiểm tra mã.</p>
-      <h3>Quản trị viên</h3><p>Trong thẻ Quản trị viên, chọn tệp khóa JSON riêng. Vào Cấp mã để tạo, cấp lại hoặc hủy mã. Mở tệp Mo-Quan-Tri.cmd trên máy đã thiết lập để tự đồng bộ với GitHub. Chỉ gửi mã cho học sinh khi trang báo đã đồng bộ.</p>
+      <h3>Quản trị viên</h3><p>Trong thẻ Quản trị viên, chọn tệp khóa JSON riêng. Vào Cấp mã để tạo, cấp lại hoặc hủy mã. Chọn Cấp mã theo danh sách để tạo cho cả lớp. Mở tệp Mo-Quan-Tri.cmd trên máy đã thiết lập để tự đồng bộ với GitHub. Chỉ gửi mã cho học sinh khi trang báo đã đồng bộ.</p>
       <h3>Khi dùng máy chung</h3><p>Không chọn giữ đăng nhập. Khi làm xong, mở biểu tượng tài khoản và chọn Đăng xuất. Thời gian thi vẫn chạy sau khi rời trang.</p></div>`;
     dlg.querySelector('button').onclick = () => dlg.close();
     dlg.showModal();

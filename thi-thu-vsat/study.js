@@ -121,6 +121,59 @@
     stats.next = drill.order.slice(position + 1).find((i) => !checked.has(i)) ?? stats.todo[0] ?? null;
     return stats;
   }
+  // Only the most recent graded attempt for each available paper contributes.
+  // A newer sitting starts a fresh notebook for that paper, without modifying exam scores.
+  function mistakes(exams, attempts, read = () => null) {
+    const papers = new Map(exams.filter((ex) => !ex.ungraded).map((ex) => [ex.id, ex]));
+    const seen = new Set(),
+      result = [];
+    for (const rec of [...attempts].sort((a, b) => b.finished - a.finished)) {
+      if (
+        !rec.score ||
+        !rec.idx ||
+        seen.has(rec.examId) ||
+        !papers.has(rec.examId) ||
+        !Array.isArray(rec.answers)
+      )
+        continue;
+      seen.add(rec.examId);
+      const ex = papers.get(rec.examId),
+        miss = groups(ex, rec);
+      if (!miss.missed.length) continue;
+      const saved = read('corrections.' + ex.id);
+      const solved = new Set(
+        saved?.recordId === rec.idx && Array.isArray(saved.correct) ? saved.correct : [],
+      );
+      const blank = new Set(miss.blank),
+        flags = new Set(miss.flagged);
+      const items = miss.missed.map((i) => ({
+        i,
+        type: ex.questions[i].type,
+        blank: blank.has(i),
+        flagged: flags.has(i),
+        solved: solved.has(i),
+      }));
+      result.push({ ex, rec, items });
+    }
+    return result;
+  }
+  function filterMistakes(books, mode = 'todo', type = 'all', paper = '') {
+    const keep = (q) =>
+      mode === 'solved'
+        ? q.solved
+        : !q.solved &&
+          (mode === 'todo' ||
+            (mode === 'blank' && q.blank) ||
+            (mode === 'wrong' && !q.blank) ||
+            (mode === 'flagged' && q.flagged));
+    return books
+      .filter((b) => !paper || paper === b.ex.id)
+      .map((book) => ({
+        ...book,
+        items: book.items.filter((q) => (type === 'all' || q.type === type) && keep(q)),
+      }))
+      .filter((b) => b.items.length);
+  }
   function totals(attempts) {
     const graded = attempts.filter((r) => r.score && Number.isFinite(r.score.points));
     const points = graded.map((r) => r.score.points);
@@ -131,7 +184,20 @@
       recent: graded.slice(0, 10).reverse(),
     };
   }
-  const api = { matches, summary, due, groups, nextIndex, saved, pick, begin, drillStats, totals };
+  const api = {
+    matches,
+    summary,
+    due,
+    groups,
+    nextIndex,
+    saved,
+    pick,
+    begin,
+    drillStats,
+    totals,
+    mistakes,
+    filterMistakes,
+  };
   if (typeof window !== 'undefined') window.ExamStudy = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })();

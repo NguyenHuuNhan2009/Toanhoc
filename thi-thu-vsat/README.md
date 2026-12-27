@@ -20,6 +20,14 @@ Bản GitHub Pages nhúng phông chữ trực tiếp trong CSS. Khi tải bản 
 4. Chọn **Cấp lại** để đổi sang mã ngắn mới và vô hiệu hóa mã cũ. Cùng tài khoản, thiết bị và trình duyệt sẽ mở được bài đã lưu. Khi hai học sinh trùng tên, dùng **Tạo mã riêng** để tách lịch sử. Đoạn định danh sau dấu · chỉ để quản trị viên phân biệt, học sinh không nhập phần này.
 5. Dùng **Làm mới** để xem thay đổi từ máy khác. Danh sách mới được mã hóa và đồng bộ trên nhánh `vsat-codes`. Mã dài cấp trước đợt cập nhật này chỉ xuất hiện trên trình duyệt đã tạo hoặc khi khôi phục bản sao lưu `.vsat` cũ. Dùng **Sao lưu** để tải bản danh sách mã hóa. Khi **Khôi phục**, trạng thái đã đồng bộ có ưu tiên cao nhất và mã đã hủy sẽ không được mở lại.
 
+### Cấp mã cho một lớp
+
+Chọn **Cấp mã theo danh sách**. Dán một cột tên từ Excel hoặc nhập mỗi học sinh một dòng, tối đa 60 tên mới mỗi lượt. Có thể ghi tên lớp để lọc và tìm sau này. Chọn thời hạn chung rồi kiểm tra số tên mới và các dòng bị bỏ qua. Tên trùng, tên đã có trong danh sách, tên quá dài và dòng có nhiều cột sẽ không được cấp mã. Với hai học sinh khác nhau trùng tên, cấp riêng từng người và chọn **Tạo mã riêng** khi được hỏi.
+
+Bấm **Tạo mã** để lưu cả nhóm trong một lần đồng bộ. Nếu đóng hộp thoại khi đang chuẩn bị danh sách, trang sẽ dừng trước khi gửi bản cập nhật. Sau khi đã bắt đầu đồng bộ, dùng **Làm mới** để kiểm tra kết quả. Khi các mã đã sẵn sàng, chọn **Liên kết gửi kèm** rồi **Sao chép lời mời** cho từng học sinh. Trang chỉ sao chép, bạn tự gửi riêng cho đúng người. Lời mời có tên, mã, thời hạn và liên kết đến kho hoặc một đề cụ thể. Đường dẫn không chứa tên hay mã, và việc chọn đề chỉ thay đổi trang mở đầu.
+
+Tìm học sinh bằng tên có dấu hoặc không dấu. Lọc theo lớp, trạng thái hoặc sắp xếp theo hạn dùng. **Sắp hết** là các mã còn hiệu lực tối đa 7 ngày, cũng được tính trong **Còn hạn**. Chọn **Xem mã** rồi **Thêm lớp** hoặc **Đổi lớp** để sửa nhóm của mã ngắn mà vẫn giữ hạn dùng, mã và bài trên máy học sinh. Để trống tên lớp nếu cần bỏ nhóm. Khóa quản trị cũ và tiện ích đồng bộ hiện có vẫn dùng được.
+
 ### Trường hợp chưa kết nối tiện ích
 
 Khi có **Chờ đồng bộ**, thay đổi chưa được xác nhận. Chọn **Hoàn tất đồng bộ** và kết nối tiện ích, hoặc làm theo hướng dẫn **Đồng bộ thủ công trên GitHub**. Cần tài khoản có quyền ghi kho Toanhoc. Chỉ thay nội dung tệp `registry.txt` trên nhánh `vsat-codes` bằng bản đã mã hóa rồi chọn **Commit changes**. Tránh sửa thủ công cùng lúc từ hai máy. Bấm **Kiểm tra đồng bộ** trước khi gửi mã. Nếu kết nối chậm, đợi vài giây và kiểm tra lại. Đóng cửa sổ tiện ích sau khi quản trị xong. Học sinh không cần cài tiện ích và máy quản trị không cần bật trong lúc học sinh thi.
@@ -83,6 +91,15 @@ Chọn **Luyện tập** để lọc theo dạng, số câu và thứ tự. Dùn
 
 Trong **Lịch sử thi**, lọc từng đề để so sánh các lần làm. Điểm trung bình và cao nhất chỉ tính bài đã chấm. Chọn cột điểm để xem chi tiết lượt thi.
 
+## Sổ câu sai
+
+Mở [Sổ câu sai](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?so=1) từ **Kho đề thi**, **Lịch sử thi** hoặc màn hình kết quả. Sổ tổng hợp câu chưa đúng hết, câu làm dở và câu bỏ trống từ lần nộp đã chấm gần nhất của từng đề còn trong kho. Bộ lọc **Đánh dấu** chỉ hiện các câu cần ôn có cờ trong lần thi đó.
+
+- Lọc theo đề hoặc theo một trong bốn dạng câu. Bấm số câu để xem bài đã nộp và lời giải. Chọn **Luyện câu này** để trả lời lại.
+- Bấm **Luyện** trên thẻ đề để ôn các câu đang hiển thị. Chọn **Lưu và về sổ** khi muốn tạm dừng. Sổ có một lượt ôn riêng cho mỗi đề, tách khỏi lượt luyện thông thường.
+- Trả lời đúng toàn bộ câu và bấm **Kiểm tra** để chuyển câu sang **Đã sửa đúng**. Xem lời giải chưa được tính là đã sửa. Ôn lại không đổi điểm thi. Khi nộp bài mới, sổ cập nhật theo bài đó. Nếu đang có lượt thi tính giờ thì đồng hồ vẫn chạy.
+- Sổ và tiến độ ôn lưu theo tài khoản trên trình duyệt làm bài. Không gửi câu trả lời hoặc điểm lên danh sách mã của lớp.
+
 ## Thêm đề
 
 ### PDF, kể cả bản quét
@@ -115,8 +132,8 @@ Nếu chưa có đáp án, chọn **Làm bài trước, thêm đáp án sau**. N
 ## Cấu trúc mã nguồn
 
 - `index.html` và `style.css` điều khiển bố cục, màu và kích thước màn hình.
-- `app.js` xử lý phòng thi, tiến độ, nộp bài và nhập tệp. `study.js`, `catalog.js`, `practice.js` và `study.css` phụ trách kho đề, luyện tập và lịch sử.
-- `login.js`, `admin.js`, `access.js`, `registry.js` và `login.css` quản lý đăng nhập và cấp mã. Thư viện jose dùng chữ ký ES256 và mã hóa A256GCM.
+- `app.js` xử lý phòng thi, tiến độ, nộp bài và nhập tệp. `study.js`, `catalog.js`, `notebook.js`, `practice.js` và `study.css` phụ trách kho đề, luyện tập và lịch sử.
+- `login.js`, `admin.js`, `classroom.js`, `access.js`, `registry.js` và `login.css` quản lý đăng nhập và cấp mã. Thư viện jose dùng chữ ký ES256 và mã hóa A256GCM.
 - `engine.js` kiểm tra dữ liệu và chấm bài. `data.js` chứa khóa xác minh công khai và đề mẫu đã mã hóa.
 - Các tệp `de-XX.js` và `figures.js` chứa dữ liệu đã mã hóa của các đề và hình minh họa. Trường `table` chứa các hàng dữ liệu với hàng tiêu đề ở đầu. Câu ngắn trong JSON có thể đặt `format` là `expression` cho phân thức một biến hoặc `interval` cho nửa khoảng vô hạn.
 - `pdf-key.js` tạo phiếu trả lời. `pdf-view.js` và `pdf-view.css` hiển thị PDF.
@@ -127,7 +144,7 @@ Nếu chưa có đáp án, chọn **Làm bài trước, thêm đáp án sau**. N
 Nếu phát triển tiếp, mở dòng lệnh trong thư mục chứa `index.html`. Dùng Node.js để chạy các kiểm thử và tạo lại bản một tệp. Không cần cài gói bổ sung.
 
 ```text
-node --test tests/test-engine.cjs tests/test-pdf.cjs tests/test-study.cjs tests/test-access.cjs
+node --test tests/test-engine.cjs tests/test-pdf.cjs tests/test-study.cjs tests/test-access.cjs tests/test-classroom.cjs
 node build.cjs
 ```
 

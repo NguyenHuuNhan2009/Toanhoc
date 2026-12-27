@@ -298,6 +298,11 @@
             !validId(r.id) ||
             !validName(nameOf(r.name)) ||
             nameOf(r.name) !== r.name ||
+            (r.group !== undefined &&
+              (typeof r.group !== 'string' ||
+                nameOf(r.group) !== r.group ||
+                r.group.length > 40 ||
+                /[\u0000-\u001f\u007f<>]/u.test(r.group))) ||
             !validTime(r)
           )
             return false;
@@ -314,7 +319,7 @@
             throw Error();
           return rows;
         }
-        async function issue(value, days, previousId) {
+        async function issue(value, days, previousId, group = '') {
           const name = nameOf(value);
           if (!validName(name)) throw Error('Tên học sinh cần từ 1 đến 60 ký tự, không dùng dấu < hoặc >.');
           if (![1, 7, 30, 90, 180, 365].includes(days)) throw Error('Hãy chọn thời hạn của mã.');
@@ -324,7 +329,8 @@
           const code = randomCode();
           const { index, secret } = await derive(name, code);
           const box = await sealBox({ id, name, issued, expires, bank }, secret, 'pass-v2');
-          const entry = { id, name, code, issued, expires, index };
+          const entry = { id, name, code, issued, expires, index, group: nameOf(group) };
+          if (!validRow(entry)) throw Error('Tên lớp không hợp lệ.');
           // Keep the public envelope out of backups and the local roster.
           Object.defineProperty(entry, 'box', { value: box });
           return Object.freeze(entry);
@@ -356,6 +362,57 @@
             throw unavailable();
           return { ...snapshot, entries };
         }
+        // A whole class is written in a single signed snapshot. The caller only receives
+        // a publishable result after every student's envelope has been prepared.
+        async function planBatch(base, rows) {
+          if (!base || !Array.isArray(rows) || !rows.length || rows.length > 60) throw conflict();
+          const active = { ...base.active };
+          const names = new Set(base.entries.map((r) => r.name.toLowerCase()));
+          const ids = new Set(base.entries.map((r) => r.id));
+          const codes = new Set(base.entries.filter((r) => r.code).map((r) => r.code));
+          for (const row of rows) {
+            if (
+              !validRow(row) ||
+              !row.box ||
+              !isIndex(row.index) ||
+              row.revoked ||
+              row.expires <= Date.now() ||
+              names.has(row.name.toLowerCase()) ||
+              ids.has(row.id) ||
+              codes.has(row.code) ||
+              Object.hasOwn(active, row.index) ||
+              base.blocked.has(row.index)
+            )
+              throw conflict();
+            names.add(row.name.toLowerCase());
+            ids.add(row.id);
+            codes.add(row.code);
+            active[row.index] = row.box;
+          }
+          return pack(base, active, new Set(base.blocked), [...rows, ...base.entries]);
+        }
+        // Class changes only touch the owner's encrypted roster. Student sessions keep
+        // their original envelope, ID and expiry, including sessions currently in progress.
+        async function changeGroup(base, prior, group) {
+          const old = base?.entries.find((row) => row.id === prior?.id);
+          if (
+            !old ||
+            old.revoked ||
+            !old.index ||
+            old.expires <= Date.now() ||
+            old.code !== prior.code ||
+            (old.group || '') !== (prior.group || '')
+          )
+            throw conflict();
+          const updated = { ...old, group: nameOf(group) };
+          if (!validRow(updated)) throw Error('Tên lớp không hợp lệ.');
+          return pack(
+            base,
+            base.active,
+            base.blocked,
+            base.entries.map((row) => (row.id === old.id ? updated : row)),
+          );
+        }
         async function plan(base, prior, next) {
           if (
             !base ||
@@ -368,7 +425,10 @@
           const remote = base.entries.find((r) => r.id === id);
           if (
             remote
-              ? !prior || remote.code !== prior.code || remote.revoked !== prior.revoked
+              ? !prior ||
+                remote.code !== prior.code ||
+                remote.revoked !== prior.revoked ||
+                (remote.group || '') !== (prior.group || '')
               : prior && !isLong(prior.code)
           )
             throw conflict();
@@ -390,6 +450,7 @@
           const changed = next || {
             id,
             name: prior.name,
+            group: prior.group || '',
             issued: prior.issued,
             expires: prior.expires,
             code: '',
@@ -408,6 +469,8 @@
             readRoster,
             directory,
             plan,
+            planBatch,
+            changeGroup,
             initialize: () => pack(null, {}, [], []),
             sync,
           }),

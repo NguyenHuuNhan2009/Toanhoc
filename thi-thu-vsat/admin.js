@@ -1,8 +1,23 @@
 'use strict';
 // Only signed directory snapshots grant access. Local roster imports preserve revocations.
-window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeOf }) => {
+window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeOf, destinations = [] }) => {
   if (!account.admin || typeof account.issue !== 'function') return null;
   const $ = (s) => document.querySelector(s);
+  const C = window.ExamClassroom;
+  let statusFilter = 'all',
+    classFilter = '',
+    sort = 'recent',
+    destination = '',
+    batchJob = null,
+    batchDone = [];
+  const filters = {
+    all: 'Tất cả',
+    active: 'Còn hạn',
+    soon: 'Sắp hết',
+    expired: 'Hết hạn',
+    revoked: 'Đã hủy',
+    unknown: 'Chưa rõ',
+  };
   const storage = 'thithu.owner.codes.' + window.ExamVault.site;
   const terms = [1, 7, 30, 90, 180, 365];
   const sync = account.sync,
@@ -19,12 +34,17 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     pending = null,
     attempted = false,
     problem = '';
-  const shareable = (r) =>
-    r &&
-    !r.revoked &&
-    r.expires > Date.now() &&
-    remote &&
-    (!r.index || remote.entries.some((e) => e.id === r.id && e.code === r.code));
+  let verified = new Map();
+  const statusOf = (r, now) => C.state(r, !!remote && (!r.index || verified.get(r.id) === r.code), now);
+  const shareable = (r) => !!r && ['active', 'soon'].includes(statusOf(r));
+  function clearFilters() {
+    statusFilter = 'all';
+    classFilter = '';
+    sort = 'recent';
+    query = '';
+    if ($('#roster-search')) $('#roster-search').value = '';
+    if ($('#roster-sort')) $('#roster-sort').value = sort;
+  }
   const merge = (...sets) => {
     const byId = new Map();
     for (const item of sets.flat()) {
@@ -99,7 +119,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       if (!input.isConnected) return;
       await store(items, true);
       if (!input.isConnected) return;
-      query = $('#roster-search').value = '';
+      clearFilters();
       rows();
       notify(
         unavailable || storageFailure
@@ -121,33 +141,78 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       : '');
   function rows() {
     if (!$('#code-list')) return;
-    const shown = roster.filter((r) => window.ExamStudy.matches(query, r.name));
+    const now = Date.now();
+    const groups = new Map();
+    const count = new Map();
+    for (const r of roster) {
+      const k = C.key(r.name);
+      count.set(k, (count.get(k) || 0) + 1);
+      if (r.group && !groups.has(C.key(r.group))) groups.set(C.key(r.group), r.group);
+    }
+    if (classFilter && !groups.has(classFilter)) classFilter = '';
+    const select = $('#roster-group');
+    select.hidden = !groups.size;
+    $('#class-names').innerHTML = [...groups.values()]
+      .map((value) => `<option value="${esc(value)}"></option>`)
+      .join('');
+    select.innerHTML =
+      '<option value="">Tất cả lớp</option>' +
+      [...groups]
+        .sort((a, b) => a[1].localeCompare(b[1], 'vi', { numeric: true }))
+        .map(([value, title]) => `<option value="${esc(value)}">${esc(title)}</option>`)
+        .join('');
+    select.value = classFilter;
+    const matches = roster.filter(
+      (r) =>
+        (!classFilter || C.key(r.group) === classFilter) &&
+        window.ExamStudy.matches(query, r.name, r.group || '', r.id.slice(0, 5)),
+    );
+    const counts = { all: matches.length, active: 0, soon: 0, expired: 0, revoked: 0, unknown: 0 };
+    for (const r of matches) {
+      const key = statusOf(r, now);
+      counts[key]++;
+      if (key === 'soon') counts.active++;
+    }
+    $('#roster-filters').innerHTML = Object.entries(filters)
+      .filter(([k]) => k !== 'unknown' || counts[k] || statusFilter === k)
+      .map(([key, text]) =>
+        btn(
+          'roster-filter',
+          text + ` <span>${counts[key]}</span>`,
+          '',
+          `aria-pressed="${key === statusFilter}" data-status="${key}"${key === 'soon' ? ' title="Còn tối đa 7 ngày"' : ''}`,
+        ),
+      )
+      .join('');
+    const shown = matches.filter((r) => {
+      const status = statusOf(r, now);
+      return (
+        statusFilter === 'all' || status === statusFilter || (statusFilter === 'active' && status === 'soon')
+      );
+    });
+    if (sort === 'name') shown.sort((a, b) => a.name.localeCompare(b.name, 'vi', { numeric: true }));
+    if (sort === 'expiry')
+      shown.sort((a, b) => Number(!shareable(a)) - Number(!shareable(b)) || a.expires - b.expires);
     $('#code-total').textContent = shown.length;
     $('#roster-export').disabled = !roster.length;
-    const count = new Map();
-    for (const r of roster) count.set(r.name.toLowerCase(), (count.get(r.name.toLowerCase()) || 0) + 1);
     $('#code-list').innerHTML =
       shown
         .map((r) => {
-          const expired = r.expires <= Date.now();
-          const suffix = count.get(r.name.toLowerCase()) > 1 ? ' · ' + r.id.slice(0, 5) : '';
+          const key = statusOf(r, now);
+          const suffix = count.get(C.key(r.name)) > 1 ? ' · ' + r.id.slice(0, 5) : '';
           const attrs = `data-student="${esc(r.id)}"`;
-          const label = r.revoked
-            ? 'Đã hủy'
-            : expired
-              ? 'Đã hết hạn'
-              : !shareable(r)
-                ? 'Chưa xác minh'
-                : 'Hết hạn';
-          return `<article class="roster-row${r.revoked ? ' revoked' : ''}"><span class="avatar">${esc([...r.name][0].toUpperCase())}</span>
-          <div class="learner-info"><h3>${esc(r.name + suffix)}</h3><p class="${expired || r.revoked ? 'past-due' : ''}">${label} ${timeOf(r.revoked || r.expires)}</p></div>
-          <div class="row-buttons">${shareable(r) ? btn('show-ticket', 'Xem mã', 'text', attrs) : ''}${btn('renew-ticket', 'Cấp lại', 'outline', attrs)}${!expired && !r.revoked ? btn('revoke-ticket', 'Hủy mã', 'text revoke', attrs) : ''}</div></article>`;
+          const label = key === 'soon' ? `Còn ${Math.ceil((r.expires - now) / 86400000)} ngày` : filters[key];
+          const valid = key === 'active' || key === 'soon';
+          return `<article class="roster-row ${key}"><span class="avatar">${esc([...r.name][0].toUpperCase())}</span>
+        <div class="learner-info"><h3>${esc(r.name + suffix)}${r.group ? ` <small>${esc(r.group)}</small>` : ''}</h3><p><span class="roster-badge">${label}</span> ${timeOf(r.revoked || r.expires)}</p></div>
+        <div class="row-buttons">${valid ? btn('show-ticket', 'Xem mã', 'text', attrs) : ''}${btn('renew-ticket', 'Cấp lại', 'outline', attrs)}${key !== 'expired' && !r.revoked ? btn('revoke-ticket', 'Hủy mã', 'text revoke', attrs) : ''}</div></article>`;
         })
         .join('') ||
-      `<div class="roster-empty"><div class="feature-icon">${icon('GraduationCap', 26)}</div><h3>${roster.length ? 'Không tìm thấy học sinh' : busy ? 'Đang tải danh sách…' : 'Chưa có mã nào'}</h3><p>${roster.length ? 'Thử tìm bằng một phần tên.' : 'Mã bạn tạo sẽ xuất hiện tại đây.'}</p></div>`;
+      `<div class="roster-empty"><div class="feature-icon">${icon(roster.length ? 'FileSearch' : 'GraduationCap', 26)}</div><h3>${roster.length ? 'Không có học sinh phù hợp' : busy ? 'Đang tải danh sách…' : 'Chưa có mã nào'}</h3>
+      ${roster.length ? btn('roster-reset', 'Xóa bộ lọc', 'text') : '<p>Mã bạn tạo sẽ xuất hiện tại đây.</p>'}</div>`;
     $('#roster-alert').textContent =
       unavailable || storageFailure
-        ? 'Không thể lưu danh sách trên trình duyệt này. Hãy tải tệp mã trước khi rời trang.'
+        ? 'Không thể lưu danh sách trên trình duyệt này. Hãy tải bản sao lưu trước khi rời trang.'
         : '';
     state();
   }
@@ -175,7 +240,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     info.innerHTML = `<div class="sync-title">${icon(pending || problem ? 'CircleAlert' : 'CloudCheck', 17)}<b>${title}</b></div><p>${esc(detail)}</p>
       <div class="sync-actions">${pending ? btn('show-pending', 'Hoàn tất đồng bộ', 'text') : ''}${!connected ? btn('connect-sync', 'Kết nối máy này', 'text') : ''}${btn('sync-help', 'Hướng dẫn', 'text')}</div>`;
     for (const el of document.querySelectorAll(
-      '#issue-form button,[data-do="renew-ticket"],[data-do="revoke-ticket"]',
+      '#issue-form button,[data-do="batch-open"],[data-do="renew-ticket"],[data-do="revoke-ticket"]',
     ))
       el.disabled = busy || !!pending;
     for (const el of document.querySelectorAll(
@@ -188,6 +253,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
   async function latest() {
     const current = await account.directory();
     remote = current;
+    verified = new Map(current.entries.map((r) => [r.id, r.code]));
     problem = '';
     await store([]);
     rows();
@@ -220,19 +286,32 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       <div class="admin-layout"><div class="panel issue-card">
         <h2>${icon('UserRoundPen', 21)} Tạo mã truy cập</h2>
         <form id="issue-form" autocomplete="off"><label for="issue-name">Tên học sinh</label><input id="issue-name" maxlength="60" required placeholder="Ví dụ Nguyễn Minh Anh" autocomplete="off">
+        <label for="issue-group">Lớp <small>(không bắt buộc)</small></label><input id="issue-group" maxlength="40" placeholder="Ví dụ 12A1" list="class-names" autocomplete="off"><datalist id="class-names"></datalist>
         <label for="issue-days">Thời hạn sử dụng</label><select id="issue-days">${terms.map((d) => `<option value="${d}" ${d === 30 ? 'selected' : ''}>${d} ngày</option>`).join('')}</select>
         <div id="issue-error" role="alert"></div><button type="submit" class="primary wide">${icon('Plus', 18)}Tạo mã học sinh</button></form>
+        ${btn('batch-open', icon('ListChecks', 18) + 'Cấp mã theo danh sách', 'outline wide batch-open')}
         <p class="note">Mã gồm 12 ký tự. Chỉ gửi tên và mã cho đúng học sinh. Giữ riêng tệp khóa quản trị.</p>
         <div id="sync-state" role="status"></div>
       </div><div class="panel roster-card"><div class="roster-header"><h2>Danh sách đã cấp <span id="code-total"></span></h2>
         <div class="shelf-search">${icon('Search', 17)}<input type="search" id="roster-search" aria-label="Tìm học sinh" placeholder="Tìm học sinh…" value="${esc(query)}" maxlength="60" autocomplete="off"></div></div>
-        <p class="note">Cấp lại sẽ thay mã cũ và giữ bài đã lưu trên máy học sinh. Danh sách được mã hóa trước khi đồng bộ.</p>
+        <div id="roster-filters" class="shelf-tabs" role="group" aria-label="Lọc theo trạng thái mã"></div>
+        <div class="roster-order"><select id="roster-group" aria-label="Lọc theo lớp" hidden></select><select id="roster-sort" aria-label="Sắp xếp danh sách">
+        <option value="recent">Mới nhất</option><option value="expiry">Gần hết hạn</option><option value="name">Tên A – Z</option></select></div>
         <div class="roster-tools">${btn('refresh-roster', icon('RotateCcw', 16) + 'Làm mới', 'text')}${btn('backup-roster', icon('Download', 16) + 'Sao lưu', 'text', 'id="roster-export" title="Tải bản sao lưu đã mã hóa"')}
         <label>${icon('FileUp', 16)}Khôi phục<input type="file" id="roster-import" accept=".vsat" aria-label="Khôi phục danh sách từ bản sao lưu .vsat"></label></div>
         <p id="roster-alert" role="alert"></p><div id="code-list"></div></div></div></section>`;
     rows();
     if (!pending) refresh(true);
     $('#roster-import').onchange = importRoster;
+    $('#roster-group').onchange = (e) => {
+      classFilter = e.target.value;
+      rows();
+    };
+    $('#roster-sort').value = sort;
+    $('#roster-sort').onchange = (e) => {
+      sort = e.target.value;
+      rows();
+    };
     $('#roster-search').oninput = (e) => {
       query = e.target.value;
       rows();
@@ -257,19 +336,217 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       } else generate(name, days);
     };
   }
+  function destinationPicker() {
+    return `<label class="ticket-destination"><span>Liên kết gửi kèm</span><select id="invite-destination"><option value="">Kho đề thi</option>${destinations.map((p) => `<option value="${esc(p.code)}" ${destination === p.code ? 'selected' : ''}>${esc(p.title)}</option>`).join('')}</select></label>`;
+  }
+  function activatePicker() {
+    $('#invite-destination').onchange = (e) => {
+      destination = e.target.value;
+      for (const el of document.querySelectorAll('.invite-copy')) {
+        el.classList.remove('copied');
+        el.innerHTML = icon('ClipboardList', 16) + 'Sao chép lời mời';
+      }
+      $('#copy-status')?.replaceChildren();
+    };
+  }
+  async function copyInvitation(button, r) {
+    if (!shareable(r) || !$('#invite-destination')) {
+      notify('Hãy làm mới để kiểm tra mã trước khi sao chép.', true);
+      return;
+    }
+    const message = C.invitation(
+      r,
+      destinations.find((p) => p.code === destination),
+      timeOf(r.expires),
+    );
+    const status = $('#copy-status'),
+      select = $('#invite-destination'),
+      pick = select.value;
+    try {
+      await navigator.clipboard.writeText(message);
+      if (!button.isConnected || select.value !== pick) return;
+      button.classList.add('copied');
+      button.innerHTML = icon('CheckCheck', 16) + 'Đã sao chép';
+      status.textContent = 'Đã sao chép tên, mã, thời hạn và liên kết cho ' + r.name + '.';
+    } catch {
+      if (!button.isConnected || select.value !== pick) return;
+      const field = document.createElement('textarea');
+      field.value = message;
+      field.readOnly = true;
+      field.rows = 5;
+      status.replaceChildren('Nhấn Ctrl+C hoặc chọn Sao chép trên điện thoại.', field);
+      field.select();
+    }
+  }
+  function openBatch() {
+    if (busy || pending) return;
+    const days = Number($('#issue-days').value);
+    modal(
+      'Cấp mã theo danh sách',
+      `<div class="batch-form"><p>Dán một cột tên từ Excel hoặc nhập mỗi học sinh một dòng. Mỗi lượt tối đa ${C.maxBatch} mã mới.</p>
+      <div class="batch-meta"><label>Lớp <small>(không bắt buộc)</small><input id="batch-group" value="${esc($('#issue-group').value)}" maxlength="40" autocomplete="off" placeholder="Ví dụ 12A1"></label>
+      <label>Thời hạn<select id="batch-days">${terms.map((d) => `<option value="${d}" ${d === days ? 'selected' : ''}>${d} ngày</option>`).join('')}</select></label></div>
+      <label for="batch-names">Tên học sinh</label>
+      <textarea id="batch-names" rows="5" spellcheck="false" placeholder="Nguyễn Minh Anh&#10;Lê Gia Bảo&#10;Trần Hải Yến"></textarea>
+      <div id="batch-summary" role="status"></div><div id="batch-preview"></div>
+      <p class="note">Tên trùng hoặc đã có trong danh sách sẽ được bỏ qua. Dùng mục Tạo mã truy cập cho hai học sinh khác nhau trùng tên.</p>
+      <p id="batch-error" role="alert"></p></div>`,
+      btn('close', 'Quay lại', 'outline') + btn('batch-create', 'Tạo mã', 'primary', 'disabled'),
+      'batch-dialog',
+    );
+    $('#batch-names').oninput = previewBatch;
+    $('#batch-group').oninput = previewBatch;
+    previewBatch();
+    $('#batch-names').focus();
+  }
+  function previewBatch() {
+    const input = $('#batch-names');
+    if (!input) return;
+    if (input.value.length > 20000) {
+      $('#batch-error').textContent =
+        'Danh sách quá dài. Hãy dán riêng một cột tên, tối đa 60 tên mới mỗi lượt.';
+      $('#batch-summary').textContent = 'Chưa thể đọc danh sách';
+      $('#batch-preview').replaceChildren();
+      $('[data-do="batch-create"]').disabled = true;
+      return { names: [] };
+    }
+    const table = C.preview(input.value, roster);
+    const error = $('#batch-error');
+    error.textContent = table.tooMany
+      ? `Tối đa ${C.maxBatch} tên mới mỗi lượt. Hãy chia danh sách thành nhiều lượt.`
+      : '';
+    try {
+      C.label($('#batch-group').value);
+    } catch (err) {
+      error.textContent = err.message;
+    }
+    const submit = $('[data-do="batch-create"]');
+    submit.disabled = !table.names.length || !!error.textContent;
+    submit.textContent = table.names.length ? 'Tạo ' + table.names.length + ' mã' : 'Tạo mã';
+    const reasons = {
+      existing: 'Đã có tên',
+      duplicate: 'Lặp trong danh sách',
+      invalid: 'Cần một tên, tối đa 60 ký tự',
+    };
+    $('#batch-summary').textContent = table.rows.length
+      ? table.names.length + ' tên mới · ' + table.skipped + ' dòng bỏ qua'
+      : 'Chưa có tên nào';
+    const skipped = table.rows.filter((r) => r.reason);
+    $('#batch-preview').innerHTML =
+      skipped
+        .slice(0, 60)
+        .map(
+          (r) =>
+            `<div><span>Dòng ${r.line} · ${esc(r.name.slice(0, 64))}</span><b>${reasons[r.reason]}</b></div>`,
+        )
+        .join('') + (skipped.length > 60 ? `<p>Và ${skipped.length - 60} dòng khác.</p>` : '');
+    return table;
+  }
+  async function createBatch() {
+    if (busy || pending || !$('#batch-names')) return;
+    const table = previewBatch();
+    if (!table.names.length || $('[data-do="batch-create"]').disabled) return;
+    const group = C.label($('#batch-group').value),
+      days = Number($('#batch-days').value);
+    const job = (batchJob = { stopped: false });
+    const names = table.names,
+      source = $('#batch-names'),
+      submit = $('[data-do="batch-create"]');
+    const fields = [source, submit, $('#batch-group'), $('#batch-days')];
+    for (const el of fields) el.disabled = true;
+    busy = true;
+    state();
+    submit.textContent = 'Đang kiểm tra…';
+    const stopped = () => job.stopped || !source.isConnected;
+    try {
+      const current = await latest();
+      if (stopped()) return;
+      if (JSON.stringify(C.preview(source.value, roster).names) !== JSON.stringify(names)) {
+        previewBatch();
+        $('#batch-error').textContent =
+          'Danh sách vừa thay đổi. Kiểm tra lại các tên được cấp mã rồi xác nhận lại.';
+        return;
+      }
+      const entries = [];
+      for (let i = 0; i < names.length; i += 3) {
+        if (stopped()) return;
+        submit.textContent = 'Đang tạo ' + i + '/' + names.length + '…';
+        const chunk = await Promise.all(
+          names.slice(i, i + 3).map((name) => account.issue(name, days, undefined, group)),
+        );
+        entries.push(...chunk);
+      }
+      if (stopped()) return;
+      const update = await account.planBatch(current, entries);
+      if (stopped()) return;
+      if (!sync.connected && !attempted && location.protocol === 'https:') {
+        attempted = true;
+        await sync.connect();
+      }
+      if (stopped()) return;
+      pending = {
+        ...update,
+        kind: 'batch',
+        name: names.length + ' học sinh' + (group ? ' · ' + group : ''),
+        batch: entries.map(({ id, index }) => ({ id, index })),
+      };
+    } catch (err) {
+      if (!stopped())
+        $('#batch-error').textContent =
+          err.code === 'UNAVAILABLE' ? err.message : 'Chưa thể tạo mã. Kiểm tra danh sách và thử lại.';
+    } finally {
+      batchJob = null;
+      busy = false;
+      rows();
+      if (source.isConnected) {
+        for (const field of fields) field.disabled = false;
+        submit.textContent = 'Tạo ' + names.length + ' mã';
+      }
+    }
+    if (!pending || stopped()) return;
+    close();
+    if (sync.connected) await publish();
+    else displayPending();
+  }
+  function showBatch() {
+    const entries = batchDone
+      .map((entry) => roster.find((r) => r.id === entry.id && r.index === entry.index))
+      .filter(shareable);
+    if (!entries.length) return;
+    modal(
+      'Đã cấp ' + entries.length + ' mã',
+      `<div class="batch-done">
+      <p>Đã đồng bộ. Sao chép từng lời mời và gửi riêng cho đúng học sinh. Liên kết chỉ mở đề, không chứa tên hoặc mã.</p>${destinationPicker()}
+      <div id="copy-status" role="status"></div>
+      ${entries.map((r) => `<div class="invite-row"><span>${esc(r.name)}</span>${btn('copy-invite', icon('ClipboardList', 16) + 'Sao chép lời mời', 'text invite-copy', `data-student="${esc(r.id)}"`)}</div>`).join('')}
+      </div>`,
+      btn('close', 'Xong', 'primary'),
+      'batch-dialog',
+    );
+    activatePicker();
+  }
   function show(r) {
     if (!shareable(r)) return;
     active = r;
     modal(
       'Mã truy cập của học sinh',
-      `<div class="ticket-head"><span class="feature-icon">${icon('GraduationCap', 25)}</span><div><h3>${esc(studentLabel(r))}</h3><p>Hết hạn ${timeOf(r.expires)}</p></div></div>
+      `<div class="ticket-head"><span class="feature-icon">${icon('GraduationCap', 25)}</span><div><h3>${esc(studentLabel(r))}</h3><p>${r.group ? esc(r.group) + ' · ' : ''}Hết hạn ${timeOf(r.expires)}</p></div></div>
       <label class="field-label" for="ticket-value">Mã học sinh</label>${r.index ? `<input id="ticket-value" class="short-code" spellcheck="false" value="${esc(r.code)}" readonly>` : `<textarea id="ticket-value" rows="4" spellcheck="false" readonly>${esc(r.code)}</textarea>`}
       <div class="ticket-actions">${btn('download-ticket', icon('Download', 17) + 'Tải tệp .txt', 'outline')}${btn('copy-ticket', icon('ClipboardList', 17) + 'Sao chép mã', 'primary')}</div>
+      <div class="invite-single">${destinationPicker()}${btn('copy-invite', icon('ClipboardList', 16) + 'Sao chép lời mời', 'text invite-copy', `data-student="${esc(r.id)}"`)}</div>
       <p id="copy-status" role="status"></p><p class="note">${r.index ? 'Đã đồng bộ. Có thể nhập chữ thường và bỏ dấu gạch ngang.' : 'Đây là mã dài cũ. Chọn Cấp lại để đổi sang mã ngắn.'} Gửi riêng mã cùng tên <b>${esc(r.name)}</b>.</p>
       ${unavailable || storageFailure ? '<p class="past-due">Không lưu được trên máy này. Hãy tải tệp mã trước khi đóng.</p>' : ''}`,
-      btn('close', 'Xong', 'outline'),
+      (r.index
+        ? btn(
+            'edit-group',
+            icon('School', 17) + (r.group ? 'Đổi lớp' : 'Thêm lớp'),
+            'text',
+            `data-student="${esc(r.id)}"`,
+          )
+        : '') + btn('close', 'Xong', 'outline'),
       'ticket-dialog',
     );
+    activatePicker();
   }
   function help() {
     modal(
@@ -282,7 +559,14 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
   }
   function displayPending(text = '') {
     if (!pending || !$('#issue-form')) return;
-    const verb = pending.kind === 'revoke' ? 'Hủy mã' : pending.kind === 'renew' ? 'Cấp lại' : 'Tạo mã';
+    const verb =
+      pending.kind === 'class'
+        ? 'Đổi lớp'
+        : pending.kind === 'revoke'
+          ? 'Hủy mã'
+          : pending.kind === 'renew'
+            ? 'Cấp lại'
+            : 'Tạo mã';
     modal(
       'Hoàn tất đồng bộ',
       `<div class="sync-guide"><p class="lead">${verb} · ${esc(pending.name)}</p>
@@ -305,8 +589,30 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       displayPending('Chưa thấy bản mới. Chờ vài giây rồi kiểm tra lại.');
       return;
     }
+    if (change.kind === 'batch') {
+      const byId = new Map(current.entries.map((r) => [r.id, r]));
+      const valid = change.batch.every(({ id, index }) => byId.get(id)?.index === index);
+      pending = null;
+      problem = '';
+      state();
+      if (!$('#issue-form')) return;
+      close();
+      clearFilters();
+      rows();
+      if (!valid) {
+        notify('Danh sách đã thay đổi. Kiểm tra các mã đã cấp trước khi thử lại.', true);
+        return;
+      }
+      batchDone = change.batch;
+      showBatch();
+      return;
+    }
     const item = current.entries.find((r) => r.id === change.student);
-    const completed = item && (change.kind === 'revoke' ? item.revoked : item.index === change.index);
+    const completed =
+      item &&
+      (change.kind === 'revoke'
+        ? item.revoked
+        : item.index === change.index && (change.kind !== 'class' || item.group === change.group));
     pending = null;
     problem = '';
     state();
@@ -317,8 +623,12 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       return;
     }
     if (change.kind === 'new') $('#issue-form').reset();
-    query = $('#roster-search').value = '';
+    clearFilters();
     rows();
+    if (change.kind === 'class') {
+      notify('Đã cập nhật lớp của ' + item.name + '. Mã và thời hạn vẫn được giữ nguyên.');
+      return;
+    }
     if (change.kind === 'revoke') notify('Đã hủy mã của ' + studentLabel(item) + '.');
     else show(item);
   }
@@ -366,10 +676,12 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       rows();
     }
   }
-  async function generate(name, days, prior = null, allowSameName = false) {
+  async function generate(name, days, prior = null, allowSameName = false, editGroup = undefined) {
     const form = $('#issue-form');
     if (!form || busy || pending) return;
-    const kind = days === null ? 'revoke' : prior ? 'renew' : 'new';
+    const kind = editGroup !== undefined ? 'class' : days === null ? 'revoke' : prior ? 'renew' : 'new';
+    const groupInput =
+      editGroup ?? (prior ? ($('#renew-group')?.value ?? prior.group) : $('#issue-group').value);
     close();
     busy = true;
     state();
@@ -382,10 +694,19 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
           'Tên này vừa được thêm. Hãy kiểm tra danh sách rồi chọn Cấp lại hoặc tạo mã riêng.';
         return;
       }
-      const next = kind === 'revoke' ? null : await account.issue(name, days, prior?.id);
-      const update = await account.plan(current, prior, next);
+      const group = C.label(groupInput);
+      const next =
+        kind === 'class'
+          ? prior
+          : kind === 'revoke'
+            ? null
+            : await account.issue(name, days, prior?.id, group);
+      const update =
+        kind === 'class'
+          ? await account.changeGroup(current, prior, group)
+          : await account.plan(current, prior, next);
       if (!form.isConnected) return;
-      pending = { ...update, kind, name, student: prior?.id || next.id, index: next?.index };
+      pending = { ...update, kind, name, group, student: prior?.id || next.id, index: next?.index };
       if (!sync.connected && !attempted && location.protocol === 'https:') {
         attempted = true;
         await sync.connect();
@@ -406,6 +727,23 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
   async function action(a, el) {
     const found = () => roster.find((r) => r.id === el.dataset.student);
     switch (a) {
+      case 'batch-open':
+        return openBatch();
+      case 'batch-create':
+        return createBatch();
+      case 'copy-invite':
+        return copyInvitation(el, found());
+      case 'roster-filter':
+        if (Object.hasOwn(filters, el.dataset.status)) {
+          statusFilter = el.dataset.status;
+          rows();
+          $('#roster-filters [aria-pressed="true"]')?.focus({ preventScroll: true });
+        }
+        return;
+      case 'roster-reset':
+        clearFilters();
+        rows();
+        return;
       case 'refresh-roster':
         return refresh();
       case 'sync-help':
@@ -482,6 +820,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       }
       case 'find-student':
         close();
+        clearFilters();
         query = $('#roster-search').value = $('#issue-name').value.trim();
         rows();
         $('#roster-search').focus();
@@ -492,12 +831,42 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       case 'show-ticket':
         show(found());
         break;
+      case 'edit-group': {
+        selection = found();
+        if (!shareable(selection) || !selection.index || busy || pending) return;
+        modal(
+          'Cập nhật lớp',
+          `<p class="lead">${esc(studentLabel(selection))}</p>
+        <p>Giữ nguyên mã, thời hạn và bài đang làm. Để trống nếu muốn bỏ tên lớp.</p>
+        <label class="field-label" for="edit-group">Lớp</label><input id="edit-group" maxlength="40" placeholder="Ví dụ 12A1" autocomplete="off" list="class-names" value="${esc(selection.group || '')}">
+        <p id="class-error" role="alert"></p>`,
+          btn('close', 'Quay lại', 'outline') + btn('save-group', 'Lưu lớp', 'primary'),
+          'edit-class',
+        );
+        $('#edit-group').focus();
+        return;
+      }
+      case 'save-group': {
+        if (!selection || !$('#edit-group') || pending || busy) return;
+        let group;
+        try {
+          group = C.label($('#edit-group').value);
+        } catch (e) {
+          $('#class-error').textContent = e.message;
+          return;
+        }
+        if (group === (selection.group || '')) {
+          close();
+          return;
+        }
+        return generate(selection.name, null, selection, false, group);
+      }
       case 'renew-ticket': {
         selection = found();
         if (!selection || busy || pending) return;
         modal(
           'Cấp lại mã học sinh',
-          `<p class="lead">${esc(studentLabel(selection))}</p><p>Giữ bài đã lưu trên cùng trình duyệt. Mã cũ sẽ ngừng hoạt động khi đồng bộ mã mới.</p><label class="field-label" for="renew-days">Thời hạn mã mới</label><select id="renew-days">${terms.map((d) => `<option value="${d}" ${d === 30 ? 'selected' : ''}>${d} ngày</option>`).join('')}</select>`,
+          `<p class="lead">${esc(studentLabel(selection))}</p><p>Giữ bài đã lưu trên cùng trình duyệt. Mã cũ sẽ ngừng hoạt động khi đồng bộ mã mới.</p><label class="field-label" for="renew-group">Lớp (không bắt buộc)</label><input id="renew-group" maxlength="40" list="class-names" autocomplete="off" value="${esc(selection.group || '')}"><label class="field-label" for="renew-days">Thời hạn mã mới</label><select id="renew-days">${terms.map((d) => `<option value="${d}" ${d === 30 ? 'selected' : ''}>${d} ngày</option>`).join('')}</select>`,
           btn('close', 'Quay lại', 'outline') + btn('confirm-renew', 'Cấp lại', 'primary'),
         );
         break;
@@ -526,6 +895,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     }
   }
   function clear() {
+    if (batchJob) batchJob.stopped = true;
     active = null;
     selection = null;
   }

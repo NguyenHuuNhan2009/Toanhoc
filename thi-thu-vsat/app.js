@@ -139,6 +139,8 @@ window.startExamApp = async function (account, papers, signOut) {
       else url.searchParams.delete('quantri');
       if (libraryView) url.searchParams.set('kho', '1');
       else url.searchParams.delete('kho');
+      if (view==='notebook'&&!code&&!libraryView&&!adminView)url.searchParams.set('so','1');
+      else url.searchParams.delete('so');
       if (code) url.searchParams.set('de', code);
       else url.searchParams.delete('de');
       try {
@@ -180,7 +182,7 @@ window.startExamApp = async function (account, papers, signOut) {
   const cancel = btn('close', 'Quay lại', 'outline');
   function header() {
     const active = (s) =>
-      view === s || (s === 'room' && ['review', 'result', 'practice'].includes(view)) ? 'active' : '';
+      view === s || (s==='library'&&view==='notebook') || (s === 'room' && ['review', 'result', 'practice'].includes(view)) ? 'active' : '';
     const avatar = profile
       ? esc(profile.trim().split(/\s+/).slice(-1)[0][0].toUpperCase())
       : icon('UserRound', 21);
@@ -483,7 +485,7 @@ window.startExamApp = async function (account, papers, signOut) {
   }
   function room() {
     main.innerHTML =
-      hero() +
+      (isReview()&&record?.fromBook?`<div class="book-back">${btn('notebook',icon('ArrowLeft',16)+'Về sổ câu sai','text')}${btn('retry-from-book',icon('NotebookPen',16)+'Luyện câu này','outline')}</div>`:'') + hero() +
       `<div id="toolbar"></div><div class="workspace ${exam.pdf ? 'with-pdf' : ''}">${exam.pdf ? '<div id="pdf" class="panel"></div>' : ''}<div id="question" class="panel"></div><aside class="panel" id="aside"></aside></div>`;
     question();
     refreshAside();
@@ -501,6 +503,7 @@ window.startExamApp = async function (account, papers, signOut) {
     if (view === 'admin' && !admin) view = 'library';
     if (view === 'admin') updateAddress(null, false, true);
     else if (view === 'library') updateAddress(null, true);
+    else if (view === 'notebook') updateAddress(null);
     else updateAddress(publicCode(exam));
     header();
     document.title =
@@ -511,9 +514,10 @@ window.startExamApp = async function (account, papers, signOut) {
           : view === 'result'
             ? 'Kết quả thi'
             : exam.title) + ' | ThiThử';
+    if (view === 'notebook') document.title = 'Sổ câu sai | ThiThử';
     if (view === 'admin') document.title = 'Cấp mã học sinh | ThiThử';
     if (view === 'practice') document.title = 'Luyện tập · ' + exam.title + ' | ThiThử';
-    ({ room, library, history: historyPage, review: room, result, admin: admin?.render, practice: practice.render })[view]();
+    ({ room, library, history: historyPage, review: room, result, notebook: notebook.render, admin: admin?.render, practice: practice.render })[view]();
     window.scrollTo(0, 0);
   }
   function start(implicit = false) {
@@ -685,16 +689,19 @@ window.startExamApp = async function (account, papers, signOut) {
         );
       })
       .join('')}</div>
-    <div class="result-practice">${repeat}${flags}${btn('practice-result',icon('NotebookPen',16)+'Luyện theo dạng','text','data-group="all"')}</div>
+    <div class="result-practice">${repeat}${flags}${btn('practice-result',icon('NotebookPen',16)+'Luyện theo dạng','text','data-group="all"')}${notebook.shortcut()}</div>
     ${attribution()}
     <p class="note">Điểm luyện tập trên thang 150. Mỗi câu có trọng số như nhau. Phần Đúng / Sai và Ghép cột được tính theo tỉ lệ số ý đúng.</p>
     <div class="row-buttons">${btn('retry', icon('RotateCcw', 17) + 'Làm lại', 'outline')}${btn('review', icon('BookOpenCheck', 18) + 'Xem đáp án và lời giải', 'primary')}</div></section>`;
   }
-  const catalog = window.createExamCatalog({exams,getPast:()=>past,read,save,btn,esc,icon,publicCode,sample,scoreText,timeOf,formatTime});
+  const catalog = window.createExamCatalog({exams,getPast:()=>past,read,save,btn,esc,icon,publicCode,sample,scoreText,timeOf,formatTime,bookShortcut:()=>notebook.shortcut()});
   const {library,historyPage} = catalog;
-  const admin = account.admin ? window.createExamAdmin({account,btn,icon,esc,modal,close,notify,timeOf}) : null;
+  const admin = account.admin ? window.createExamAdmin({account,btn,icon,esc,modal,close,notify,timeOf, destinations:[...publicExams].map(([code,ex])=>({code,title:ex.title}))}) : null;
   const practice = window.createExamPractice({read,save,btn,icon,esc,labels,symbols,modal,close,notify,
-    open: (paper) => {choose(paper); navigate('practice');},problem,paintAnswer,shortFeedback,updatePartStatus});
+    open: (paper) => {choose(paper); navigate('practice');},problem,paintAnswer,shortFeedback,updatePartStatus,
+    recordCorrect:(...args)=>notebook.recordCorrect(...args)});
+  const notebook=window.createExamNotebook({exams,getPast:()=>past,read,save,btn,esc,icon,labels,symbols,timeOf,practice,
+    review:(paper,item,index)=>{choose(paper);record={...item,index,fromBook:true};navigate('review');}});
   function preview() {
     const body = exam.pdf
       ? '<div id="preview-pdf"></div>'
@@ -937,6 +944,7 @@ window.startExamApp = async function (account, papers, signOut) {
     }
     if (changed) {
       if (view === 'history') historyPage();
+      if (view === 'notebook') notebook.render();
       if (view === 'library') library();
       notify('Đã nộp bài hết giờ và lưu vào lịch sử thi.');
     }
@@ -982,6 +990,7 @@ window.startExamApp = async function (account, papers, signOut) {
       return;
     }
     if (view === 'library' && catalog.action(a,el)) return;
+    if (view === 'notebook' && a.startsWith('book-')) {notebook.action(a,el);return;}
     if (a.startsWith('drill-')) { practice.action(a,el); return; }
     if (view === 'practice' && ['option','tf'].includes(a)) {
       if (a === 'tf') practice.answer(el.dataset.value === 'true',Number(el.dataset.part));
@@ -998,6 +1007,7 @@ window.startExamApp = async function (account, papers, signOut) {
       case 'admin':
         if (admin) navigate('admin');
         break;
+      case 'edit-group': case 'save-group': case 'roster-filter': case 'roster-reset': case 'batch-open': case 'batch-create': case 'copy-invite':
       case 'show-ticket': case 'renew-ticket': case 'confirm-renew': case 'copy-ticket':
       case 'backup-roster': case 'download-ticket': case 'find-student': case 'new-student':
       case 'revoke-ticket': case 'confirm-revoke': case 'refresh-roster': case 'connect-sync':
@@ -1007,6 +1017,9 @@ window.startExamApp = async function (account, papers, signOut) {
         break;
       case 'practice':
         practice.setup(exams[i]);
+        break;
+      case 'retry-from-book':
+        if(gradedReview()&&record?.fromBook)practice.fromBook(exam,record,[record.index]);
         break;
       case 'practice-result':
         if (view === 'result' && record) practice.setup(exam,record,el.dataset.group);
@@ -1025,6 +1038,7 @@ window.startExamApp = async function (account, papers, signOut) {
       case 'room':
         openRoom();
         break;
+      case 'notebook':
       case 'library':
       case 'history':
         navigate(a);
@@ -1144,6 +1158,8 @@ window.startExamApp = async function (account, papers, signOut) {
           if (db) await storeExam('delete', ex.id);
           save('session.' + ex.id, null);
           save('practice.' + ex.id, null);
+          save('book-session.' + ex.id, null);
+          save('corrections.' + ex.id, null);
           catalog.forget(ex.id);
           exams.splice(i, 1);
           if (ex.id === exam.id) choose(sample);
@@ -1216,6 +1232,7 @@ window.startExamApp = async function (account, papers, signOut) {
     const prior = exams.find((x) => x.id === read('selected'));
     choose(linked || prior || sample, false);
     if (params.get('quantri') === '1' || document.body.dataset.admin === '1') navigate(admin ? 'admin' : 'library');
+    else if (params.get('so')==='1'&&!requested) navigate('notebook');
     else if (params.get('kho') === '1' || (!requested && !prior)) navigate('library');
     else if (requested && !linked) {
       navigate('library');
