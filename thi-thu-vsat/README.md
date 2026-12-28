@@ -6,7 +6,7 @@ Bản GitHub Pages nhúng phông chữ trực tiếp trong CSS. Khi tải bản 
 
 ## Đăng nhập
 
-[Học sinh vào kho đề](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?kho=1) · [Quản trị viên cấp mã](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?quantri=1)
+[Học sinh vào kho đề](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?kho=1) · [Quản trị viên cấp mã](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?quantri=1&dongbo=1)
 
 - Học sinh nhập đúng tên lúc được cấp mã, bao gồm dấu tiếng Việt. Mã mới có 12 ký tự theo dạng `XXXX-XXXX-XXXX`. Có thể gõ chữ thường, bỏ dấu gạch ngang, dán mã hoặc chọn tệp `.txt`. Mã dài đã cấp vẫn được chấp nhận đến khi hết hạn, bị hủy hoặc được cấp lại.
 - Học sinh cần kết nối mạng để đăng nhập và kiểm tra quyền làm bài. Chỉ chọn **Giữ đăng nhập trong thẻ này** trên máy riêng. Bấm ảnh đại diện rồi chọn **Đăng xuất** khi đã xong.
@@ -30,6 +30,8 @@ Bấm **Tạo mã** để lưu cả nhóm trong một lần đồng bộ. Nếu 
 Tìm học sinh bằng tên có dấu hoặc không dấu. Lọc theo lớp, trạng thái hoặc sắp xếp theo hạn dùng. **Sắp hết** là các mã còn hiệu lực tối đa 7 ngày, cũng được tính trong **Còn hạn**. Chọn **Xem mã** rồi **Thêm lớp** hoặc **Đổi lớp** để sửa nhóm của mã ngắn mà vẫn giữ hạn dùng, mã và bài trên máy học sinh. Để trống tên lớp nếu cần bỏ nhóm. Khóa quản trị cũ và tiện ích đồng bộ hiện có vẫn dùng được.
 
 ### Trường hợp chưa kết nối tiện ích
+
+Khi thấy **Đang chờ tiện ích đồng bộ**, hãy mở `Mo-Quan-Tri.cmd` rồi quay về đúng thẻ đang chờ. Trang sẽ tự kết nối và gửi thay đổi chưa từng gửi nếu danh sách vẫn khớp. Có thể chọn **Bỏ bản chờ** để hủy trước khi gửi hoặc **Chuyển sang thủ công** để tự lưu. Nếu bạn tải lại thẻ trước khi gửi, trang sẽ yêu cầu xác nhận lại để tránh gửi ngoài ý muốn.
 
 Khi có **Chờ đồng bộ**, thay đổi chưa được xác nhận. Chọn **Hoàn tất đồng bộ** và kết nối tiện ích, hoặc làm theo hướng dẫn **Đồng bộ thủ công trên GitHub**. Cần tài khoản có quyền ghi kho Toanhoc. Chỉ thay nội dung tệp `registry.txt` trên nhánh `vsat-codes` bằng bản đã mã hóa rồi chọn **Commit changes**. Tránh sửa thủ công cùng lúc từ hai máy. Quay lại thẻ **Cấp mã** để trang tự kiểm tra. Bạn cũng có thể chọn **Kiểm tra đồng bộ**. Chờ trang hiện mã hoặc trạng thái **Đã hủy**. Đóng cửa sổ tiện ích sau khi quản trị xong. Học sinh không cần cài tiện ích và máy quản trị không cần bật trong lúc học sinh thi.
 

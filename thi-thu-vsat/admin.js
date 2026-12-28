@@ -32,8 +32,8 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     query = '',
     busy = false,
     pending = null,
-    attempted = false,
     problem = '';
+  const automatic = location.protocol === 'https:';
   let verified = new Map();
   const statusOf = (r, now) => C.state(r, !!remote && (!r.index || verified.get(r.id) === r.code), now);
   const shareable = (r) => !!r && ['active', 'soon'].includes(statusOf(r));
@@ -61,7 +61,8 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
   const backoff = [1000, 2000, 4000, 8000, 15000, 30000, 60000, 120000];
   let timer, attempts = 0, pendingStorageFailed = false;
   const readOnly = () => pending?.phase === 'sent' || pending?.phase === 'conflict';
-  const watching = () => readOnly() || pending?.phase === 'uncertain' || pending?.phase === 'manual';
+  const waiting = () => pending?.phase === 'waiting';
+  const watching = () => waiting() || readOnly() || pending?.phase === 'uncertain' || pending?.phase === 'manual';
   async function remember(change) {
     try {
       const sealed = await account.sealPending(change);
@@ -86,13 +87,16 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
   function scheduleCheck() {
     clearTimeout(timer);
     if (!watching() || busy || !$('#issue-form') || document.visibilityState === 'hidden') return;
-    const delay = backoff[Math.min(attempts++, backoff.length - 1)];
+    const delay = backoff[Math.min(attempts++, waiting() ? 3 : backoff.length - 1)];
     timer = setTimeout(resumeCheck, delay);
   }
   function resumeCheck() {
     if (watching() && $('#issue-form') && document.visibilityState !== 'hidden') checkPending();
   }
   window.addEventListener('online', resumeCheck);
+  window.addEventListener('focus', () => {
+    if (waiting()) resumeCheck();
+  });
   document.addEventListener('visibilitychange', resumeCheck);
   async function load() {
     try {
@@ -100,6 +104,8 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       if (saved) {
         pending = await account.openPending(saved);
         if (pending.phase === 'sending') pending.phase = 'uncertain';
+        // A restored or duplicated tab can check a change but must not send one by itself.
+        if (waiting()) pending.phase = 'manual';
       }
     } catch {
       forget();
@@ -273,7 +279,10 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     let detail = connected
       ? 'Tạo, cấp lại và hủy mã sẽ tự lưu lên GitHub.'
       : 'Mở Mo-Quan-Tri.cmd để tự đồng bộ hoặc lưu thủ công trên GitHub.';
-    if (pending?.phase === 'sent') {
+    if (waiting()) {
+      title = 'Đang chờ tiện ích đồng bộ';
+      detail = 'Mở Mo-Quan-Tri.cmd rồi quay lại thẻ này. Trang sẽ tự gửi thay đổi khi kết nối được.';
+    } else if (pending?.phase === 'sent') {
       title = 'Đã gửi, đang xác nhận…';
       detail = 'GitHub đã nhận thay đổi. Trang sẽ tự kiểm tra danh sách mới, bạn không cần gửi lại.';
     } else if (pending?.phase === 'conflict') {
@@ -294,12 +303,15 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     if (problem) detail = problem;
     if (pendingStorageFailed) detail += ' Hãy giữ thẻ này mở vì trình duyệt không lưu được bản chờ.';
     const actions = [];
-    if (checking && pending.phase !== 'manual') actions.push(btn('check-update', 'Kiểm tra ngay', 'text'));
-    if (readOnly()) actions.push(btn('discard-update', 'Dừng chờ', 'text'));
+    if (checking && pending.phase !== 'manual') actions.push(btn('check-update', waiting() ? 'Kết nối ngay' : 'Kiểm tra ngay', 'text'));
+    if (waiting()) {
+      actions.push(btn('show-pending', 'Chuyển sang thủ công', 'text'));
+      actions.push(btn('discard-update', 'Bỏ bản chờ', 'text'));
+    } else if (readOnly()) actions.push(btn('discard-update', 'Dừng chờ', 'text'));
     else if (pending && !busy) actions.push(btn('show-pending', pending.phase === 'uncertain' ? 'Tùy chọn' : 'Hoàn tất đồng bộ', 'text'));
     else if (!pending && !connected) actions.push(btn('connect-sync', 'Kết nối máy này', 'text'));
     actions.push(btn('sync-help', 'Hướng dẫn', 'text'));
-    info.className = 'sync-state' + ((pending && !checking) || problem ? ' needs-sync' : '');
+    info.className = 'sync-state' + (waiting() || (pending && !checking) || problem ? ' needs-sync' : '');
     info.innerHTML = `<div class="sync-title">${icon(checking ? 'RotateCcw' : pending || problem ? 'CircleAlert' : 'CloudCheck', 17)}<b>${title}</b></div><p>${esc(detail)}</p>
       <div class="sync-actions">${actions.join('')}</div>`;
     for (const el of document.querySelectorAll(
@@ -311,7 +323,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     ))
       el.disabled = busy;
     $('#issue-form').setAttribute('aria-busy', String(busy));
-    $('#issue-form button').innerHTML = checking ? 'Đang xác nhận…' : busy ? 'Đang đồng bộ…' : icon('Plus', 18) + 'Tạo mã học sinh';
+    $('#issue-form button').innerHTML = waiting() ? 'Chờ kết nối…' : checking ? 'Đang xác nhận…' : busy ? 'Đang đồng bộ…' : icon('Plus', 18) + 'Tạo mã học sinh';
     for (const el of document.querySelectorAll('[data-do="show-ticket"]'))
       el.disabled = pending?.student === el.dataset.student;
   }
@@ -332,10 +344,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     busy = true;
     state();
     try {
-      if (!attempted && new URLSearchParams(location.search).get('dongbo') === '1') {
-        attempted = true;
-        await sync.connect();
-      }
+      if ((!silent && automatic) || new URLSearchParams(location.search).get('dongbo') === '1') await sync.connect();
       await latest(true);
       if (!silent) notify('Đã cập nhật danh sách học sinh.');
     } catch {
@@ -527,7 +536,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     submit.textContent = 'Đang kiểm tra…';
     const stopped = () => job.stopped || !source.isConnected;
     try {
-      const current = await latest();
+      const current = await latest(true);
       if (stopped()) return;
       if (JSON.stringify(C.preview(source.value, roster).names) !== JSON.stringify(names)) {
         previewBatch();
@@ -547,13 +556,11 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       if (stopped()) return;
       const update = await account.planBatch(current, entries);
       if (stopped()) return;
-      if (!sync.connected && location.protocol === 'https:') {
-        attempted = true;
-        await sync.connect();
-      }
+      if (automatic) await sync.connect();
       if (stopped()) return;
       pending = {
         ...update,
+        baseId: current.id,
         kind: 'batch',
         name: names.length + ' học sinh' + (group ? ' · ' + group : ''),
         batch: entries.map(({ id, index }) => ({ id, index })),
@@ -618,7 +625,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
   function help() {
     modal(
       'Đồng bộ mã học sinh',
-      `<div class="sync-guide"><h3>Trên máy quản trị</h3><p>Mở <b>Mo-Quan-Tri.cmd</b> trong thư mục <b>ThiThu-QuanTri</b> ở Downloads. Giữ cửa sổ đồng bộ mở khi quản lý mã. Nếu trình duyệt hỏi, hãy cho phép kết nối với máy này. Khi thấy <b>Đã gửi, đang xác nhận…</b>, giữ thẻ mở. Trang tự kiểm tra và hiện kết quả, bạn không cần gửi lại.</p>
+      `<div class="sync-guide"><h3>Trên máy quản trị</h3><p>Mở <b>Mo-Quan-Tri.cmd</b> trong thư mục <b>ThiThu-QuanTri</b> ở Downloads. Giữ cửa sổ đồng bộ mở khi quản lý mã. Nếu trình duyệt hỏi, hãy cho phép kết nối với máy này. Nếu thấy <b>Đang chờ tiện ích đồng bộ</b>, mở tiện ích và quay lại đúng thẻ đang chờ để trang tự gửi. Chọn <b>Bỏ bản chờ</b> nếu muốn hủy trước khi gửi. Khi thấy <b>Đã gửi, đang xác nhận…</b>, giữ thẻ mở. Trang tự kiểm tra và hiện kết quả, bạn không cần gửi lại.</p>
       <h3>Trên thiết bị khác</h3><p>Sau khi tạo hoặc hủy mã, sao chép bản cập nhật đã mã hóa vào GitHub theo hướng dẫn trên màn hình. Bạn cần quyền sửa kho Toanhoc. Hãy bấm <b>Kiểm tra đồng bộ</b> trước khi gửi mã.</p>
       <h3>Mã dài đã cấp</h3><p>Mở cùng trình duyệt cũ hoặc chọn Khôi phục từ tệp .vsat. Dùng Cấp lại để chuyển sang mã ngắn. Học sinh cần có mạng để kiểm tra trạng thái mã.</p></div>`,
       btn('close', 'Đã hiểu', 'primary'),
@@ -685,14 +692,22 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     } else show(item);
   }
   async function checkPending() {
-    if (busy || !pending || !$('#issue-form')) return;
+    const form = $('#issue-form');
+    if (busy || !pending || !form) return;
     clearTimeout(timer);
+    // Only a new, never-submitted change in the current foreground tab may auto-send.
+    const canSend = () => waiting() && form.isConnected && document.visibilityState !== 'hidden' &&
+      !$('#dialog[open]') && navigator.onLine !== false;
+    if (waiting() && !canSend()) return scheduleCheck();
+    let send = false;
     busy = true;
     problem = '';
     state();
     try {
+      if (waiting() && !(await sync.connect())) return;
       const current = await latest();
       if (current.revision >= pending.revision) finish(current);
+      else if (canSend() && current.id === pending.baseId && current.revision + 1 === pending.revision) send = true;
       else if ($('#publish-info')) $('#publish-info').textContent = 'Chưa thấy bản mới. Trang sẽ tự kiểm tra lại.';
     } catch {
       problem = 'Chưa đọc được danh sách mới. Trang sẽ tự kiểm tra lại khi có mạng.';
@@ -700,8 +715,9 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     } finally {
       busy = false;
       state();
-      scheduleCheck();
+      if (!send) scheduleCheck();
     }
+    if (send) return publish();
   }
   async function publish() {
     if (busy || !pending) return;
@@ -736,10 +752,13 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
   }
   async function sendOrWait() {
     if (sync.connected) return publish();
-    pending.phase = 'manual';
+    pending.phase = automatic ? 'waiting' : 'manual';
+    busy = true;
     await remember(pending);
+    busy = false;
     state();
-    displayPending();
+    if (waiting()) $('#sync-state')?.scrollIntoView({ block: 'nearest' });
+    else displayPending();
     scheduleCheck();
   }
   async function generate(name, days, prior = null, allowSameName = false, editGroup = undefined) {
@@ -753,7 +772,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     state();
     $('#issue-error').textContent = '';
     try {
-      const current = await latest();
+      const current = await latest(true);
       if (!form.isConnected) return;
       if (!prior && !allowSameName && roster.some((r) => r.name.toLowerCase() === name.toLowerCase())) {
         $('#issue-error').textContent =
@@ -772,11 +791,9 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
           ? await account.changeGroup(current, prior, group)
           : await account.plan(current, prior, next);
       if (!form.isConnected) return;
-      pending = { ...update, kind, name, group, student: prior?.id || next.id, index: next?.index };
-      if (!sync.connected && location.protocol === 'https:') {
-        attempted = true;
-        await sync.connect();
-      }
+      if (automatic) await sync.connect();
+      if (!form.isConnected) return;
+      pending = { ...update, baseId: current.id, kind, name, group, student: prior?.id || next.id, index: next?.index };
     } catch (err) {
       if (form.isConnected)
         $('#issue-error').textContent = /^(Tên |Hãy chọn|Danh sách |Chưa kiểm tra)/.test(err.message)
@@ -814,6 +831,14 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       case 'sync-help':
         return help();
       case 'show-pending':
+        if (busy) return;
+        if (waiting()) {
+          clearTimeout(timer);
+          pending.phase = 'manual';
+          attempts = 0;
+          state();
+          scheduleCheck();
+        }
         return displayPending();
       case 'check-update':
         return checkPending();
@@ -822,7 +847,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       case 'connect-sync': {
         if (busy || readOnly()) return;
         close();
-        busy = attempted = true;
+        busy = true;
         state();
         const ok = await sync.connect();
         busy = false;
@@ -837,7 +862,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
         modal(
           readOnly() ? 'Dừng kiểm tra tự động?' : 'Bỏ bản đang chờ?',
           '<p>Thao tác này bỏ bản chờ trên máy này. Nếu GitHub đã lưu thay đổi, quyền truy cập vẫn theo bản đã lưu.</p>',
-          btn(readOnly() ? 'close' : 'show-pending', 'Quay lại', 'outline') + btn('confirm-discard', readOnly() ? 'Dừng chờ' : 'Bỏ bản chờ', 'danger'),
+          btn(readOnly() || waiting() ? 'close' : 'show-pending', 'Quay lại', 'outline') + btn('confirm-discard', readOnly() ? 'Dừng chờ' : 'Bỏ bản chờ', 'danger'),
           'sync-discard',
         );
         return;
