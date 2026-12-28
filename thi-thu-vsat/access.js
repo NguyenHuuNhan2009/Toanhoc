@@ -155,10 +155,35 @@
       if (Object.keys(active).some((id) => blocked.has(id))) throw Error();
       return { header, id: p.jti, revision: p.revision, previous: p.previous, active, blocked, roster };
     }
-    async function readDirectory(previous) {
+    async function readDirectory(previous, { minimum = 0, fresh = false } = {}) {
       try {
-        const raw = await sync.read(previous?.header);
-        const page = previous && raw === previous.header ? previous : await parseDirectory(raw);
+        const decode = (raw, cached) =>
+          cached && raw === cached.header ? cached : parseDirectory(raw);
+        let raw;
+        try {
+          raw = await sync.read(previous?.header);
+        } catch (err) {
+          if (!sync.readHead) throw err;
+        }
+        let page = raw === undefined ? null : await decode(raw, previous);
+        const floor = Math.max(minimum, newest()?.revision || 0);
+        if (sync.readHead && (fresh || !page || page.revision < floor)) {
+          const cache = page || previous;
+          let independent;
+          try {
+            independent = await sync.readHead(cache?.header);
+          } catch (err) {
+            // The primary is still usable during an API outage, subject to the same checks below.
+            if (!page) throw err;
+          }
+          if (independent !== undefined) {
+            const head = await decode(independent, cache);
+            if (page && head.revision === page.revision && head.id !== page.id) throw Error();
+            if (!page || head.revision > page.revision) page = head;
+          }
+        }
+        if (!page) throw Error();
+        // Another tab can advance the local revision while either network read is in flight.
         const seen = newest();
         if (
           seen &&
@@ -214,7 +239,8 @@
       let pass = old ? await legacy(name, code) : null;
       const [{ index, secret }, page] = await Promise.all([
         old ? legacyKey(pass.id).then((index) => ({ index })) : derive(name, code),
-        readDirectory(),
+        // A first-time login has no local revision floor. Check for both new and revoked codes.
+        readDirectory(null, { fresh: true }),
       ]);
       if (page.blocked.has(index)) throw cancelled();
       if (!old) {
@@ -351,8 +377,8 @@
           const directory = await parseDirectory(content);
           return { content, id: directory.id, revision: directory.revision };
         }
-        async function directory() {
-          const snapshot = await readDirectory();
+        async function directory(options) {
+          const snapshot = await readDirectory(null, options);
           const entries = await readRoster(snapshot.roster);
           const activeRows = entries.filter((r) => !r.revoked);
           if (
@@ -467,6 +493,8 @@
             sealRoster,
             openRoster,
             readRoster,
+            sealPending: (change) => sealBox(change, rosterSecret, 'pending'),
+            openPending: (value) => openBox(value, rosterSecret, 'pending'),
             directory,
             plan,
             planBatch,

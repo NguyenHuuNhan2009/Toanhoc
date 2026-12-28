@@ -234,3 +234,117 @@ test('Editing class metadata retains the same login, expiry and learner ID acros
   await assert.rejects(admin.changeGroup(updated, row, '12C1'), /thay đổi/);
   await assert.rejects(admin.changeGroup(updated, updated.entries[0], '<tag>'), /Tên lớp/);
 });
+test('Stale successful reads yield to a newer verified revision for an owner and a first-time login', async () => {
+  const { admin, registry, device, write } = await fixture();
+  const first = registry.content;
+  const entry = await admin.issue('Thử đồng bộ', 7);
+  await write(null, entry);
+  const second = registry.content;
+  let head = second, calls = 0;
+  registry.read = async () => first;
+  registry.readHead = async (header) => {
+    calls++;
+    return head.startsWith(header + '\n') ? header : head;
+  };
+  const changed = await admin.directory({ minimum: 2 });
+  assert.equal(changed.revision, 2);
+  assert.equal(calls, 1);
+  const live = (await device().student(entry.name, entry.code)).account;
+  assert.equal(live.id, entry.id);
+  await live.recheck();
+  const revoke = await admin.plan(changed, entry, null);
+  head = revoke.content;
+  registry.read = async () => second;
+  await assert.rejects(device().student(entry.name, entry.code), { code: 'REVOKED' });
+  assert.equal((await admin.directory({ minimum: 3 })).entries[0].code, '');
+  head = second;
+  await assert.rejects(admin.directory(), { code: 'UNAVAILABLE' });
+  head = revoke.content;
+  assert.equal((await admin.directory()).revision, 3);
+  registry.read = async () => revoke.content;
+  head = second;
+  assert.equal((await admin.directory({ fresh: true })).revision, 3);
+});
+test('Read conflicts, damaged independent snapshots, and replayed older copies cannot bypass verification', async () => {
+  const { admin, registry, device } = await fixture();
+  const base = await admin.directory();
+  const one = await admin.issue('Thử một', 30);
+  const two = await admin.issue('Thử hai', 30);
+  const left = await admin.plan(base, null, one);
+  const right = await admin.plan(base, null, two);
+  registry.read = async () => left.content;
+  registry.readHead = async () => right.content;
+  await assert.rejects(admin.directory({ fresh: true }), { code: 'UNAVAILABLE' });
+  registry.readHead = async () => right.content.replace('roster', 'corrupt');
+  await assert.rejects(device().student(one.name, one.code), { code: 'UNAVAILABLE' });
+  registry.readHead = async () => { throw Error('offline'); };
+  assert.equal((await admin.directory({ fresh: true })).id, left.id);
+  registry.read = async () => registry.content;
+  await assert.rejects(admin.directory(), { code: 'UNAVAILABLE' });
+  registry.read = async () => { throw Error('offline'); };
+  registry.readHead = async () => left.content;
+  assert.equal((await admin.directory()).id, left.id);
+  registry.readHead = async () => right.content;
+  await assert.rejects(admin.directory(), { code: 'UNAVAILABLE' });
+});
+test('Only this owner can reopen an encrypted pending update and it cannot be used as a roster', async () => {
+  const { admin } = await fixture();
+  const item = await admin.issue('Học sinh chờ', 7);
+  const pending = { ...await admin.plan(await admin.directory(), null, item), name: item.name, phase: 'sent' };
+  const box = await admin.sealPending(pending);
+  assert.ok(!box.includes(item.name) && !box.includes(item.code) && !box.includes(pending.id));
+  assert.equal((await admin.openPending(box)).id, pending.id);
+  await assert.rejects(admin.readRoster(box));
+  await assert.rejects((await fixture()).admin.openPending(box));
+});
+function fakeGithub(fetch) {
+  const scope = {window:{},fetch,crypto,TextEncoder,TextDecoder,AbortController,setTimeout,clearTimeout};
+  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../registry.js'),'utf8'),scope);
+  return scope.window.createExamSync();
+}
+test('HTTP 200 with old signed data triggers a pinned read, without any learner data in the URL',async()=>{
+  const {admin,registry,vault,owner,write}=await fixture();
+  const before=registry.content;
+  const row=await admin.issue('Mã thử',30);
+  await write(null,row);
+  const requests=[];
+  const commit='a'.repeat(40);
+  const sync=fakeGithub(async (url,opts)=>{
+    assert.equal(opts.cache,'no-store');assert.equal(opts.credentials,'omit');
+    assert.equal(opts.redirect,'error');assert.equal(opts.referrerPolicy,'no-referrer');
+    assert.equal(opts.body,undefined);requests.push(new URL(url));
+    if(url.includes('/git/ref/'))return Response.json({ref:'refs/heads/vsat-codes',object:{type:'commit',sha:commit}});
+    return new Response(url.includes(commit)?registry.content:before);
+  });
+  const account=(await createAccess(lib,vault,sync).owner(JSON.stringify(owner))).account;
+  assert.equal((await account.directory({minimum:2})).revision,2);
+  assert.deepEqual(requests.map(u=>u.pathname),[
+    '/NguyenHuuNhan2009/Toanhoc/vsat-codes/registry.txt',
+    '/repos/NguyenHuuNhan2009/Toanhoc/git/ref/heads/vsat-codes',
+    '/NguyenHuuNhan2009/Toanhoc/'+commit+'/registry.txt',
+  ]);
+  for(const url of requests){
+    assert.ok([...url.searchParams.keys()].every(k=>k==='v'));
+    for(const value of [row.name,row.id,row.code,row.index])assert.ok(!decodeURI(url.href).includes(value));
+  }
+  assert.equal(await sync.readHead(registry.content.split('\n')[0]),registry.content.split('\n')[0]);
+});
+test('Rate limits and unexpected refs use the fixed alternate branch URL, and large replies are rejected',async()=>{
+  const calls=[];
+  const sync=fakeGithub(async url=>{
+    calls.push(url);
+    if(url.includes('/git/ref/'))return new Response('',{status:429,headers:{'retry-after':'60'}});
+    return new Response('alternate');
+  });
+  assert.equal(await sync.readHead(),'alternate');assert.equal(await sync.readHead(),'alternate');
+  assert.equal(calls.filter(x=>x.includes('/git/ref/')).length,1);
+  assert.equal(calls.filter(x=>x.includes('/refs/heads/vsat-codes/registry.txt?v=')).length,2);
+  const rejected=[];
+  const invalid=fakeGithub(async url=>{
+    rejected.push(url);
+    if(url.includes('/git/ref/'))return Response.json({ref:'refs/heads/main',object:{type:'commit',sha:'b'.repeat(40)}});
+    return new Response('too large',{headers:{'Content-Length':'8388609'}});
+  });
+  await assert.rejects(invalid.readHead(),/kết nối/);
+  assert.equal(rejected.length,2);assert.ok(!rejected.some(x=>x.includes('b'.repeat(40))));
+});
