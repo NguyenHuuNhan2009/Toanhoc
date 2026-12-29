@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#007d75">
+  <meta name="author" content="Nguyễn Hữu Nhân">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://raw.githubusercontent.com/NguyenHuuNhan2009/Toanhoc/ https://api.github.com/repos/NguyenHuuNhan2009/Toanhoc/ http://127.0.0.1:49841; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Thi thử V-SAT môn Toán trong 90 phút với 10 đề luyện tập. Chọn đề trong kho hoặc tải đề riêng, kiểm tra những ý còn thiếu và xem lời giải sau khi nộp.">
@@ -12,15 +13,15 @@
   <link rel="stylesheet" href="assets/font.css">
   <link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="pdf-view.css">
-  <link rel="stylesheet" href="style.css?v=223">
-  <link rel="stylesheet" href="study.css?v=223">
-  <link rel="stylesheet" href="login.css?v=223">
+  <link rel="stylesheet" href="style.css?v=224">
+  <link rel="stylesheet" href="study.css?v=224">
+  <link rel="stylesheet" href="login.css?v=224">
 </head>
 <body>
   <div id="gate" inert>
     <div class="entry-shell">
       <div class="entry-brand"><div class="logo"><img src="assets/mark.svg" alt=""><span>Thi<b>Thử</b></span></div>
-        <button type="button" id="access-help"><span data-symbol="CircleHelp"></span>Hướng dẫn</button>
+        <div class="entry-brand-tools"><button type="button" id="gate-theme" class="theme-toggle" aria-label="Đổi giao diện sáng tối"></button><button type="button" id="access-help"><span data-symbol="CircleHelp"></span>Hướng dẫn</button></div>
       </div>
       <div class="entry-card">
         <section class="entry-art" aria-label="Giới thiệu phòng thi">
@@ -59,13 +60,16 @@
         </section>
       </div>
       <p class="entry-foot"><span data-symbol="CloudCheck"></span>Bài làm được lưu trên trình duyệt của bạn.</p>
+      <p class="entry-author">Người tạo: <strong>Nguyễn Hữu Nhân</strong></p>
     </div>
   </div>
   <header class="site" hidden><div id="nav" class="wrap nav"></div></header>
   <main id="main" class="wrap" hidden></main>
+  <footer id="site-credit" class="site-credit" hidden>ThiThử V-SAT Toán · Người tạo: <strong>Nguyễn Hữu Nhân</strong></footer>
   <dialog id="dialog" aria-labelledby="d-title"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script src="assets/icons.js"></script>
+  <script src="assets/icons.js?v=224"></script>
+  <script src="theme.js?v=224"></script>
   <script src="assets/katex.min.js"></script>
   <script src="assets/jose.min.js"></script>
   <script src="engine.js?v=223"></script>
@@ -91,7 +95,7 @@
   <script src="notebook.js?v=223"></script>
   <script src="classroom.js?v=223"></script>
   <script src="admin.js?v=223"></script>
-  <script src="app.js?v=223"></script>
-  <script src="login.js?v=223"></script>
+  <script src="app.js?v=224"></script>
+  <script src="login.js?v=224"></script>
 </body>
 </html>

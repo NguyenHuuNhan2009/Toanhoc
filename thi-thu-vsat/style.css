@@ -2891,3 +2891,121 @@ details summary {
     letter-spacing: -0.5px;
   }
 }
+
+/* Nút chuyển Sáng / Tối và dòng ghi nhận tác giả */
+.theme-toggle {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: #465e75;
+  flex: none;
+}
+.theme-toggle:hover {
+  border-color: var(--teal);
+  color: var(--strong);
+  background: var(--soft);
+}
+.site-credit {
+  text-align: center;
+  padding: 20px 16px 28px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.site-credit strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Giao diện tối (Dark Mode) */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #eaf2f9;
+  --text: #d0deeb;
+  --muted: #8ea4b8;
+  --teal: #24c4b5;
+  --strong: #3ad7c7;
+  --soft: #133136;
+  --line: #233649;
+  --orange: #f09a3e;
+  --pending: #f6b863;
+  --pending-bg: #2f2312;
+  --pending-line: #8f6322;
+  --red: #f17676;
+  --bg: #0c1621;
+  --shadow: 0 4px 18px #00000045;
+}
+:root[data-theme='dark'] .site,
+:root[data-theme='dark'] .panel,
+:root[data-theme='dark'] dialog,
+:root[data-theme='dark'] .outline,
+:root[data-theme='dark'] .theme-toggle,
+:root[data-theme='dark'] .number,
+:root[data-theme='dark'] .option,
+:root[data-theme='dark'] .select-wrap,
+:root[data-theme='dark'] #short {
+  background: #142231;
+  border-color: var(--line);
+  color: var(--text);
+}
+:root[data-theme='dark'] .nav nav button {
+  color: #9cb2c6;
+}
+:root[data-theme='dark'] .nav nav button.active,
+:root[data-theme='dark'] .nav nav button:hover {
+  color: var(--strong);
+}
+:root[data-theme='dark'] .avatar {
+  background: #183d40;
+  color: var(--strong);
+}
+:root[data-theme='dark'] .hero {
+  background: linear-gradient(125deg, #122638, #10323c);
+  border-color: var(--line);
+}
+:root[data-theme='dark'] .tabs,
+:root[data-theme='dark'] .context,
+:root[data-theme='dark'] .help,
+:root[data-theme='dark'] .dropzone {
+  background: #192b3d;
+  border-color: var(--line);
+}
+:root[data-theme='dark'] .tab.selected,
+:root[data-theme='dark'] .option.chosen,
+:root[data-theme='dark'] .radio.chosen,
+:root[data-theme='dark'] .select-wrap.chosen {
+  background: #163a3e;
+  border-color: var(--teal);
+  color: #e8fffc;
+}
+:root[data-theme='dark'] .truth th,
+:root[data-theme='dark'] .question-table th {
+  background: #1a2d40;
+  color: var(--ink);
+}
+:root[data-theme='dark'] .truth td,
+:root[data-theme='dark'] .question-table td,
+:root[data-theme='dark'] .matching section {
+  border-color: var(--line);
+}
+:root[data-theme='dark'] .solution {
+  background: #122e30;
+  border-color: #215956;
+}
+:root[data-theme='dark'] .exam-figure {
+  background: #f5f9fc;
+  border-radius: 12px;
+  padding: 10px;
+}
+:root[data-theme='dark'] .dialog-heading,
+:root[data-theme='dark'] .dialog-actions,
+:root[data-theme='dark'] .q-footer {
+  border-color: var(--line);
+  background: #142231;
+}
+:root[data-theme='dark'] #toast {
+  background: #1a3245;
+  border: 1px solid #2b4b63;
+  color: #eef6fc;
+}

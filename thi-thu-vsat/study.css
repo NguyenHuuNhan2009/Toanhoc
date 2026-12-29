@@ -1254,3 +1254,79 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
+
+/* Giao diện tối cho Kho đề, Luyện tập, Lịch sử và Sổ câu sai */
+:root[data-theme='dark'] .shelf-search,
+:root[data-theme='dark'] .shelf-sort,
+:root[data-theme='dark'] #shelf-list .paper-card,
+:root[data-theme='dark'] .book-card {
+  background: #142231;
+  border-color: var(--line);
+}
+:root[data-theme='dark'] .shelf-tabs button {
+  color: #a4b9cc;
+}
+:root[data-theme='dark'] .shelf-tabs button > span {
+  background: #1d3245;
+  color: #b7cadb;
+}
+:root[data-theme='dark'] .shelf-tabs button:hover {
+  background: #17343b;
+  color: var(--strong);
+}
+:root[data-theme='dark'] .paper-source {
+  color: #d6e4f0;
+}
+:root[data-theme='dark'] .paper-meta,
+:root[data-theme='dark'] .card-progress,
+:root[data-theme='dark'] .last-result {
+  color: #93a9bd;
+}
+:root[data-theme='dark'] .paper-info .row-buttons {
+  border-top-color: var(--line);
+}
+:root[data-theme='dark'] .paper-info .row-buttons .outline {
+  background: #133136;
+  border-color: #296b65;
+  color: #6ce4d5;
+}
+:root[data-theme='dark'] .paper-info .row-buttons .outline:hover {
+  background: #194245;
+}
+:root[data-theme='dark'] .notebook-link {
+  background: #133136;
+  border-color: #286a64;
+  color: #79e8da;
+}
+:root[data-theme='dark'] .notebook-link span {
+  background: #1c4746;
+  color: #9ef3e8;
+}
+:root[data-theme='dark'] .book-summary {
+  background: linear-gradient(102deg, #132e33, #142231 72%);
+  border-color: #245759;
+}
+:root[data-theme='dark'] .drill-label {
+  background: #162e36;
+  border-bottom-color: #244854;
+  color: #74e5d7;
+}
+:root[data-theme='dark'] .score-chart > div {
+  border-bottom-color: #283f55;
+  background: repeating-linear-gradient(transparent 0 29px, #1a2d40 29px 30px);
+}
+:root[data-theme='dark'] .score-bar {
+  color: #9dc5ce;
+}
+:root[data-theme='dark'] .practice-dialog select {
+  background: #0f1b27;
+  border-color: #2b4156;
+  color: #e4eef7;
+}
+:root[data-theme='dark'] .resume-drill {
+  background: #163338;
+}
+:root[data-theme='dark'] .flag-shortcut {
+  background: #2f2414;
+  color: #f6bd6c;
+}
