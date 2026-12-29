@@ -38,6 +38,21 @@
     return `<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${glyphs[name] || window.icons?.[name] || ''}</svg>`;
   }
   gate.querySelectorAll('[data-symbol]').forEach((node) => (node.innerHTML = icon(node.dataset.symbol)));
+  function paintGateTheme() {
+    const btn = $('#gate-theme');
+    if (!btn) return;
+    const dark = window.ThiThuTheme?.current() === 'dark';
+    btn.innerHTML = icon(dark ? 'Sun' : 'Moon');
+    btn.title = dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
+    btn.setAttribute('aria-label', btn.title);
+  }
+  paintGateTheme();
+  if ($('#gate-theme')) {
+    $('#gate-theme').onclick = () => {
+      window.ThiThuTheme?.toggle();
+      paintGateTheme();
+    };
+  }
   const requested = (params.get('de') || document.body.dataset.exam)?.toLowerCase();
   const requestedExam = {
     lh01: 'Đề 01 · Lê Hoàng',
@@ -225,6 +240,7 @@
     gate.remove();
     $('.site').hidden = false;
     $('#main').hidden = false;
+    if ($('#site-credit')) $('#site-credit').hidden = false;
     window.scrollTo(0, 0);
     if (auth.account.expires) watchAccess(auth.account);
     window.addEventListener('pagehide', (e) => {

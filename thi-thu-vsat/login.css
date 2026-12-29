@@ -1330,3 +1330,92 @@ body[data-locked] > :not(.session-lock) {
     gap: 3px 10px;
   }
 }
+
+/* Nút Sáng/Tối, tác giả và giao diện tối cho Đăng nhập & Quản trị */
+.entry-brand-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.entry-author {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 13px;
+  color: #576e80;
+}
+.entry-author strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+:root[data-theme='dark'] #gate {
+  background:
+    radial-gradient(ellipse at 11% 94%, #0f2c30, transparent 43%),
+    radial-gradient(ellipse at 85% 0, #132539, transparent 44%), #0c1621;
+}
+:root[data-theme='dark'] .entry-card {
+  background: #142231;
+  border-color: #24384c;
+  box-shadow: 0 20px 60px #00000059;
+}
+:root[data-theme='dark'] .entry-tabs {
+  background: #0e1925;
+}
+:root[data-theme='dark'] .entry-tabs button {
+  color: #92a8bc;
+}
+:root[data-theme='dark'] .entry-tabs button[aria-pressed='true'] {
+  background: #1a2e40;
+  color: #5ee2d2;
+}
+:root[data-theme='dark'] .entry-panel label,
+:root[data-theme='dark'] .issue-card label,
+:root[data-theme='dark'] #access-help {
+  color: #cfe0ee;
+}
+:root[data-theme='dark'] #access-subtitle,
+:root[data-theme='dark'] .entry-foot,
+:root[data-theme='dark'] .entry-author,
+:root[data-theme='dark'] #owner-status,
+:root[data-theme='dark'] .key-notice,
+:root[data-theme='dark'] .entry-panel .remember-tab,
+:root[data-theme='dark'] .roster-row p {
+  color: #8fa6bc;
+}
+:root[data-theme='dark'] .login-field,
+:root[data-theme='dark'] .issue-card input,
+:root[data-theme='dark'] .issue-card select,
+:root[data-theme='dark'] #renew-days,
+:root[data-theme='dark'] #ticket-value,
+:root[data-theme='dark'] .batch-form textarea,
+:root[data-theme='dark'] .batch-meta input,
+:root[data-theme='dark'] .batch-dialog select,
+:root[data-theme='dark'] .ticket-destination select,
+:root[data-theme='dark'] .roster-order select {
+  background: #0f1b27;
+  border-color: #2b4156;
+  color: #e4eef7;
+}
+:root[data-theme='dark'] .login-field input {
+  color: #e4eef7;
+}
+:root[data-theme='dark'] .owner-picker {
+  background: #112a2f;
+  border-color: #2f7d76;
+  color: #7ee3d6;
+}
+:root[data-theme='dark'] .owner-picker:hover {
+  background: #15373d;
+}
+:root[data-theme='dark'] #code-total {
+  background: #153c3b;
+  color: #6ce3d4;
+}
+:root[data-theme='dark'] .sync-state {
+  background: #162a3b;
+  border-color: #284259;
+}
+:root[data-theme='dark'] .local-admin-note {
+  background: #152b3b;
+  border-color: #274a61;
+  color: #cde0ef;
+}

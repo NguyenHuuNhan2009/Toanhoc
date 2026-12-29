@@ -196,7 +196,7 @@ window.startExamApp = async function (account, papers, signOut) {
   ]
     .map(([id, ic, l]) => btn(id, icon(ic) + l, active(id)))
     .join('')}</nav>
-  <div class="nav-tools">${admin ? btn('admin', icon('ShieldCheck', 18) + 'Cấp mã', 'text admin-link', `aria-pressed="${view==='admin'}"`) : ''}${btn('upload', icon('CloudUpload', 20) + 'Tải đề lên', 'outline teal', 'aria-label="Tải đề lên"')}<span class="divider"></span>${btn('profile', `<span class="avatar">${avatar}</span>${icon('ChevronDown', 16)}`, 'user', 'aria-label="Thông tin người làm bài"')}</div>`;
+  <div class="nav-tools">${admin ? btn('admin', icon('ShieldCheck', 18) + 'Cấp mã', 'text admin-link', `aria-pressed="${view==='admin'}"`) : ''}${btn('upload', icon('CloudUpload', 20) + 'Tải đề lên', 'outline teal', 'aria-label="Tải đề lên"')}${btn('toggle-theme', icon(window.ThiThuTheme?.current() === 'dark' ? 'Sun' : 'Moon', 18), 'theme-toggle', `title="${window.ThiThuTheme?.current() === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}" aria-label="Đổi giao diện sáng tối"`)}<span class="divider"></span>${btn('profile', `<span class="avatar">${avatar}</span>${icon('ChevronDown', 16)}`, 'user', 'aria-label="Thông tin người làm bài"')}</div>`;
   }
   const keyLabel = (ex) => ex.keyNote ? 'Đáp án đã đối chiếu' : 'Đáp án tham khảo';
   function attribution() {
@@ -1008,6 +1008,10 @@ window.startExamApp = async function (account, papers, signOut) {
         break;
       case 'admin':
         if (admin) navigate('admin');
+        break;
+      case 'toggle-theme':
+        window.ThiThuTheme?.toggle();
+        header();
         break;
       case 'edit-group': case 'save-group': case 'roster-filter': case 'roster-reset': case 'batch-open': case 'batch-create': case 'copy-invite':
       case 'show-ticket': case 'renew-ticket': case 'confirm-renew': case 'copy-ticket':
