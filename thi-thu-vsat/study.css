@@ -1330,3 +1330,108 @@
   background: #2f2414;
   color: #f6bd6c;
 }
+:root[data-theme='dark'] .book-emblem {
+  background: #163c3a;
+  color: #6ce3d4;
+}
+:root[data-theme='dark'] .book-progress p,
+:root[data-theme='dark'] .book-info p,
+:root[data-theme='dark'] .book-key {
+  color: #95acc1;
+}
+:root[data-theme='dark'] .book-progress .progress {
+  background: #1f3745;
+}
+:root[data-theme='dark'] .book-stats button {
+  background: #142231;
+  border-color: var(--line);
+  color: #bcd0e3;
+}
+:root[data-theme='dark'] .book-stats button:hover,
+:root[data-theme='dark'] .book-stats button[aria-pressed='true'] {
+  background: #16383c;
+  border-color: var(--teal);
+}
+:root[data-theme='dark'] .book-num {
+  background: #3b201c;
+  border-color: #874337;
+  color: #f6a596;
+}
+:root[data-theme='dark'] .book-num.blank {
+  background: #1b2c3e;
+  border-color: #344c64;
+  color: #b7cce0;
+}
+:root[data-theme='dark'] .book-num.solved {
+  background: #133933;
+  border-color: #24786b;
+  color: #75ebd8;
+}
+:root[data-theme='dark'] .number.pending-check {
+  background: #1a3047;
+  border-color: #4678a3;
+  color: #8ec5f5;
+}
+
+/* Nâng cấp thẻ đề thi & bảng màu đá quý cho Kho đề ở chế độ Tối */
+#shelf-list .paper-card {
+  border-radius: 18px;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.18s ease;
+}
+#shelf-list .paper-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px #10365b14;
+  border-color: #8fd2ca;
+}
+:root[data-theme='dark'] #shelf-list .paper-card:hover {
+  box-shadow: 0 16px 36px #00000060;
+  border-color: #2c7c76;
+}
+:root[data-theme='dark'] .paper-cover {
+  --tint: #103538;
+  --accent: #7ceee0;
+}
+:root[data-theme='dark'] .paper-card[data-paper='lh02'] .paper-cover {
+  --tint: #152b49;
+  --accent: #91befa;
+}
+:root[data-theme='dark'] .paper-card[data-paper='07'] .paper-cover,
+:root[data-theme='dark'] .paper-card[data-paper='31'] .paper-cover {
+  --tint: #3a2714;
+  --accent: #f8be72;
+}
+:root[data-theme='dark'] .paper-card[data-paper='11'] .paper-cover {
+  --tint: #113244;
+  --accent: #7dd3f5;
+}
+:root[data-theme='dark'] .paper-card[data-paper='32'] .paper-cover {
+  --tint: #12362d;
+  --accent: #72e6c3;
+}
+:root[data-theme='dark'] .paper-card[data-paper='17'] .paper-cover {
+  --tint: #26224a;
+  --accent: #b8b0fc;
+}
+:root[data-theme='dark'] .paper-card[data-paper='18'] .paper-cover {
+  --tint: #173422;
+  --accent: #8be2a3;
+}
+:root[data-theme='dark'] .paper-card[data-paper='19'] .paper-cover {
+  --tint: #3d1c27;
+  --accent: #f7a1b3;
+}
+:root[data-theme='dark'] .paper-card[data-paper='01'] .paper-cover {
+  --tint: #14303e;
+  --accent: #85d6eb;
+}
+:root[data-theme='dark'] .paper-card[data-paper='upload'] .paper-cover {
+  --tint: #1d2b3b;
+  --accent: #b0c7de;
+}
+:root[data-theme='dark'] .save-paper {
+  background: #0d1924b8;
+  color: var(--accent);
+}
+:root[data-theme='dark'] .save-paper:hover {
+  background: #0d1924ee;
+}

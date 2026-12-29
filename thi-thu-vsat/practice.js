@@ -11,6 +11,7 @@ window.createExamPractice = function ({
   modal,
   close,
   notify,
+  expandButton,
   open,
   problem,
   paintAnswer,
@@ -211,7 +212,7 @@ window.createExamPractice = function ({
     $('#question').innerHTML =
       `<div class="drill-label">${icon(symbols[q.type], 18)} ${labels[q.type]}<span>${step + 1} / ${drill.order.length}</span></div>
       <article><div class="q-top"><div class="question-title"><h2 aria-live="polite">Câu ${S.questionNumber(ex, i)}</h2>${hint}</div>
-      ${btn('drill-mark', icon('Flag', 17) + (marked ? 'Đã đánh dấu' : 'Đánh dấu'), 'flag' + (marked ? ' on' : ''), `aria-pressed="${marked}"`)}</div>
+      <div class="q-actions">${expandButton ? expandButton() : ''}${btn('drill-mark', icon('Flag', 17) + (marked ? 'Đã đánh dấu' : 'Đánh dấu'), 'flag' + (marked ? ' on' : ''), `aria-pressed="${marked}"`)}</div></div>
       ${checked ? `<div class="drill-status ${stats.statuses[i]}" role="status">${icon(stats.statuses[i] === 'correct' ? 'CircleCheckBig' : 'CircleAlert', 17)}${result}</div>` : ''}
       ${problem(q, drill.answers[i], checked ? 'review' : 'practice')}</article>
       <footer class="q-footer">${back}${checked ? btn('drill-retry', icon('RotateCcw', 16) + 'Làm lại câu', 'text') : btn('drill-reveal', icon('Lightbulb', 16) + 'Xem lời giải', 'text')}${next}</footer>`;

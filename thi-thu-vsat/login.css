@@ -1411,11 +1411,73 @@ body[data-locked] > :not(.session-lock) {
   color: #6ce3d4;
 }
 :root[data-theme='dark'] .sync-state {
-  background: #162a3b;
+  background: #143033;
   border-color: #284259;
+  color: #83e6d8;
+}
+:root[data-theme='dark'] .sync-state.needs-sync {
+  background: #312412;
+  color: #f6bd6c;
 }
 :root[data-theme='dark'] .local-admin-note {
   background: #152b3b;
   border-color: #274a61;
   color: #cde0ef;
+}
+:root[data-theme='dark'] #ticket-value.short-code {
+  background: #123332;
+  border-color: #2b7b72;
+  color: #78ecd9;
+}
+:root[data-theme='dark'] .issue-card .batch-open {
+  background: #153136;
+  border-color: #286762;
+  color: var(--strong);
+}
+:root[data-theme='dark'] .learner-info h3 small,
+:root[data-theme='dark'] .roster-row.expired .roster-badge,
+:root[data-theme='dark'] .roster-row.unknown .roster-badge,
+:root[data-theme='dark'] .roster-row.expired .avatar,
+:root[data-theme='dark'] .roster-row.revoked .avatar {
+  background: #1d3144;
+  color: #a7bed4;
+}
+:root[data-theme='dark'] .learner-info .roster-badge {
+  background: #133933;
+  color: #75ebd8;
+}
+:root[data-theme='dark'] .roster-row.soon .roster-badge {
+  background: #362812;
+  color: #f6bd6c;
+}
+:root[data-theme='dark'] .roster-row.revoked .roster-badge {
+  background: #3c1e23;
+  color: #fca5a5;
+}
+:root[data-theme='dark'] #batch-preview:not(:empty) {
+  background: #312412;
+  color: #f6bd6c;
+}
+:root[data-theme='dark'] .session-lock {
+  background: #0c1621;
+}
+:root[data-theme='dark'] .session-warning {
+  background: #332612;
+  color: #f6bd6c;
+}
+
+/* Tinh chỉnh cổng đăng nhập & tác giả */
+.entry-card {
+  box-shadow: 0 24px 72px #0f3a4e1a, 0 4px 12px #0f3a4e0a;
+}
+:root[data-theme='dark'] .entry-card {
+  background: linear-gradient(180deg, #162637 0%, #111e2c 100%);
+  border-color: #253c52;
+  box-shadow: inset 0 1px 0 #ffffff0d, 0 26px 76px #0000006e;
+}
+.entry-author {
+  margin-top: 8px;
+}
+.entry-author strong {
+  color: var(--strong);
 }

@@ -164,3 +164,30 @@
     padding: 0.5rem;
   }
 }
+
+:root[data-theme='dark'] .pdf-panel {
+  --pdf-navy: #e6f0f9;
+  --pdf-line: #233649;
+  --pdf-soft: #0f1b27;
+  background: #142231;
+}
+:root[data-theme='dark'] .pdf-toolbar {
+  background: #142231;
+}
+:root[data-theme='dark'] .pdf-button {
+  background: #192b3d;
+  border-color: #2d465c;
+  color: #dce8f3;
+}
+:root[data-theme='dark'] .pdf-button:hover:not(:disabled),
+:root[data-theme='dark'] .pdf-button:focus-visible:not(:disabled) {
+  background: #16383c;
+  border-color: #24c4b5;
+  color: #42dfd0;
+}
+:root[data-theme='dark'] .pdf-zoom-label {
+  color: #93aac0;
+}
+:root[data-theme='dark'] .pdf-error {
+  background: #2c1e1e;
+}
