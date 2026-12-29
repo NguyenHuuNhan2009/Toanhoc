@@ -124,7 +124,45 @@ window.startExamApp = async function (account, papers, signOut) {
     record = null;
   let pdfDraft = null,
     draft = null,
-    uploadVersion = 0;
+    uploadVersion = 0,
+    expanded = false;
+  function setExpanded(next, useFs = true) {
+    expanded = !!next;
+    if (expanded) document.body.dataset.expanded = '1';
+    else delete document.body.dataset.expanded;
+    if (useFs) {
+      const root = document.documentElement;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (expanded && !fsEl) {
+        const req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (req) Promise.resolve(req.call(root)).catch(() => {});
+      } else if (!expanded && fsEl) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+      }
+    }
+    syncExpandButtons();
+  }
+  function syncExpandButtons() {
+    document.querySelectorAll('[data-do="toggle-expand"]').forEach((el) => {
+      el.setAttribute('aria-pressed', String(expanded));
+      el.title = expanded ? 'Thoát toàn màn hình (Esc)' : 'Mở toàn màn hình cho dễ làm';
+      el.innerHTML = icon(expanded ? 'Minimize2' : 'Maximize2', 16) + (expanded ? 'Thu nhỏ' : 'Toàn màn hình');
+    });
+  }
+  const onFsChange = () => {
+    if (!(document.fullscreenElement || document.webkitFullscreenElement) && expanded) setExpanded(false, false);
+  };
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+  function expandButton() {
+    return btn(
+      'toggle-expand',
+      icon(expanded ? 'Minimize2' : 'Maximize2', 16) + (expanded ? 'Thu nhỏ' : 'Toàn màn hình'),
+      'expand-btn',
+      `aria-pressed="${expanded}" title="${expanded ? 'Thoát toàn màn hình (Esc)' : 'Mở toàn màn hình cho dễ làm'}"`,
+    );
+  }
   const fresh = () => ({ index: 0, started: 0, answers: [], marks: [], finished: 0 });
   function choose(ex, updateLink = true) {
     exam = ex;
@@ -368,7 +406,7 @@ window.startExamApp = async function (account, papers, signOut) {
     const hint = !review && q.items ? '<span id="part-status" role="status" aria-atomic="true"></span>' : '';
     $('#question').innerHTML =
       tabs(i) +
-      `<article><div class="q-top"><div class="question-title"><h2 aria-live="polite">Câu ${S.questionNumber(exam, i)}${exam.questions.at(-1).number ? '' : ` <span>/ ${total}</span>`}</h2>${hint}</div>${mark}</div>${problem(q, s.answers[i], view)}</article><footer class="q-footer">${previous}<span id="save-state">${statusText()}</span>${btn('map', icon('LayoutGrid', 18), 'mobile-map', 'aria-label="Danh sách câu hỏi"')}${next}</footer>`;
+      `<article><div class="q-top"><div class="question-title"><h2 aria-live="polite">Câu ${S.questionNumber(exam, i)}${exam.questions.at(-1).number ? '' : ` <span>/ ${total}</span>`}</h2>${hint}</div><div class="q-actions">${expandButton()}${mark}</div></div>${problem(q, s.answers[i], view)}</article><footer class="q-footer">${previous}<span id="save-state">${statusText()}</span>${btn('map', icon('LayoutGrid', 18), 'mobile-map', 'aria-label="Danh sách câu hỏi"')}${next}</footer>`;
     if (hint) updatePartStatus(q, s.answers[i]);
     if (q.type === 'short' && !review) shortFeedback();
   }
@@ -502,6 +540,7 @@ window.startExamApp = async function (account, papers, signOut) {
       $('#toast').textContent='';
     }
     view = page;
+    if (!['room', 'review', 'practice'].includes(view) && expanded) setExpanded(false);
     if (view === 'admin' && !admin) view = 'library';
     if (view === 'admin') updateAddress(null, false, true);
     else if (view === 'library') updateAddress(null, true);
@@ -699,7 +738,7 @@ window.startExamApp = async function (account, papers, signOut) {
   const catalog = window.createExamCatalog({exams,getPast:()=>past,read,save,btn,esc,icon,publicCode,sample,scoreText,timeOf,formatTime,bookShortcut:()=>notebook.shortcut()});
   const {library,historyPage} = catalog;
   const admin = account.admin ? window.createExamAdmin({account,btn,icon,esc,modal,close,notify,timeOf, destinations:[...publicExams].map(([code,ex])=>({code,title:ex.title}))}) : null;
-  const practice = window.createExamPractice({read,save,btn,icon,esc,labels,symbols,modal,close,notify,
+  const practice = window.createExamPractice({read,save,btn,icon,esc,labels,symbols,modal,close,notify,expandButton,
     open: (paper) => {choose(paper); navigate('practice');},problem,paintAnswer,shortFeedback,updatePartStatus,
     recordCorrect:(...args)=>notebook.recordCorrect(...args)});
   const notebook=window.createExamNotebook({exams,getPast:()=>past,read,save,btn,esc,icon,labels,symbols,timeOf,practice,
@@ -1013,6 +1052,9 @@ window.startExamApp = async function (account, papers, signOut) {
         window.ThiThuTheme?.toggle();
         header();
         break;
+      case 'toggle-expand':
+        setExpanded(!expanded);
+        break;
       case 'edit-group': case 'save-group': case 'roster-filter': case 'roster-reset': case 'batch-open': case 'batch-create': case 'copy-invite':
       case 'show-ticket': case 'renew-ticket': case 'confirm-renew': case 'copy-ticket':
       case 'backup-roster': case 'download-ticket': case 'find-student': case 'new-student':
@@ -1204,6 +1246,11 @@ window.startExamApp = async function (account, papers, signOut) {
       !authorized() || !['room', 'review', 'practice'].includes(view)
     )
       return;
+    if (e.key === 'Escape' && expanded && !dlg.open) {
+      e.preventDefault();
+      setExpanded(false);
+      return;
+    }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       const delta = e.key === 'ArrowLeft' ? -1 : 1;
