@@ -140,10 +140,10 @@ window.createExamNotebook = ({
     const tags = items
       .map((q) => {
         const status = q.solved ? 'Đã sửa đúng' : q.blank ? 'Bỏ trống' : 'Chưa đúng hết';
-        const title = `Câu ${q.i + 1} · ${labels[q.type]} · ${status}${q.flagged ? ' · Đã đánh dấu' : ''}`;
+        const title = `Câu ${S.questionNumber(ex, q.i)} · ${labels[q.type]} · ${status}${q.flagged ? ' · Đã đánh dấu' : ''}`;
         return btn(
           'book-review',
-          `${q.i + 1}${q.flagged ? icon('Flag', 10) : ''}`,
+          `${S.questionNumber(ex, q.i)}${q.flagged ? icon('Flag', 10) : ''}`,
           'book-num ' + (q.solved ? 'solved' : q.blank ? 'blank' : 'wrong'),
           `title="${title}" aria-label="Xem lại ${title}" data-book="${j}" data-i="${q.i}"`,
         );

@@ -22,9 +22,12 @@ window.createExamCatalog = function ({
     lh01: ['Đề 01', 'Lê Hoàng · ThS. Phạm Hoàng Điệp'],
     lh02: ['Đề 02', 'Lê Hoàng · ThS. Phạm Hoàng Điệp'],
     '07': ['Đề 07', 'PEDA EDU'],
+    11: ['Đề 11', 'Đề tham khảo Toán V-SAT'],
     17: ['Đề 17', 'Hàm số · VSAT Số EZ'],
     18: ['Đề 18', 'Kiểm tra – Đề 2'],
     19: ['Đề 19', 'VSAT – Đề 03'],
+    31: ['Đề 31', 'PEDA EDU · Đề 1 của SCA EDU'],
+    32: ['Đề 32', 'Trung tâm Thành Công'],
     '01': ['Đề mẫu', 'ThiThử · Toán tổng hợp'],
   };
   const filters = {
@@ -173,6 +176,7 @@ window.createExamCatalog = function ({
         r.ex.subject,
         r.ex.source,
         r.code,
+        r.code === '31' ? 'sca1 sca 1' : '',
         r.own ? 'đề của tôi' : 'v-sat',
         r.ex.pdf ? 'pdf' : '',
       ),

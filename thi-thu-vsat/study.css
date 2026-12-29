@@ -209,6 +209,18 @@
   --tint: #ffeed9;
   --accent: #935321;
 }
+.paper-card[data-paper='11'] .paper-cover {
+  --tint: #d9f1fa;
+  --accent: #225f7a;
+}
+.paper-card[data-paper='31'] .paper-cover {
+  --tint: #ffefd9;
+  --accent: #8a5022;
+}
+.paper-card[data-paper='32'] .paper-cover {
+  --tint: #dbf3e9;
+  --accent: #20675c;
+}
 .paper-card[data-paper='17'] .paper-cover {
   --tint: #edeafd;
   --accent: #5c52a1;

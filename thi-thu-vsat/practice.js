@@ -143,10 +143,10 @@ window.createExamPractice = function ({
             : status === 'correct'
               ? 'Đúng'
               : 'Chưa đúng';
-        const desc = 'Câu ' + (i + 1) + ', ' + label + (marked ? ', đã đánh dấu' : '');
+        const desc = 'Câu ' + S.questionNumber(ex, i) + ', ' + label + (marked ? ', đã đánh dấu' : '');
         return btn(
           'drill-jump',
-          String(i + 1),
+          String(S.questionNumber(ex, i)),
           `number ${status === 'todo' && state === 'done' ? 'pending-check' : state} ${here ? 'at' : ''} ${marked ? 'marked' : ''}`,
           `data-i="${i}" aria-label="${desc}" title="${desc}" ${here ? 'aria-current="step"' : ''}`,
         );
@@ -210,7 +210,7 @@ window.createExamPractice = function ({
           : 'Chưa đúng';
     $('#question').innerHTML =
       `<div class="drill-label">${icon(symbols[q.type], 18)} ${labels[q.type]}<span>${step + 1} / ${drill.order.length}</span></div>
-      <article><div class="q-top"><div class="question-title"><h2 aria-live="polite">Câu ${i + 1}</h2>${hint}</div>
+      <article><div class="q-top"><div class="question-title"><h2 aria-live="polite">Câu ${S.questionNumber(ex, i)}</h2>${hint}</div>
       ${btn('drill-mark', icon('Flag', 17) + (marked ? 'Đã đánh dấu' : 'Đánh dấu'), 'flag' + (marked ? ' on' : ''), `aria-pressed="${marked}"`)}</div>
       ${checked ? `<div class="drill-status ${stats.statuses[i]}" role="status">${icon(stats.statuses[i] === 'correct' ? 'CircleCheckBig' : 'CircleAlert', 17)}${result}</div>` : ''}
       ${problem(q, drill.answers[i], checked ? 'review' : 'practice')}</article>
@@ -231,7 +231,7 @@ window.createExamPractice = function ({
     const stats = S.drillStats(ex, drill);
     if (stats.todo.length) return;
     const items = stats.incorrect
-      .map((i) => btn('drill-jump', 'Câu ' + (i + 1), 'partial-link', `data-i="${i}"`))
+      .map((i) => btn('drill-jump', 'Câu ' + S.questionNumber(ex, i), 'partial-link', `data-i="${i}"`))
       .join('');
     modal(
       'Hoàn thành lượt luyện',

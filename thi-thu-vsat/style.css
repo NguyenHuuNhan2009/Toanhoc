@@ -317,6 +317,14 @@ h3 {
   border-left: 1px solid #9acbc4;
   padding-left: 13px;
 }
+.exam-notice {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 8px 0 0;
+  color: #395570;
+  max-width: 56ch;
+}
+.exam-notice + .meta,
 .exam-credit + .meta {
   margin-top: 12px;
 }
@@ -2464,6 +2472,9 @@ textarea::placeholder,
   }
 }
 @media (max-width: 370px) {
+  .question-table :is(td, th) {
+    padding-inline: 4px;
+  }
   .wrap {
     width: calc(100% - 18px);
   }
@@ -2601,8 +2612,13 @@ textarea::placeholder,
 .katex .base {
   max-width: none;
 }
-.option span .katex * {
+.option span .katex .katex-html,
+.option span .katex .katex-html * {
   overflow: visible;
+}
+/* Keep the screen-reader copy of a long formula inside its one-pixel box. */
+.option .katex .katex-mathml {
+  overflow: hidden;
 }
 .matching span > span,
 .option span > span {

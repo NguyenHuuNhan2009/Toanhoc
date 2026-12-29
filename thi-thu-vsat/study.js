@@ -184,7 +184,11 @@
       recent: graded.slice(0, 10).reverse(),
     };
   }
+  function questionNumber(ex, index) {
+    return ex.questions[index].number ?? index + 1;
+  }
   const api = {
+    questionNumber,
     matches,
     summary,
     due,

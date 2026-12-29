@@ -141,14 +141,14 @@ test('Invalid imports fail before creating an exam and report Vietnamese diagnos
 
 test('Classic scripts publish the grader and encrypted payload only', () => {
   const ctx = vm.createContext({window:{}});
-  for (const name of ['engine.js','data.js','figures.js',...['01','02','07','17','18','19'].map(id=>'de-'+id+'.js')])
+  for (const name of ['engine.js','data.js','figures.js',...['01','02','07','11','17','18','19','31','32'].map(id=>'de-'+id+'.js')])
     vm.runInContext(fs.readFileSync(path.join(root, name), 'utf8'), ctx);
   assert.equal(ctx.window.ExamEngine.template, template);
   assert.equal(ctx.window.SAMPLE_EXAM, undefined);
   const vault = ctx.window.ExamVault;
   assert.equal(vault.publicKey.crv, 'P-256');
   assert.equal(vault.publicKey.d, undefined);
-  assert.equal(Object.keys(vault.parts).length,8);
+  assert.equal(Object.keys(vault.parts).length,11);
   for(const [id,encoded] of Object.entries(vault.parts)) {
     const parts=encoded.split('.');
     assert.equal(parts.length,5);

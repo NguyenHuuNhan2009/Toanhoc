@@ -256,7 +256,9 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
         if (!['variation2', 'variation16', 'derivative', 'ladder', 'core',
           'lh1q2', 'lh1q8', 'lh1q16', 'lh1q20', 'lh2q19', 'lh2q23',
           'd18q8', 'd18q17', 'd18q20', 'd18q23', 'd18q24', 'd18q25',
-          'd19q16', 'd19q18', 'd19q23'].includes(raw.figure))
+          'd19q16', 'd19q18', 'd19q23',
+          'rectPyramid', 'midPyramid', 'rhombusPyramid', 'trianglePyramid', 'paperPrism',
+          'tiltedTank', 'splitTrend', 'curvePair', 'timber'].includes(raw.figure))
           throw new Error('Không tìm thấy hình minh họa trong thư viện.');
         q.figure = raw.figure;
       }
@@ -334,6 +336,17 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
       duration,
       questions: Array.from(raw.questions, (q, i) => normalizeQuestion(q, i, raw.ungraded === true)),
     };
+    // A source may omit a numbered question. Keep its printed labels separate
+    // from the zero-based answer indexes used in saved sessions and scoring.
+    let last = 0;
+    raw.questions.forEach((rawQuestion, i) => {
+      const number = rawQuestion.number ?? i + 1;
+      if (!Number.isSafeInteger(number) || number <= last || number > 9999)
+        throw new Error('Số thứ tự câu hỏi phải là số nguyên dương tăng dần, tối đa 9999.');
+      if (number !== i + 1) exam.questions[i].number = number;
+      last = number;
+    });
+    if (raw.notice != null) exam.notice = requiredString(raw.notice, 'Lưu ý về đề');
     if (raw.ungraded === true) exam.ungraded = true;
     if (raw.source != null) exam.source = requiredString(raw.source, 'Nguồn đề');
     if (raw.keyNote != null) exam.keyNote = requiredString(raw.keyNote, 'Ghi chú đáp án');

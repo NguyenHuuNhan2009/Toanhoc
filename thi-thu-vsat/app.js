@@ -13,7 +13,9 @@ window.startExamApp = async function (account, papers, signOut) {
   const publicExams = new Map();
   for (const [code, raw] of [
     ['lh01', papers.VSAT_01], ['lh02', papers.VSAT_02], ['07', papers.VSAT_07],
+    ['11', papers.VSAT_11],
     ['17', papers.VSAT_17], ['18', papers.VSAT_18], ['19', papers.VSAT_19],
+    ['31', papers.VSAT_31], ['32', papers.VSAT_32],
   ]) {
     if (raw) publicExams.set(code, E.normalizeExam(raw));
   }
@@ -200,7 +202,7 @@ window.startExamApp = async function (account, papers, signOut) {
   function attribution() {
     if (!exam.source) return '';
     const more = exam.edits ? btn('exam-info', icon('Info', 15) + 'Xem hiệu đính', 'source-info') : '';
-    return `<div class="exam-credit"><span>Nguồn đề <b>${esc(exam.source)}</b></span>${exam.ungraded ? '' : '<span>' + keyLabel(exam) + '</span>'}${more}</div>`;
+    return `<div class="exam-credit"><span>Nguồn đề <b>${esc(exam.source)}</b></span>${exam.ungraded ? '' : '<span>' + keyLabel(exam) + '</span>'}${more}</div>${exam.notice ? `<p class="exam-notice">${esc(exam.notice)}</p>` : ''}`;
   }
   function examInfo() {
     if (!exam.edits) return;
@@ -366,7 +368,7 @@ window.startExamApp = async function (account, papers, signOut) {
     const hint = !review && q.items ? '<span id="part-status" role="status" aria-atomic="true"></span>' : '';
     $('#question').innerHTML =
       tabs(i) +
-      `<article><div class="q-top"><div class="question-title"><h2 aria-live="polite">Câu ${i + 1} <span>/ ${total}</span></h2>${hint}</div>${mark}</div>${problem(q, s.answers[i], view)}</article><footer class="q-footer">${previous}<span id="save-state">${statusText()}</span>${btn('map', icon('LayoutGrid', 18), 'mobile-map', 'aria-label="Danh sách câu hỏi"')}${next}</footer>`;
+      `<article><div class="q-top"><div class="question-title"><h2 aria-live="polite">Câu ${S.questionNumber(exam, i)}${exam.questions.at(-1).number ? '' : ` <span>/ ${total}</span>`}</h2>${hint}</div>${mark}</div>${problem(q, s.answers[i], view)}</article><footer class="q-footer">${previous}<span id="save-state">${statusText()}</span>${btn('map', icon('LayoutGrid', 18), 'mobile-map', 'aria-label="Danh sách câu hỏi"')}${next}</footer>`;
     if (hint) updatePartStatus(q, s.answers[i]);
     if (q.type === 'short' && !review) shortFeedback();
   }
@@ -414,10 +416,10 @@ window.startExamApp = async function (account, papers, signOut) {
           incorrect: 'Chưa đúng',
         }[status];
         const detail = status === 'partial' ? ', ' + missingLabel(q, s.answers[i]) : '';
-        const description = `Câu ${i + 1}, ${label}${detail}${marked ? ', đã đánh dấu' : ''}`;
+        const description = `Câu ${S.questionNumber(exam, i)}, ${label}${detail}${marked ? ', đã đánh dấu' : ''}`;
         return btn(
           'jump',
-          String(i + 1),
+          String(S.questionNumber(exam, i)),
           `number ${status} ${isHere ? 'at' : ''} ${marked ? 'marked' : ''}`,
           `data-i="${i}" aria-label="${description}" title="${description}" ${isHere ? 'aria-current="step"' : ''}`,
         );
@@ -433,7 +435,7 @@ window.startExamApp = async function (account, papers, signOut) {
               `<span>${partial.length} câu chưa làm hết</span>` +
               icon('ArrowRight', 16),
             'partial-shortcut',
-            `data-i="${next}" data-resume aria-label="${partial.length} câu chưa làm hết. Đến câu ${next + 1}"`,
+            `data-i="${next}" data-resume aria-label="${partial.length} câu chưa làm hết. Đến câu ${S.questionNumber(exam, next)}"`,
           )
         : '';
     const flagged = !isReview() && s.marks.length
@@ -605,14 +607,14 @@ window.startExamApp = async function (account, papers, signOut) {
           const detail = q.items
             ? `thiếu ${E.missingParts(q, session.answers[i]).length} ý`
             : 'cần sửa đáp án';
-          return btn('jump', `Câu ${i + 1} · ${detail}`, 'partial-link', `data-i="${i}" data-resume`);
+          return btn('jump', `Câu ${S.questionNumber(exam, i)} · ${detail}`, 'partial-link', `data-i="${i}" data-resume`);
         })
         .join('')}</div></section>`
       : '';
     const checkEmpty = empty.length
       ? btn(
           'jump',
-          icon('ArrowRight', 16) + `Đến câu ${empty[0] + 1} chưa làm`,
+          icon('ArrowRight', 16) + `Đến câu ${S.questionNumber(exam, empty[0])} chưa làm`,
           'text',
           `data-i="${empty[0]}"`,
         )
@@ -708,7 +710,7 @@ window.startExamApp = async function (account, papers, signOut) {
       : exam.questions
           .map(
             (q, i) =>
-              `<section class="preview-q"><h3>${btn('jump', 'Câu ' + (i + 1) + icon('ArrowUpRight', 16), 'text', `data-i="${i}"`)}<small>${labels[q.type]}</small></h3>${problem(q, undefined, 'preview')}</section>`,
+              `<section class="preview-q"><h3>${btn('jump', 'Câu ' + S.questionNumber(exam, i) + icon('ArrowUpRight', 16), 'text', `data-i="${i}"`)}<small>${labels[q.type]}</small></h3>${problem(q, undefined, 'preview')}</section>`,
           )
           .join('');
     modal(
@@ -1228,7 +1230,8 @@ window.startExamApp = async function (account, papers, signOut) {
     }
     const params = new URLSearchParams(location.search);
     const requested = params.get('de') || document.body.dataset.exam;
-    const linked = publicExams.get(requested === '02' ? 'lh02' : requested?.toLowerCase());
+    const code = requested?.toLowerCase();
+    const linked = publicExams.get(code === '02' ? 'lh02' : code === 'sca1' ? '31' : code);
     const prior = exams.find((x) => x.id === read('selected'));
     choose(linked || prior || sample, false);
     if (params.get('quantri') === '1' || document.body.dataset.admin === '1') navigate(admin ? 'admin' : 'library');

@@ -38,23 +38,45 @@
     return `<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${glyphs[name] || window.icons?.[name] || ''}</svg>`;
   }
   gate.querySelectorAll('[data-symbol]').forEach((node) => (node.innerHTML = icon(node.dataset.symbol)));
-  const requested = params.get('de') || document.body.dataset.exam;
+  const requested = (params.get('de') || document.body.dataset.exam)?.toLowerCase();
   const requestedExam = {
     lh01: 'Đề 01 · Lê Hoàng',
     lh02: 'Đề 02 · Lê Hoàng',
     '02': 'Đề 02 · Lê Hoàng',
     '01': 'Đề mẫu',
     '07': 'Đề 07 · PEDA EDU',
+    11: 'Đề 11 · Toán tham khảo',
     17: 'Đề 17 · Hàm số',
     18: 'Đề 18',
     19: 'Đề 19',
+    31: 'Đề 31 · PEDA EDU',
+    sca1: 'Đề 1 · SCA EDU',
+    32: 'Đề 32 · Trung tâm Thành Công',
   };
   if (Object.hasOwn(requestedExam, requested) && !params.has('kho')) {
-    $('#entry-description').textContent = requestedExam[requested] + ' · 25 câu hỏi · 90 phút';
+    const count = requested === '31' || requested === 'sca1' ? 24 : 25;
+    $('#entry-description').textContent = `${requestedExam[requested]} · ${count} câu hỏi · 90 phút`;
   }
   if (params.get('so') === '1' && !requested) {
     $('#entry-description').textContent =
       'Mở Sổ câu sai để luyện lại các câu chưa đúng hoặc bỏ trống trong những bài đã nộp trên máy này.';
+  }
+  const studentIntro = $('#entry-description').textContent;
+  const studentTitle = document.title;
+  const fromFile = location.protocol === 'file:';
+  function describeRole(owner) {
+    document.title = owner ? 'Quản trị | ThiThử V-SAT Toán' : studentTitle;
+    $('.entry-tag').lastChild.textContent = owner ? ' QUẢN TRỊ VIÊN' : ' PHÒNG THI TRỰC TUYẾN';
+    $('.entry-copy h2').innerHTML = owner ? 'Quản lý <em>mã học sinh</em>' : 'Thi thử <em>V-SAT</em> Toán';
+    $('#entry-description').textContent = owner
+      ? 'Cấp mã cho từng học sinh hoặc cả lớp, chọn đề gửi kèm và hủy mã khi cần.'
+      : studentIntro;
+    $('.entry-foot').innerHTML = owner
+      ? icon('ShieldCheck') + ' Khóa quản trị chỉ được đọc trên máy của bạn.'
+      : icon('CloudCheck') + ' Bài làm được lưu trên trình duyệt của bạn.';
+    $('.key-notice').textContent = fromFile
+      ? 'Giữ riêng tệp khóa. Chỉ gửi mã và liên kết đề cho học sinh.'
+      : 'Để tự đồng bộ, mở Mo-Quan-Tri.cmd và giữ cửa sổ đó mở khi quản lý mã.';
   }
   function disable(value) {
     busy = value;
@@ -65,18 +87,19 @@
     if (busy) return;
     version++;
     ownerMode = owner;
+    describeRole(owner);
     student.hidden = owner;
     admin.hidden = !owner;
     $('#student-tab').setAttribute('aria-pressed', !owner);
     $('#admin-tab').setAttribute('aria-pressed', owner);
     $('#access-subtitle').textContent = owner
-      ? 'Dùng tệp khóa riêng để cấp mã cho học sinh.'
+      ? 'Chọn tệp khóa trong thư mục ThiThu-QuanTri ở Downloads.'
       : 'Nhập tên và mã do quản trị viên cấp.';
     studentCode.value = '';
     $('#code-file').value = '';
     ownerFile.value = '';
     $('#owner-filename').textContent = 'Chọn tệp khóa quản trị';
-    $('#owner-status').textContent = 'Tệp JSON được lưu trên máy của bạn';
+    $('#owner-status').textContent = 'Khoa-admin-ThiThu.json';
     reveal(false);
     message('');
   }
@@ -264,7 +287,12 @@
   studentName.addEventListener('input', () => message(''));
   ownerFile.onchange = () => {
     const file = ownerFile.files[0];
-    if (!file) return;
+    if (!file) {
+      $('#owner-filename').textContent = 'Chọn tệp khóa quản trị';
+      $('#owner-status').textContent = 'Khoa-admin-ThiThu.json';
+      message('');
+      return;
+    }
     $('#owner-filename').textContent = file.name;
     $('#owner-status').textContent = 'Chọn lại tệp khác';
     message('');
@@ -305,7 +333,7 @@
       !window.createExamSync ||
       !window.createExamAccess ||
       !window.ExamVault ||
-      Object.keys(window.ExamVault.parts).length < 8 ||
+      !['SAMPLE_EXAM', 'EXAM_FIGURES', 'VSAT_01', 'VSAT_02', 'VSAT_07', 'VSAT_11', 'VSAT_17', 'VSAT_18', 'VSAT_19', 'VSAT_31', 'VSAT_32'].every((key) => window.ExamVault.parts?.[key]) ||
       typeof ExamJOSE === 'undefined' ||
       !mount
     ) {

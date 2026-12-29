@@ -1,4 +1,4 @@
-// Miniature mathematical illustrations for the seven papers. All shapes are local SVG.
+// Miniature mathematical illustrations for the exam library. All shapes are local SVG.
 (() => {
   'use strict';
   const point = (x, y, r = 3) =>
@@ -73,9 +73,19 @@
     lh01: svg(pyramid),
     lh02: svg(waves),
     '07': svg(cone),
+    11: svg(path('M14 81H160M29 91V12M31 23H61L135 81Z', tint) +
+      path('M61 23V81M135 81V42H85', dash) + path('M29 23H61L135 81', 'stroke-width="2.6"') +
+      point(61,23) + point(135,81)),
     17: svg(graph),
     18: svg(cube),
     19: svg(sphere),
+    31: svg(path('M15 72L41 25 73 72Z M41 25L111 9 143 56 73 72Z', tint) +
+      path('M15 72L85 56 143 56M85 56L111 9', dash) + path('M41 25V72', dash) +
+      point(41,25) + point(111,9) + point(73,72)),
+    32: svg('<circle cx="84" cy="54" r="46"/>' +
+      '<rect x="51.5" y="21.5" width="65" height="65" ' + tint + '/>' +
+      seq(4, i => `<rect x="64" y="12.6" width="40" height="8.9" transform="rotate(${90*i} 84 54)" ${tint}/>`) +
+      path('M51.5 21.5L116.5 86.5M51.5 86.5L116.5 21.5', dash) + point(84,54)),
     '01': svg(compass),
     upload: svg(pages),
   });

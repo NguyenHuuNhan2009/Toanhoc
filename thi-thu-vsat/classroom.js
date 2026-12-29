@@ -47,7 +47,7 @@
   const base = 'https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/';
   function invitation(r, paper, expiry) {
     if (!r.code || r.revoked || r.expires <= Date.now()) throw Error('Mã không còn hiệu lực.');
-    const dest = paper && /^(lh01|lh02|07|17|18|19|01)$/.test(paper.code) ? paper : null;
+    const dest = paper && /^(lh01|lh02|07|11|17|18|19|31|sca1|32|01)$/.test(paper.code) ? paper : null;
     return [
       'ThiThử V-SAT Toán · ' + (dest ? dest.title : 'Kho đề thi'),
       base + (dest ? '?de=' + dest.code : '?kho=1'),

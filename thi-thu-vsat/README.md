@@ -51,19 +51,24 @@ Phiên bản một tệp `ThiThu.html` có thể mở độc lập. Hãy dùng c
 
 ## Kho đề V-SAT Toán
 
-[Mở Kho đề thi](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?kho=1) để chọn đề hoặc tiếp tục bài đang làm. Mỗi đề có 25 câu, thời gian 90 phút và tiến độ riêng. Mở đề hoặc xem trước không làm chạy đồng hồ.
+[Mở Kho đề thi](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?kho=1) để chọn đề hoặc tiếp tục bài đang làm. Kho có 10 đề với tổng cộng 249 câu. Mỗi đề có 90 phút và tiến độ riêng. Mở đề hoặc xem trước không làm chạy đồng hồ.
 
 | Đề | Nguồn | Đáp án |
 | --- | --- | --- |
 | [01 · Lê Hoàng](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?de=lh01) | LE HOANG EDUCATION · ThS. Phạm Hoàng Điệp | Đã đối chiếu với bảng cuối đề |
 | [02 · Lê Hoàng](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?de=lh02) | LE HOANG EDUCATION · ThS. Phạm Hoàng Điệp | Đã đối chiếu với bảng cuối đề |
 | [07](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?de=07) | PEDA EDU | Tham khảo |
+| [11](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?de=11) | Đề tham khảo Toán VSAT – 1 | Tham khảo |
 | [17 · Hàm số](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?de=17) | VSAT Số EZ · Chương Hàm số | Tham khảo |
 | [18](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?de=18) | Kiểm tra – Đề 2 | Tham khảo |
 | [19](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?de=19) | VSAT – Đề 03 | Tham khảo |
+| [31](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?de=31) / [1 · SCA](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?de=sca1) | PEDA EDU và SCA EDU · Cùng một đề, 24 câu | Đã đối chiếu với lời giải |
+| [32](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?de=32) | Trung tâm Thành Công · Đề tham khảo số 1 | Đã đối chiếu với bảng đáp án và đồ thị |
 | [Đề mẫu](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?de=01) | ThiThử | Tự soạn |
 
-Số đề theo tên tệp người dùng cung cấp. Đề 18 và 19 dùng thời lượng luyện tập 90 phút do bản in không ghi thời gian. Mở **Xem hiệu đính** bên dưới tên đề để đọc những giả thiết đã làm rõ và phương án đã chỉnh. Với đề 01 và 02, đáp án không khớp dữ kiện đã được tính lại. Các đề còn lại có lời giải tham khảo do ThiThử biên soạn. Hình và bảng được dựng lại, không kèm PDF gốc.
+Đề 1 của SCA EDU và Đề 31 của PEDA EDU trùng nội dung và đều thiếu câu 20. Hai liên kết dùng chung tiến độ, giữ nguyên số 1–19 và 21–25. Điểm được chia đều trên 24 câu. Đề 11 có 5 câu trắc nghiệm và 6 câu ghép cột. Đề 32 đánh số liên tục từ 1 đến 25.
+
+Số đề theo tên tệp người dùng cung cấp. Đề 11, 18 và 19 dùng thời lượng luyện tập 90 phút do bản in không ghi thời gian. Mở **Xem hiệu đính** bên dưới tên đề để đọc những giả thiết đã làm rõ và phương án đã chỉnh. Với đề 01, 02, 31 và 32, đáp án không khớp dữ kiện đã được tính lại. Các đề còn lại có lời giải tham khảo do ThiThử biên soạn. Hình và bảng được dựng lại, không kèm PDF gốc.
 
 ## Đề luyện V-SAT môn Toán số 07
 

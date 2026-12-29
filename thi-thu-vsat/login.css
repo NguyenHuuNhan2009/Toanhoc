@@ -298,6 +298,25 @@
   background: #006e66;
   border-color: #006e66;
 }
+.local-admin-note {
+  margin: 0 0 16px;
+  padding: 12px 15px;
+  font-size: 13px;
+  line-height: 1.5;
+  border: 1px solid #c5dee8;
+  border-radius: 12px;
+  background: #f3f9fc;
+  color: #294d61;
+}
+.local-admin-note p { margin: 4px 0 7px; }
+.local-admin-note a { color: #006861; font-weight: 650; text-decoration: underline; }
+body[data-admin] .entry-panel .owner-picker {
+  min-height: 120px;
+  padding-block: 13px;
+}
+body[data-admin] .entry-panel { padding-block: 28px; }
+body[data-admin] .entry-tabs { margin-bottom: 16px; }
+body[data-admin] #access-subtitle { margin-bottom: 15px; }
 .entry-panel .owner-picker {
   border: 1.5px dashed #73beb4;
   background: #f1fbf9;

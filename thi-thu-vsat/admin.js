@@ -34,6 +34,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     pending = null,
     problem = '';
   const automatic = location.protocol === 'https:';
+  const localFile = location.protocol === 'file:';
   let verified = new Map();
   const statusOf = (r, now) => C.state(r, !!remote && (!r.index || verified.get(r.id) === r.code), now);
   const shareable = (r) => !!r && ['active', 'soon'].includes(statusOf(r));
@@ -279,6 +280,10 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     let detail = connected
       ? 'Tạo, cấp lại và hủy mã sẽ tự lưu lên GitHub.'
       : 'Mở Mo-Quan-Tri.cmd để tự đồng bộ hoặc lưu thủ công trên GitHub.';
+    if (localFile) {
+      title = 'Đồng bộ thủ công';
+      detail = 'Tệp HTML cần lưu thay đổi trên GitHub. Để tự đồng bộ, mở Mo-Quan-Tri.cmd và đăng nhập ở trang vừa mở.';
+    }
     if (waiting()) {
       title = 'Đang chờ tiện ích đồng bộ';
       detail = 'Mở Mo-Quan-Tri.cmd rồi quay lại thẻ này. Trang sẽ tự gửi thay đổi khi kết nối được.';
@@ -296,7 +301,9 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       detail = pending ? 'Giữ cửa sổ đồng bộ mở trong khi gửi.' : 'Đang kiểm tra danh sách mã học sinh.';
     } else if (pending) {
       title = 'Chờ đồng bộ';
-      detail = 'Kết nối tiện ích trên máy quản trị hoặc lưu bản cập nhật thủ công.';
+      detail = localFile
+        ? 'Chọn Hoàn tất đồng bộ để lưu thay đổi trên GitHub, rồi kiểm tra lại trong thẻ này.'
+        : 'Kết nối tiện ích trên máy quản trị hoặc lưu bản cập nhật thủ công.';
     } else if (problem) {
       title = 'Chưa thể đồng bộ';
     }
@@ -309,7 +316,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       actions.push(btn('discard-update', 'Bỏ bản chờ', 'text'));
     } else if (readOnly()) actions.push(btn('discard-update', 'Dừng chờ', 'text'));
     else if (pending && !busy) actions.push(btn('show-pending', pending.phase === 'uncertain' ? 'Tùy chọn' : 'Hoàn tất đồng bộ', 'text'));
-    else if (!pending && !connected) actions.push(btn('connect-sync', 'Kết nối máy này', 'text'));
+    else if (!pending && !connected && !localFile) actions.push(btn('connect-sync', 'Kết nối máy này', 'text'));
     actions.push(btn('sync-help', 'Hướng dẫn', 'text'));
     info.className = 'sync-state' + (waiting() || (pending && !checking) || problem ? ' needs-sync' : '');
     info.innerHTML = `<div class="sync-title">${icon(checking ? 'RotateCcw' : pending || problem ? 'CircleAlert' : 'CloudCheck', 17)}<b>${title}</b></div><p>${esc(detail)}</p>
@@ -344,7 +351,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     busy = true;
     state();
     try {
-      if ((!silent && automatic) || new URLSearchParams(location.search).get('dongbo') === '1') await sync.connect();
+      if (!localFile && ((!silent && automatic) || new URLSearchParams(location.search).get('dongbo') === '1')) await sync.connect();
       await latest(true);
       if (!silent) notify('Đã cập nhật danh sách học sinh.');
     } catch {
@@ -646,7 +653,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       `<div class="sync-guide"><p class="lead">${verb} · ${esc(pending.name)}</p>
       <p>Chỉ khi GitHub lưu thay đổi thì quyền truy cập mới được cập nhật.</p>
       <p id="publish-info" role="status">${esc(text)}</p>
-      ${sync.connected ? btn('send-update', 'Đồng bộ lại', 'primary wide') : btn('connect-sync', 'Kết nối máy quản trị', 'primary wide')}
+      ${sync.connected ? btn('send-update', 'Đồng bộ lại', 'primary wide') : localFile ? '' : btn('connect-sync', 'Kết nối máy quản trị', 'primary wide')}
       <details ${!sync.connected ? 'open' : ''}><summary>Đồng bộ thủ công trên GitHub</summary>
       <ol><li>${btn('copy-registry', 'Sao chép bản đã mã hóa', 'text')}<div id="manual-copy" role="status"></div></li>
       <li><a target="_blank" rel="noopener noreferrer" href="${esc(sync.editor)}">Mở tệp trên GitHub</a>, thay toàn bộ nội dung bằng bản vừa sao chép và bấm <b>Commit changes</b> trên nhánh <b>vsat-codes</b>.</li>
@@ -845,7 +852,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       case 'send-update':
         return publish();
       case 'connect-sync': {
-        if (busy || readOnly()) return;
+        if (localFile || busy || readOnly()) return;
         close();
         busy = true;
         state();
