@@ -51,6 +51,9 @@ const hashes = [...html.matchAll(/<script data-source="[^"]+">([\s\S]*?)<\/scrip
 );
 if (!hashes.length || html.includes('<script src=')) throw Error('Không thể đóng gói tập lệnh ngoại tuyến.');
 html = html.replace("script-src 'self';", 'script-src ' + hashes.join(' ') + ';');
+// The standalone file streams lessons from the same published media library.
+html = html.replace("worker-src 'self' blob:;",
+  "media-src 'self' https://nguyenhuunhan2009.github.io; worker-src 'self' blob:;");
 save('../ThiThu.html', html);
 const adminHtml = html
   .replace('<body>', '<body data-admin="1">')
@@ -58,7 +61,7 @@ const adminHtml = html
   .replace(/<form id="admin-form"[^>]*>/, (tag) => tag + `
       <div class="local-admin-note"><strong>Bản quản trị dự phòng</strong>
         <p>Tệp này chỉ đồng bộ thủ công. Để tự đồng bộ, mở <b>Mo-Quan-Tri.cmd</b> rồi đăng nhập trên trang vừa mở.</p>
-        <a href="https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?quantri=1&amp;dongbo=1&amp;v=227" target="_blank" rel="noopener noreferrer">Mở trang quản trị trực tuyến</a>
+        <a href="https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?quantri=1&amp;dongbo=1&amp;v=228" target="_blank" rel="noopener noreferrer">Mở trang quản trị trực tuyến</a>
       </div>`);
 if (!adminHtml.includes('Bản quản trị dự phòng')) throw Error('Thiếu hướng dẫn quản trị.');
 save('../ThiThu-QuanTri.html', adminHtml);

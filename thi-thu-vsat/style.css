@@ -23,6 +23,49 @@
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
 }
+/* Make room for the lesson tab while keeping all navigation visible. */
+.nav-video-short {
+  display: none;
+}
+.nav:has(.nav-video) {
+  gap: clamp(16px, 2.2vw, 32px);
+}
+.nav:has(.nav-video) nav {
+  gap: clamp(14px, 1.5vw, 22px);
+}
+@media (max-width: 1140px) {
+  .nav:has(.nav-video) nav button svg {
+    display: none;
+  }
+}
+@media (max-width: 970px) {
+  .site .nav:has(.nav-video) {
+    height: auto;
+    padding-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 6px;
+  }
+  .site .nav:has(.nav-video) nav {
+    height: 43px;
+    grid-column: span 2;
+    grid-row: 2;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .nav:has(.nav-video) nav button {
+    flex: 1;
+    justify-content: center;
+  }
+}
+@media (max-width: 680px) {
+  .nav-video-long {
+    display: none;
+  }
+  .nav-video-short {
+    display: inline;
+  }
+}
 * {
   box-sizing: border-box;
   min-width: 0;

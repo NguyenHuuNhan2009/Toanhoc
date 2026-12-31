@@ -16,7 +16,8 @@
     signedIn = false,
     access,
     ownerMode = false,
-    version = 0;
+    version = 0,
+    disposeApp;
   const sessionKey = 'thithu.login.' + window.ExamVault?.site;
   const clearLogin = () => {
     try {
@@ -76,6 +77,10 @@
     $('#entry-description').textContent =
       'Mở Sổ câu sai để luyện lại các câu chưa đúng hoặc bỏ trống trong những bài đã nộp trên máy này.';
   }
+  if (window.ExamLesson && params.get('video') === window.ExamLesson.slug) {
+    $('#entry-description').textContent = 'Video bài giảng · ' + window.ExamLesson.title;
+    document.title = 'Đăng nhập | ' + window.ExamLesson.title + ' | ThiThử';
+  }
   const studentIntro = $('#entry-description').textContent;
   const studentTitle = document.title;
   const fromFile = location.protocol === 'file:';
@@ -128,6 +133,8 @@
   function signOut(expired = false) {
     if (!signedIn) return;
     signedIn = false;
+    disposeApp?.();
+    disposeApp = null;
     clearLogin();
     if (expired) {
       try {
@@ -152,6 +159,7 @@
       if (frozen || !signedIn) return;
       frozen = true;
       document.body.setAttribute('data-locked', '');
+      document.querySelectorAll('video').forEach((video) => video.pause());
       if (dlg.open) dlg.close();
       lock = document.createElement('section');
       lock.className = 'session-lock';
@@ -232,7 +240,7 @@
     }
     if (dlg.open) dlg.close();
     dlg.replaceChildren();
-    await mount(auth.account, auth.papers, signOut);
+    disposeApp = await mount(auth.account, auth.papers, signOut);
     signedIn = true;
     studentCode.value = '';
     studentName.value = '';

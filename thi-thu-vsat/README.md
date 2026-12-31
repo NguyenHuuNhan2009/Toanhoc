@@ -4,6 +4,12 @@
 
 Bản GitHub Pages nhúng phông chữ trực tiếp trong CSS. Khi tải bản này về máy, học sinh vẫn cần kết nối mạng để kiểm tra mã.
 
+## Video bài giảng
+
+Mở **Video bài giảng** trên thanh điều hướng để xem bài **Hàm hợp tham số m**. Video dài 26 phút 06 giây, có các mốc chương để chuyển nhanh đến từng ví dụ. Trình phát có điều khiển âm lượng, tốc độ phát và toàn màn hình theo trình duyệt. Trang chỉ tải thông tin video khi mở bài giảng và dừng phát khi chuyển sang mục khác.
+
+Liên kết bài giảng là `?video=ham-hop-tham-so-m`. Tệp MP4 được phục vụ từ `videos/ham-hop-tham-so-m.mp4` trên GitHub Pages. Bản HTML một tệp cũng phát từ địa chỉ đã xuất bản nên cần mạng khi xem video. Cổng đăng nhập của trang vẫn được giữ nguyên, còn tệp video trên GitHub Pages có thể truy cập công khai bằng đường dẫn trực tiếp.
+
 ## Đăng nhập
 
 [Học sinh vào kho đề](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?kho=1) · [Quản trị viên cấp mã](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?quantri=1&dongbo=1)

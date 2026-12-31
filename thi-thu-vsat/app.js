@@ -23,7 +23,8 @@ window.startExamApp = async function (account, papers, signOut) {
   const exams = [...publicExams.values()],
     prefix = account.admin ? 'thithu.2.' : 'thithu.2.student.' + account.id + '.';
   const S = window.ExamStudy;
-  let ended = false;
+  let ended = false,
+    disposeLesson;
   function authorized() {
     if (ended || document.body.hasAttribute('data-locked')) return false;
     if (!account.expires || Date.now() < account.expires) return true;
@@ -172,9 +173,11 @@ window.startExamApp = async function (account, papers, signOut) {
     record = null;
     if (updateLink) updateAddress(publicCode(ex));
   }
-  function updateAddress(code, libraryView = false, adminView = false) {
+  function updateAddress(code, libraryView = false, adminView = false, videoView = false) {
     if (['http:', 'https:', 'file:'].includes(location.protocol)) {
       const url = new URL(location.href);
+      if (videoView && window.ExamLesson) url.searchParams.set('video', window.ExamLesson.slug);
+      else url.searchParams.delete('video');
       if (adminView) url.searchParams.set('quantri', '1');
       else url.searchParams.delete('quantri');
       if (libraryView) url.searchParams.set('kho', '1');
@@ -230,9 +233,10 @@ window.startExamApp = async function (account, papers, signOut) {
   <nav aria-label="Điều hướng chính">${[
     ['room', 'BookOpen', 'Phòng thi'],
     ['library', 'LibraryBig', 'Kho đề thi'],
+    ...(window.ExamLesson ? [['video', 'CirclePlay', '<span class="nav-video-long">Video bài giảng</span><span class="nav-video-short">Video</span>']] : []),
     ['history', 'History', 'Lịch sử thi'],
   ]
-    .map(([id, ic, l]) => btn(id, icon(ic) + l, active(id)))
+    .map(([id, ic, l]) => btn(id, icon(ic) + l, active(id) + (id === 'video' ? ' nav-video' : ''), id === 'video' ? 'aria-label="Video bài giảng"' : ''))
     .join('')}</nav>
   <div class="nav-tools">${admin ? btn('admin', icon('ShieldCheck', 18) + 'Cấp mã', 'text admin-link', `aria-pressed="${view==='admin'}"`) : ''}${btn('upload', icon('CloudUpload', 20) + 'Tải đề lên', 'outline teal', 'aria-label="Tải đề lên"')}${btn('toggle-theme', icon(window.ThiThuTheme?.current() === 'dark' ? 'Sun' : 'Moon', 18), 'theme-toggle', `title="${window.ThiThuTheme?.current() === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}" aria-label="Đổi giao diện sáng tối"`)}<span class="divider"></span>${btn('profile', `<span class="avatar">${avatar}</span>${icon('ChevronDown', 16)}`, 'user', 'aria-label="Thông tin người làm bài"')}</div>`;
   }
@@ -531,9 +535,18 @@ window.startExamApp = async function (account, papers, signOut) {
     refreshAside();
     if (exam.pdf) PdfView.open($('#pdf'), exam.pdf);
   }
+  function video() {
+    const source = document.querySelector('script[src^="lesson.js"]')
+      ? 'videos/ham-hop-tham-so-m.mp4'
+      : undefined;
+    disposeLesson = window.ExamLesson.render({ main, icon, read, save, authorized, source });
+  }
   function navigate(page) {
+    if (page === 'video' && (!window.ExamLesson || view === 'video')) return;
     close();
     window.PdfView?.close();
+    disposeLesson?.();
+    disposeLesson = null;
     if (view !== page && !storageWarning) {
       clearTimeout(toastTimeout);
       $('#toast').className='';
@@ -542,7 +555,8 @@ window.startExamApp = async function (account, papers, signOut) {
     view = page;
     if (!['room', 'review', 'practice'].includes(view) && expanded) setExpanded(false);
     if (view === 'admin' && !admin) view = 'library';
-    if (view === 'admin') updateAddress(null, false, true);
+    if (view === 'video') updateAddress(null, false, false, true);
+    else if (view === 'admin') updateAddress(null, false, true);
     else if (view === 'library') updateAddress(null, true);
     else if (view === 'notebook') updateAddress(null);
     else updateAddress(publicCode(exam));
@@ -558,7 +572,8 @@ window.startExamApp = async function (account, papers, signOut) {
     if (view === 'notebook') document.title = 'Sổ câu sai | ThiThử';
     if (view === 'admin') document.title = 'Cấp mã học sinh | ThiThử';
     if (view === 'practice') document.title = 'Luyện tập · ' + exam.title + ' | ThiThử';
-    ({ room, library, history: historyPage, review: room, result, notebook: notebook.render, admin: admin?.render, practice: practice.render })[view]();
+    if (view === 'video') document.title = window.ExamLesson.title + ' | Video bài giảng | ThiThử';
+    ({ room, library, video, history: historyPage, review: room, result, notebook: notebook.render, admin: admin?.render, practice: practice.render })[view]();
     window.scrollTo(0, 0);
   }
   function start(implicit = false) {
@@ -1088,6 +1103,7 @@ window.startExamApp = async function (account, papers, signOut) {
         break;
       case 'notebook':
       case 'library':
+      case 'video':
       case 'history':
         navigate(a);
         break;
@@ -1286,6 +1302,7 @@ window.startExamApp = async function (account, papers, signOut) {
     const prior = exams.find((x) => x.id === read('selected'));
     choose(linked || prior || sample, false);
     if (params.get('quantri') === '1' || document.body.dataset.admin === '1') navigate(admin ? 'admin' : 'library');
+    else if (window.ExamLesson && params.get('video') === window.ExamLesson.slug) navigate('video');
     else if (params.get('so')==='1'&&!requested) navigate('notebook');
     else if (params.get('kho') === '1' || (!requested && !prior)) navigate('library');
     else if (requested && !linked) {
@@ -1297,4 +1314,10 @@ window.startExamApp = async function (account, papers, signOut) {
     document.addEventListener('visibilitychange', checkTimer);
   }
   await init();
+  return () => {
+    ended = true;
+    disposeLesson?.();
+    disposeLesson = null;
+    db?.close();
+  };
 };
