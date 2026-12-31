@@ -10,6 +10,7 @@
 .lesson-content { display: grid; gap: 22px; }
 .lesson-player-card, .lesson-chapters, .lesson-overview { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
 .lesson-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #081e2d; object-fit: contain; }
+.lesson-video[src*="ham-hop-tham-so-m.mp4"] { filter: brightness(1.18) contrast(1.06); }
 .lesson-video:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
 .lesson-player-tools { min-height: 62px; padding: 13px 19px; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 .lesson-playing { font-size: 12px; color: var(--muted); line-height: 1.65; overflow-wrap: anywhere; }
