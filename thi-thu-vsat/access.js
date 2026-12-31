@@ -487,6 +487,7 @@
         return {
           account: Object.freeze({
             admin: true,
+            signVideo: payload => signed('thithu-video+jwt', payload).setExpirationTime('20m').sign(signer),
             name: 'Quản trị viên',
             id: 'owner',
             issue,

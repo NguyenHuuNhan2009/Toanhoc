@@ -6,6 +6,16 @@ Bản GitHub Pages nhúng phông chữ trực tiếp trong CSS. Khi tải bản 
 
 ## Video bài giảng
 
+### Tự đăng video và đặt tiêu đề
+
+Đăng nhập bằng khóa quản trị, vào **Video bài giảng → Tải video lên**. Lần đầu tải gói **Ứng dụng đăng video**, giải nén rồi mở **Mo-Dang-Video.cmd**. Máy cần Node.js 22+ và Git đã đăng nhập tài khoản có quyền ghi kho này. Giữ cửa sổ ứng dụng mở và cho phép trình duyệt kết nối với máy này khi được hỏi.
+
+Chọn MP4 (H.264) hoặc WebM tối đa 95 MiB, nhập tiêu đề và mô tả, xem trước rồi bấm **Đăng lên web**. Ứng dụng ghi video và danh sách bài giảng trong cùng một lần cập nhật GitHub. Khi GitHub Pages cập nhật xong, tất cả học sinh thấy video trong thư viện. Không cần sửa mã nguồn hay nhập token vào trình duyệt. Video và tiêu đề được xuất bản công khai. Nếu mất kết nối, chọn lại cùng tệp và tiêu đề để kiểm tra và thử lại mà không tạo bản trùng.
+
+Lần đầu mở ứng dụng, bộ xử lý FFmpeg được tải từ gói imageio-ffmpeg 0.8.2 trên PyPI và kiểm tra SHA-256 trước khi giải nén. Khi đăng video, ứng dụng tạo các bản 360p, 480p, 720p nhỏ hơn chiều cao video gốc; bản nào vượt 95 MiB sẽ được bỏ qua. Giữ cửa sổ ứng dụng và thẻ web mở trong lúc xử lý. Học sinh chọn **Chất lượng** trong trình phát để đổi độ phân giải mà giữ vị trí xem, dùng nút lùi/tiến 10 giây hoặc phím mũi tên để tua, và chọn tốc độ 0,75×–2×.
+
+Mã ứng dụng nằm trong **tools/video-publisher.cjs**; gói cài tại **tools/ThiThu-Dang-Video.zip**. Danh sách bài mới ở **videos/catalog.json** và được tải khi mở mục bài giảng. Chỉ tài khoản quản trị có thể ký yêu cầu đăng video; máy chủ cục bộ kiểm tra chữ ký, kích thước và nội dung tệp trước khi gửi. Tiến độ học vẫn được lưu riêng theo tài khoản.
+
 Mở **Video bài giảng** trên thanh điều hướng để xem bài **Hàm hợp tham số m**. Video dài 26 phút 06 giây, có các mốc chương để chuyển nhanh đến từng ví dụ. Trình phát có điều khiển âm lượng, tốc độ phát và toàn màn hình theo trình duyệt. Trang chỉ tải thông tin video khi mở bài giảng và dừng phát khi chuyển sang mục khác.
 
 Liên kết bài giảng là `?video=ham-hop-tham-so-m`. Tệp MP4 được phục vụ từ `videos/ham-hop-tham-so-m.mp4` trên GitHub Pages. Bản HTML một tệp cũng phát từ địa chỉ đã xuất bản nên cần mạng khi xem video. Cổng đăng nhập của trang vẫn được giữ nguyên, còn tệp video trên GitHub Pages có thể truy cập công khai bằng đường dẫn trực tiếp.

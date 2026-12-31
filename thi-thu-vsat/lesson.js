@@ -38,20 +38,26 @@
     const s = Math.max(0, Math.floor(Number(value) || 0));
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   };
-  function render({ main, icon = () => '', read = () => null, save = () => {}, authorized = () => true, source = publicSource }) {
+  function render({ main, icon = () => '', read = () => null, save = () => {}, authorized = () => true, source = publicSource, lesson = null, qualities = [] }) {
+    const title = lesson ? lesson.title : window.ExamLesson.title;
+    const duration = lesson ? lesson.duration : window.ExamLesson.duration;
+    const slug = lesson ? lesson.id : window.ExamLesson.slug;
+    const chapters = lesson ? [[0, 'Nội dung bài giảng']] : window.ExamLesson.chapters;
+    const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const key = 'lesson.' + slug, stored = read(key, {}) || {};
     const resumeAt = Number.isFinite(stored.time) && stored.time >= 10 && stored.time < duration - 10 ? stored.time : 0;
     const rates = [0.75, 1, 1.25, 1.5, 1.75, 2], rate = rates.includes(stored.rate) ? stored.rate : 1;
     main.innerHTML = [
       '<section class="lesson-page" aria-labelledby="lesson-title">',
       '<header class="lesson-heading"><div class="lesson-eyebrow">' + icon('CirclePlay', 18) + ' Video bài giảng <span>Toán V-SAT</span></div>',
-      '<h1 id="lesson-title">' + title + '</h1>',
+      '<h1 id="lesson-title">' + escape(title) + '</h1>',
       '<p>Nắm phương pháp xét tính đơn điệu của hàm hợp và vận dụng qua các ví dụ có tham số.</p>',
       '<div class="lesson-meta"><span>' + icon('Clock3', 16) + ' 26 phút 06 giây</span><span>' + icon('ListOrdered', 17) + ' 7 phần học</span><span>' + icon('BookOpen', 16) + ' Hàm số và đạo hàm</span></div></header>',
       '<div class="lesson-layout"><div class="lesson-content"><div class="lesson-player-card">',
-      '<video class="lesson-video" controls playsinline preload="metadata" aria-label="Bài giảng ' + title + '"></video>',
+      '<video class="lesson-video" controls playsinline preload="metadata" aria-label="Bài giảng ' + escape(title) + '"></video>',
       '<div class="lesson-error" role="alert" hidden><strong>Chưa tải được video</strong><p>Kiểm tra kết nối Internet rồi thử lại.</p><button type="button" class="outline" data-lesson-retry>Thử lại</button></div>',
-      '<div class="lesson-player-tools"><p class="lesson-playing" aria-live="polite">Sẵn sàng học bài</p>',
+      '<div class="lesson-player-tools"><div class="lesson-skip"><button type="button" class="outline" data-lesson-skip="-10" aria-label="Lùi 10 giây">↶ 10s</button><button type="button" class="outline" data-lesson-skip="10" aria-label="Tiến 10 giây">10s ↷</button></div><p class="lesson-playing" aria-live="polite">Sẵn sàng học bài</p>',
+      '<label class="lesson-quality">Chất lượng <select aria-label="Độ phân giải video"><option value="0">Bản gốc</option>' + qualities.map((item,i)=>'<option value="'+(i+1)+'">'+escape(item.label)+'</option>').join('') + '</select></label>',
       '<label class="lesson-speed">Tốc độ <select aria-label="Tốc độ phát video">' + rates.map(v => '<option value="' + v + '"' + (v === rate ? ' selected' : '') + '>' + v + '×</option>').join('') + '</select></label></div>',
       '<div class="lesson-resume"' + (resumeAt ? '' : ' hidden') + '><span>Bạn đã xem đến <strong>' + stamp(resumeAt) + '</strong></span><button type="button" data-lesson-resume>' + icon('Play', 15) + ' Xem tiếp</button></div></div>',
       '<section class="lesson-overview" aria-labelledby="lesson-overview-title"><div class="lesson-overview-icon">' + icon('NotebookPen', 23) + '</div><div><h2 id="lesson-overview-title">Trong bài giảng này</h2>',
@@ -64,21 +70,32 @@
     ].join('');
     const page = main.querySelector('.lesson-page'), video = page.querySelector('video');
     const status = page.querySelector('.lesson-playing'), error = page.querySelector('.lesson-error');
-    const resume = page.querySelector('.lesson-resume'), speed = page.querySelector('select');
+    const resume = page.querySelector('.lesson-resume'), speed = page.querySelector('.lesson-speed select'), quality = page.querySelector('.lesson-quality select');
     const progress = page.querySelector('progress'), percent = page.querySelector('[data-lesson-percent]');
     const chapterButtons = [...page.querySelectorAll('[data-lesson-chapter]')];
     const events = new AbortController();
     const on = (target, event, handler) => target.addEventListener(event, handler, { signal: events.signal });
-    let disposed = false, pendingSeek = null, activeChapter = -1, lastSaved = -10, started = false;
-    video.poster = poster;
-    video.src = source;
+    let disposed = false, pendingSeek = null, activeChapter = -1, lastSaved = -10, started = false, changingQuality = false, playAfterChange = false;
+    const sources = [source, ...qualities.map(item=>item.src)];
+    quality.value = String(Number.isInteger(stored.quality) && stored.quality >= 0 && stored.quality < sources.length ? stored.quality : 0);
+    if (!lesson) video.poster = poster;
+    if (lesson) {
+      page.querySelector('.lesson-heading > p').textContent = lesson.description || 'Chọn phát để bắt đầu xem bài giảng.';
+      page.querySelector('.lesson-meta').textContent = stamp(duration) + ' · Video bài giảng';
+      page.querySelector('.lesson-overview h2').textContent = title;
+      page.querySelector('.lesson-overview p').textContent = lesson.description || 'Bài giảng do quản trị viên đăng.';
+      page.querySelector('.lesson-topics').remove();
+      page.querySelector('.lesson-chapters-heading > span').textContent = '1 phần';
+    }
+    video.src = sources[Number(quality.value)];
     video.playbackRate = rate;
     function persist() {
-      if (disposed || !authorized()) return;
-      save(key, { time: video.ended ? 0 : started ? video.currentTime : resumeAt, rate: video.playbackRate });
+      if (disposed || changingQuality || !authorized()) return;
+      save(key, { time: video.ended ? 0 : started ? video.currentTime : resumeAt, rate: video.playbackRate, quality:Number(quality.value) });
       lastSaved = video.currentTime;
     }
     function update() {
+      if (changingQuality) return;
       const time = video.currentTime || 0;
       const i = Math.max(0, chapters.findLastIndex(([start]) => time >= start));
       if (i !== activeChapter) {
@@ -107,9 +124,16 @@
       if (video.readyState >= 1) { video.currentTime = time; pendingSeek = null; }
       play();
     }
+    function skip(seconds) {
+      if (!authorized() || video.readyState < 1) return;
+      const length = Number.isFinite(video.duration) ? video.duration : duration;
+      video.currentTime = Math.max(0, Math.min(length, video.currentTime + seconds));
+      status.textContent = (seconds > 0 ? 'Đã tiến ' : 'Đã lùi ') + Math.abs(seconds) + ' giây · ' + stamp(video.currentTime);
+    }
     on(page, 'click', event => {
       const button = event.target.closest('button');
       if (!button || !page.contains(button)) return;
+      if (button.hasAttribute('data-lesson-skip')) skip(Number(button.dataset.lessonSkip));
       if (button.hasAttribute('data-lesson-chapter')) seek(chapters[Number(button.dataset.lessonChapter)][0]);
       if (button.hasAttribute('data-lesson-resume')) seek(resumeAt);
       if (button.hasAttribute('data-lesson-retry')) {
@@ -120,7 +144,26 @@
     });
     on(video, 'loadedmetadata', () => {
       if (pendingSeek !== null) { video.currentTime = pendingSeek; pendingSeek = null; }
+      changingQuality = false;
+      video.playbackRate = Number(speed.value);
+      if (quality.value === '0' && video.videoHeight) quality.options[0].textContent = 'Gốc (' + video.videoHeight + 'p)';
+      if (playAfterChange) {playAfterChange = false;play();}
       update();
+    });
+    on(quality, 'change', () => {
+      if (!authorized()) return;
+      persist();
+      if (!changingQuality) {pendingSeek = video.currentTime || 0;playAfterChange = !video.paused;}
+      changingQuality = true;
+      video.src = sources[Number(quality.value)];
+      error.hidden = true;
+      status.textContent = 'Đang đổi độ phân giải…';
+      video.load();
+    });
+    on(document, 'keydown', event => {
+      if (!['ArrowLeft','ArrowRight'].includes(event.key) || event.ctrlKey || event.altKey || event.metaKey ||
+          event.target.closest('input,textarea,select,button,[contenteditable="true"],dialog') || !page.isConnected) return;
+      event.preventDefault();skip(event.key === 'ArrowRight' ? 10 : -10);
     });
     on(video, 'play', () => {
       if (!authorized()) { video.pause(); return; }
@@ -133,7 +176,7 @@
     on(video, 'seeked', update);
     on(video, 'waiting', () => { if (!video.paused) status.textContent = 'Đang tải video…'; });
     on(video, 'playing', update);
-    on(video, 'pause', () => { persist(); status.textContent = 'Đã tạm dừng · ' + stamp(video.currentTime); });
+    on(video, 'pause', () => { persist(); if (!changingQuality) status.textContent = 'Đã tạm dừng · ' + stamp(video.currentTime); });
     on(video, 'ended', () => { persist(); status.textContent = 'Đã xem hết bài giảng'; });
     on(video, 'error', () => { error.hidden = false; status.textContent = 'Video chưa sẵn sàng'; });
     on(speed, 'change', () => { video.playbackRate = Number(speed.value); persist(); });
@@ -150,5 +193,6 @@
       video.load();
     };
   }
-  window.ExamLesson = { slug, title, duration, chapters, render };
+  const qualities = [360,480,720].map(height=>({height,src:slug+'-'+height+'.mp4'}));
+  window.ExamLesson = { slug, title, duration, chapters, qualities, render };
 })();

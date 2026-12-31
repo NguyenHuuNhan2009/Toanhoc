@@ -539,7 +539,7 @@ window.startExamApp = async function (account, papers, signOut) {
     const source = document.querySelector('script[src^="lesson.js"]')
       ? 'videos/ham-hop-tham-so-m.mp4'
       : undefined;
-    disposeLesson = window.ExamLesson.render({ main, icon, read, save, authorized, source });
+    disposeLesson = window.ExamLessonLibrary.mount({ main, icon, read, save, authorized, source, account });
   }
   function navigate(page) {
     if (page === 'video' && (!window.ExamLesson || view === 'video')) return;

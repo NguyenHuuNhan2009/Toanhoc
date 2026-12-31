@@ -51,9 +51,7 @@ const hashes = [...html.matchAll(/<script data-source="[^"]+">([\s\S]*?)<\/scrip
 );
 if (!hashes.length || html.includes('<script src=')) throw Error('Không thể đóng gói tập lệnh ngoại tuyến.');
 html = html.replace("script-src 'self';", 'script-src ' + hashes.join(' ') + ';');
-// The standalone file streams lessons from the same published media library.
-html = html.replace("worker-src 'self' blob:;",
-  "media-src 'self' https://nguyenhuunhan2009.github.io; worker-src 'self' blob:;");
+// Media and catalog permissions are included in the source page CSP.
 save('../ThiThu.html', html);
 const adminHtml = html
   .replace('<body>', '<body data-admin="1">')
