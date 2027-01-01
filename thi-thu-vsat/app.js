@@ -5,6 +5,10 @@ window.startExamApp = async function (account, papers, signOut) {
   const main = $('#main'),
     dlg = $('#dialog'),
     nav = $('#nav');
+  const requestedVideo = new URLSearchParams(location.search).get('video');
+  const isVideoLink = (id) => !!window.ExamLesson && (id === window.ExamLesson.slug ||
+    /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id || ''));
+  let selectedVideo = isVideoLink(requestedVideo) ? requestedVideo : window.ExamLesson?.slug;
   const labels = { tf: 'Đúng / Sai', choice: 'Trắc nghiệm', match: 'Ghép cột', short: 'Trả lời ngắn' };
   const symbols = { tf: 'CircleCheck', choice: 'ListTodo', match: 'ArrowLeftRight', short: 'PenLine' };
   const types = Object.keys(labels),
@@ -97,6 +101,38 @@ window.startExamApp = async function (account, papers, signOut) {
       }
     }
   }
+  // Completed attempts are encrypted with keys belonging to this learner's login.
+  const localResults = account.admin ? null : account.results;
+  const historySlot = localResults ? 'history.secure.' + localResults.localId : 'history';
+  let historyWrite = null, historyDamaged = false;
+  async function restoreHistory() {
+    if (!localResults) return read('history', []);
+    const cached = read(historySlot), legacy = read('history', []);
+    try {
+      const prior = cached ? await localResults.unlock(cached) : [];
+      if (!Array.isArray(prior)) throw Error();
+      if (!Array.isArray(legacy) || !legacy.length) return prior;
+      const combined = [...prior, ...legacy.filter(old => !prior.some(r => r.idx === old.idx))]
+        .sort((a, b) => b.finished - a.finished).slice(0, 100);
+      try {
+        const sealed = await localResults.lock(combined);
+        localStorage.setItem(prefix + historySlot, JSON.stringify(sealed));
+        if (localStorage.getItem(prefix + 'history') === JSON.stringify(legacy)) localStorage.removeItem(prefix + 'history');
+      } catch { notify('Chưa lưu được lịch sử đã mã hóa trên máy này.', true); }
+      return combined;
+    } catch {
+      historyDamaged = true;
+      notify('Chưa đọc được lịch sử đã mã hóa. Bản cũ vẫn được giữ trên máy.', true);
+      return Array.isArray(legacy) ? legacy : [];
+    }
+  }
+  function saveHistory() {
+    if (!localResults) { save('history', past); return; }
+    if (historyDamaged) return;
+    const saved = structuredClone(past);
+    historyWrite = (historyWrite || Promise.resolve()).then(async () => save(historySlot, await localResults.lock(saved)))
+      .catch(() => { if (document?.getElementById('toast')) notify('Chưa lưu được lịch sử đã mã hóa. Hãy giữ thẻ này mở.', true); });
+  }
   let db;
   function openDB() {
     return new Promise((resolve, reject) => {
@@ -120,7 +156,7 @@ window.startExamApp = async function (account, papers, signOut) {
   let exam = sample,
     session,
     view = 'room',
-    past = read('history', []),
+    past = await restoreHistory(),
     profile = account.admin ? read('profile', '') || account.name : account.name,
     record = null;
   let pdfDraft = null,
@@ -176,7 +212,9 @@ window.startExamApp = async function (account, papers, signOut) {
   function updateAddress(code, libraryView = false, adminView = false, videoView = false) {
     if (['http:', 'https:', 'file:'].includes(location.protocol)) {
       const url = new URL(location.href);
-      if (videoView && window.ExamLesson) url.searchParams.set('video', window.ExamLesson.slug);
+      if (view === 'grades' && account.admin) url.searchParams.set('diem', '1');
+      else url.searchParams.delete('diem');
+      if (videoView && window.ExamLesson) url.searchParams.set('video', selectedVideo);
       else url.searchParams.delete('video');
       if (adminView) url.searchParams.set('quantri', '1');
       else url.searchParams.delete('quantri');
@@ -539,7 +577,11 @@ window.startExamApp = async function (account, papers, signOut) {
     const source = document.querySelector('script[src^="lesson.js"]')
       ? 'videos/ham-hop-tham-so-m.mp4'
       : undefined;
-    disposeLesson = window.ExamLessonLibrary.mount({ main, icon, read, save, authorized, source, account });
+    disposeLesson = window.ExamLessonLibrary.mount({ main, icon, read, save, authorized, source, account,
+      initialId: selectedVideo, onSelect: (id) => {
+        selectedVideo = isVideoLink(id) ? id : window.ExamLesson.slug;
+        updateAddress(null, false, false, true);
+      } });
   }
   function navigate(page) {
     if (page === 'video' && (!window.ExamLesson || view === 'video')) return;
@@ -547,6 +589,7 @@ window.startExamApp = async function (account, papers, signOut) {
     window.PdfView?.close();
     disposeLesson?.();
     disposeLesson = null;
+    if (view === 'grades') gradebook?.stop();
     if (view !== page && !storageWarning) {
       clearTimeout(toastTimeout);
       $('#toast').className='';
@@ -554,9 +597,9 @@ window.startExamApp = async function (account, papers, signOut) {
     }
     view = page;
     if (!['room', 'review', 'practice'].includes(view) && expanded) setExpanded(false);
-    if (view === 'admin' && !admin) view = 'library';
+    if ((view === 'admin' && !admin) || (view === 'grades' && !gradebook)) view = 'library';
     if (view === 'video') updateAddress(null, false, false, true);
-    else if (view === 'admin') updateAddress(null, false, true);
+    else if (view === 'admin' || view === 'grades') updateAddress(null, false, true);
     else if (view === 'library') updateAddress(null, true);
     else if (view === 'notebook') updateAddress(null);
     else updateAddress(publicCode(exam));
@@ -571,9 +614,10 @@ window.startExamApp = async function (account, papers, signOut) {
             : exam.title) + ' | ThiThử';
     if (view === 'notebook') document.title = 'Sổ câu sai | ThiThử';
     if (view === 'admin') document.title = 'Cấp mã học sinh | ThiThử';
+    if (view === 'grades') document.title = 'Điểm học sinh | ThiThử';
     if (view === 'practice') document.title = 'Luyện tập · ' + exam.title + ' | ThiThử';
     if (view === 'video') document.title = window.ExamLesson.title + ' | Video bài giảng | ThiThử';
-    ({ room, library, video, history: historyPage, review: room, result, notebook: notebook.render, admin: admin?.render, practice: practice.render })[view]();
+    ({ room, library, video, history: historyPage, review: room, result, notebook: notebook.render, admin: admin?.render, grades: gradebook?.render, practice: practice.render })[view]();
     window.scrollTo(0, 0);
   }
   function start(implicit = false) {
@@ -650,6 +694,26 @@ window.startExamApp = async function (account, papers, signOut) {
         : 'Nhập số hoặc phân số, ví dụ −2,5 hoặc 3/4. Có thể dùng dấu chấm thay dấu phẩy.';
     $('#number-hint').textContent = (invalid ? 'Đáp án chưa hợp lệ. ' : '') + hint;
   }
+  const onlineScores=typeof fetch==='function' && ['https://nguyenhuunhan2009.github.io','http://127.0.0.1:49842'].includes(location.origin);
+  const scoreExams=[...publicExams.values()];
+  const gradebook=account.admin ? window.createGradebook({account,service:window.ExamScores.createOwner(account,scoreExams,E),
+    exams:scoreExams,btn,icon,esc,scoreText,timeOf,formatTime}) : null;
+  const sender=onlineScores && !account.admin ? window.ExamScores.createSender({account,prefix,getPast:()=>past,
+    allowed:id=>scoreExams.some(ex=>ex.id===id), visible:()=>!ended && !document.body.hasAttribute('data-locked'),
+    persistHistory:saveHistory,onChange:idx=>{
+      const item=past.find(r=>r.idx===idx);
+      if (!item || ended || !document?.body) return;
+      for (const el of document.querySelectorAll('[data-delivery]')) if (el.dataset.delivery===idx) el.outerHTML=delivery(item);
+    }}) : null;
+  function delivery(row) {
+    if (account.admin || !row.score || !row.delivery) return '';
+    const state=sender?.state(row)||row.delivery;
+    const labels={sent:'Đã gửi bài cho quản trị viên.',sending:'Đang gửi bài cho quản trị viên…',
+      pending:'Đang chờ gửi. Trang sẽ tự thử lại khi có mạng.',waiting:'Đang chờ quản trị viên đồng bộ mã. Trang sẽ tự gửi lại.',
+      conflict:'Đã có bản nộp khác của lượt này. Hãy báo quản trị viên.',local:'Bài này chỉ lưu trên trình duyệt này.'};
+    const retry=sender && ['pending','waiting'].includes(state);
+    return `<div class="score-delivery ${state==='sent'?'':'wait'}" data-delivery="${esc(row.idx)}" role="status">${icon(state==='sent'?'CloudCheck':'Clock3',16)}${labels[state] || labels.local}${retry?btn('score-retry','Gửi lại','text'):''}</div>`;
+  }
   function askSubmit() {
     const { done, partial, empty } = progressSummary(session);
     const checkPartial = partial.length
@@ -683,7 +747,7 @@ window.startExamApp = async function (account, papers, signOut) {
         .map(([num, lab]) => `<div><b>${num}</b>${lab}</div>`)
         .join(
           '',
-        )}</div>${checkPartial}${checkEmpty}<p>${session.marks.length ? 'Bạn đã đánh dấu ' + session.marks.length + ' câu. ' : ''}${exam.ungraded ? 'Bài làm sẽ được lưu để chấm khi có đáp án.' : 'Sau khi nộp, bạn có thể xem điểm và đáp án.'}</p>`,
+        )}</div>${checkPartial}${checkEmpty}<p>${session.marks.length ? 'Bạn đã đánh dấu ' + session.marks.length + ' câu. ' : ''}${exam.ungraded ? 'Bài làm sẽ được lưu để chấm khi có đáp án.' : 'Sau khi nộp, bạn có thể xem điểm và đáp án.'}</p>${!account.admin && publicCode(exam) ? '<p class="score-disclosure">'+(sender?'Phiếu trả lời sẽ được mã hóa và gửi riêng cho quản trị viên để chấm điểm.':'Bài này chỉ lưu trên thiết bị. Để gửi điểm, hãy mở trang thi trực tuyến và dùng mã ngắn.')+'</p>':''}`,
       btn('close', 'Làm tiếp', 'outline') + btn('send', icon('Send', 17) + 'Nộp bài', 'primary'),
     );
   }
@@ -701,10 +765,12 @@ window.startExamApp = async function (account, papers, signOut) {
       total: ex.questions.length,
       score: E.score(ex, attempt.answers),
     };
+    if (!account.admin && saved.score && publicCode(ex)) saved.delivery = sender ? 'pending' : 'local';
     past = [saved, ...past.filter((row) => row.idx !== saved.idx)]
       .sort((a, b) => b.finished - a.finished)
       .slice(0, 100);
-    save('history', past);
+    saveHistory();
+    sender?.enqueue(saved);
     save('session.' + ex.id, fresh());
     return saved;
   }
@@ -729,7 +795,7 @@ window.startExamApp = async function (account, papers, signOut) {
     const repeat = groups.missed.length ? btn('practice-result', icon('RotateCcw',16)+'Luyện lại '+groups.missed.length+' câu sai hoặc bỏ trống','text','data-group="missed"') : '';
     const flags = groups.flagged.length ? btn('practice-result',icon('Flag',16)+'Luyện '+groups.flagged.length+' câu đã đánh dấu','text','data-group="flagged"') : '';
     const elapsed = formatTime(Math.max(0, Math.floor((record.finished - record.started) / 1000)));
-    main.innerHTML = `<section class="panel results"><div class="summary"><div class="ring" style="--angle:${(s.points / 150) * 360}deg"><div><strong>${scoreText(s.points)}</strong><span>/ 150 điểm</span></div></div><div><div class="accent">${icon('CircleCheckBig', 18)} ${record.auto ? 'Đã tự nộp khi hết giờ' : 'Đã nộp bài'}</div><h1>${esc(record.title)}</h1><p>${!account.admin || record.name ? esc(account.admin ? record.name : account.name) + ' · ' : ''}${timeOf(record.finished)} · Thời gian làm bài ${elapsed}</p></div></div>
+    main.innerHTML = `<section class="panel results"><div class="summary"><div class="ring" style="--angle:${(s.points / 150) * 360}deg"><div><strong>${scoreText(s.points)}</strong><span>/ 150 điểm</span></div></div><div><div class="accent">${icon('CircleCheckBig', 18)} ${record.auto ? 'Đã tự nộp khi hết giờ' : 'Đã nộp bài'}</div><h1>${esc(record.title)}</h1><p>${!account.admin || record.name ? esc(account.admin ? record.name : account.name) + ' · ' : ''}${timeOf(record.finished)} · Thời gian làm bài ${elapsed}</p>${delivery(record)}</div></div>
     <div class="counts"><div><b>${s.correct}</b>Đúng cả câu</div><div><b>${s.wrong}</b>Chưa đúng hết</div><div><b>${s.empty}</b>Bỏ trống</div></div>
     <div class="breakdown"><h2>Kết quả theo dạng câu hỏi</h2>${activeTypes(exam)
       .map((t) => {
@@ -750,9 +816,9 @@ window.startExamApp = async function (account, papers, signOut) {
     <p class="note">Điểm luyện tập trên thang 150. Mỗi câu có trọng số như nhau. Phần Đúng / Sai và Ghép cột được tính theo tỉ lệ số ý đúng.</p>
     <div class="row-buttons">${btn('retry', icon('RotateCcw', 17) + 'Làm lại', 'outline')}${btn('review', icon('BookOpenCheck', 18) + 'Xem đáp án và lời giải', 'primary')}</div></section>`;
   }
-  const catalog = window.createExamCatalog({exams,getPast:()=>past,read,save,btn,esc,icon,publicCode,sample,scoreText,timeOf,formatTime,bookShortcut:()=>notebook.shortcut()});
+  const catalog = window.createExamCatalog({exams,delivery,getPast:()=>past,read,save,btn,esc,icon,publicCode,sample,scoreText,timeOf,formatTime,bookShortcut:()=>notebook.shortcut()});
   const {library,historyPage} = catalog;
-  const admin = account.admin ? window.createExamAdmin({account,btn,icon,esc,modal,close,notify,timeOf, destinations:[...publicExams].map(([code,ex])=>({code,title:ex.title}))}) : null;
+  const admin = account.admin ? window.createExamAdmin({account,gradebook,btn,icon,esc,modal,close,notify,timeOf, destinations:[...publicExams].map(([code,ex])=>({code,title:ex.title}))}) : null;
   const practice = window.createExamPractice({read,save,btn,icon,esc,labels,symbols,modal,close,notify,expandButton,
     open: (paper) => {choose(paper); navigate('practice');},problem,paintAnswer,shortFeedback,updatePartStatus,
     recordCorrect:(...args)=>notebook.recordCorrect(...args)});
@@ -900,7 +966,7 @@ window.startExamApp = async function (account, papers, signOut) {
       exams[i] = next;
       if (exam.id === next.id) exam = next;
       for (const rec of past) if (rec.examId === next.id) rec.score = E.score(next, rec.answers);
-      save('history', past);
+      saveHistory();
       if (record && record.examId === next.id) record.score = E.score(next, record.answers);
       const count = past.filter((row) => row.examId === next.id).length;
       navigate(view);
@@ -1017,7 +1083,7 @@ window.startExamApp = async function (account, papers, signOut) {
     const description = admin
       ? `<b>${icon('ShieldCheck',18)} Quản trị viên</b><label for="profile-name" class="field-label">Tên hiển thị khi thi</label><input id="profile-name" maxlength="60" value="${esc(profile)}">`
       : `<h3>${esc(account.name)}</h3><p>Học sinh · Mã có hiệu lực đến ${timeOf(account.expires)}.</p>`;
-    modal('Tài khoản', `<div class="account-menu">${description}<p class="note">Bài làm được lưu trên trình duyệt này. Đồng hồ thi vẫn chạy sau khi đăng xuất.</p></div>`,
+    modal('Tài khoản', `<div class="account-menu">${description}${gradebook ? btn('grades', icon('ChartNoAxesCombined', 17) + 'Điểm học sinh', 'text') : ''}<p class="note">Bài làm được lưu trên trình duyệt này. Đồng hồ thi vẫn chạy sau khi đăng xuất.</p></div>`,
       btn('logout',icon('LogOut',17)+'Đăng xuất','outline') + (admin ? btn('save-profile','Lưu tên','primary') : btn('close','Đóng','primary')));
   }
   function returnPdf() {
@@ -1057,8 +1123,19 @@ window.startExamApp = async function (account, papers, signOut) {
       case 'logout':
         ended = true;
         close();
+        gradebook?.stop();
+        sender?.stop();
         db?.close();
-        signOut();
+        signOut(false, historyWrite);
+        break;
+      case 'grades':
+        if (gradebook) navigate('grades');
+        break;
+      case 'grade-clear': case 'grade-reload': case 'grade-more':
+        if (gradebook && view === 'grades') gradebook.action(a);
+        break;
+      case 'score-retry':
+        sender?.again();
         break;
       case 'admin':
         if (admin) navigate('admin');
@@ -1075,6 +1152,7 @@ window.startExamApp = async function (account, papers, signOut) {
       case 'backup-roster': case 'download-ticket': case 'find-student': case 'new-student':
       case 'revoke-ticket': case 'confirm-revoke': case 'refresh-roster': case 'connect-sync':
       case 'copy-registry': case 'check-update': case 'show-pending':
+      case 'receive-update': case 'preview-update': case 'apply-transfer':
       case 'discard-update': case 'confirm-discard': case 'send-update': case 'sync-help':
         if (admin && view === 'admin') await admin.action(a,el);
         break;
@@ -1301,8 +1379,11 @@ window.startExamApp = async function (account, papers, signOut) {
     const linked = publicExams.get(code === '02' ? 'lh02' : code === 'sca1' ? '31' : code);
     const prior = exams.find((x) => x.id === read('selected'));
     choose(linked || prior || sample, false);
-    if (params.get('quantri') === '1' || document.body.dataset.admin === '1') navigate(admin ? 'admin' : 'library');
-    else if (window.ExamLesson && params.get('video') === window.ExamLesson.slug) navigate('video');
+    sender?.resume();
+    if (params.get('diem') === '1' && gradebook) navigate('grades');
+    else if (params.get('quantri') === '1') navigate(admin ? 'admin' : 'library');
+    else if (isVideoLink(requestedVideo)) navigate('video');
+    else if (document.body.dataset.admin === '1') navigate(admin ? 'admin' : 'library');
     else if (params.get('so')==='1'&&!requested) navigate('notebook');
     else if (params.get('kho') === '1' || (!requested && !prior)) navigate('library');
     else if (requested && !linked) {
@@ -1318,6 +1399,10 @@ window.startExamApp = async function (account, papers, signOut) {
     ended = true;
     disposeLesson?.();
     disposeLesson = null;
+    gradebook?.dispose();
+    sender?.stop();
+    document.removeEventListener('fullscreenchange', onFsChange);
+    document.removeEventListener('webkitfullscreenchange', onFsChange);
     db?.close();
   };
 };

@@ -11,7 +11,11 @@ function asset(file, mime) {
 const images = ['mark.svg', 'books.svg', 'study-desk.svg'];
 let html = get('index.html');
 const styles = (raw) => raw.replace(/,url\(fonts\/[^)]*\.(?:woff|ttf)\) format\("[^"]+"\)/g, '');
-const css = styles(get('assets/katex.min.css'));
+// Source-only checkouts use the same embedded font stylesheet as the admin bundle.
+const katexStylesheet = fs.existsSync(path.join(root, 'assets', 'fonts'))
+  ? 'assets/katex.min.css'
+  : 'tools/admin-support/katex-embedded.css';
+const css = styles(get(katexStylesheet));
 html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, file) => {
   const styles = (file === 'assets/katex.min.css' ? css : get(file)).replace(
     /url\((fonts\/[^)]+\.woff2)\)/g,
@@ -35,7 +39,7 @@ for (const name of images) html = html.replaceAll('assets/' + name, () => asset(
 const licenses = fs
   .readdirSync(path.join(root, 'assets'))
   .filter((s) => s.startsWith('LICENSE-'))
-  .map((file) => file + '\n' + get('assets/' + file))
+  .map((file) => file + '\n' + get('assets/' + file).replace(/[ \t]+$/gm, ''))
   .join('\n\n');
 html = html.replace(
   '</body>',
@@ -59,7 +63,7 @@ const adminHtml = html
   .replace(/<form id="admin-form"[^>]*>/, (tag) => tag + `
       <div class="local-admin-note"><strong>Bản quản trị dự phòng</strong>
         <p>Tệp này chỉ đồng bộ thủ công. Để tự đồng bộ, mở <b>Mo-Quan-Tri.cmd</b> rồi đăng nhập trên trang vừa mở.</p>
-        <a href="https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?quantri=1&amp;dongbo=1&amp;v=228" target="_blank" rel="noopener noreferrer">Mở trang quản trị trực tuyến</a>
+        <a href="https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?quantri=1&amp;dongbo=1&amp;v=231" target="_blank" rel="noopener noreferrer">Mở trang quản trị trực tuyến</a>
       </div>`);
 if (!adminHtml.includes('Bản quản trị dự phòng')) throw Error('Thiếu hướng dẫn quản trị.');
 save('../ThiThu-QuanTri.html', adminHtml);

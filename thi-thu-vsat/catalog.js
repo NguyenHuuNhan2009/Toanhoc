@@ -14,6 +14,7 @@ window.createExamCatalog = function ({
   timeOf,
   formatTime,
   bookShortcut,
+  delivery = () => '',
 }) {
   const S = window.ExamStudy;
   const $ = (s) => document.querySelector(s);
@@ -273,7 +274,7 @@ window.createExamCatalog = function ({
       .map(({ r, i }) => {
         const exists = exams.some((ex) => ex.id === r.examId);
         return `<article class="list-row history-item"><span class="feature-icon">${icon(r.score ? 'ClipboardCheck' : 'FileText', 23)}</span><div class="row-text"><h3>${esc(r.title)}</h3>
-        <p>${timeOf(r.finished)} · ${formatTime(Math.max(0, Math.floor((r.finished - r.started) / 1000)))}${r.auto ? ' · Tự nộp' : ''}</p></div>
+        <p>${timeOf(r.finished)} · ${formatTime(Math.max(0, Math.floor((r.finished - r.started) / 1000)))}${r.auto ? ' · Tự nộp' : ''}</p>${delivery(r)}</div>
         <div class="row-buttons"><b>${r.score ? scoreText(r.score.points) + '/150' : 'Chưa chấm'}</b>${exists ? btn('open-result', 'Xem lại' + icon('ChevronRight', 16), 'outline', `data-i="${i}"`) : '<small>Đã gỡ đề</small>'}</div></article>`;
       })
       .join('');

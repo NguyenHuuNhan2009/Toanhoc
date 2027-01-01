@@ -84,17 +84,18 @@
   const studentIntro = $('#entry-description').textContent;
   const studentTitle = document.title;
   const fromFile = location.protocol === 'file:';
+  const desktop = location.protocol === 'http:' && location.hostname === '127.0.0.1' && document.body.dataset.admin === '1';
   function describeRole(owner) {
     document.title = owner ? 'Quản trị | ThiThử V-SAT Toán' : studentTitle;
     $('.entry-tag').lastChild.textContent = owner ? ' QUẢN TRỊ VIÊN' : ' PHÒNG THI TRỰC TUYẾN';
     $('.entry-copy h2').innerHTML = owner ? 'Quản lý <em>mã học sinh</em>' : 'Thi thử <em>V-SAT</em> Toán';
     $('#entry-description').textContent = owner
-      ? 'Cấp mã cho từng học sinh hoặc cả lớp, chọn đề gửi kèm và hủy mã khi cần.'
+      ? 'Cấp mã cho từng học sinh hoặc cả lớp, quản lý quyền truy cập và xem điểm từng lượt thi.'
       : studentIntro;
     $('.entry-foot').innerHTML = owner
       ? icon('ShieldCheck') + ' Khóa quản trị chỉ được đọc trên máy của bạn.'
-      : icon('CloudCheck') + ' Bài làm được lưu trên trình duyệt của bạn.';
-    $('.key-notice').textContent = fromFile
+      : icon('CloudCheck') + (fromFile ? ' Bài làm được lưu trên trình duyệt của bạn.' : ' Khi nộp đề trong kho, bài làm được mã hóa và gửi riêng cho quản trị viên.');
+    $('.key-notice').textContent = fromFile || desktop
       ? 'Giữ riêng tệp khóa. Chỉ gửi mã và liên kết đề cho học sinh.'
       : 'Để tự đồng bộ, mở Mo-Quan-Tri.cmd và giữ cửa sổ đó mở khi quản lý mã.';
   }
@@ -130,7 +131,7 @@
     button.setAttribute('aria-label', show ? 'Ẩn mã' : 'Hiện mã');
     button.innerHTML = icon(show ? 'EyeOff' : 'Eye');
   }
-  function signOut(expired = false) {
+  function signOut(expired = false, finishing) {
     if (!signedIn) return;
     signedIn = false;
     disposeApp?.();
@@ -147,7 +148,8 @@
     dlg.replaceChildren();
     window.PdfView?.close();
     document.body.replaceChildren();
-    location.reload();
+    if (finishing) finishing.finally(() => location.reload());
+    else location.reload();
   }
   function watchAccess(account) {
     let lastVerified = Date.now(),
@@ -344,7 +346,8 @@
     dlg.className = 'access-dialog';
     dlg.innerHTML = `<header class="dialog-heading"><h2 id="d-title">Hướng dẫn đăng nhập</h2><button type="button" class="close" aria-label="Đóng">${icon('X')}</button></header>
       <div class="dialog-body"><h3>Học sinh</h3><p>Nhập tên đúng như lúc cấp mã, bao gồm dấu tiếng Việt. Mã mới có 12 ký tự. Có thể nhập chữ thường và bỏ dấu gạch ngang. Bạn cũng có thể chọn tệp .txt hoặc dán mã dài cũ còn hạn. Cần có mạng để kiểm tra mã.</p>
-      <h3>Quản trị viên</h3><p>Trong thẻ Quản trị viên, chọn tệp khóa JSON riêng. Vào Cấp mã để tạo, cấp lại hoặc hủy mã. Chọn Cấp mã theo danh sách để tạo cho cả lớp. Mở tệp Mo-Quan-Tri.cmd trên máy đã thiết lập để tự đồng bộ với GitHub. Chỉ gửi mã cho học sinh khi trang báo đã đồng bộ.</p>
+      <h3>Quản trị viên</h3><p>Trong thẻ Quản trị viên, chọn tệp khóa JSON riêng. Vào Cấp mã để tạo, cấp lại hoặc hủy mã. Chọn Cấp mã theo danh sách để tạo cho cả lớp. Mở tệp Mo-Quan-Tri.cmd trên máy đã thiết lập để tự đồng bộ với GitHub. Chỉ gửi mã cho học sinh khi trang báo đã đồng bộ. Chọn Điểm học sinh trong mục Cấp mã để xem các lượt thi.</p>
+      <h3>Điểm thi</h3><p>Khi nộp đề có sẵn trên web, kể cả lúc hết giờ, phiếu trả lời được mã hóa và gửi riêng cho quản trị viên để chấm điểm. Bài luyện từng câu và đề bạn tự tải lên chỉ lưu trên máy. Nếu chưa gửi được, đăng nhập lại trên cùng trình duyệt khi có mạng.</p>
       <h3>Khi dùng máy chung</h3><p>Không chọn giữ đăng nhập. Khi làm xong, mở biểu tượng tài khoản và chọn Đăng xuất. Thời gian thi vẫn chạy sau khi rời trang.</p></div>`;
     dlg.querySelector('button').onclick = () => dlg.close();
     dlg.showModal();

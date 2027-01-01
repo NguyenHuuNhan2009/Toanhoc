@@ -102,6 +102,31 @@
       );
       return { index: lib.base64url.encode(expanded.slice(0, 16)), secret: expanded.slice(16) };
     }
+    // Separate the upload credential, the submission key and local history from the login key.
+    async function scoreKeys(secret) {
+      const seed = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveBits']);
+      const bytes = new Uint8Array(await crypto.subtle.deriveBits({
+        name: 'HKDF', hash: 'SHA-256', salt: encoder.encode(issuer), info: encoder.encode('vsat-results-v1'),
+      }, seed, 768));
+      return { token: lib.base64url.encode(bytes.slice(0, 32)), encryption: bytes.slice(32, 64), local: bytes.slice(64) };
+    }
+    const attemptId = (id, idx) => digest(issuer + ':attempt:' + id + ':' + idx);
+    async function studentResults(pass, secret, tag) {
+      const keys = await scoreKeys(secret);
+      const local = pass.historyKey ? lib.base64url.decode(pass.historyKey) : keys.local;
+      return Object.freeze({
+        tag,
+        localId: (await digest(issuer + ':history:' + lib.base64url.encode(local))).slice(0, 16),
+        lock: (value) => sealBox(value, local, 'history'),
+        unlock: (value) => openBox(value, local, 'history'),
+        prepare: async ({ idx, examId, started, finished, auto, answers }) => {
+          const attempt = await attemptId(pass.id, idx);
+          const sealed = await sealBox({ tag, idx, examId, started, finished, auto: !!auto, answers }, keys.encryption, 'submission-v1');
+          return { attempt, sealed };
+        },
+        postToken: () => keys.token,
+      });
+    }
     const revisionKey = 'thithu.directory.' + vault.site;
     let last = null;
     function newest() {
@@ -281,6 +306,7 @@
           name: pass.name,
           id: pass.id,
           expires: pass.expires,
+          results: old ? null : await studentResults(pass, secret, index),
           recheck,
         }),
         papers,
@@ -345,7 +371,48 @@
             throw Error();
           return rows;
         }
-        async function issue(value, days, previousId, group = '') {
+        const cachedKeys = new Map();
+        async function keysFor(entry) {
+          if (!entry?.index || entry.revoked || !entry.code) throw conflict();
+          if (!cachedKeys.has(entry.index)) {
+            const { index, secret } = await derive(entry.name, entry.code);
+            if (index !== entry.index) throw conflict();
+            cachedKeys.set(index, await scoreKeys(secret));
+          }
+          return cachedKeys.get(entry.index);
+        }
+        async function historyKeyOf(entry) {
+          if (entry?.historyKey) return entry.historyKey;
+          if (!entry?.index || !entry.code || entry.revoked) return undefined;
+          return lib.base64url.encode((await keysFor(entry)).local);
+        }
+        async function grantList(page) {
+          const rows = page.entries.filter((r) => !r.revoked && r.index && r.expires > Date.now());
+          const grants = [];
+          for (let i = 0; i < rows.length; i += 3) {
+            grants.push(...await Promise.all(rows.slice(i, i+3).map(async (r) => {
+              const { token, encryption } = await keysFor(r);
+              const capsule = await sealBox({ id:r.id, tag:r.index, issued:r.issued, expires:r.expires,
+                key:lib.base64url.encode(encryption) }, rosterSecret, 'score-capsule');
+              return { tag:r.index, expires:r.expires, proof:await digest(token), capsule };
+            })));
+          }
+          return { revision:page.revision, snapshot:page.id, grants };
+        }
+        async function openScore(row) {
+          const capsule = await openBox(row.capsule, rosterSecret, 'score-capsule');
+          if (capsule.tag !== row.tag || !validId(capsule.id) || !validTime(capsule)) throw Error();
+          const data = await openBox(row.sealed, lib.base64url.decode(capsule.key), 'submission-v1');
+          if (data.tag !== row.tag || typeof data.idx !== 'string' || data.idx.length > 100 ||
+            await attemptId(capsule.id, data.idx) !== row.attempt || row.received > capsule.expires) throw Error();
+          return { ...data, studentId: capsule.id, received: row.received };
+        }
+        async function signScoreRequest(path, text) {
+          if (!['/v1/state', '/v1/roster', '/v1/list'].includes(path)) throw Error();
+          return signed('thithu-score-owner+jwt', { path, hash: await digest(text) })
+            .setAudience(issuer + ':scores').setExpirationTime('75s').sign(signer);
+        }
+        async function issue(value, days, previousId, group = '', prior) {
           const name = nameOf(value);
           if (!validName(name)) throw Error('Tên học sinh cần từ 1 đến 60 ký tự, không dùng dấu < hoặc >.');
           if (![1, 7, 30, 90, 180, 365].includes(days)) throw Error('Hãy chọn thời hạn của mã.');
@@ -354,8 +421,11 @@
             expires = issued + days * 86400000;
           const code = randomCode();
           const { index, secret } = await derive(name, code);
-          const box = await sealBox({ id, name, issued, expires, bank }, secret, 'pass-v2');
-          const entry = { id, name, code, issued, expires, index, group: nameOf(group) };
+          if (prior && prior.id !== id) throw conflict();
+          const historyKey = await historyKeyOf(prior);
+          const box = await sealBox({ id, name, issued, expires, bank, historyKey }, secret, 'pass-v2');
+          const entry = { id, name, code, issued, expires, index, group: nameOf(group), ...(historyKey ? {historyKey} : {}) };
+          cachedKeys.set(index, await scoreKeys(secret));
           if (!validRow(entry)) throw Error('Tên lớp không hợp lệ.');
           // Keep the public envelope out of backups and the local roster.
           Object.defineProperty(entry, 'box', { value: box });
@@ -377,8 +447,7 @@
           const directory = await parseDirectory(content);
           return { content, id: directory.id, revision: directory.revision };
         }
-        async function directory(options) {
-          const snapshot = await readDirectory(null, options);
+        async function withEntries(snapshot) {
           const entries = await readRoster(snapshot.roster);
           const activeRows = entries.filter((r) => !r.revoked);
           if (
@@ -387,6 +456,14 @@
           )
             throw unavailable();
           return { ...snapshot, entries };
+        }
+        async function directory(options) {
+          return withEntries(await readDirectory(null, options));
+        }
+        // A pasted update is untrusted and not yet public. Verify it locally and never
+        // advance the last-seen revision until GitHub returns that signed directory.
+        async function previewUpdate(text) {
+          return withEntries(await parseDirectory(text));
         }
         // A whole class is written in a single signed snapshot. The caller only receives
         // a publishable result after every student's envelope has been prepared.
@@ -480,6 +557,7 @@
             issued: prior.issued,
             expires: prior.expires,
             code: '',
+            historyKey: await historyKeyOf(prior),
             revoked: Date.now(),
           };
           return pack(base, active, retired, [changed, ...base.entries.filter((r) => r.id !== id)]);
@@ -490,6 +568,7 @@
             signVideo: payload => signed('thithu-video+jwt', payload).setExpirationTime('20m').sign(signer),
             name: 'Quản trị viên',
             id: 'owner',
+            results: Object.freeze({ grantList, openScore, signScoreRequest }),
             issue,
             sealRoster,
             openRoster,
@@ -497,6 +576,7 @@
             sealPending: (change) => sealBox(change, rosterSecret, 'pending'),
             openPending: (value) => openBox(value, rosterSecret, 'pending'),
             directory,
+            previewUpdate,
             plan,
             planBatch,
             changeGroup,

@@ -41,9 +41,16 @@ async function makeVariants(file,item,binary,directory,maxBytes) {
     if(height>=item.height)continue;
     const name=item.id+'-'+height+'.mp4',output=path.join(directory,name);
     console.log('Dang tao ban '+height+'p...');
-    await run(binary,['-hide_banner','-loglevel','error','-nostdin','-y','-i',file,'-map','0:v:0','-map','0:a:0?',
-      '-vf','scale=-2:'+height,'-c:v','libx264','-preset','veryfast','-crf','27','-threads','2','-c:a','aac','-b:a','64k','-movflags','+faststart',output]);
-    if(fs.statSync(output).size<=maxBytes)variants.push({label:height+'p',height,src:name,file:output});
+    try {
+      await run(binary,['-hide_banner','-loglevel','error','-nostdin','-y','-i',file,'-map','0:v:0','-map','0:a:0?',
+        '-vf','scale=-2:'+height,'-c:v','libx264','-preset','veryfast','-crf','27','-threads','2','-c:a','aac','-b:a','64k','-movflags','+faststart',output]);
+      if(fs.statSync(output).size<=maxBytes)variants.push({label:height+'p',height,src:name,file:output});
+      else fs.unlinkSync(output);
+    } catch {
+      // A smaller version is optional; its failure must not discard the original.
+      try {fs.unlinkSync(output);} catch {}
+      console.log('Bo qua ban '+height+'p. Video goc van duoc giu nguyen.');
+    }
   }
   return variants;
 }

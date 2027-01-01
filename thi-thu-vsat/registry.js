@@ -10,14 +10,28 @@
   const ref = 'refs/heads/vsat-codes';
   const nonce = () => Date.now() + '-' + crypto.randomUUID();
   let retryApiAt = 0;
-  const bridge = 'http://127.0.0.1:49841';
+  const desktop = window.location?.protocol === 'http:' && window.location.hostname === '127.0.0.1' &&
+    document.body.dataset.admin === '1' && !!document.querySelector('[data-cmd-version="225"]');
+  const bridge = desktop ? location.origin : 'http://127.0.0.1:49841';
+  const errors = Object.freeze({
+    auth: 'GitHub yêu cầu đăng nhập. Mở cửa sổ GitHub trên máy và đăng nhập tài khoản quản trị kho Toanhoc.',
+    denied: 'Tài khoản GitHub trên máy chưa được phép cập nhật kho Toanhoc. Kiểm tra tài khoản có quyền ghi.',
+    network: 'CMD chưa liên lạc được với GitHub. Kiểm tra kết nối Internet rồi thử lại.',
+    timeout: 'GitHub phản hồi quá lâu. Hãy kiểm tra kết nối rồi thử lại.',
+    invalid: 'Chữ ký hoặc nội dung danh sách không hợp lệ. Hãy giữ bản chờ và kiểm tra lại đúng kho đề.',
+    'local-error': 'CMD gặp lỗi khi chuẩn bị dữ liệu trên máy. Mở Kiem-Tra-Dong-Bo.cmd để kiểm tra.',
+    'read-failed': 'CMD chưa đọc được danh sách từ GitHub. Mở Kiem-Tra-Dong-Bo.cmd để kiểm tra.',
+    busy: 'CMD đang lưu một thay đổi khác. Đợi vài giây rồi bấm Đồng bộ lại.',
+  });
+  const explain = (code) => Object.hasOwn(errors, code) ? errors[code] : '';
   const limit = 8 * 1024 * 1024;
   const disconnected = () => Error('Chưa kiểm tra được mã. Hãy kiểm tra kết nối mạng rồi thử lại.');
   async function request(url, options, stopAt, maxBytes = limit) {
     const githubApi = url.startsWith(api);
     if (githubApi && Date.now() < retryApiAt) throw disconnected();
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), options.method === 'POST' ? 90000 : 12000);
+    const direct = desktop && url === bridge + '/directory';
+    const timer = setTimeout(() => controller.abort(), options.method === 'POST' ? 145000 : direct ? 50000 : 12000);
     try {
       const response = await fetch(url, {
         cache: 'no-store',
@@ -31,6 +45,10 @@
         const delay = Number(response.headers.get('Retry-After')) * 1000;
         const reset = Number(response.headers.get('X-RateLimit-Reset')) * 1000;
         retryApiAt = Math.max(Date.now() + (delay || 60000), reset || 0);
+      }
+      if (direct && !response.ok) {
+        const detail = Number(response.headers.get('Content-Length')) <= 64 ? await response.text() : '';
+        throw Object.assign(Error('CMD'), { detail: explain(detail) || errors['read-failed'], kind: detail });
       }
       if (!response.ok || Number(response.headers.get('Content-Length')) > maxBytes) throw Error();
       if (!response.body?.getReader) {
@@ -59,8 +77,23 @@
     }
   }
   window.createExamSync = () => {
-    let connected = false;
+    let connected = false, readError = '';
     async function read(previousHeader) {
+      if (desktop) {
+        readError = '';
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const value = await request(bridge + '/directory', { headers: { 'X-ThiThu': 'registry-v1' } }, previousHeader);
+            connected = true;
+            return value;
+          } catch (e) {
+            if (!attempt && e.kind === 'network') continue;
+            if (!e.detail) connected = false;
+            readError = e.detail || (e.name === 'AbortError' ? errors.timeout : 'Mất kết nối với CMD. Mở lại Mo-Quan-Tri.cmd rồi quay lại thẻ này.');
+            throw disconnected();
+          }
+        }
+      }
       const version = nonce();
       try {
         return await request(raw + '?v=' + version, {}, previousHeader);
@@ -118,16 +151,20 @@
         connected = false;
         throw Object.assign(Error('Mất kết nối khi gửi. Trang sẽ tự kiểm tra kết quả.'), { code: 'UNCERTAIN' });
       }
+      if (reply === 'uncertain')
+        throw Object.assign(Error('Đang kiểm tra GitHub sau khi gián đoạn kết nối.'), { code: 'UNCERTAIN' });
       if (reply === 'conflict')
         throw Object.assign(Error('Danh sách đã thay đổi trên máy khác.'), { code: 'CONFLICT' });
       if (reply !== 'published')
         throw Error(
-          'Chưa lưu được lên GitHub. Kiểm tra mạng và tài khoản GitHub trên máy bạn rồi bấm Làm mới.',
+          explain(reply) || 'Chưa xác nhận được lần lưu. Giữ bản chờ, kiểm tra CMD và tài khoản GitHub rồi bấm Đồng bộ lại.',
         );
     }
     return Object.freeze({
       read,
-      readHead,
+      readHead: desktop ? undefined : readHead,
+      desktop,
+      get readError() { return readError; },
       connect,
       publish,
       get connected() {

@@ -126,5 +126,14 @@ window.icons = {
  "ArrowUp": "<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>",
  "SlidersHorizontal": "<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>",
  "Sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>",
- "Moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>"
+ "Moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>",
+ "WifiOff": "<path d=\"m2 2 20 20\"/><path d=\"M2 8.82a16 16 0 0 1 2.14-1.53\"/><path d=\"M8.5 5.4A16 16 0 0 1 22 8.82\"/><path d=\"M5 12.86a11 11 0 0 1 3.22-1.96\"/><path d=\"M12 10a11 11 0 0 1 7 2.86\"/><path d=\"M8.5 16.43a5 5 0 0 1 7 0\"/><path d=\"M12 20h.01\"/>",
+ "RotateCw": "<path d=\"M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/>",
+ "PictureInPicture2": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/><rect width=\"8\" height=\"6\" x=\"12\" y=\"12\" rx=\"1\"/>",
+ "RectangleHorizontal": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/>",
+ "Maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M16 3h3a2 2 0 0 1 2 2v3\"/><path d=\"M21 16v3a2 2 0 0 1-2 2h-3\"/><path d=\"M8 21H5a2 2 0 0 1-2-2v-3\"/>",
+ "ListVideo": "<path d=\"M4 6h16\"/><path d=\"M4 12h8\"/><path d=\"M4 18h8\"/><path d=\"m16 11 6 4-6 4z\"/>",
+ "BookmarkCheck": "<path d=\"M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/><path d=\"m9 10 2 2 4-4\"/>",
+ "Keyboard": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><path d=\"M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10\"/>",
+ "FileVideo": "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><rect width=\"6\" height=\"6\" x=\"7\" y=\"12\" rx=\"1\"/><path d=\"m13 14 4-2v6l-4-2\"/>"
 };

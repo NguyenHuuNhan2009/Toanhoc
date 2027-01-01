@@ -6,15 +6,19 @@ Bản GitHub Pages nhúng phông chữ trực tiếp trong CSS. Khi tải bản 
 
 ## Video bài giảng
 
-### Tự đăng video và đặt tiêu đề
+### Tự đăng video và quản lý thư viện
 
-Đăng nhập bằng khóa quản trị, vào **Video bài giảng → Tải video lên**. Lần đầu tải gói **Ứng dụng đăng video**, giải nén rồi mở **Mo-Dang-Video.cmd**. Máy cần Node.js 22+ và Git đã đăng nhập tài khoản có quyền ghi kho này. Giữ cửa sổ ứng dụng mở và cho phép trình duyệt kết nối với máy này khi được hỏi.
+Tải [bộ quản trị mới](tools/ThiThu-QuanTri.zip), giải nén rồi mở **Mo-Quan-Tri.cmd**. Cửa sổ này chạy chung tiện ích cấp mã, xem điểm và đăng video. Giữ tệp khóa JSON riêng đang có và đăng nhập như trước; gói tải về không chứa khóa. Nếu đang mở bộ cũ, hoàn tất các thay đổi chờ đồng bộ rồi đóng CMD cũ trước khi mở bộ mới. Máy cần Node.js 22+ và Git đã đăng nhập tài khoản có quyền ghi kho này. Giữ cửa sổ ứng dụng mở và cho phép trình duyệt kết nối với máy này khi được hỏi.
 
-Chọn MP4 (H.264) hoặc WebM tối đa 95 MiB, nhập tiêu đề và mô tả, xem trước rồi bấm **Đăng lên web**. Ứng dụng ghi video và danh sách bài giảng trong cùng một lần cập nhật GitHub. Khi GitHub Pages cập nhật xong, tất cả học sinh thấy video trong thư viện. Không cần sửa mã nguồn hay nhập token vào trình duyệt. Video và tiêu đề được xuất bản công khai. Nếu mất kết nối, chọn lại cùng tệp và tiêu đề để kiểm tra và thử lại mà không tạo bản trùng.
+Vào **Video bài giảng → Tải video lên**. Chọn MP4 (H.264) hoặc WebM dài tối đa 24 giờ, nhập tiêu đề, chuyên mục và mô tả nếu cần, xem trước rồi bấm **Đăng lên web**. Ứng dụng không đặt trần dung lượng mỗi video; tệp được gửi từng phần nhỏ và video lớn được lưu thành nhiều phần, giữ nguyên từng byte của bản gốc. Tiện ích lưu các phần đã nhận trên máy. Nếu kết nối gián đoạn, giữ thẻ hiện tại, chọn lại cùng tệp và giữ nguyên thông tin rồi đăng lại để tiếp tục; có thể mở lại CMD nếu tiện ích đã đóng. Cần đủ dung lượng đĩa để giữ bản tải lên và xử lý video.
 
-Lần đầu mở ứng dụng, bộ xử lý FFmpeg được tải từ gói imageio-ffmpeg 0.8.2 trên PyPI và kiểm tra SHA-256 trước khi giải nén. Khi đăng video, ứng dụng tạo các bản 360p, 480p, 720p nhỏ hơn chiều cao video gốc; bản nào vượt 95 MiB sẽ được bỏ qua. Giữ cửa sổ ứng dụng và thẻ web mở trong lúc xử lý. Học sinh chọn **Chất lượng** trong trình phát để đổi độ phân giải mà giữ vị trí xem, dùng nút lùi/tiến 10 giây hoặc phím mũi tên để tua, và chọn tốc độ 0,75×–2×.
+Ứng dụng ghi video và danh sách bài giảng trong cùng một lần cập nhật GitHub. Khi thấy **GitHub đã lưu**, hãy đợi GitHub Pages cập nhật để học sinh thấy bài mới. Không cần sửa mã nguồn hay nhập token vào trình duyệt. Video, tiêu đề, mô tả và chuyên mục được xuất bản công khai. Thư viện hỗ trợ tìm kiếm có dấu hoặc không dấu và lọc theo chuyên mục.
 
-Mã ứng dụng nằm trong **tools/video-publisher.cjs**; gói cài tại **tools/ThiThu-Dang-Video.zip**. Danh sách bài mới ở **videos/catalog.json** và được tải khi mở mục bài giảng. Chỉ tài khoản quản trị có thể ký yêu cầu đăng video; máy chủ cục bộ kiểm tra chữ ký, kích thước và nội dung tệp trước khi gửi. Tiến độ học vẫn được lưu riêng theo tài khoản.
+Lần đầu mở ứng dụng, bộ xử lý FFmpeg được tải từ gói imageio-ffmpeg 0.8.2 trên PyPI và kiểm tra SHA-256 trước khi giải nén. Khi phù hợp, ứng dụng tạo thêm các bản 360p, 480p, 720p có chiều cao nhỏ hơn video gốc; bản phụ vượt 95 MiB sẽ được bỏ qua. Việc tạo bản phụ không thay đổi bản gốc. Giữ cửa sổ ứng dụng và thẻ web mở trong lúc xử lý. Học sinh chọn **Chất lượng** để đổi độ phân giải mà giữ vị trí xem, dùng nút lùi/tiến 10 giây hoặc phím mũi tên để tua, chọn tốc độ 0,5×–2×, chế độ rạp, toàn màn hình hoặc cửa sổ nhỏ khi trình duyệt hỗ trợ. Vị trí xem và lựa chọn phát được lưu riêng theo tài khoản.
+
+GitHub không cung cấp dung lượng video vô hạn. Theo [giới hạn GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), toàn bộ website đã xuất bản tối đa 1 GB và băng thông có ngưỡng mềm 100 GB mỗi tháng. [Git thông thường trên GitHub](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github) chặn tệp lớn hơn 100 MiB. Việc chia phần chỉ giúp lưu tệp gốc qua Git; tổng dung lượng website vẫn tính cả mọi phần video và các bản độ phân giải phụ. Với thư viện nhiều video hoặc nhiều người xem, cần chuyển nơi lưu video sang dịch vụ phù hợp hơn.
+
+Mã ứng dụng nằm trong **tools/video-publisher.cjs**. Có thể dùng riêng [ứng dụng đăng video](tools/ThiThu-Dang-Video.zip) bằng **Mo-Dang-Video.cmd** nếu không cần mở bộ quản trị. Danh sách bài mới ở **videos/catalog.json** và được tải khi mở mục bài giảng. Chỉ tài khoản quản trị có thể ký yêu cầu đăng video; máy chủ cục bộ kiểm tra chữ ký và nội dung từng phần trước khi gửi. **video-stream-sw.js** phục vụ các đoạn byte của video lớn để trình phát có thể tua mà không tải toàn bộ tệp vào bộ nhớ.
 
 Mở **Video bài giảng** trên thanh điều hướng để xem bài **Hàm hợp tham số m**. Video dài 26 phút 06 giây, có các mốc chương để chuyển nhanh đến từng ví dụ. Trình phát có điều khiển âm lượng, tốc độ phát và toàn màn hình theo trình duyệt. Trang chỉ tải thông tin video khi mở bài giảng và dừng phát khi chuyển sang mục khác.
 
@@ -30,7 +34,7 @@ Liên kết bài giảng là `?video=ham-hop-tham-so-m`. Tệp MP4 được ph�
 
 ### Cấp và hủy mã
 
-1. Trên máy quản trị đã thiết lập, mở `Mo-Quan-Tri.cmd` trong `Downloads\ThiThu-QuanTri`. Giữ cửa sổ đồng bộ mở khi quản lý mã. Đăng nhập quản trị trên trang vừa mở. Cho phép trình duyệt kết nối với máy này nếu được hỏi. Nhìn dòng **Tự động đồng bộ** ở phần **Cấp mã**. Nếu chưa thấy, bấm **Kết nối máy này**.
+1. Trên máy quản trị đã thiết lập, mở `Mo-Quan-Tri.cmd` trong `Downloads\ThiThu-QuanTri`. Bộ quản trị mới mở chung tiện ích cấp mã, xem điểm và đăng video; giữ cửa sổ CMD mở khi lưu thay đổi. Đăng nhập quản trị trên trang vừa mở. Cho phép trình duyệt kết nối với máy này nếu được hỏi. Nhìn dòng **Tự động đồng bộ** ở phần **Cấp mã**. Nếu chưa thấy, bấm **Kết nối máy này**.
 2. Điền tên và thời hạn 1, 7, 30, 90, 180 hoặc 365 ngày. Mặc định là 30 ngày. Bấm **Tạo mã học sinh**. Khi trang xác nhận đã đồng bộ, sao chép mã hoặc tải tệp `.txt`. Chỉ gửi tên, mã và liên kết phòng thi cho đúng người.
 3. Trong **Danh sách đã cấp**, tìm theo tên. Chọn **Hủy mã**, kiểm tra lại tên rồi xác nhận. Đợi trạng thái **Đã hủy**. Học sinh dùng trang mới sẽ bị từ chối khi đăng nhập và phiên đang mở sẽ bị khóa ở lần kiểm tra tiếp theo. Bài lưu trên thiết bị vẫn được giữ.
 4. Chọn **Cấp lại** để đổi sang mã ngắn mới và vô hiệu hóa mã cũ. Cùng tài khoản, thiết bị và trình duyệt sẽ mở được bài đã lưu. Khi hai học sinh trùng tên, dùng **Tạo mã riêng** để tách lịch sử. Đoạn định danh sau dấu · chỉ để quản trị viên phân biệt, học sinh không nhập phần này.
@@ -161,6 +165,7 @@ Nếu chưa có đáp án, chọn **Làm bài trước, thêm đáp án sau**. N
 - `engine.js` kiểm tra dữ liệu và chấm bài. `data.js` chứa khóa xác minh công khai và đề mẫu đã mã hóa.
 - Các tệp `de-XX.js` và `figures.js` chứa dữ liệu đã mã hóa của các đề và hình minh họa. Trường `table` chứa các hàng dữ liệu với hàng tiêu đề ở đầu. Câu ngắn trong JSON có thể đặt `format` là `expression` cho phân thức một biến hoặc `interval` cho nửa khoảng vô hạn.
 - `pdf-key.js` tạo phiếu trả lời. `pdf-view.js` và `pdf-view.css` hiển thị PDF.
+- `lesson.js`, `lesson-library.js` và `lesson.css` hiển thị thư viện, trình phát và biểu mẫu đăng video. `video-stream-sw.js` phát bản gốc được lưu thành nhiều phần. `tools/video-publisher.cjs`, `tools/video-runtime.cjs` và `tools/admin-launcher.cjs` chạy trên máy quản trị.
 - Thư mục `assets` chứa Be Vietnam Pro, biểu tượng Lucide, KaTeX, PDF.js, Mammoth, các tệp giấy phép và minh họa SVG.
 
 ### Đóng gói sau khi sửa mã nguồn
@@ -168,9 +173,12 @@ Nếu chưa có đáp án, chọn **Làm bài trước, thêm đáp án sau**. N
 Nếu phát triển tiếp, mở dòng lệnh trong thư mục chứa `index.html`. Dùng Node.js để chạy các kiểm thử và tạo lại bản một tệp. Không cần cài gói bổ sung.
 
 ```text
-node --test tests/test-engine.cjs tests/test-pdf.cjs tests/test-study.cjs tests/test-access.cjs tests/test-classroom.cjs
+node --test tests/test-engine.cjs tests/test-pdf.cjs tests/test-study.cjs tests/test-access.cjs tests/test-classroom.cjs tests/test-scores.cjs tests/test-video-publisher.cjs tests/test-video-stream.cjs
 node build.cjs
+node tools/build-admin.cjs
 ```
 
-Dùng Node.js 24 để chạy kiểm thử. Các kiểm thử cấp mã tự tạo khóa tạm. Lệnh đóng gói ghi `ThiThu.html`, `ThiThu-QuanTri.html`, `De-luyen-VSAT-07.html` ở thư mục cha và tạo lại các tệp mẫu trong `mau`. Cả ba bản đều yêu cầu đăng nhập. Nó chỉ đóng gói dữ liệu trong mã nguồn. Lịch sử, tên và tài liệu riêng đã tải lên trong trình duyệt không được đưa vào bản phát hành.
+Dùng Node.js 24 để chạy kiểm thử. Các kiểm thử cấp mã tự tạo khóa tạm. Lệnh `build.cjs` ghi `ThiThu.html`, `ThiThu-QuanTri.html`, `De-luyen-VSAT-07.html` ở thư mục cha và tạo lại các tệp mẫu trong `mau`. Cả ba bản đều yêu cầu đăng nhập. Nó chỉ đóng gói dữ liệu trong mã nguồn. Lịch sử, tên và tài liệu riêng đã tải lên trong trình duyệt không được đưa vào bản phát hành.
+
+Lệnh `tools/build-admin.cjs` tạo lại **tools/ThiThu-QuanTri.zip** và **tools/ThiThu-Dang-Video.zip**, đồng thời ghi bản kiểm tra cùng manifest vào thư mục `deliverables` ở ngoài kho mã. Chỉ các tệp công khai được chỉ định sẵn được đưa vào gói; trình đóng gói không đọc hoặc sao chép khóa quản trị riêng. Có thể dùng `node tools/build-admin.cjs --video-only` để chỉ tạo lại gói đăng video.
 

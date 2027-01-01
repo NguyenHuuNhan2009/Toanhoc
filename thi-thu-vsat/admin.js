@@ -1,6 +1,6 @@
 'use strict';
 // Only signed directory snapshots grant access. Local roster imports preserve revocations.
-window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeOf, destinations = [] }) => {
+window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeOf, gradebook, destinations = [] }) => {
   if (!account.admin || typeof account.issue !== 'function') return null;
   const $ = (s) => document.querySelector(s);
   const C = window.ExamClassroom;
@@ -33,7 +33,8 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     busy = false,
     pending = null,
     problem = '';
-  const automatic = location.protocol === 'https:';
+  const automatic = location.protocol === 'https:' || sync.desktop;
+  let transfer = null, lastSaveError = '';
   const localFile = location.protocol === 'file:';
   let verified = new Map();
   const statusOf = (r, now) => C.state(r, !!remote && (!r.index || verified.get(r.id) === r.code), now);
@@ -59,6 +60,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
   // Never resubmit an acknowledged write. Keep the pending change encrypted in this tab
   // so a refresh or a temporary network interruption only resumes verification.
   const pendingKey = 'thithu.owner.pending.' + window.ExamVault.site;
+  const recoveryPrefix = pendingKey + '.cmd.';
   const backoff = [1000, 2000, 4000, 8000, 15000, 30000, 60000, 120000];
   let timer, attempts = 0, pendingStorageFailed = false;
   const readOnly = () => pending?.phase === 'sent' || pending?.phase === 'conflict';
@@ -68,7 +70,13 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     try {
       const sealed = await account.sealPending(change);
       if (pending !== change) return;
-      sessionStorage.setItem(pendingKey, sealed);
+      // Only the CMD page retains an encrypted recovery copy across Windows restarts.
+      // Each change owns its own slot, so one tab cannot delete a different update.
+      if (sync.desktop) {
+        try { localStorage.setItem(recoveryPrefix + change.id, sealed); }
+        catch { sessionStorage.setItem(pendingKey, sealed); pendingStorageFailed = true; return; }
+        try { sessionStorage.setItem(pendingKey, sealed); } catch {}
+      } else sessionStorage.setItem(pendingKey, sealed);
       pendingStorageFailed = false;
     } catch {
       pendingStorageFailed = true;
@@ -77,7 +85,11 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
   function forget() {
     clearTimeout(timer);
     attempts = 0;
+    if (sync.desktop && pending?.id) {
+      try { localStorage.removeItem(recoveryPrefix + pending.id); } catch {}
+    }
     pending = null;
+    lastSaveError = '';
     pendingStorageFailed = false;
     try {
       sessionStorage.removeItem(pendingKey);
@@ -101,7 +113,11 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
   document.addEventListener('visibilitychange', resumeCheck);
   async function load() {
     try {
-      const saved = sessionStorage.getItem(pendingKey);
+      let saved = sessionStorage.getItem(pendingKey);
+      if (!saved && sync.desktop) {
+        const slot = Object.keys(localStorage).find(k => k.startsWith(recoveryPrefix));
+        if (slot) saved = localStorage.getItem(slot);
+      }
       if (saved) {
         pending = await account.openPending(saved);
         if (pending.phase === 'sending') pending.phase = 'uncertain';
@@ -280,6 +296,12 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     let detail = connected
       ? 'Tạo, cấp lại và hủy mã sẽ tự lưu lên GitHub.'
       : 'Mở Mo-Quan-Tri.cmd để tự đồng bộ hoặc lưu thủ công trên GitHub.';
+    if (sync.desktop) {
+      title = connected ? 'Tự động đồng bộ' : 'Chưa kết nối CMD';
+      detail = connected
+        ? 'CMD đọc và lưu trực tiếp trên GitHub.' + (remote ? ' Đã kiểm tra bản ' + remote.revision + '.' : '')
+        : 'Mở Mo-Quan-Tri.cmd và giữ cửa sổ đó mở. Quay lại thẻ này rồi bấm Kết nối máy này.';
+    }
     if (localFile) {
       title = 'Đồng bộ thủ công';
       detail = 'Tệp HTML cần lưu thay đổi trên GitHub. Để tự đồng bộ, mở Mo-Quan-Tri.cmd và đăng nhập ở trang vừa mở.';
@@ -307,8 +329,10 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     } else if (problem) {
       title = 'Chưa thể đồng bộ';
     }
-    if (problem) detail = problem;
+    if (problem || lastSaveError) detail = problem || lastSaveError;
     if (pendingStorageFailed) detail += ' Hãy giữ thẻ này mở vì trình duyệt không lưu được bản chờ.';
+    if (sync.desktop && pending?.phase === 'manual' && !problem && !lastSaveError)
+      detail = 'Có một bản chờ đã lưu trên máy. Chọn Hoàn tất đồng bộ để kiểm tra rồi gửi bản này.';
     const actions = [];
     if (checking && pending.phase !== 'manual') actions.push(btn('check-update', waiting() ? 'Kết nối ngay' : 'Kiểm tra ngay', 'text'));
     if (waiting()) {
@@ -317,6 +341,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     } else if (readOnly()) actions.push(btn('discard-update', 'Dừng chờ', 'text'));
     else if (pending && !busy) actions.push(btn('show-pending', pending.phase === 'uncertain' ? 'Tùy chọn' : 'Hoàn tất đồng bộ', 'text'));
     else if (!pending && !connected && !localFile) actions.push(btn('connect-sync', 'Kết nối máy này', 'text'));
+    if (sync.desktop && !pending && !busy) actions.push(btn('receive-update', 'Nhận bản chờ', 'text'));
     actions.push(btn('sync-help', 'Hướng dẫn', 'text'));
     info.className = 'sync-state' + (waiting() || (pending && !checking) || problem ? ' needs-sync' : '');
     info.innerHTML = `<div class="sync-title">${icon(checking ? 'RotateCcw' : pending || problem ? 'CircleAlert' : 'CloudCheck', 17)}<b>${title}</b></div><p>${esc(detail)}</p>
@@ -332,13 +357,14 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     $('#issue-form').setAttribute('aria-busy', String(busy));
     $('#issue-form button').innerHTML = waiting() ? 'Chờ kết nối…' : checking ? 'Đang xác nhận…' : busy ? 'Đang đồng bộ…' : icon('Plus', 18) + 'Tạo mã học sinh';
     for (const el of document.querySelectorAll('[data-do="show-ticket"]'))
-      el.disabled = pending?.student === el.dataset.student;
+      el.disabled = pending?.student === el.dataset.student || !!pending?.expected?.some(r => r.id === el.dataset.student);
   }
   async function latest(fresh = false) {
     const minimum = pending?.revision || 0;
     const current = await account.directory({ minimum, fresh });
     if (current.revision < minimum) return current;
     remote = current;
+    gradebook?.directory(current);
     verified = new Map(current.entries.map((r) => [r.id, r.code]));
     problem = '';
     await store([]);
@@ -351,11 +377,11 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     busy = true;
     state();
     try {
-      if (!localFile && ((!silent && automatic) || new URLSearchParams(location.search).get('dongbo') === '1')) await sync.connect();
+      if (!localFile && (sync.desktop || (!silent && automatic) || new URLSearchParams(location.search).get('dongbo') === '1')) await sync.connect();
       await latest(true);
       if (!silent) notify('Đã cập nhật danh sách học sinh.');
     } catch {
-      problem = 'Chưa tải được danh sách mới nhất. Hãy kiểm tra mạng rồi bấm Làm mới.';
+      problem = sync.readError || 'Chưa tải được danh sách mới nhất. Hãy kiểm tra mạng rồi bấm Làm mới.';
       remote = null;
     } finally {
       busy = false;
@@ -365,7 +391,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
   function render() {
     selection = null;
     $('#main').innerHTML =
-      `<section class="collection admin-view"><div class="shelf-heading"><div><h1>Cấp mã học sinh</h1><p>Quản lý quyền làm đề của từng học sinh.</p></div>${btn('library', icon('LibraryBig', 17) + 'Kho đề thi', 'outline')}</div>
+      `<section class="collection admin-view"><div class="shelf-heading"><div><h1>Cấp mã học sinh</h1><p>Quản lý quyền làm đề của từng học sinh.</p></div>${gradebook ? btn('grades', icon('ChartNoAxesCombined', 18) + 'Điểm học sinh', 'primary') : btn('library', icon('LibraryBig', 17) + 'Kho đề thi', 'outline')}</div>
       <div class="admin-layout"><div class="panel issue-card">
         <h2>${icon('UserRoundPen', 21)} Tạo mã truy cập</h2>
         <form id="issue-form" autocomplete="off"><label for="issue-name">Tên học sinh</label><input id="issue-name" maxlength="60" required placeholder="Ví dụ Nguyễn Minh Anh" autocomplete="off">
@@ -374,7 +400,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
         <div id="issue-error" role="alert"></div><button type="submit" class="primary wide">${icon('Plus', 18)}Tạo mã học sinh</button></form>
         ${btn('batch-open', icon('ListChecks', 18) + 'Cấp mã theo danh sách', 'outline wide batch-open')}
         <p class="note">Mã gồm 12 ký tự. Chỉ gửi tên và mã cho đúng học sinh. Giữ riêng tệp khóa quản trị.</p>
-        <div id="sync-state" role="status"></div>
+        <div id="sync-state" role="status"></div><p id="grade-sync" role="status"></p>
       </div><div class="panel roster-card"><div class="roster-header"><h2>Danh sách đã cấp <span id="code-total"></span></h2>
         <div class="shelf-search">${icon('Search', 17)}<input type="search" id="roster-search" aria-label="Tìm học sinh" placeholder="Tìm học sinh…" value="${esc(query)}" maxlength="60" autocomplete="off"></div></div>
         <div id="roster-filters" class="shelf-tabs" role="group" aria-label="Lọc theo trạng thái mã"></div>
@@ -575,7 +601,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     } catch (err) {
       if (!stopped())
         $('#batch-error').textContent =
-          err.code === 'UNAVAILABLE' ? err.message : 'Chưa thể tạo mã. Kiểm tra danh sách và thử lại.';
+          sync.readError || (err.code === 'UNAVAILABLE' ? err.message : 'Chưa thể tạo mã. Kiểm tra danh sách và thử lại.');
     } finally {
       batchJob = null;
       busy = false;
@@ -630,6 +656,14 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     activatePicker();
   }
   function help() {
+    if (sync.desktop) {
+      modal('Đồng bộ trực tiếp qua CMD',
+        '<div class="sync-guide"><h3>Khi tạo hoặc hủy mã</h3><p>Giữ cửa sổ CMD mở. Trang tự lưu và đọc lại danh sách trên GitHub. Khi mã hiện ra, bạn có thể gửi riêng cho học sinh.</p>' +
+        '<h3>Nếu chưa lưu được</h3><p>Mở lại <b>Mo-Quan-Tri.cmd</b> nếu cần. Chọn <b>Hoàn tất đồng bộ</b> rồi <b>Đồng bộ lại</b>. Nếu trang đang xác nhận, hãy bấm <b>Kiểm tra ngay</b>. Không tạo lại mã.</p>' +
+        '<h3>Bản chờ ở thẻ web cũ</h3><p>Chọn <b>Sao chép bản đã mã hóa</b> ở thẻ cũ. Quay lại đây, chọn <b>Nhận bản chờ</b> và dán vào ô. Kiểm tra đúng tên và thao tác trước khi đồng bộ.</p></div>',
+        btn('close', 'Đã hiểu', 'primary'));
+      return;
+    }
     modal(
       'Đồng bộ mã học sinh',
       `<div class="sync-guide"><h3>Trên máy quản trị</h3><p>Mở <b>Mo-Quan-Tri.cmd</b> trong thư mục <b>ThiThu-QuanTri</b> ở Downloads. Giữ cửa sổ đồng bộ mở khi quản lý mã. Nếu trình duyệt hỏi, hãy cho phép kết nối với máy này. Nếu thấy <b>Đang chờ tiện ích đồng bộ</b>, mở tiện ích và quay lại đúng thẻ đang chờ để trang tự gửi. Chọn <b>Bỏ bản chờ</b> nếu muốn hủy trước khi gửi. Khi thấy <b>Đã gửi, đang xác nhận…</b>, giữ thẻ mở. Trang tự kiểm tra và hiện kết quả, bạn không cần gửi lại.</p>
@@ -638,10 +672,86 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       btn('close', 'Đã hiểu', 'primary'),
     );
   }
-  function displayPending(text = '') {
+  function receiveUpdate() {
+    if (!sync.desktop || pending || busy) return;
+    transfer = null;
+    modal('Nhận bản chờ từ thẻ cũ',
+      '<div class="sync-guide"><p>Ở thẻ cũ, chọn <b>Hoàn tất đồng bộ</b> hoặc <b>Chuyển sang thủ công</b>. Mở phần <b>Đồng bộ thủ công trên GitHub</b> rồi chọn <b>Sao chép bản đã mã hóa</b>.</p>' +
+      '<label for="transfer-data" class="field-label">Dán bản đã mã hóa vào đây</label>' +
+      '<textarea id="transfer-data" rows="4" maxlength="8388608" spellcheck="false" autocomplete="off" placeholder="Dán bằng Ctrl + V"></textarea>' +
+      '<p class="note">Không dán khóa JSON hay mã học sinh. Bạn sẽ xem các thay đổi trước khi gửi.</p>' +
+      '<p id="publish-info" role="alert"></p></div>',
+      btn('close', 'Đóng', 'outline') + btn('preview-update', 'Kiểm tra bản chờ', 'primary'), 'sync-dialog');
+    $('#transfer-data').focus();
+  }
+  async function previewUpdate() {
+    const input = $('#transfer-data');
+    if (!sync.desktop || !input || pending || busy) return;
+    const content = input.value.trim().replace(/\r\n/g, '\n') + '\n';
+    const status = $('#publish-info');
+    status.textContent = 'Đang kiểm tra chữ ký và đối chiếu với GitHub…';
+    const submit = $('[data-do="preview-update"]');
+    submit.disabled = input.disabled = busy = true;
+    state();
+    try {
+      let draft;
+      try { draft = await account.previewUpdate(content); }
+      catch {
+        input.value = '';
+        status.textContent = 'Bản chờ không hợp lệ. Hãy dùng nút Sao chép bản đã mã hóa ở thẻ cũ.';
+        return;
+      }
+      if (!input.isConnected) return;
+      const base = await latest(true);
+      if (!input.isConnected) return;
+      if (base.id === draft.id && base.revision === draft.revision) {
+        close(); clearFilters(); rows();
+        notify('GitHub đã lưu bản này. Bạn có thể xem mã trong danh sách.');
+        return;
+      }
+      if (draft.previous !== base.id || draft.revision !== base.revision + 1) {
+        status.textContent = 'Danh sách đã thay đổi. Bản chờ này không thể ghi đè. Hãy kiểm tra danh sách đang có trên GitHub.';
+        return;
+      }
+      const before = new Map(base.entries.map(r => [r.id, r]));
+      const after = new Set(draft.entries.map(r => r.id));
+      const changes = [];
+      for (const row of draft.entries) {
+        const prior = before.get(row.id);
+        if (prior && prior.index === row.index && prior.revoked === row.revoked && prior.group === row.group) continue;
+        const label = row.revoked ? 'Hủy mã' : !prior ? 'Tạo mã' : row.index !== prior.index ? 'Cấp lại' : 'Đổi lớp';
+        changes.push({ row, label });
+      }
+      if (!changes.length || changes.length > 60 || base.entries.some(r => !after.has(r.id))) {
+        status.textContent = 'Không tìm thấy thay đổi phù hợp trong bản chờ.';
+        return;
+      }
+      const expected = changes.map(({row: {id, index, revoked, group}}) => ({id, index, revoked, group}));
+      const name = changes.length === 1 ? changes[0].row.name : changes.length + ' học sinh';
+      const list = changes.map(({row, label}) => '<li><b>' + label + '</b> · ' + esc(row.name) + (row.group ? ' · ' + esc(row.group) : '') + '</li>').join('');
+      transfer = { content, id: draft.id, revision: draft.revision, baseId: base.id, kind: 'transfer', expected, name };
+      modal('Xác nhận đồng bộ qua CMD',
+        '<div class="sync-guide"><p>Đã kiểm tra chữ ký. Bản chờ sẽ cập nhật các mục sau trên GitHub.</p><ol>' + list +
+        '</ol><p>Chỉ bấm Đồng bộ nếu đúng thay đổi bạn vừa thực hiện.</p></div>',
+        btn('close', 'Đóng', 'outline') + btn('apply-transfer', 'Đồng bộ', 'primary'), 'sync-dialog');
+    } catch {
+      status.textContent = sync.readError || 'Chưa đối chiếu được với GitHub. Hãy thử lại.';
+    } finally {
+      submit.disabled = input.disabled = busy = false;
+      state();
+    }
+  }
+  async function applyTransfer() {
+    if (!sync.desktop || pending || busy || !transfer || !$('#dialog[open] [data-do="apply-transfer"]')) return;
+    pending = transfer;
+    transfer = null;
+    close();
+    await sendOrWait();
+  }
+  function displayPending(text = lastSaveError) {
     if (!pending || readOnly() || busy || !$('#issue-form') || $('#dialog[open]:not(.sync-discard)')) return;
     const verb =
-      pending.kind === 'class'
+      pending.kind === 'transfer' ? 'Nhận bản chờ' : pending.kind === 'class'
         ? 'Đổi lớp'
         : pending.kind === 'revoke'
           ? 'Hủy mã'
@@ -672,7 +782,10 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     const byId = new Map(current.entries.map((r) => [r.id, r]));
     const item = byId.get(change.student);
     const completed = (!sameRevision || current.id === change.id) &&
-      (change.kind === 'batch'
+      (change.kind === 'transfer' ? change.expected.every(({ id, index, revoked, group }) => {
+        const row = byId.get(id);
+        return row && row.index === index && row.revoked === revoked && row.group === group;
+      }) : change.kind === 'batch'
         ? change.batch.every(({ id, index }) => byId.get(id)?.index === index)
         : item && (change.kind === 'revoke'
           ? item.revoked
@@ -687,7 +800,9 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     if (change.kind === 'new' && $('#issue-name').value.trim() === change.name) $('#issue-form').reset();
     clearFilters();
     rows();
-    if (change.kind === 'class') {
+    if (change.kind === 'transfer') {
+      notify('Đã đồng bộ bản chờ. Chọn Xem mã trong danh sách nếu bạn vừa cấp mã.');
+    } else if (change.kind === 'class') {
       notify('Đã cập nhật lớp của ' + item.name + '. Mã và thời hạn vẫn được giữ nguyên.');
     } else if (change.kind === 'revoke') {
       notify('Đã hủy mã của ' + studentLabel(item) + '.');
@@ -715,9 +830,9 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       const current = await latest();
       if (current.revision >= pending.revision) finish(current);
       else if (canSend() && current.id === pending.baseId && current.revision + 1 === pending.revision) send = true;
-      else if ($('#publish-info')) $('#publish-info').textContent = 'Chưa thấy bản mới. Trang sẽ tự kiểm tra lại.';
+      else if ($('#publish-info')) $('#publish-info').textContent = lastSaveError || 'Chưa thấy bản mới. Trang sẽ tự kiểm tra lại.';
     } catch {
-      problem = 'Chưa đọc được danh sách mới. Trang sẽ tự kiểm tra lại khi có mạng.';
+      problem = sync.readError || 'Chưa đọc được danh sách mới. Trang sẽ tự kiểm tra lại khi có mạng.';
       if ($('#publish-info')) $('#publish-info').textContent = problem;
     } finally {
       busy = false;
@@ -736,6 +851,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     close();
     const change = pending;
     change.phase = 'sending';
+    lastSaveError = '';
     state();
     await remember(change);
     try {
@@ -748,7 +864,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       else if (err.code === 'UNCERTAIN') change.phase = 'uncertain';
       else {
         change.phase = 'manual';
-        problem = err.message;
+        problem = lastSaveError = err.message;
       }
     }
     await remember(change);
@@ -792,7 +908,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
           ? prior
           : kind === 'revoke'
             ? null
-            : await account.issue(name, days, prior?.id, group);
+            : await account.issue(name, days, prior?.id, group, prior);
       const update =
         kind === 'class'
           ? await account.changeGroup(current, prior, group)
@@ -803,9 +919,9 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
       pending = { ...update, baseId: current.id, kind, name, group, student: prior?.id || next.id, index: next?.index };
     } catch (err) {
       if (form.isConnected)
-        $('#issue-error').textContent = /^(Tên |Hãy chọn|Danh sách |Chưa kiểm tra)/.test(err.message)
+        $('#issue-error').textContent = sync.readError || (/^(Tên |Hãy chọn|Danh sách |Chưa kiểm tra)/.test(err.message)
           ? err.message
-          : 'Chưa thể cập nhật mã. Hãy bấm Làm mới rồi thử lại.';
+          : 'Chưa thể cập nhật mã. Hãy bấm Làm mới rồi thử lại.');
     } finally {
       busy = false;
       rows();
@@ -816,6 +932,9 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
   async function action(a, el) {
     const found = () => roster.find((r) => r.id === el.dataset.student);
     switch (a) {
+      case 'receive-update': return receiveUpdate();
+      case 'preview-update': return previewUpdate();
+      case 'apply-transfer': return applyTransfer();
       case 'batch-open':
         return openBatch();
       case 'batch-create':
@@ -993,6 +1112,7 @@ window.createExamAdmin = ({ account, btn, icon, esc, modal, close, notify, timeO
     }
   }
   function clear() {
+    transfer = null;
     if (batchJob) batchJob.stopped = true;
     active = null;
     selection = null;
