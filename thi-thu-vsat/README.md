@@ -8,7 +8,7 @@ Bản GitHub Pages nhúng phông chữ trực tiếp trong CSS. Khi tải bản 
 
 ### Tự đăng video và quản lý thư viện
 
-Tải [bộ quản trị mới](tools/ThiThu-QuanTri.zip), giải nén rồi mở **Mo-Quan-Tri.cmd**. Cửa sổ này chạy chung tiện ích cấp mã, xem điểm và đăng video. Giữ tệp khóa JSON riêng đang có và đăng nhập như trước; gói tải về không chứa khóa. Nếu đang mở bộ cũ, hoàn tất các thay đổi chờ đồng bộ rồi đóng CMD cũ trước khi mở bộ mới. Máy cần Node.js 22+ và Git đã đăng nhập tài khoản có quyền ghi kho này. Giữ cửa sổ ứng dụng mở và cho phép trình duyệt kết nối với máy này khi được hỏi.
+Dùng **bộ quản trị được cung cấp riêng**, giải nén rồi mở **Mo-Quan-Tri.cmd**. Bộ này không được phân phối trên trang web công khai hoặc trong kho nguồn `Toanhoc`. Cửa sổ này chạy chung tiện ích cấp mã, xem điểm và đăng video. Giữ tệp khóa JSON riêng đang có và đăng nhập như trước; gói quản trị không chứa khóa. Nếu đang mở bộ cũ, hoàn tất các thay đổi chờ đồng bộ rồi đóng CMD cũ trước khi mở bộ mới. Máy cần Node.js 22+ và Git đã đăng nhập tài khoản có quyền ghi kho này. Giữ cửa sổ ứng dụng mở và cho phép trình duyệt kết nối với máy này khi được hỏi.
 
 Vào **Video bài giảng → Tải video lên**. Chọn MP4 (H.264) hoặc WebM dài tối đa 24 giờ, nhập tiêu đề, chuyên mục và mô tả nếu cần, xem trước rồi bấm **Đăng lên web**. Ứng dụng không đặt trần dung lượng mỗi video; tệp được gửi từng phần nhỏ và video lớn được lưu thành nhiều phần, giữ nguyên từng byte của bản gốc. Tiện ích lưu các phần đã nhận trên máy. Nếu kết nối gián đoạn, giữ thẻ hiện tại, chọn lại cùng tệp và giữ nguyên thông tin rồi đăng lại để tiếp tục; có thể mở lại CMD nếu tiện ích đã đóng. Cần đủ dung lượng đĩa để giữ bản tải lên và xử lý video.
 
@@ -18,7 +18,7 @@ Lần đầu mở ứng dụng, bộ xử lý FFmpeg được tải từ gói im
 
 GitHub không cung cấp dung lượng video vô hạn. Theo [giới hạn GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), toàn bộ website đã xuất bản tối đa 1 GB và băng thông có ngưỡng mềm 100 GB mỗi tháng. [Git thông thường trên GitHub](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github) chặn tệp lớn hơn 100 MiB. Việc chia phần chỉ giúp lưu tệp gốc qua Git; tổng dung lượng website vẫn tính cả mọi phần video và các bản độ phân giải phụ. Với thư viện nhiều video hoặc nhiều người xem, cần chuyển nơi lưu video sang dịch vụ phù hợp hơn.
 
-Mã ứng dụng nằm trong **tools/video-publisher.cjs**. Có thể dùng riêng [ứng dụng đăng video](tools/ThiThu-Dang-Video.zip) bằng **Mo-Dang-Video.cmd** nếu không cần mở bộ quản trị. Danh sách bài mới ở **videos/catalog.json** và được tải khi mở mục bài giảng. Chỉ tài khoản quản trị có thể ký yêu cầu đăng video; máy chủ cục bộ kiểm tra chữ ký và nội dung từng phần trước khi gửi. **video-stream-sw.js** phục vụ các đoạn byte của video lớn để trình phát có thể tua mà không tải toàn bộ tệp vào bộ nhớ.
+Mã tiện ích quản trị được giữ trong thư mục **private-admin** bên ngoài kho web. Nếu chỉ cần đăng video, dùng gói đăng video được cung cấp riêng và mở **Mo-Dang-Video.cmd**. Danh sách bài mới ở **videos/catalog.json** và được tải khi mở mục bài giảng. Chỉ tài khoản quản trị có thể ký yêu cầu đăng video; máy chủ cục bộ kiểm tra chữ ký và nội dung từng phần trước khi gửi. **video-stream-sw.js** phục vụ các đoạn byte của video lớn để trình phát có thể tua mà không tải toàn bộ tệp vào bộ nhớ.
 
 Mở **Video bài giảng** trên thanh điều hướng để xem bài **Hàm hợp tham số m**. Video dài 26 phút 06 giây, có các mốc chương để chuyển nhanh đến từng ví dụ. Trình phát có điều khiển âm lượng, tốc độ phát và toàn màn hình theo trình duyệt. Trang chỉ tải thông tin video khi mở bài giảng và dừng phát khi chuyển sang mục khác.
 
@@ -26,11 +26,13 @@ Liên kết bài giảng là `?video=ham-hop-tham-so-m`. Tệp MP4 được ph�
 
 ## Đăng nhập
 
-[Học sinh vào kho đề](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?kho=1) · [Quản trị viên cấp mã](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?quantri=1&dongbo=1)
+[Học sinh vào kho đề](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?kho=1). Quản trị viên mở bộ quản trị riêng trên máy bằng `Mo-Quan-Tri.cmd`.
 
 - Học sinh nhập đúng tên lúc được cấp mã, bao gồm dấu tiếng Việt. Mã mới có 12 ký tự theo dạng `XXXX-XXXX-XXXX`. Có thể gõ chữ thường, bỏ dấu gạch ngang, dán mã hoặc chọn tệp `.txt`. Mã dài đã cấp vẫn được chấp nhận đến khi hết hạn, bị hủy hoặc được cấp lại.
 - Học sinh cần kết nối mạng để đăng nhập và kiểm tra quyền làm bài. Chỉ chọn **Giữ đăng nhập trong thẻ này** trên máy riêng. Bấm ảnh đại diện rồi chọn **Đăng xuất** khi đã xong.
-- Quản trị viên chọn tệp khóa JSON riêng như trước. Khóa được xử lý trong trình duyệt. Giữ một bản sao an toàn, không tải khóa lên GitHub và không gửi cho học sinh.
+- Quản trị viên chỉ chọn tệp khóa JSON trong gói quản trị riêng trên máy: trang cục bộ do `Mo-Quan-Tri.cmd` mở hoặc bản HTML quản trị dự phòng. Trang HTTPS công khai không nhận tệp khóa quản trị. Khóa được xử lý trong trình duyệt trên máy. Giữ một bản sao an toàn, không tải khóa lên GitHub và không gửi cho học sinh.
+
+Phiên quản trị tự đăng xuất sau 30 phút không thao tác hoặc tối đa 8 giờ kể từ khi đăng nhập. Chọn lại tệp khóa để tiếp tục. Việc tải video tự động không kéo dài phiên; nếu phiên kết thúc trong lúc tải, đăng nhập lại và chọn cùng tệp để tiếp tục.
 
 ### Cấp và hủy mã
 
@@ -130,6 +132,8 @@ Mở [Sổ câu sai](https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?s
 
 ## Thêm đề
 
+PDF tối đa 100 MiB và 2.000 trang; DOCX, TXT và JSON tối đa 20 MiB mỗi tệp. Một đề có tối đa 500 câu, mỗi câu tối đa 100 ý. Hãy chia nhỏ tài liệu lớn hơn. Bộ đọc Word kiểm tra cấu trúc ZIP và giới hạn dữ liệu giải nén trước khi trích nội dung.
+
 ### PDF, kể cả bản quét
 
 Chọn **Tải đề lên**, chọn PDF, chỉnh tên và thời lượng. Tệp gốc sẽ hiện bên cạnh phiếu trả lời trên màn hình rộng và phía trên phiếu trả lời trên điện thoại. Trình xem có chuyển trang, phóng to và thu nhỏ. Dùng **Xem toàn bộ đề** để mở khung đọc lớn.
@@ -165,20 +169,23 @@ Nếu chưa có đáp án, chọn **Làm bài trước, thêm đáp án sau**. N
 - `engine.js` kiểm tra dữ liệu và chấm bài. `data.js` chứa khóa xác minh công khai và đề mẫu đã mã hóa.
 - Các tệp `de-XX.js` và `figures.js` chứa dữ liệu đã mã hóa của các đề và hình minh họa. Trường `table` chứa các hàng dữ liệu với hàng tiêu đề ở đầu. Câu ngắn trong JSON có thể đặt `format` là `expression` cho phân thức một biến hoặc `interval` cho nửa khoảng vô hạn.
 - `pdf-key.js` tạo phiếu trả lời. `pdf-view.js` và `pdf-view.css` hiển thị PDF.
-- `lesson.js`, `lesson-library.js` và `lesson.css` hiển thị thư viện, trình phát và biểu mẫu đăng video. `video-stream-sw.js` phát bản gốc được lưu thành nhiều phần. `tools/video-publisher.cjs`, `tools/video-runtime.cjs` và `tools/admin-launcher.cjs` chạy trên máy quản trị.
+- `lesson.js`, `lesson-library.js` và `lesson.css` hiển thị thư viện, trình phát và biểu mẫu đăng video. `video-stream-sw.js` phát bản gốc được lưu thành nhiều phần. Các máy chủ và tiện ích đóng gói trong `private-admin` được giữ bên ngoài kho web và chỉ dùng trên máy quản trị.
 - Thư mục `assets` chứa Be Vietnam Pro, biểu tượng Lucide, KaTeX, PDF.js, Mammoth, các tệp giấy phép và minh họa SVG.
 
 ### Đóng gói sau khi sửa mã nguồn
 
-Nếu phát triển tiếp, mở dòng lệnh trong thư mục chứa `index.html`. Dùng Node.js để chạy các kiểm thử và tạo lại bản một tệp. Không cần cài gói bổ sung.
+Nếu phát triển tiếp, mở dòng lệnh trong thư mục chứa `index.html`. Các lệnh bên dưới cần thư mục `private-admin` riêng ở cạnh kho `Toanhoc`; thư mục này không đi kèm bản nguồn công khai. Dùng Node.js để chạy các kiểm thử và tạo lại bản một tệp. Không cần cài gói bổ sung.
 
 ```text
-node --test tests/test-engine.cjs tests/test-pdf.cjs tests/test-study.cjs tests/test-access.cjs tests/test-classroom.cjs tests/test-scores.cjs tests/test-video-publisher.cjs tests/test-video-stream.cjs
+node --test "tests/*.cjs"
 node build.cjs
-node tools/build-admin.cjs
+node ../../private-admin/build-admin.cjs
+node ../../private-admin/build-public.cjs
 ```
 
-Dùng Node.js 24 để chạy kiểm thử. Các kiểm thử cấp mã tự tạo khóa tạm. Lệnh `build.cjs` ghi `ThiThu.html`, `ThiThu-QuanTri.html`, `De-luyen-VSAT-07.html` ở thư mục cha và tạo lại các tệp mẫu trong `mau`. Cả ba bản đều yêu cầu đăng nhập. Nó chỉ đóng gói dữ liệu trong mã nguồn. Lịch sử, tên và tài liệu riêng đã tải lên trong trình duyệt không được đưa vào bản phát hành.
+Dùng Node.js 24 để chạy kiểm thử. Các kiểm thử cấp mã tự tạo khóa tạm. Lệnh `build.cjs` ghi hai bản học sinh `ThiThu.html`, `De-luyen-VSAT-07.html` ở thư mục cha và tạo lại các tệp mẫu trong `mau`. Bản quản trị dự phòng được ghi riêng vào `deliverables/ThiThu-QuanTri-du-phong.html` bên ngoài kho `Toanhoc`. Các bản đều yêu cầu đăng nhập. Lệnh này chỉ đóng gói dữ liệu trong mã nguồn. Lịch sử, tên và tài liệu riêng đã tải lên trong trình duyệt không được đưa vào bản phát hành.
 
-Lệnh `tools/build-admin.cjs` tạo lại **tools/ThiThu-QuanTri.zip** và **tools/ThiThu-Dang-Video.zip**, đồng thời ghi bản kiểm tra cùng manifest vào thư mục `deliverables` ở ngoài kho mã. Chỉ các tệp công khai được chỉ định sẵn được đưa vào gói; trình đóng gói không đọc hoặc sao chép khóa quản trị riêng. Có thể dùng `node tools/build-admin.cjs --video-only` để chỉ tạo lại gói đăng video.
+Lệnh `../../private-admin/build-admin.cjs` tạo **ThiThu-QuanTri.zip**, **ThiThu-Dang-Video.zip**, bản kiểm tra và manifest chỉ trong thư mục `deliverables` bên ngoài kho `Toanhoc`. Gói quản trị không được chép trở lại thư mục web. Bộ đóng gói chỉ lấy các tệp đã chỉ định; không đọc hoặc sao chép khóa quản trị riêng. Có thể dùng `node ../../private-admin/build-admin.cjs --video-only` để chỉ tạo lại gói đăng video.
+
+Lệnh `../../private-admin/build-public.cjs` tạo bản web trong `deliverables/public-release-*`. Chỉ triển khai các tệp trong thư mục `site/` của bản build đó. HTML, CSS và JavaScript đã gửi cho trình duyệt vẫn có thể xem được; tách tiện ích quản trị không thu hồi bản đã tải, không xóa lịch sử Git và không vô hiệu hóa khóa đã bị lộ.
 

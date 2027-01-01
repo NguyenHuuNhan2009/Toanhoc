@@ -1,0 +1,30 @@
+# Credentials stay on the owner device, outside public source and releases.
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+*.vsat
+[Kk]hoa-[Aa]dmin*.json
+[Kk]hoa-admin*.json
+thithu-owner*.json
+
+# Local dependencies, runtime caches, and generated public builds.
+node_modules/
+.thithu-uploads/
+ffmpeg-runtime/
+public-release*/
+*.log
+
+# Administrator programs and archives are kept outside this public repository.
+private-admin/
+thi-thu-vsat/tools/
+ThiThu-QuanTri.html
+**/ThiThu-QuanTri*.zip
+**/ThiThu-Dang-Video*.zip
+*.cmd
+*.bat
+*.ps1

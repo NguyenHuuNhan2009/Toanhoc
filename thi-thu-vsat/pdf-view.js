@@ -4,6 +4,18 @@
 
   var runtimePromise = null;
   var active = null;
+  var maximumBytes = 100 * 1024 * 1024;
+  var maximumPages = 2000;
+
+  function checkSize(size) {
+    if (!Number.isSafeInteger(size) || size < 1) throw new Error('Tệp PDF trống hoặc có dung lượng không hợp lệ.');
+    if (size > maximumBytes) throw new Error('Tệp PDF vượt giới hạn 100 MiB. Hãy chia nhỏ tệp.');
+  }
+
+  function checkPages(pdf) {
+    if (!Number.isSafeInteger(pdf.numPages) || pdf.numPages < 1 || pdf.numPages > maximumPages)
+      throw new Error('PDF chỉ được có tối đa 2.000 trang. Hãy chia nhỏ tệp.');
+  }
 
   function localAsset(name) {
     var base =
@@ -141,12 +153,18 @@
   }
 
   function dataFromBlob(value) {
+    try {
+      checkSize(value instanceof ArrayBuffer || ArrayBuffer.isView(value) ? value.byteLength : value?.size);
+    } catch (error) {
+      return Promise.reject(error);
+    }
     if (value instanceof ArrayBuffer) return Promise.resolve(new Uint8Array(value));
     if (typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView(value)) {
       return Promise.resolve(new Uint8Array(value.buffer, value.byteOffset, value.byteLength));
     }
     if (value && typeof value.arrayBuffer === 'function') {
       return value.arrayBuffer().then(function (buffer) {
+        checkSize(buffer.byteLength);
         return new Uint8Array(buffer);
       });
     }
@@ -286,12 +304,12 @@
     clearHost(hostElement);
     var state = active;
     try {
+      var data = await dataFromBlob(blobOrFile);
       var pdfjsLib = await loadPdfRuntime();
       if (state.closed) return false;
-      var data = await dataFromBlob(blobOrFile);
-      if (!data.byteLength) throw new Error('Tệp PDF trống.');
       var loading = pdfjsLib.getDocument({ data: data, disableWorker: true, isEvalSupported: false });
       state.pdf = await loading.promise;
+      checkPages(state.pdf);
       if (state.closed) {
         await state.pdf.destroy();
         return false;
@@ -321,6 +339,7 @@
       await renderPage(state, 1);
       return true;
     } catch (error) {
+      if (loading) await loading.destroy().catch(() => {});
       if (!state.closed) showError(hostElement, new Error(readableError(error)));
       if (active === state) active = null;
       return false;
@@ -334,10 +353,12 @@
   }
 
   async function inspect(file) {
+    const data = await dataFromBlob(file);
     const runtime = await loadPdfRuntime();
-    const loading = runtime.getDocument({ data: await dataFromBlob(file), isEvalSupported: false });
+    const loading = runtime.getDocument({ data, isEvalSupported: false });
     try {
       const pdf = await loading.promise;
+      checkPages(pdf);
       await pdf.getPage(1);
       return pdf.numPages;
     } catch (error) {

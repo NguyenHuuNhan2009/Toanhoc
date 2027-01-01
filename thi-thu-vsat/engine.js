@@ -2,6 +2,110 @@
 (function () {
   'use strict';
 
+  // Bound work before parsing files or building the question interface.
+  const importLimits = Object.freeze({
+    documentBytes: 20 * 1024 * 1024,
+    pdfBytes: 100 * 1024 * 1024,
+    textChars: 20 * 1024 * 1024,
+    examTextChars: 2 * 1024 * 1024,
+    fieldChars: 100000,
+    questions: 500,
+    items: 100,
+    tableRows: 200,
+    tableColumns: 50,
+    imageChars: 4 * Math.ceil(5 * 1024 * 1024 / 3),
+    allImageChars: 20 * 1024 * 1024,
+    docxExpandedBytes: 64 * 1024 * 1024,
+    docxEntries: 2000,
+    pdfPages: 2000,
+  });
+
+  function validateImportSize(size, format) {
+    if (!Number.isSafeInteger(size) || size < 1) throw new Error('Tệp này trống hoặc có dung lượng không hợp lệ.');
+    const maximum = format === 'pdf' ? importLimits.pdfBytes : importLimits.documentBytes;
+    if (size > maximum) throw new Error('Tệp ' + (format === 'pdf' ? 'PDF' : 'DOCX, TXT hoặc JSON') +
+      ' vượt giới hạn ' + maximum / 1024 / 1024 + ' MiB. Hãy chia nhỏ tệp.');
+  }
+
+  async function inspectDocx(file) {
+    // Stream every entry through a bounded preflight before Mammoth can retain
+    // expanded buffers. Both ZIP metadata and actual output must fit the limits.
+    validateImportSize(file.size, 'docx');
+    const invalid = () => new Error('Tệp DOCX không hợp lệ hoặc dùng định dạng nén chưa hỗ trợ.');
+    const tailStart = Math.max(0, file.size - 65557);
+    const tail = new DataView(await file.slice(tailStart).arrayBuffer());
+    let end = -1;
+    for (let i = tail.byteLength - 22; i >= 0; i--) {
+      if (tail.getUint32(i, true) === 0x06054b50 &&
+          i + 22 + tail.getUint16(i + 20, true) === tail.byteLength) { end = i; break; }
+    }
+    if (end < 0 || tail.getUint16(end + 4, true) || tail.getUint16(end + 6, true)) throw invalid();
+    const count = tail.getUint16(end + 10, true);
+    const bytes = tail.getUint32(end + 12, true), offset = tail.getUint32(end + 16, true);
+    if (count < 1 || count > importLimits.docxEntries || count !== tail.getUint16(end + 8, true) ||
+        bytes > 1024 * 1024 || offset + bytes !== tailStart + end) throw invalid();
+    const directory = new DataView(await file.slice(offset, offset + bytes).arrayBuffer());
+    let cursor = 0, expanded = 0, actualTotal = 0;
+    for (let i = 0; i < count; i++) {
+      if (cursor + 46 > directory.byteLength || directory.getUint32(cursor, true) !== 0x02014b50) throw invalid();
+      const compressed = directory.getUint32(cursor + 20, true);
+      const size = directory.getUint32(cursor + 24, true);
+      const localOffset = directory.getUint32(cursor + 42, true);
+      const flags = directory.getUint16(cursor + 8, true), method = directory.getUint16(cursor + 10, true);
+      const nameLength = directory.getUint16(cursor + 28, true);
+      const next = cursor + 46 + nameLength + directory.getUint16(cursor + 30, true) + directory.getUint16(cursor + 32, true);
+      if (flags & 1 || ![0, 8].includes(method) || next > directory.byteLength ||
+          compressed === 0xffffffff || size === 0xffffffff ||
+          localOffset + 30 + compressed > offset) throw invalid();
+      expanded += size;
+      if (expanded > importLimits.docxExpandedBytes)
+        throw new Error('DOCX vượt giới hạn 64 MiB sau giải nén. Hãy giảm hình ảnh hoặc chia nhỏ tệp.');
+      const local = new DataView(await file.slice(localOffset, localOffset + 30).arrayBuffer());
+      if (local.byteLength !== 30 || local.getUint32(0, true) !== 0x04034b50 ||
+          local.getUint16(6, true) !== flags || local.getUint16(8, true) !== method ||
+          local.getUint16(26, true) !== nameLength ||
+          (!(flags & 8) && (local.getUint32(18, true) !== compressed || local.getUint32(22, true) !== size))) throw invalid();
+      const start = localOffset + 30 + nameLength + local.getUint16(28, true);
+      if (start + compressed > offset || (method === 0 && compressed !== size)) throw invalid();
+      const localName = new Uint8Array(await file.slice(localOffset + 30, localOffset + 30 + nameLength).arrayBuffer());
+      const centralName = new Uint8Array(directory.buffer, directory.byteOffset + cursor + 46, nameLength);
+      if (localName.length !== nameLength || localName.some((value, j) => value !== centralName[j])) throw invalid();
+      let stream = file.slice(start, start + compressed).stream();
+      if (method === 8) {
+        let decoder;
+        try {
+          if (typeof DecompressionStream !== 'function') throw Error();
+          decoder = new DecompressionStream('deflate-raw');
+        } catch {
+          throw new Error('Trình duyệt chưa hỗ trợ kiểm tra DOCX an toàn. Hãy cập nhật Chrome hoặc Edge rồi thử lại.');
+        }
+        stream = stream.pipeThrough(decoder);
+      }
+      const reader = stream.getReader();
+      let actual = 0;
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          actual += value.byteLength;
+          actualTotal += value.byteLength;
+          if (actual > size || actualTotal > importLimits.docxExpandedBytes) {
+            await reader.cancel().catch(() => {});
+            throw invalid();
+          }
+        }
+        if (actual !== size) throw invalid();
+      } catch {
+        await reader.cancel().catch(() => {});
+        throw invalid();
+      } finally {
+        reader.releaseLock();
+      }
+      cursor = next;
+    }
+    if (cursor !== directory.byteLength) throw invalid();
+  }
+
   const template = String.raw`Tên đề: Đề luyện tập V-SAT môn Toán
 Môn: Toán
 Thời gian: 15 phút
@@ -53,8 +157,11 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
       .replace(/[\s_/-]+/g, '');
   }
 
-  function requiredString(value, field) {
-    if (typeof value !== 'string' || !value.trim()) throw new Error(field + ' không được để trống.');
+  function requiredString(value, field, budget) {
+    if (typeof value !== 'string') throw new Error(field + ' không được để trống.');
+    if (value.length > importLimits.fieldChars) throw new Error(field + ' vượt giới hạn 100.000 ký tự.');
+    if (budget && (budget.text -= value.length) < 0) throw new Error('Nội dung đề vượt giới hạn 2 triệu ký tự. Hãy chia nhỏ đề.');
+    if (!value.trim()) throw new Error(field + ' không được để trống.');
     return value.trim();
   }
 
@@ -234,23 +341,26 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
     return BigInt(given[0]) * BigInt(expected[1]) === BigInt(expected[0]) * BigInt(given[1]);
   }
 
-  function normalizeQuestion(raw, index, ungraded = false) {
+  function normalizeQuestion(raw, index, ungraded = false, budget) {
     try {
       if (!raw || typeof raw !== 'object') throw new Error('Thiếu dữ liệu câu hỏi.');
+      const text = (value, field) => requiredString(value, field, budget);
       const type = questionType(raw.type);
-      const q = { type, prompt: requiredString(raw.prompt, 'Nội dung câu hỏi') };
+      const q = { type, prompt: text(raw.prompt, 'Nội dung câu hỏi') };
       for (const field of ['context', 'explanation', 'imageAlt']) {
         if (raw[field] != null && raw[field] !== '') {
           const title = { context: 'Ngữ liệu', explanation: 'Lời giải', imageAlt: 'Mô tả hình' }[field];
-          q[field] = requiredString(raw[field], title);
+          q[field] = text(raw[field], title);
         }
       }
       if (raw.table != null) {
         const width = raw.table?.[0]?.length;
+        if (raw.table.length > importLimits.tableRows || width > importLimits.tableColumns)
+          throw new Error('Bảng chỉ được có tối đa 200 hàng và 50 cột.');
         if (!Array.isArray(raw.table) || raw.table.length < 2 || !width ||
             !raw.table.every((row) => Array.isArray(row) && row.length === width))
           throw new Error('Bảng cần có tiêu đề và các hàng cùng số cột.');
-        q.table = raw.table.map((row) => row.map((s) => requiredString(s, 'Ô dữ liệu')));
+        q.table = raw.table.map((row) => row.map((s) => text(s, 'Ô dữ liệu')));
       }
       if (raw.figure != null) {
         if (!['variation2', 'variation16', 'derivative', 'ladder', 'core',
@@ -263,6 +373,9 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
         q.figure = raw.figure;
       }
       if (raw.image != null && raw.image !== '') {
+        if (typeof raw.image === 'string' && (raw.image.length > importLimits.imageChars ||
+            (budget && (budget.images -= raw.image.length) < 0)))
+          throw new Error('Ảnh vượt giới hạn 5 MiB mỗi ảnh hoặc tổng ảnh trong đề quá lớn. Hãy giảm dung lượng ảnh.');
         if (
           typeof raw.image !== 'string' ||
           !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(raw.image)
@@ -275,7 +388,8 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
       const multi = type === 'tf' || type === 'match';
       if (multi) {
         if (!Array.isArray(raw.items) || !raw.items.length) throw new Error('Thiếu các ý cần trả lời.');
-        q.items = Array.from(raw.items, (item, i) => requiredString(item, 'Ý ' + (i + 1)));
+        if (raw.items.length > importLimits.items) throw new Error('Mỗi câu chỉ được có tối đa 100 ý.');
+        q.items = Array.from(raw.items, (item, i) => text(item, 'Ý ' + (i + 1)));
         if (!ungraded && (!Array.isArray(raw.answer) || raw.answer.length !== q.items.length)) {
           throw new Error('Cần đủ ' + q.items.length + ' đáp án theo thứ tự các ý.');
         }
@@ -287,7 +401,7 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
           throw new Error('Cần từ 2 đến 26 phương án, bắt đầu bằng A.');
         }
         q.options = Array.from(raw.options, (item, i) =>
-          requiredString(item, 'Phương án ' + String.fromCharCode(65 + i)),
+          text(item, 'Phương án ' + String.fromCharCode(65 + i)),
         );
       } else if (raw.options?.length) {
         throw new Error('Câu này không dùng phương án A, B, C. Hãy kiểm tra dạng câu hỏi.');
@@ -309,6 +423,10 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
       if (type === 'match') q.answer = Array.from(raw.answer, letterKey);
       if (type === 'choice') q.answer = letterKey(raw.answer);
       if (type === 'short') {
+        if (typeof raw.answer === 'string' && raw.answer.length > importLimits.fieldChars)
+          throw new Error('Đáp án vượt giới hạn 100.000 ký tự.');
+        if (typeof raw.answer === 'string' && budget && (budget.text -= raw.answer.length) < 0)
+          throw new Error('Nội dung đề vượt giới hạn 2 triệu ký tự. Hãy chia nhỏ đề.');
         if (shortValue(q, raw.answer) === null) throw new Error(q.format
           ? 'Đáp án không đúng định dạng của câu hỏi.'
           : 'Đáp án ngắn phải là một số hoặc phân số, ví dụ −2,5 hoặc 3/4.');
@@ -323,6 +441,9 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
   function normalizeExam(raw) {
     if (!raw || !Array.isArray(raw.questions) || !raw.questions.length)
       throw new Error('Đề cần có ít nhất một câu hỏi.');
+    if (raw.questions.length > importLimits.questions) throw new Error('Mỗi đề chỉ được có tối đa 500 câu hỏi.');
+    const budget = { text: importLimits.examTextChars, images: importLimits.allImageChars };
+    const text = (value, field) => requiredString(value, field, budget);
     const duration =
       typeof raw.duration === 'string' && /^\d+$/.test(raw.duration.trim())
         ? Number(raw.duration)
@@ -331,10 +452,10 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
       throw new Error('Thời gian làm bài phải là số phút nguyên dương.');
     }
     const exam = {
-      title: requiredString(raw.title, 'Tên đề'),
-      subject: requiredString(raw.subject ?? 'Toán', 'Tên môn học'),
+      title: text(raw.title, 'Tên đề'),
+      subject: text(raw.subject ?? 'Toán', 'Tên môn học'),
       duration,
-      questions: Array.from(raw.questions, (q, i) => normalizeQuestion(q, i, raw.ungraded === true)),
+      questions: Array.from(raw.questions, (q, i) => normalizeQuestion(q, i, raw.ungraded === true, budget)),
     };
     // A source may omit a numbered question. Keep its printed labels separate
     // from the zero-based answer indexes used in saved sessions and scoring.
@@ -346,14 +467,15 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
       if (number !== i + 1) exam.questions[i].number = number;
       last = number;
     });
-    if (raw.notice != null) exam.notice = requiredString(raw.notice, 'Lưu ý về đề');
+    if (raw.notice != null) exam.notice = text(raw.notice, 'Lưu ý về đề');
     if (raw.ungraded === true) exam.ungraded = true;
-    if (raw.source != null) exam.source = requiredString(raw.source, 'Nguồn đề');
-    if (raw.keyNote != null) exam.keyNote = requiredString(raw.keyNote, 'Ghi chú đáp án');
+    if (raw.source != null) exam.source = text(raw.source, 'Nguồn đề');
+    if (raw.keyNote != null) exam.keyNote = text(raw.keyNote, 'Ghi chú đáp án');
     if (Array.isArray(raw.edits) && raw.edits.length) {
-      exam.edits = raw.edits.map((line) => requiredString(line, 'Ghi chú hiệu đính'));
+      if (raw.edits.length > 100) throw new Error('Mỗi đề chỉ được có tối đa 100 ghi chú hiệu đính.');
+      exam.edits = raw.edits.map((line) => text(line, 'Ghi chú hiệu đính'));
     }
-    if (typeof raw.id === 'string' && /^[a-zA-Z0-9_-]+$/.test(raw.id) && !(raw.id in Object.prototype)) {
+    if (typeof raw.id === 'string' && raw.id.length <= 128 && /^[a-zA-Z0-9_-]+$/.test(raw.id) && !(raw.id in Object.prototype)) {
       exam.id = raw.id;
     } else {
       // Give the same imported file a stable key so a session can be resumed.
@@ -382,6 +504,7 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
       if (!row) continue;
       const heading = row.match(/^c[âa]u\s*(\d+)\s*[.:)]?\s*(?:\[([^\]]+)\]\s*[.:]?\s*)?(.*)$/i);
       if (heading) {
+        if (raw.questions.length >= importLimits.questions) fail('Mỗi đề chỉ được có tối đa 500 câu hỏi.');
         if (Number(heading[1]) !== raw.questions.length + 1) fail('Cần đánh số câu liên tiếp từ 1.');
         q = { type: heading[2], prompt: heading[3], items: [], options: [] };
         raw.questions.push(q);
@@ -415,6 +538,7 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
       if (item && field !== 'explanation' && field !== 'context') {
         const marker = item[1];
         field = /^[A-Z]$/.test(marker) ? 'options' : 'items';
+        if (q[field].length >= (field === 'options' ? 26 : importLimits.items)) fail('Số ý hoặc phương án trong câu vượt giới hạn.');
         const order = /^\d+$/.test(marker) ? Number(marker) : marker.toUpperCase().charCodeAt(0) - 64;
         if (order !== q[field].length + 1)
           fail('Hãy đánh số các ý từ 1 hoặc a và ghi các phương án từ A theo thứ tự.');
@@ -451,6 +575,8 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
   }
 
   function parseFileText(text, filename = '') {
+    if (typeof text === 'string' && text.length > importLimits.textChars)
+      throw new Error('Nội dung tệp vượt giới hạn 20 triệu ký tự. Hãy chia nhỏ tệp.');
     if (typeof text !== 'string' || !text.trim()) throw new Error('Tệp đề thi trống.');
     text = text.trim().normalize('NFC');
     if (/\.json$/i.test(filename) || /^[{\[]/.test(text)) {
@@ -523,7 +649,7 @@ Lời giải: Một nguyên hàm là $F(x)=\frac{x^2}{2}+2x$. Hiệu $F(1)-F(0)$
     return { points, max, correct, wrong, empty };
   }
 
-  const api = { normalizeExam, parseFileText, progress, missingParts, grade, score, template };
+  const api = { normalizeExam, parseFileText, validateImportSize, inspectDocx, importLimits, progress, missingParts, grade, score, template };
   if (typeof window !== 'undefined') window.ExamEngine = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })();

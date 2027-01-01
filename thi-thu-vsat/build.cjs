@@ -14,7 +14,7 @@ const styles = (raw) => raw.replace(/,url\(fonts\/[^)]*\.(?:woff|ttf)\) format\(
 // Source-only checkouts use the same embedded font stylesheet as the admin bundle.
 const katexStylesheet = fs.existsSync(path.join(root, 'assets', 'fonts'))
   ? 'assets/katex.min.css'
-  : 'tools/admin-support/katex-embedded.css';
+  : 'assets/katex-embedded.css';
 const css = styles(get(katexStylesheet));
 html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, file) => {
   const styles = (file === 'assets/katex.min.css' ? css : get(file)).replace(
@@ -30,7 +30,7 @@ function insertScript(file) {
 }
 html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, file) => {
   const extra =
-    file === 'pdf-view.js'
+    file.split('?')[0] === 'pdf-view.js'
       ? ['assets/pdfjsWorker.js', 'assets/pdfjsLib.js', 'assets/mammoth.js'].map(insertScript).join('\n')
       : '';
   return extra + insertScript(file);
@@ -63,10 +63,12 @@ const adminHtml = html
   .replace(/<form id="admin-form"[^>]*>/, (tag) => tag + `
       <div class="local-admin-note"><strong>Bản quản trị dự phòng</strong>
         <p>Tệp này chỉ đồng bộ thủ công. Để tự đồng bộ, mở <b>Mo-Quan-Tri.cmd</b> rồi đăng nhập trên trang vừa mở.</p>
-        <a href="https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/?quantri=1&amp;dongbo=1&amp;v=231" target="_blank" rel="noopener noreferrer">Mở trang quản trị trực tuyến</a>
+        <p>Chỉ chọn khóa trong gói quản trị riêng trên máy. Trang web công khai dành cho học sinh.</p>
       </div>`);
 if (!adminHtml.includes('Bản quản trị dự phòng')) throw Error('Thiếu hướng dẫn quản trị.');
-save('../ThiThu-QuanTri.html', adminHtml);
+const privateOutput = path.resolve(root, '..', '..', 'deliverables');
+fs.mkdirSync(privateOutput, { recursive: true });
+fs.writeFileSync(path.join(privateOutput, 'ThiThu-QuanTri-du-phong.html'), adminHtml);
 save('../De-luyen-VSAT-07.html', html.replace('<body>', '<body data-exam="07">'));
 fs.mkdirSync(path.join(root, 'mau'), { recursive: true });
 save('mau/De-mau.txt', '\uFEFF' + E.template.replace(/\n/g, '\r\n'));

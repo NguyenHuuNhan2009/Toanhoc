@@ -2,6 +2,30 @@
 (function () {
   'use strict';
   const endpoint = 'https://thithu-vsat-diem-0c1fefff.vsat-score-service.workers.dev';
+  const responseLimit = 8 * 1024 * 1024, packetLimit = 64 * 1024, pageLimit = 100;
+  const validPacket = packet => typeof packet?.sealed === 'string' && packet.sealed.length > 0 &&
+    packet.sealed.length <= packetLimit && typeof packet.attempt === 'string' &&
+    packet.attempt.length > 0 && packet.attempt.length <= 128;
+  async function readJson(response) {
+    if (Number(response.headers.get('Content-Length')) > responseLimit) {
+      await response.body?.cancel().catch(() => {});
+      throw Error('score response too large');
+    }
+    if (!response.body?.getReader) throw Error('score response unavailable');
+    const reader = response.body.getReader(), decoder = new TextDecoder('utf-8', {fatal:true});
+    let bytes = 0, text = '';
+    try {
+      for (;;) {
+        const {done, value} = await reader.read();
+        if (done) return JSON.parse(text + decoder.decode());
+        bytes += value.byteLength;
+        if (bytes > responseLimit) throw Error('score response too large');
+        text += decoder.decode(value, {stream:true});
+      }
+    } finally {
+      await reader.cancel().catch(() => {});
+    }
+  }
   async function request(path, payload, auth, signal) {
     const body = JSON.stringify(payload);
     const token = await auth(path, body);
@@ -17,7 +41,7 @@
         signal: controller.signal, keepalive: path === '/v1/submit',
       });
       if (!response.ok) throw Object.assign(Error('score service'), {status:response.status});
-      return await response.json();
+      return await readJson(response);
     } finally {
       clearTimeout(timeout);
       signal?.removeEventListener('abort', abort);
@@ -61,12 +85,14 @@
       try { await job; } finally { if (enrolling===job) enrolling=null; }
     }
     async function read(signal) {
-      let more=true;
+      let more=true, pages=0;
       while (more) {
+        if (++pages > pageLimit) throw Error('score page limit');
         const part=await api('list',{after:cursor},signal);
-        if (!Array.isArray(part.rows) || part.rows.length>100 || (part.more && !part.rows.length)) throw Error();
+        if (!part || typeof part.more !== 'boolean' || !Array.isArray(part.rows) ||
+          part.rows.length>100 || (part.more && !part.rows.length)) throw Error();
         for (const row of part.rows) {
-          if (signal?.aborted || !Number.isSafeInteger(row.seq) || row.seq<=cursor) throw Error();
+          if (signal?.aborted || !Number.isSafeInteger(row?.seq) || row.seq<=cursor) throw Error();
           try {
             const a=await openScore(row);
             const ex=exams.find(ex=>ex.id===a.examId);
@@ -134,6 +160,7 @@
         update(idx,'sending');
         const packet=await keys.prepare(row);
         if (closed) return;
+        if (!validPacket(packet)) throw Error('score packet too large');
         pending.set(idx,packet);
         try {localStorage.setItem(base+idx, JSON.stringify({tag:keys.tag,packet}));} catch {}
         update(idx,'pending');
@@ -148,8 +175,10 @@
           const idx=key.slice(base.length);
           if (!/^exam-[a-z0-9]+-[a-z0-9]{1,16}$/.test(idx)) continue;
           try {
-            const {tag,packet}=JSON.parse(localStorage.getItem(key));
-            if (tag===keys.tag && typeof packet?.sealed==='string' && typeof packet.attempt==='string') {
+            const saved = localStorage.getItem(key);
+            if (!saved || saved.length > packetLimit + 512) continue;
+            const {tag,packet}=JSON.parse(saved);
+            if (tag===keys.tag && validPacket(packet)) {
               pending.set(idx,{attempt:packet.attempt,sealed:packet.sealed});
               update(idx,'pending');
             }

@@ -1,8 +1,50 @@
 /* Streams original videos stored as Git-safe parts. No exam requests are intercepted. */
 'use strict';
 const VIDEO_PUBLIC_BASE = 'https://nguyenhuunhan2009.github.io/Toanhoc/thi-thu-vsat/';
+const VIDEO_CATALOG_BYTES = 4 * 1024 * 1024;
+const VIDEO_CATALOG_ROWS = 2000;
+async function readVideoJSON(response, limit = VIDEO_CATALOG_BYTES) {
+  if (Number(response.headers.get('Content-Length')) > limit) {
+    await response.body?.cancel().catch(() => {});
+    throw Error('response-size');
+  }
+  const reader = response.body?.getReader();
+  let text = '', size = 0;
+  if (reader) {
+    const decoder = new TextDecoder();
+    try {
+      for (;;) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > limit) throw Error('response-size');
+        text += decoder.decode(value, {stream:true});
+      }
+      text += decoder.decode();
+    } finally {
+      await reader.cancel().catch(() => {});
+    }
+  } else {
+    text = await response.text();
+    if (new TextEncoder().encode(text).byteLength > limit) throw Error('response-size');
+  }
+  return JSON.parse(text);
+}
+async function fetchVideoCatalog(url, fetcher = fetch) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetcher(url, {cache:'no-store', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer', signal:controller.signal});
+    if (!response.ok) throw Error('catalog');
+    const data = await readVideoJSON(response);
+    if (!Array.isArray(data) || data.length > VIDEO_CATALOG_ROWS || data.some(row => !row || typeof row.src !== 'string')) throw Error('catalog');
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 function videoManifest(row) {
-  if (!row || !/^[a-f0-9-]{36}$/.test(row.id) || !['mp4','webm'].some(ext => row.src === row.id + '.' + ext) ||
+  if (!row || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(row.id) || !['mp4','webm'].some(ext => row.src === row.id + '.' + ext) ||
       !Number.isSafeInteger(row.byteSize) || row.byteSize < 1 || !Array.isArray(row.parts) || !row.parts.length) throw Error('manifest');
   let total = 0;
   for (let i = 0; i < row.parts.length; i++) {
@@ -50,7 +92,7 @@ function videoBody(spans, mediaBase, fetcher = fetch) {
           if (!reader) {
             if (spanIndex >= spans.length) {controller.close();return;}
             const span = spans[spanIndex++];
-            const response = await fetcher(new URL(span.part.src, mediaBase).href, {headers:{Range:'bytes='+span.start+'-'+span.end},signal:abort.signal});
+            const response = await fetcher(new URL(span.part.src, mediaBase).href, {headers:{Range:'bytes='+span.start+'-'+span.end},credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:abort.signal});
             if (![200,206].includes(response.status) || !response.body) throw Error('media');
             if (response.status === 206) {
               const match = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(response.headers.get('Content-Range') || '');
@@ -79,7 +121,7 @@ function videoBody(spans, mediaBase, fetcher = fetch) {
 async function videoResponse(request, row, mediaBase, fetcher = fetch) {
   videoManifest(row);
   const range = videoRange(request.headers.get('Range'),row.byteSize);
-  const common = {'Accept-Ranges':'bytes','Cache-Control':'no-store','Content-Type':row.src.endsWith('.webm')?'video/webm':'video/mp4'};
+  const common = {'Accept-Ranges':'bytes','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Type':row.src.endsWith('.webm')?'video/webm':'video/mp4'};
   if (!range) return new Response(null,{status:416,headers:{...common,'Content-Range':'bytes */'+row.byteSize,'Content-Length':'0'}});
   const headers = {...common,'Content-Length':String(range.end-range.start+1)};
   if (range.partial) headers['Content-Range']='bytes '+range.start+'-'+range.end+'/'+row.byteSize;
@@ -87,7 +129,7 @@ async function videoResponse(request, row, mediaBase, fetcher = fetch) {
 }
 if (typeof self !== 'undefined' && self.registration) {
   const scope = new URL('./',self.location.href), media = new URL('videos/',scope.hostname === '127.0.0.1' ? VIDEO_PUBLIC_BASE : scope);
-  let catalog = [], expires = 0;
+  let catalog = [], expires = 0, catalogJob = null;
   self.addEventListener('install',() => self.skipWaiting());
   self.addEventListener('activate',event => event.waitUntil(self.clients.claim()));
   self.addEventListener('fetch',event => {
@@ -99,10 +141,10 @@ if (typeof self !== 'undefined' && self.registration) {
       if (!['GET','HEAD'].includes(event.request.method)) return new Response(null,{status:405});
       try {
         if (Date.now() > expires || !catalog.some(row => row.src === filename)) {
-          const response = await fetch(new URL('catalog.json',media),{cache:'no-store'});
-          if (!response.ok) throw Error('catalog');
-          catalog = await response.json();expires=Date.now()+60000;
-          if (!Array.isArray(catalog)) throw Error('catalog');
+          if (!catalogJob) catalogJob = fetchVideoCatalog(new URL('catalog.json',media))
+            .then(data => {catalog = data; expires = Date.now()+60000;})
+            .finally(() => {catalogJob = null;});
+          await catalogJob;
         }
         const row = catalog.find(row => row.src === filename);
         if (!row?.parts) return new Response(null,{status:404});
@@ -111,4 +153,4 @@ if (typeof self !== 'undefined' && self.registration) {
     })());
   });
 }
-if (typeof module !== 'undefined') module.exports = {videoManifest,videoRange,videoSpans,videoBody,videoResponse};
+if (typeof module !== 'undefined') module.exports = {videoManifest,videoRange,videoSpans,videoBody,videoResponse,readVideoJSON,fetchVideoCatalog,VIDEO_CATALOG_BYTES,VIDEO_CATALOG_ROWS};

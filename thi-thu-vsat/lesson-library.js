@@ -8,6 +8,16 @@
   const sizeLabel=n=>n>=1024**3?(n/1024**3).toFixed(2)+' GiB':(n/1024**2).toFixed(1)+' MiB';
   const normalized=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase();
   const digest=async bytes=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join('');
+  async function readJSON(response,limit=4*1024*1024){
+    if(Number(response.headers.get('Content-Length'))>limit){await response.body?.cancel().catch(()=>{});throw Error('response-size');}
+    const reader=response.body?.getReader();let text='',size=0;
+    if(reader){
+      const decoder=new TextDecoder();
+      try{for(;;){const {done,value}=await reader.read();if(done)break;if((size+=value.byteLength)>limit)throw Error('response-size');text+=decoder.decode(value,{stream:true});}text+=decoder.decode();}
+      finally{await reader.cancel().catch(()=>{});}
+    }else{text=await response.text();if(new TextEncoder().encode(text).byteLength>limit)throw Error('response-size');}
+    return JSON.parse(text);
+  }
   function valid(row) {
     if(!row||!uuid.test(row.id)||typeof row.title!=='string'||!row.title.trim()||row.title.length>160||typeof row.description!=='string'||row.description.length>1200||(row.category!==undefined&&(typeof row.category!=='string'||row.category.length>80))||!Number.isFinite(row.duration)||row.duration<=0||row.duration>86400||!['mp4','webm'].some(ext=>row.src===row.id+'.'+ext))return false;
     if(row.parts){
@@ -23,7 +33,7 @@
     if(!('serviceWorker' in navigator)||!['http:','https:'].includes(location.protocol))return false;
     if(!workerPromise)workerPromise=(async()=>{
       const script=new URL('video-stream-sw.js',location.href);script.search='';script.hash='';
-      await navigator.serviceWorker.register(script.href,{scope:'./'});
+      await navigator.serviceWorker.register(script.href,{scope:'./',updateViaCache:'none'});
       if(navigator.serviceWorker.controller)return true;
       return await new Promise(resolve=>{
         const done=()=>{clearTimeout(timer);navigator.serviceWorker.removeEventListener('controllerchange',done);resolve(!!navigator.serviceWorker.controller);};
@@ -37,7 +47,7 @@
     const canUpload=!!(account?.admin&&account.signVideo),events=new AbortController();
     let disposed=false,disposePlayer,previewURL,rows=[],selected='',category='',query='',selectionVersion=0,fileVersion=0,fileInfo=null,busy=false;
     main.innerHTML='<section class="video-library" aria-labelledby="video-library-title"><div class="video-library-top"><div><p class="lesson-eyebrow">KHÔNG GIAN HỌC TẬP</p><h2 id="video-library-title">Mỗi bài giảng, một bước tiến.</h2><p>Xem thật rõ. Học theo nhịp của bạn. Tiếp tục ngay nơi đã dừng.</p></div>'+(canUpload?'<button type="button" class="primary" data-video-add>'+icon('CloudUpload',18)+' Tải video lên</button>':'')+'</div><div class="video-library-toolbar"><label class="video-library-search">'+icon('Search',18)+'<input type="search" aria-label="Tìm bài giảng" placeholder="Tìm tên bài, chủ đề…"></label><span data-video-count></span></div><div class="video-library-filters" aria-label="Lọc theo chuyên mục"></div><p data-video-library-status role="status"></p><div class="video-library-list" aria-label="Chọn bài giảng"></div>'+
-      (canUpload?'<section class="video-upload" hidden aria-labelledby="video-upload-title"><h3 id="video-upload-title">Đăng bài giảng mới</h3><p>Giữ nguyên video gốc để hình ảnh và chữ viết luôn rõ. Tệp được gửi từng phần và có thể tiếp tục khi kết nối gián đoạn.</p><p class="video-setup">Mở <b>Mo-Quan-Tri.cmd</b> trong <a href="'+base+'tools/ThiThu-QuanTri.zip" download>bộ quản trị mới</a>, hoặc dùng <a href="'+base+'tools/ThiThu-Dang-Video.zip" download>ứng dụng đăng video</a>. Giữ cửa sổ ứng dụng mở trong lúc đăng.</p><form class="video-upload-form"><fieldset><label class="video-upload-drop">'+icon('FileVideo',28)+'<strong>Chọn video bài giảng</strong><span>MP4 (H.264) hoặc WebM · giữ chất lượng bản gốc</span><input name="video" type="file" accept="video/mp4,video/webm,.mp4,.webm" required></label><p data-video-file-info></p><label>Tiêu đề bài giảng<input name="title" maxlength="160" required placeholder="Ví dụ: Đạo hàm và ứng dụng"></label><label>Chuyên mục<input name="category" list="video-category-options" maxlength="80" required placeholder="Ví dụ: Hàm số và đạo hàm"></label><datalist id="video-category-options"></datalist><label>Mô tả <span>(không bắt buộc)</span><textarea name="description" maxlength="1200" rows="3" placeholder="Nội dung chính và lưu ý của bài học…"></textarea></label><video class="video-upload-preview" controls playsinline preload="metadata" hidden aria-label="Xem trước video sắp đăng"></video><p class="video-public-note">Video, tiêu đề và chuyên mục được đăng công khai. Ứng dụng không đặt trần dung lượng mỗi video; sức chứa và băng thông phụ thuộc vào GitHub.</p><div class="video-upload-actions"><button type="submit" class="primary">Đăng lên web</button><button type="button" class="outline" data-video-cancel>Đóng</button></div></fieldset><progress class="video-upload-progress" max="100" value="0" hidden aria-label="Tiến độ gửi video"></progress><p data-video-upload-status role="status" aria-live="polite"></p></form></section>':'')+'</section><div class="video-current"></div>';
+      (canUpload?'<section class="video-upload" hidden aria-labelledby="video-upload-title"><h3 id="video-upload-title">Đăng bài giảng mới</h3><p>Giữ nguyên video gốc để hình ảnh và chữ viết luôn rõ. Tệp được gửi từng phần và có thể tiếp tục khi kết nối gián đoạn.</p><p class="video-setup">Mở <b>Mo-Quan-Tri.cmd</b> trong bộ quản trị riêng đã lưu trên máy. Gói quản trị không được cung cấp trên website công khai. Giữ cửa sổ ứng dụng mở trong lúc đăng.</p><form class="video-upload-form"><fieldset><label class="video-upload-drop">'+icon('FileVideo',28)+'<strong>Chọn video bài giảng</strong><span>MP4 (H.264) hoặc WebM · giữ chất lượng bản gốc</span><input name="video" type="file" accept="video/mp4,video/webm,.mp4,.webm" required></label><p data-video-file-info></p><label>Tiêu đề bài giảng<input name="title" maxlength="160" required placeholder="Ví dụ: Đạo hàm và ứng dụng"></label><label>Chuyên mục<input name="category" list="video-category-options" maxlength="80" required placeholder="Ví dụ: Hàm số và đạo hàm"></label><datalist id="video-category-options"></datalist><label>Mô tả <span>(không bắt buộc)</span><textarea name="description" maxlength="1200" rows="3" placeholder="Nội dung chính và lưu ý của bài học…"></textarea></label><video class="video-upload-preview" controls playsinline preload="metadata" hidden aria-label="Xem trước video sắp đăng"></video><p class="video-public-note">Video, tiêu đề và chuyên mục được đăng công khai. Ứng dụng không đặt trần dung lượng mỗi video; sức chứa và băng thông phụ thuộc vào GitHub.</p><div class="video-upload-actions"><button type="submit" class="primary">Đăng lên web</button><button type="button" class="outline" data-video-cancel>Đóng</button></div></fieldset><progress class="video-upload-progress" max="100" value="0" hidden aria-label="Tiến độ gửi video"></progress><p data-video-upload-status role="status" aria-live="polite"></p></form></section>':'')+'</section><div class="video-current"></div>';
     const library=main.querySelector('.video-library-list'),libraryStatus=main.querySelector('[data-video-library-status]'),filters=main.querySelector('.video-library-filters'),player=main.querySelector('.video-current');
     const on=(target,event,handler)=>target.addEventListener(event,handler,{signal:events.signal});
     const sleep=ms=>new Promise((resolve,reject)=>{
@@ -72,7 +82,7 @@
     async function refresh(wanted){
       const version=selectionVersion;libraryStatus.textContent='Đang cập nhật thư viện…';
       try{
-        const response=await fetch(base+'videos/catalog.json?v='+Date.now(),{cache:'no-store',signal:events.signal});if(!response.ok)throw Error('catalog');const data=await response.json();if(!Array.isArray(data))throw Error('catalog');
+        const response=await fetch(base+'videos/catalog.json?v='+Date.now(),{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.any([events.signal,AbortSignal.timeout(15000)])});if(!response.ok)throw Error('catalog');const data=await readJSON(response);if(!Array.isArray(data)||data.length>2000)throw Error('catalog');
         if(disposed||!authorized())return [];rows=data.filter(valid);libraryStatus.textContent='';if(wanted&&version===selectionVersion&&rows.some(row=>row.id===wanted))await select(wanted);else paintLibrary();return rows;
       }catch{if(!disposed)libraryStatus.textContent='Chưa tải được danh sách mới. Bạn vẫn có thể xem bài giảng hiện có.';return [];}
     }
@@ -103,8 +113,8 @@
         for(let attempt=0;;attempt++){
           if(disposed||!authorized())throw new DOMException('Aborted','AbortError');
           try{
-            const proof=await account.signVideo(metadata),response=await fetch(bridge+endpoint,{method,headers:{'X-ThiThu-Video':proof,...(body?{'Content-Type':'application/octet-stream'}:{})},body,signal:AbortSignal.any([events.signal,AbortSignal.timeout(120000)])});
-            const data=await response.json();if(!response.ok){const error=Error(data.error||'upload');error.http=response.status;throw error;}return data;
+            const proof=await account.signVideo(metadata),response=await fetch(bridge+endpoint,{method,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{'X-ThiThu-Video':proof,...(body?{'Content-Type':'application/octet-stream'}:{})},body,signal:AbortSignal.any([events.signal,AbortSignal.timeout(120000)])});
+            const data=await readJSON(response,65536);if(!response.ok){const error=Error(data.error||'upload');error.http=response.status;throw error;}return data;
           }catch(error){if(events.signal.aborted||error.http||attempt>=2)throw error;setStatus('Kết nối gián đoạn. Đang thử tiếp tục…');await sleep(1500*(attempt+1));}
         }
       }
@@ -116,7 +126,7 @@
         busy=true;fieldset.disabled=true;preview.pause();progress.hidden=false;progress.removeAttribute('value');
         try{
           setStatus('Đang kết nối ứng dụng đăng video…');
-          const health=await fetch(bridge+'/health',{signal:AbortSignal.any([events.signal,AbortSignal.timeout(5000)])}).then(r=>r.json());
+          const health=await fetch(bridge+'/health',{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.any([events.signal,AbortSignal.timeout(5000)])}).then(r=>{if(!r.ok)throw Error('connection');return readJSON(r,4096);});
           if(health.service!=='thithu-video-v2'||health.site!==window.ExamVault?.site)throw Error('connection');
           const samples=await new Blob([file.slice(0,65536),file.slice(Math.max(65536,file.size-65536))]).arrayBuffer();
           const fingerprint=await digest(new TextEncoder().encode(await digest(samples)+JSON.stringify({...metadata,name:file.name,lastModified:file.lastModified})));
@@ -145,5 +155,5 @@
     }
     return()=>{disposed=true;events.abort();disposePlayer?.();main.querySelector('.video-upload-preview')?.pause();if(previewURL)URL.revokeObjectURL(previewURL);};
   }
-  window.ExamLessonLibrary={mount,valid};
+  window.ExamLessonLibrary={mount,valid,readJSON};
 })();

@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
 const {generateKeyPairSync, sign, randomUUID, createHash} = require('node:crypto');
-const {inspect, publish, createServer, MAX_BYTES} = require('../tools/video-publisher.cjs');
+const {inspect, publish, createServer, MAX_BYTES} = require('../../../private-admin/video-publisher.cjs');
 function fixture() {
   const {publicKey, privateKey} = generateKeyPairSync('ec',{namedCurve:'P-256'});
   const installation = {site:randomUUID(),publicKey:publicKey.export({format:'jwk'})};
@@ -40,6 +40,39 @@ test('HTTP upload requires owner proof and preserves exact video bytes',async t=
   const damaged = await fetch(endpoint+'/videos',{method:'POST',headers:{Origin:origin,'X-ThiThu-Video':f.token()},body:Buffer.alloc(f.content.length)});
   assert.equal(damaged.status,400);assert.equal(calls,1);
 });
+
+test('Video helper rejects forged hosts and keeps disk failures private without terminating the server',async t=>{
+  const f=fixture(),root=fs.mkdtempSync(path.join(os.tmpdir(),'thithu-helper-security-'));
+  const uploadRoot=path.join(root,'private-upload-location');
+  fs.writeFileSync(uploadRoot,'not a directory');
+  const server=createServer({...f.installation,uploadRoot});
+  const base=await listen(server),origin='https://nguyenhuunhan2009.github.io';
+  t.after(async()=>{await close(server);fs.rmSync(root,{recursive:true,force:true,maxRetries:3});});
+  for(const value of [undefined,'null','https://attacker.example']) {
+    const response=await fetch(base+'/health',{headers:value===undefined ? {}:{Origin:value}});
+    assert.equal(response.status,403);
+  }
+  const forged=await new Promise((resolve,reject)=>{
+    const req=require('node:http').get(base+'/health',{headers:{Origin:origin,Host:'attacker.example'}},res=>{res.resume();resolve(res.statusCode);});
+    req.on('error',reject);
+  });
+  assert.equal(forged,403);
+  const headers={Origin:origin,'X-ThiThu-Video':f.token({upload:'chunked-v2',hash:'0'.repeat(64)})};
+  const response=await fetch(base+'/uploads',{method:'POST',headers});
+  assert.equal(response.status,503);
+  assert.deepEqual(await response.json(),{error:'storage-failed'});
+  assert.equal(response.headers.get('x-content-type-options'),'nosniff');
+  assert.equal(response.headers.get('cache-control'),'no-store');
+  fs.unlinkSync(uploadRoot);
+  assert.equal((await fetch(base+'/uploads',{method:'POST',headers})).status,200);
+  fs.unlinkSync(path.join(uploadRoot,f.item.id,'upload.mp4'));
+  const missing=await fetch(base+'/uploads/'+f.item.id,{headers});
+  assert.equal(missing.status,503);
+  assert.deepEqual(await missing.json(),{error:'service-unavailable'});
+  const completed=await fetch(base+'/uploads/'+f.item.id+'/complete',{method:'POST',headers});
+  assert.equal(completed.status,503);
+  assert.equal((await fetch(base+'/health',{headers:{Origin:origin}})).status,200);
+});
 test('Publishing updates only video and catalog, preserves website changes, and retries without duplicates',async()=>{
   const f = fixture(), root = fs.mkdtempSync(path.join(os.tmpdir(),'thithu-video-test-'));
   const git = (cwd,args,input) => execFileSync('git',['-c','user.name=Test','-c','user.email=test@example.com',...args],{cwd,encoding:'utf8',input,windowsHide:true,stdio:['pipe','pipe','pipe']}).trim();
@@ -59,7 +92,7 @@ test('Publishing updates only video and catalog, preserves website changes, and 
 });
 
 
-const {ZERO_HASH,DIRECT_BYTES} = require('../tools/video-publisher.cjs');
+const {ZERO_HASH,DIRECT_BYTES} = require('../../../private-admin/video-publisher.cjs');
 async function listen(server) {
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   return 'http://127.0.0.1:'+server.address().port;
@@ -201,8 +234,8 @@ test('Publishing locks a completed upload and serializes two lessons without los
 });
 
 test('Packaged administrator serves its stream worker with the required local scope',async t=>{
-  const {desktopCompanion}=require('../tools/build-admin.cjs');
-  const Module=require('node:module'),filename=path.resolve(__dirname,'../tools/admin-support/dong-bo.cjs');
+  const {desktopCompanion}=require('../../../private-admin/build-admin.cjs');
+  const Module=require('node:module'),filename=path.resolve(__dirname,'../../../private-admin/admin-support/dong-bo.cjs');
   const companion=new Module(filename,module);companion.filename=filename;companion.paths=Module._nodeModulePaths(path.dirname(filename));
   companion._compile(desktopCompanion(),filename);
   const worker="self.addEventListener('fetch', () => {});";

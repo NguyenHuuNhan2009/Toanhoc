@@ -22,7 +22,7 @@ function context(fetch) {
   const timers = new Map();
   let timerId = 0;
   const scope = {window:win, document:doc, localStorage:storage, fetch, navigator:{onLine:true},
-    AbortController, setTimeout:fn => {timers.set(++timerId,fn);return timerId;}, clearTimeout:id => timers.delete(id)};
+    AbortController, TextDecoder, setTimeout:fn => {timers.set(++timerId,fn);return timerId;}, clearTimeout:id => timers.delete(id)};
   vm.runInNewContext(source, scope);
   return {...scope, api:win.ExamScores, timers};
 }
@@ -112,5 +112,86 @@ test('Signing out aborts submission and retains its outbox for the next login', 
   assert.equal(Object.keys(scope.localStorage).length,1);
   scope.window.dispatchEvent(new Event('online'));
   assert.equal(changes.length,states);
+  assert.equal(scope.timers.size,0);
+});
+
+function ownerIn(scope, openScore = async () => {throw Error('invalid test record');}) {
+  return scope.api.createOwner({admin:true,results:{
+    signScoreRequest:async ()=>'owner-proof', grantList:async ()=>({}), openScore,
+  }}, [exam], E);
+}
+
+test('Score downloads reject an oversized declared response before reading it', async () => {
+  let pulls=0, cancelled=false;
+  const scope=context(async ()=>new Response(new ReadableStream({
+    pull(){pulls++;}, cancel(){cancelled=true;},
+  }, {highWaterMark:0}), {headers:{'Content-Length':String(8*1024*1024+1)}}));
+  await assert.rejects(ownerIn(scope).read(), /too large/);
+  assert.equal(pulls,0);
+  assert.equal(cancelled,true);
+  assert.equal(scope.timers.size,0);
+});
+
+test('A chunked score response stops at the byte cap even without a size header', async () => {
+  let pulls=0, cancelled=false;
+  const chunk=new TextEncoder().encode(' '.repeat(512*1024));
+  const scope=context(async ()=>new Response(new ReadableStream({
+    pull(controller){pulls++;controller.enqueue(chunk);},
+    cancel(){cancelled=true;},
+  }, {highWaterMark:0})));
+  await assert.rejects(ownerIn(scope).read(), /too large/);
+  assert.equal(pulls,17);
+  assert.equal(cancelled,true);
+  assert.equal(scope.timers.size,0);
+});
+
+test('Score pagination requires a boolean continuation flag and stops endless pages', async () => {
+  for (const more of [undefined, 'false', 1, {}, null]) {
+    const scope=context(async ()=>Response.json({rows:[],more}));
+    await assert.rejects(ownerIn(scope).read());
+    assert.equal(scope.timers.size,0);
+  }
+  let pages=0;
+  const scope=context(async ()=>Response.json({rows:[{seq:++pages,attempt:'test-'+pages}],more:true}));
+  await assert.rejects(ownerIn(scope).read(), /page limit/);
+  assert.equal(pages,100);
+  assert.equal(scope.timers.size,0);
+});
+
+test('The outbox skips oversized or malformed packets and still sends valid entries', async () => {
+  const submitted=[];
+  const scope=context(async (url,opts)=>{
+    const packet=JSON.parse(opts.body);submitted.push(packet);
+    return Response.json({ok:true,attempt:packet.attempt});
+  });
+  const save=(id,packet)=>scope.localStorage.setItem('test.pending-score.exam-test-'+id,
+    JSON.stringify({tag:'locator',packet}));
+  save('large',{attempt:'large',sealed:'x'.repeat(64*1024+1)});
+  save('empty',{attempt:'empty',sealed:''});
+  save('longid',{attempt:'x'.repeat(129),sealed:'sealed'});
+  save('valid',{attempt:'valid-attempt',sealed:'encrypted'});
+  const sender=scope.api.createSender({account:{admin:false,expires:Date.now()+60000,results:{
+    tag:'locator',postToken:()=> 'temporary-token',prepare:async()=>assert.fail('No history is pending.'),
+  }},prefix:'test.',visible:()=>true,allowed:()=>true,getPast:()=>[],
+    persistHistory:()=>{},onChange:()=>{}});
+  sender.resume();
+  await settled(()=>scope.localStorage.getItem('test.pending-score.exam-test-valid')===null);
+  assert.deepEqual(submitted,[{attempt:'valid-attempt',sealed:'encrypted'}]);
+  sender.stop();
+  assert.equal(scope.timers.size,0);
+});
+
+test('An oversized newly prepared submission is not persisted or sent', async () => {
+  let calls=0;
+  const scope=context(async ()=>{calls++;throw Error('unexpected request');});
+  const sender=scope.api.createSender({account:{admin:false,expires:Date.now()+60000,results:{
+    tag:'locator',postToken:()=> 'temporary-token',
+    prepare:async()=>({attempt:'attempt',sealed:'x'.repeat(64*1024+1)}),
+  }},prefix:'test.',visible:()=>true,allowed:()=>true,getPast:()=>[],
+    persistHistory:()=>{},onChange:()=>{}});
+  await sender.enqueue(attempt());
+  assert.equal(calls,0);
+  assert.equal(Object.keys(scope.localStorage).length,0);
+  sender.stop();
   assert.equal(scope.timers.size,0);
 });

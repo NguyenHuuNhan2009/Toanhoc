@@ -867,6 +867,7 @@ window.startExamApp = async function (account, papers, signOut) {
       '',
       'upload-modal',
     );
+    dlg.querySelector('.dropzone span:last-child').textContent = 'PDF tối đa 100 MiB · DOCX, TXT, JSON tối đa 20 MiB · tối đa 500 câu';
     const zone = dlg.querySelector('.dropzone');
     zone.ondragover = (e) => {
       e.preventDefault();
@@ -896,7 +897,7 @@ window.startExamApp = async function (account, papers, signOut) {
     try {
       if (!['pdf', 'docx', 'txt', 'json'].includes(ext))
         throw Error('Vui lòng chọn tệp PDF, DOCX, TXT hoặc JSON.');
-      if (!file.size) throw Error('Tệp này trống. Hãy chọn tệp khác.');
+      E.validateImportSize(file.size, ext);
       if (ext === 'pdf') {
         const data = await file.slice(0, 1024).text();
         if (!data.includes('%PDF-')) throw Error('Tệp này không phải là PDF hợp lệ.');
@@ -910,6 +911,8 @@ window.startExamApp = async function (account, papers, signOut) {
       }
       let txt;
       if (ext === 'docx') {
+        await E.inspectDocx(file);
+        if (version !== uploadVersion) return;
         if (!window.mammoth)
           await new Promise((resolve, reject) => {
             const s = document.createElement('script');
@@ -920,6 +923,8 @@ window.startExamApp = async function (account, papers, signOut) {
           });
         const doc = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
         txt = doc.value;
+        if (typeof txt !== 'string' || txt.length > E.importLimits.examTextChars)
+          throw Error('Nội dung Word vượt giới hạn 2 triệu ký tự. Hãy chia nhỏ tệp.');
       } else txt = await file.text();
       if (version !== uploadVersion) return;
       draft = E.parseFileText(txt, name);

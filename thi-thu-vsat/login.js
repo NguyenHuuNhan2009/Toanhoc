@@ -17,7 +17,8 @@
     access,
     ownerMode = false,
     version = 0,
-    disposeApp;
+    disposeApp,
+    disposeAdminSession;
   const sessionKey = 'thithu.login.' + window.ExamVault?.site;
   const clearLogin = () => {
     try {
@@ -85,6 +86,11 @@
   const studentTitle = document.title;
   const fromFile = location.protocol === 'file:';
   const desktop = location.protocol === 'http:' && location.hostname === '127.0.0.1' && document.body.dataset.admin === '1';
+  // Keep private-key selection in the trusted local administrator package.
+  // Public website visitors can sign in only as students.
+  const ownerAllowed = document.body.dataset.admin === '1' && (fromFile || desktop);
+  $('#admin-tab').hidden = !ownerAllowed;
+  $('.entry-tabs').hidden = !ownerAllowed;
   function describeRole(owner) {
     document.title = owner ? 'Quản trị | ThiThử V-SAT Toán' : studentTitle;
     $('.entry-tag').lastChild.textContent = owner ? ' QUẢN TRỊ VIÊN' : ' PHÒNG THI TRỰC TUYẾN';
@@ -96,16 +102,18 @@
       ? icon('ShieldCheck') + ' Khóa quản trị chỉ được đọc trên máy của bạn.'
       : icon('CloudCheck') + (fromFile ? ' Bài làm được lưu trên trình duyệt của bạn.' : ' Khi nộp đề trong kho, bài làm được mã hóa và gửi riêng cho quản trị viên.');
     $('.key-notice').textContent = fromFile || desktop
-      ? 'Giữ riêng tệp khóa. Chỉ gửi mã và liên kết đề cho học sinh.'
-      : 'Để tự đồng bộ, mở Mo-Quan-Tri.cmd và giữ cửa sổ đó mở khi quản lý mã.';
+      ? 'Giữ riêng tệp khóa. Phiên tự đóng sau 30 phút không thao tác hoặc tối đa 8 giờ.'
+      : 'Mở Mo-Quan-Tri.cmd để đồng bộ. Phiên quản trị tự đóng sau 30 phút không thao tác hoặc tối đa 8 giờ.';
   }
   function disable(value) {
     busy = value;
-    for (const el of gate.querySelectorAll('button,input')) el.disabled = value;
+    for (const el of gate.querySelectorAll('button,input'))
+      el.disabled = value || (!ownerAllowed && (admin.contains(el) || el.id === 'admin-tab'));
     gate.setAttribute('aria-busy', String(value));
   }
   function switchTo(owner) {
     if (busy) return;
+    owner = ownerAllowed && owner;
     version++;
     ownerMode = owner;
     describeRole(owner);
@@ -134,12 +142,15 @@
   function signOut(expired = false, finishing) {
     if (!signedIn) return;
     signedIn = false;
+    disposeAdminSession?.();
+    disposeAdminSession = null;
     disposeApp?.();
     disposeApp = null;
     clearLogin();
     if (expired) {
       try {
-        sessionStorage.setItem('thithu.expired', expired === 'revoked' ? 'revoked' : '1');
+        sessionStorage.setItem('thithu.expired',
+          ['revoked', 'admin-idle', 'admin-absolute'].includes(expired) ? expired : '1');
       } catch {
         /* Private mode. */
       }
@@ -232,6 +243,8 @@
     check();
   }
   async function enter(auth, ticket) {
+    if (auth.account.admin && typeof window.watchExamAdminSession !== 'function')
+      throw Error('Chưa mở được bảo vệ phiên quản trị. Hãy tải lại trang hoặc cập nhật bộ quản trị.');
     clearLogin();
     if (!auth.account.admin && ticket) {
       try {
@@ -252,6 +265,7 @@
     $('#main').hidden = false;
     if ($('#site-credit')) $('#site-credit').hidden = false;
     window.scrollTo(0, 0);
+    if (auth.account.admin) disposeAdminSession = window.watchExamAdminSession(signOut);
     if (auth.account.expires) watchAccess(auth.account);
     window.addEventListener('pagehide', (e) => {
       if (e.persisted) {
@@ -266,6 +280,7 @@
   async function submit(e, restored = null) {
     e?.preventDefault();
     if (!access || busy || signedIn) return;
+    if (ownerMode && !ownerAllowed) return;
     const name = restored?.name ?? studentName.value;
     const ticket = restored?.ticket ?? studentCode.value.trim();
     const remember = !!restored || $('#remember-tab').checked;
@@ -359,6 +374,7 @@
       !window.crypto.randomUUID ||
       !window.createExamSync ||
       !window.createExamAccess ||
+      !window.watchExamAdminSession ||
       !window.ExamVault ||
       !['SAMPLE_EXAM', 'EXAM_FIGURES', 'VSAT_01', 'VSAT_02', 'VSAT_07', 'VSAT_11', 'VSAT_17', 'VSAT_18', 'VSAT_19', 'VSAT_31', 'VSAT_32'].every((key) => window.ExamVault.parts?.[key]) ||
       typeof ExamJOSE === 'undefined' ||
@@ -376,10 +392,15 @@
     try {
       const reason = sessionStorage.getItem('thithu.expired');
       if (reason) {
+        if (reason === 'admin-idle' || reason === 'admin-absolute') switchTo(true);
         message(
-          reason === 'revoked'
-            ? 'Mã đã bị hủy hoặc được cấp lại. Hãy liên hệ quản trị viên để lấy mã mới.'
-            : 'Mã đã hết hạn. Hãy nhờ quản trị viên cấp lại mã.',
+          reason === 'admin-idle'
+            ? 'Phiên quản trị đã kết thúc sau 30 phút không thao tác. Hãy chọn lại tệp khóa để đăng nhập.'
+            : reason === 'admin-absolute'
+              ? 'Phiên quản trị đã đủ 8 giờ. Hãy chọn lại tệp khóa để đăng nhập.'
+              : reason === 'revoked'
+                ? 'Mã đã bị hủy hoặc được cấp lại. Hãy liên hệ quản trị viên để lấy mã mới.'
+                : 'Mã đã hết hạn. Hãy nhờ quản trị viên cấp lại mã.',
         );
         sessionStorage.removeItem('thithu.expired');
       }
@@ -388,6 +409,8 @@
       /* No stored sign-in. */
     }
     if (ownerMode) clearLogin();
+    if (!ownerAllowed && params.get('quantri') === '1')
+      message('Trang này chỉ dành cho học sinh. Mở Mo-Quan-Tri.cmd từ bộ quản trị riêng trên máy của bạn.', false);
     if (!ownerMode && typeof previous?.name === 'string' && typeof previous.ticket === 'string')
       await submit(null, previous);
   })();
