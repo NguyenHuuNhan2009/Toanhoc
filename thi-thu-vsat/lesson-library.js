@@ -8,8 +8,13 @@
   const sizeLabel=n=>n>=1024**3?(n/1024**3).toFixed(2)+' GiB':(n/1024**2).toFixed(1)+' MiB';
   const normalized=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase();
   const digest=async bytes=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join('');
+  // Public release assets stay outside the published Pages size budget.
+  function releaseSource(value) {
+    if (typeof value !== 'string' || value !== 'https://github.com/NguyenHuuNhan2009/Toanhoc/releases/download/vsat-video-2027-01-01/2027-01-01-19-45-18.mp4') return null;
+    try { const url = new URL(value); return url.href === value && !url.username && !url.password && !url.search && !url.hash ? url.href : null; } catch { return null; }
+  }
   function valid(row) {
-    if(!row||!uuid.test(row.id)||typeof row.title!=='string'||!row.title.trim()||row.title.length>160||typeof row.description!=='string'||row.description.length>1200||(row.category!==undefined&&(typeof row.category!=='string'||row.category.length>80))||!Number.isFinite(row.duration)||row.duration<=0||row.duration>86400||!['mp4','webm'].some(ext=>row.src===row.id+'.'+ext))return false;
+    if(!row||!uuid.test(row.id)||typeof row.title!=='string'||!row.title.trim()||row.title.length>160||typeof row.description!=='string'||row.description.length>1200||(row.category!==undefined&&(typeof row.category!=='string'||row.category.length>80))||!Number.isFinite(row.duration)||row.duration<=0||row.duration>86400||(!['mp4','webm'].some(ext=>row.src===row.id+'.'+ext)&&!releaseSource(row.src))||(!!releaseSource(row.src)&&(!!row.parts||!!row.storage)))return false;
     if(row.parts){
       if(!Array.isArray(row.parts)||!row.parts.length||!Number.isSafeInteger(row.byteSize))return false;
       let total=0;
@@ -58,7 +63,7 @@
       selected=lesson?.id||'';disposePlayer?.();disposePlayer=null;player.innerHTML='';paintLibrary();options.onSelect?.(selected||window.ExamLesson.slug);
       document.title=(lesson?.title||window.ExamLesson.title)+' | Video bài giảng | ThiThử';
       const available=lesson?(Array.isArray(lesson.variants)?lesson.variants.filter(item=>item&&[360,480,720,1080].includes(item.height)&&item.src===lesson.id+'-'+item.height+'.mp4'):[]):(window.ExamLesson.qualities||[]);
-      let source=lesson?base+'videos/'+lesson.src:options.source,sourceIsOriginal=true,sourceLabel='Bản gốc';
+      let source=lesson?(releaseSource(lesson.src)||base+'videos/'+lesson.src):options.source,sourceIsOriginal=true,sourceLabel='Bản gốc';
       if(lesson?.parts){
         player.innerHTML='<p role="status">Đang chuẩn bị bản gốc chất lượng cao…</p>';
         if(await enableStream())source=new URL('video-stream/'+lesson.src,location.href).href;
