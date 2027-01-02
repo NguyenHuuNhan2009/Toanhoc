@@ -1,0 +1,19 @@
+GAUSS VS EULER · bộ prompt (sinh từ nguon/prompts.py — sửa ở đó rồi chạy lại)
+Mỗi khối === … === là một lượt tạo. Ảnh tham chiếu R1–R8 tạo TRƯỚC, rồi đính kèm theo dòng "Đính kèm".
+
+=== 4A · Shot 4 Bàn tay khổng lồ thức tỉnh · 17.0–19.2 s (dùng 2.2 s) ===
+Máy quay: Toàn cảnh sân đá ven biển, Gauss ở giữa
+Bắt đầu: CẮT/MỞ — tạo ảnh khung đầu mới
+Đính kèm ảnh tham chiếu: R7, R1, R2
+Độ dài nên tạo: 5 s · tỉ lệ 16:9 · tắt tiếng của công cụ AI
+
+[ẢNH KHUNG ĐẦU — dán vào công cụ tạo ảnh]
+Anime film frame, wide establishing shot of the white stone seaside terrace with ancient white columns on both sides, turquoise sea and sky behind: Gauss (navy frock coat with silver embroidery, short grey-brown hair, clean-shaven) stands alone at the centre of the terrace, small in frame; Euler (dark-brown 18th-century coat with gold trim, silver-white hair tied back with a black ribbon, clean-shaven) stands far to the right, facing him. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[PROMPT VIDEO — dán vào công cụ tạo video, kèm ảnh khung đầu]
+Gauss slowly raises his right arm toward the sky. The light dims slightly as a vast shadow falls across the terrace and the sky above darkens a little, as if something enormous is forming overhead. The wind picks up; clouds drift. Locked camera with a very slight push-in. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[NEGATIVE PROMPT]
+low quality, low resolution, blurry faces, inconsistent character design, changing costumes, changing hairstyles, incorrect historical appearance, incorrect character proportions, distorted anatomy, extra fingers, missing fingers, fused fingers, broken hands, duplicated characters, swapped characters, floating feet, foot sliding, robotic movement, unnatural body mechanics, stiff animation, frozen facial expression, excessive camera shake, random zoom, sudden teleportation, flickering textures, morphing, inconsistent lighting, flat 2D geometry, beard, long beard, moustache, young-looking Gauss, young-looking Euler, meaningless symbols, incorrect equations, unreadable text, random text, letters, numbers, subtitles, watermark, TikTok logo, creator username, signature, excessive motion blur, plastic 3D cartoon appearance, photorealistic live-action appearance, childish animation, gore, blood, graphic injury
+
+Mẹo: Giữ Euler ở mép PHẢI khung.

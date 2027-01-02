@@ -1,0 +1,19 @@
+GAUSS VS EULER · bộ prompt (sinh từ nguon/prompts.py — sửa ở đó rồi chạy lại)
+Mỗi khối === … === là một lượt tạo. Ảnh tham chiếu R1–R8 tạo TRƯỚC, rồi đính kèm theo dòng "Đính kèm".
+
+=== 7B · Shot 7 Va chạm tối thượng · 39.4–41.4 s (dùng 2.0 s) ===
+Máy quay: Trung cảnh Euler, Euler's Identity phát sáng phía sau
+Bắt đầu: CẮT/MỞ — tạo ảnh khung đầu mới
+Đính kèm ảnh tham chiếu: R3, R8
+Độ dài nên tạo: 5 s · tỉ lệ 16:9 · tắt tiếng của công cụ AI
+
+[ẢNH KHUNG ĐẦU — dán vào công cụ tạo ảnh]
+Anime film frame, medium shot of Euler (dark-brown 18th-century coat with gold trim, silver-white hair tied back with a black ribbon, clean-shaven) standing on the right cliff outcrop, sky and sea behind him, a warm golden glow rising behind his back. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[PROMPT VIDEO — dán vào công cụ tạo video, kèm ảnh khung đầu]
+Euler raises one index finger toward the sky and smiles calmly. Behind him a vast warm golden and violet glow brightens in the sky, pulsing gently. His hair ribbon and coat flutter. The glow contains no text, letters or symbols. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[NEGATIVE PROMPT]
+low quality, low resolution, blurry faces, inconsistent character design, changing costumes, changing hairstyles, incorrect historical appearance, incorrect character proportions, distorted anatomy, extra fingers, missing fingers, fused fingers, broken hands, duplicated characters, swapped characters, floating feet, foot sliding, robotic movement, unnatural body mechanics, stiff animation, frozen facial expression, excessive camera shake, random zoom, sudden teleportation, flickering textures, morphing, inconsistent lighting, flat 2D geometry, beard, long beard, moustache, young-looking Gauss, young-looking Euler, meaningless symbols, incorrect equations, unreadable text, random text, letters, numbers, subtitles, watermark, TikTok logo, creator username, signature, excessive motion blur, plastic 3D cartoon appearance, photorealistic live-action appearance, childish animation, gore, blood, graphic injury
+
+Mẹo: Vòng vàng, năm ký hiệu e, i, π, 1, 0 và đẳng thức e^(iπ) + 1 = 0 do lớp P5 phủ (39,6 s). Đừng để AI vẽ chữ: sẽ ra ký hiệu sai.

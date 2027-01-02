@@ -1,0 +1,840 @@
+{
+  "ten": "Gauss vs Euler — The Ultimate Mathematical War",
+  "fps": 24,
+  "rong": 1920,
+  "cao": 1080,
+  "thoi_luong": 48.5,
+  "ghi_chu": "Nguồn mốc duy nhất: prompt, âm thanh (am-thanh.py), bản dựng thô (lop-toan.js) và ghép phim (dung-phim.py) đều đọc tệp này. Đổi mốc ở đây rồi dựng lại.",
+  "shots": [
+    {
+      "id": 1,
+      "ten": "The Apple of Destiny",
+      "ten_vi": "Quả táo định mệnh",
+      "t0": 0.0,
+      "t1": 6.0,
+      "khu": "A",
+      "clips": [
+        {
+          "id": "1A",
+          "t0": 0.0,
+          "t1": 3.6,
+          "vao": "MOI",
+          "may": "Establishing → tilt xuống tán lá → quả táo → hai người hai bên"
+        },
+        {
+          "id": "1B",
+          "t0": 3.6,
+          "t1": 4.6,
+          "vao": "CAT",
+          "may": "Close-up Gauss, push-in rất chậm"
+        },
+        {
+          "id": "1C",
+          "t0": 4.6,
+          "t1": 6.0,
+          "vao": "CAT",
+          "may": "Close-up Euler, quả táo đung đưa ở mép trên khung"
+        }
+      ],
+      "beats": [
+        {
+          "t": 0.0,
+          "k": "mo",
+          "vi": "Toàn cảnh vườn táo, tán lá rung trong gió"
+        },
+        {
+          "t": 1.6,
+          "k": "tao",
+          "vi": "Camera trượt xuống tới quả táo đỏ"
+        },
+        {
+          "t": 2.4,
+          "k": "tay",
+          "vi": "Gauss (trái) đưa tay ngửa lòng bàn tay, Euler (phải) chỉ vào quả táo"
+        },
+        {
+          "t": 3.2,
+          "k": "lang",
+          "vi": "Một khoảnh khắc im lặng"
+        },
+        {
+          "t": 3.6,
+          "k": "cu-gauss",
+          "vi": "Cận Gauss, hơi nhíu mày"
+        },
+        {
+          "t": 4.6,
+          "k": "cu-euler",
+          "vi": "Cận Euler, mỉm cười nhẹ"
+        },
+        {
+          "t": 5.4,
+          "k": "dung-dua",
+          "vi": "Quả táo bắt đầu đung đưa"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "ten": "The First Challenge",
+      "ten_vi": "Thử thách đầu tiên",
+      "t0": 6.0,
+      "t1": 11.0,
+      "khu": "A",
+      "clips": [
+        {
+          "id": "2A",
+          "t0": 6.0,
+          "t1": 7.9,
+          "vao": "CAT",
+          "may": "Trung cảnh chính diện, quả táo lơ lửng, hai vòng sáng dưới chân"
+        },
+        {
+          "id": "2B",
+          "t0": 7.9,
+          "t1": 11.0,
+          "vao": "CAT",
+          "may": "Góc ngang (profile), va chạm dưới quả táo, quay chậm 9,2–9,9 s làm ở hậu kỳ"
+        }
+      ],
+      "beats": [
+        {
+          "t": 6.3,
+          "k": "bay",
+          "vi": "Quả táo lơ lửng giữa hai người"
+        },
+        {
+          "t": 7.0,
+          "k": "vong-gauss",
+          "vi": "Vòng tọa độ xanh hiện dưới chân Gauss"
+        },
+        {
+          "t": 7.4,
+          "k": "vong-euler",
+          "vi": "Vòng tròn vàng kim hiện dưới chân Euler"
+        },
+        {
+          "t": 7.9,
+          "k": "ngang",
+          "vi": "Chuyển sang góc ngang"
+        },
+        {
+          "t": 8.4,
+          "k": "day-tay",
+          "vi": "Hai người cùng đưa tay về phía trước"
+        },
+        {
+          "t": 8.8,
+          "k": "luong",
+          "vi": "Hai luồng năng lượng lao ra"
+        },
+        {
+          "t": 9.2,
+          "k": "va-cham",
+          "vi": "Va chạm ngay dưới quả táo (quay chậm, rung nhẹ)"
+        },
+        {
+          "t": 9.9,
+          "k": "song",
+          "vi": "Vòng sóng ánh sáng lan ra, lá bay lên"
+        },
+        {
+          "t": 10.4,
+          "k": "tang-nhip",
+          "vi": "Nhạc tăng nhịp"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "ten": "Gauss Strikes First",
+      "ten_vi": "Gauss ra đòn trước",
+      "t0": 11.0,
+      "t1": 17.0,
+      "khu": "A→B",
+      "clips": [
+        {
+          "id": "3A",
+          "t0": 11.0,
+          "t1": 13.9,
+          "vao": "CAT",
+          "may": "Trung cảnh góc hơi thấp, Gauss bước ra khỏi bóng cây lên sân đá"
+        },
+        {
+          "id": "3B",
+          "t0": 13.9,
+          "t1": 16.2,
+          "vao": "NOI",
+          "may": "Tracking theo đợt sóng tới Euler (nối tiếp liền 3A)"
+        },
+        {
+          "id": "3C",
+          "t0": 16.2,
+          "t1": 17.0,
+          "vao": "CAT",
+          "may": "Cận cảnh mắt Euler"
+        }
+      ],
+      "beats": [
+        {
+          "t": 11.2,
+          "k": "buoc",
+          "vi": "Gauss bước về phía trước"
+        },
+        {
+          "t": 11.9,
+          "k": "gio-tay",
+          "vi": "Tay phải giơ cao"
+        },
+        {
+          "t": 12.3,
+          "k": "truong",
+          "vi": "Trường hình học xanh lam phía sau, hình cầu và đa diện xoay quanh"
+        },
+        {
+          "t": 13.6,
+          "k": "ha-tay",
+          "vi": "Gauss đưa tay xuống"
+        },
+        {
+          "t": 13.9,
+          "k": "song",
+          "vi": "Đợt sóng Gaussian lao về phía Euler"
+        },
+        {
+          "t": 14.7,
+          "k": "ne",
+          "vi": "Euler nghiêng người né, tà áo bay"
+        },
+        {
+          "t": 15.3,
+          "k": "xoay-co-tay",
+          "vi": "Euler xoay cổ tay"
+        },
+        {
+          "t": 15.6,
+          "k": "vong-phuc",
+          "vi": "Vòng số phức hình thành"
+        },
+        {
+          "t": 16.0,
+          "k": "chuyen-huong",
+          "vi": "Luồng xanh bị bẻ sang một bên"
+        },
+        {
+          "t": 16.2,
+          "k": "mat",
+          "vi": "Cận mắt Euler, ánh vàng tím"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "ten": "The Giant Hand Awakens",
+      "ten_vi": "Bàn tay khổng lồ thức tỉnh",
+      "t0": 17.0,
+      "t1": 24.0,
+      "khu": "B",
+      "clips": [
+        {
+          "id": "4A",
+          "t0": 17.0,
+          "t1": 19.2,
+          "vao": "CAT",
+          "may": "Toàn cảnh sân đá ven biển, Gauss ở giữa"
+        },
+        {
+          "id": "4B",
+          "t0": 19.2,
+          "t1": 22.8,
+          "vao": "CAT",
+          "may": "Góc thấp nhìn lên, bàn tay pha lê hình thành (KHÔNG rút ngắn)"
+        },
+        {
+          "id": "4C",
+          "t0": 22.8,
+          "t1": 24.0,
+          "vao": "CAT",
+          "may": "Qua vai Euler, bàn tay khổng lồ tiến tới, Euler ngẩng nhìn"
+        }
+      ],
+      "beats": [
+        {
+          "t": 17.3,
+          "k": "dung",
+          "vi": "Gauss đứng giữa sân đá"
+        },
+        {
+          "t": 17.8,
+          "k": "nang-tay",
+          "vi": "Từ từ giơ tay phải"
+        },
+        {
+          "t": 18.6,
+          "k": "bong",
+          "vi": "Bầu trời tối nhẹ vì bóng khổng lồ"
+        },
+        {
+          "t": 19.2,
+          "k": "goc-thap",
+          "vi": "Góc thấp nhìn lên"
+        },
+        {
+          "t": 19.5,
+          "k": "co-tay",
+          "vi": "Cổ tay pha lê hình thành"
+        },
+        {
+          "t": 20.3,
+          "k": "long-tay",
+          "vi": "Lòng bàn tay mở rộng"
+        },
+        {
+          "t": 21.0,
+          "k": "ngon",
+          "vi": "Năm ngón tay hình thành từng phần"
+        },
+        {
+          "t": 22.0,
+          "k": "phan-chieu",
+          "vi": "Ánh sáng chạy trên mặt tinh thể, biển phản chiếu xanh bạc"
+        },
+        {
+          "t": 22.5,
+          "k": "dieu-khien",
+          "vi": "Gauss xoay cổ tay, bàn tay khổng lồ làm theo"
+        },
+        {
+          "t": 22.8,
+          "k": "tien",
+          "vi": "Bàn tay tiến về phía Euler"
+        },
+        {
+          "t": 23.4,
+          "k": "euler-nhin",
+          "vi": "Euler ngẩng nhìn, vẫn bình tĩnh"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "ten": "Euler Breaks the Geometry",
+      "ten_vi": "Euler phá vỡ hình học",
+      "t0": 24.0,
+      "t1": 31.0,
+      "khu": "B",
+      "clips": [
+        {
+          "id": "5A",
+          "t0": 24.0,
+          "t1": 26.4,
+          "vao": "CAT",
+          "may": "Toàn thân Euler, mặt phẳng phức dưới chân"
+        },
+        {
+          "id": "5B",
+          "t0": 26.4,
+          "t1": 28.6,
+          "vao": "CAT",
+          "may": "Bàn tay khép lại (quay chậm), Euler thoát theo quỹ đạo xoắn"
+        },
+        {
+          "id": "5C",
+          "t0": 28.6,
+          "t1": 31.0,
+          "vao": "NOI",
+          "may": "Euler trên lòng bàn tay, camera bay vòng 180°"
+        }
+      ],
+      "beats": [
+        {
+          "t": 24.2,
+          "k": "dang-tay",
+          "vi": "Euler đưa hai tay ra hai bên"
+        },
+        {
+          "t": 24.6,
+          "k": "mat-phang",
+          "vi": "Mặt phẳng số phức hiện dưới chân"
+        },
+        {
+          "t": 25.0,
+          "k": "vong-xoay",
+          "vi": "Các vòng vàng tím bắt đầu xoay"
+        },
+        {
+          "t": 25.6,
+          "k": "nghieng",
+          "vi": "Euler nghiêng người, di chuyển theo quỹ đạo xoắn ốc"
+        },
+        {
+          "t": 26.4,
+          "k": "khep",
+          "vi": "Bàn tay pha lê khép lại (quay chậm)"
+        },
+        {
+          "t": 27.2,
+          "k": "thoat",
+          "vi": "Euler đã thoát ra bằng một quỹ đạo xoay"
+        },
+        {
+          "t": 27.7,
+          "k": "vong-lon",
+          "vi": "Vòng vàng lớn hiện sau bàn tay"
+        },
+        {
+          "t": 28.1,
+          "k": "xoan",
+          "vi": "Hai vòng năng lượng xoắn vào nhau"
+        },
+        {
+          "t": 28.6,
+          "k": "tren-tay",
+          "vi": "Euler xuất hiện phía trên lòng bàn tay khổng lồ"
+        },
+        {
+          "t": 28.8,
+          "k": "orbit",
+          "vi": "Camera bay vòng 180°"
+        },
+        {
+          "t": 29.6,
+          "k": "xuyen",
+          "vi": "Luồng vàng tím xuyên qua cấu trúc hình học"
+        },
+        {
+          "t": 30.0,
+          "k": "nut",
+          "vi": "Bàn tay nứt sáng thành các đường tinh thể"
+        },
+        {
+          "t": 30.4,
+          "k": "tan",
+          "vi": "Phân tách thành hạt sáng xanh"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "ten": "Battle Above the Ocean",
+      "ten_vi": "Trận chiến trên đại dương",
+      "t0": 31.0,
+      "t1": 38.0,
+      "khu": "C",
+      "clips": [
+        {
+          "id": "6A",
+          "t0": 31.0,
+          "t1": 33.4,
+          "vao": "MOI",
+          "may": "Từ trên cao nhìn xuống biển, hạ dần lộ hai mỏm đá"
+        },
+        {
+          "id": "6B",
+          "t0": 33.4,
+          "t1": 38.0,
+          "vao": "NOI",
+          "may": "Orbit quanh chiến trường, khối hình học bay qua ống kính"
+        }
+      ],
+      "beats": [
+        {
+          "t": 31.0,
+          "k": "tren-cao",
+          "vi": "Camera từ trên cao nhìn xuống biển"
+        },
+        {
+          "t": 31.8,
+          "k": "hai-mom",
+          "vi": "Gauss trên mỏm đá trái, Euler trên mỏm đá phải"
+        },
+        {
+          "t": 32.6,
+          "k": "trieu-hoi",
+          "vi": "Gauss triệu hồi hàng loạt cấu trúc hình học"
+        },
+        {
+          "t": 33.5,
+          "k": "xoan-oc",
+          "vi": "Euler mở vòng xoắn ốc khổng lồ"
+        },
+        {
+          "t": 34.4,
+          "k": "chong",
+          "vi": "Hai vùng không gian chồng lên nhau"
+        },
+        {
+          "t": 35.2,
+          "k": "orbit",
+          "vi": "Camera xoay quanh chiến trường"
+        },
+        {
+          "t": 36.3,
+          "k": "bay-qua",
+          "vi": "Khối hình học bay qua trước ống kính"
+        },
+        {
+          "t": 37.0,
+          "k": "phan-chieu",
+          "vi": "Mặt biển phản chiếu hai màu năng lượng"
+        },
+        {
+          "t": 37.4,
+          "k": "tang",
+          "vi": "Nhạc tăng mạnh"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "ten": "The Ultimate Collision",
+      "ten_vi": "Va chạm tối thượng",
+      "t0": 38.0,
+      "t1": 44.0,
+      "khu": "C",
+      "clips": [
+        {
+          "id": "7A",
+          "t0": 38.0,
+          "t1": 39.4,
+          "vao": "CAT",
+          "may": "Trung cảnh góc thấp Gauss, quả cầu khổng lồ sau lưng"
+        },
+        {
+          "id": "7B",
+          "t0": 39.4,
+          "t1": 41.4,
+          "vao": "CAT",
+          "may": "Trung cảnh Euler, Euler's Identity phát sáng phía sau"
+        },
+        {
+          "id": "7C",
+          "t0": 41.4,
+          "t1": 44.0,
+          "vao": "CAT",
+          "may": "Siêu rộng → chính diện, quay chậm 42,3–43,0 s, va chạm"
+        }
+      ],
+      "beats": [
+        {
+          "t": 38.2,
+          "k": "tap-trung",
+          "vi": "Gauss tập trung năng lượng"
+        },
+        {
+          "t": 38.6,
+          "k": "qua-cau",
+          "vi": "Cấu trúc hình cầu khổng lồ phía sau Gauss"
+        },
+        {
+          "t": 39.4,
+          "k": "ngon-tay",
+          "vi": "Euler giơ một ngón tay"
+        },
+        {
+          "t": 39.7,
+          "k": "e",
+          "vi": "Ký hiệu e"
+        },
+        {
+          "t": 40.0,
+          "k": "i",
+          "vi": "Ký hiệu i"
+        },
+        {
+          "t": 40.3,
+          "k": "pi",
+          "vi": "Ký hiệu π"
+        },
+        {
+          "t": 40.6,
+          "k": "mot",
+          "vi": "Ký hiệu 1"
+        },
+        {
+          "t": 40.9,
+          "k": "khong",
+          "vi": "Ký hiệu 0"
+        },
+        {
+          "t": 41.2,
+          "k": "dang-thuc",
+          "vi": "Đẳng thức e^(iπ) + 1 = 0 hoàn chỉnh"
+        },
+        {
+          "t": 41.4,
+          "k": "ban-tay",
+          "vi": "Gauss triệu hồi bàn tay pha lê lần cuối"
+        },
+        {
+          "t": 41.6,
+          "k": "xoan-vo-han",
+          "vi": "Euler triệu hồi vòng xoắn ốc vô hạn"
+        },
+        {
+          "t": 42.0,
+          "k": "lao",
+          "vi": "Hai sức mạnh lao về trung tâm"
+        },
+        {
+          "t": 42.3,
+          "k": "cham",
+          "vi": "Góc chính diện, bắt đầu quay chậm"
+        },
+        {
+          "t": 43.0,
+          "k": "va-cham",
+          "vi": "Va chạm, điểm sáng trắng"
+        },
+        {
+          "t": 43.3,
+          "k": "no",
+          "vi": "Vụ nổ ánh sáng xanh vàng, camera rung rồi đứng yên"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "ten": "Two Legends",
+      "ten_vi": "Hai huyền thoại",
+      "t0": 44.0,
+      "t1": 48.5,
+      "khu": "A",
+      "clips": [
+        {
+          "id": "8A",
+          "t0": 44.0,
+          "t1": 46.8,
+          "vao": "CAT",
+          "may": "Ánh sáng tan, push-in vào vườn táo lúc hoàng hôn"
+        },
+        {
+          "id": "8B",
+          "t0": 46.8,
+          "t1": 48.5,
+          "vao": "NOI",
+          "may": "Quả táo giữa hai người, camera lùi xa, khung kết"
+        }
+      ],
+      "beats": [
+        {
+          "t": 44.0,
+          "k": "tan",
+          "vi": "Ánh sáng dần tan biến"
+        },
+        {
+          "t": 44.6,
+          "k": "vuon",
+          "vi": "Camera chậm rãi tiến vào khu vườn"
+        },
+        {
+          "t": 45.2,
+          "k": "doi-dien",
+          "vi": "Hai người đứng đối diện, không thương tích"
+        },
+        {
+          "t": 45.8,
+          "k": "cuoi",
+          "vi": "Euler mỉm cười nhẹ"
+        },
+        {
+          "t": 46.4,
+          "k": "gat-dau",
+          "vi": "Gauss khẽ gật đầu"
+        },
+        {
+          "t": 47.0,
+          "k": "tao",
+          "vi": "Quả táo đỏ giữa hai người"
+        },
+        {
+          "t": 47.4,
+          "k": "lui",
+          "vi": "Camera từ từ lùi xa, hoàng hôn trên biển"
+        }
+      ]
+    }
+  ],
+  "quay_cham": [
+    {
+      "t0": 9.2,
+      "t1": 9.9,
+      "ly_do": "Lần va chạm đầu tiên"
+    },
+    {
+      "t0": 26.4,
+      "t1": 27.2,
+      "ly_do": "Bàn tay khổng lồ khép lại"
+    },
+    {
+      "t0": 42.3,
+      "t1": 43.0,
+      "ly_do": "Đòn tối thượng"
+    }
+  ],
+  "lop_toan": [
+    {
+      "lop": "P6",
+      "t0": 9.15,
+      "t1": 10.4,
+      "vao": 0.0,
+      "manh": 0.55,
+      "ghi_chu": "Va chạm đầu tiên (bản nhỏ của P6)",
+      "vi_tri": [
+        0.5,
+        0.47,
+        0.6
+      ]
+    },
+    {
+      "lop": "P1",
+      "t0": 12.2,
+      "t1": 15.2,
+      "vao": 0.0,
+      "manh": 1.0,
+      "ghi_chu": "Sóng Gaussian của Gauss",
+      "vi_tri": [
+        0.5,
+        0.5,
+        1.0
+      ]
+    },
+    {
+      "lop": "P2",
+      "t0": 15.3,
+      "t1": 16.2,
+      "vao": 0.0,
+      "manh": 1.0,
+      "ghi_chu": "Vòng số phức bẻ hướng đợt sóng",
+      "vi_tri": [
+        0.66,
+        0.56,
+        0.55
+      ]
+    },
+    {
+      "lop": "P2",
+      "t0": 24.6,
+      "t1": 26.4,
+      "vao": 0.0,
+      "manh": 1.0,
+      "ghi_chu": "Mặt phẳng phức dưới chân Euler + công thức Euler",
+      "vi_tri": [
+        0.5,
+        0.66,
+        1.0
+      ]
+    },
+    {
+      "lop": "P4",
+      "t0": 25.6,
+      "t1": 29.6,
+      "vao": 0.0,
+      "manh": 0.9,
+      "ghi_chu": "Euler đi theo quỹ đạo xoắn ốc",
+      "vi_tri": [
+        0.5,
+        0.45,
+        0.95
+      ]
+    },
+    {
+      "lop": "P3",
+      "t0": 32.6,
+      "t1": 38.0,
+      "vao": 0.0,
+      "manh": 0.9,
+      "ghi_chu": "Miền hình học của Gauss",
+      "vi_tri": [
+        0.4,
+        0.5,
+        1.0
+      ]
+    },
+    {
+      "lop": "P4",
+      "t0": 33.5,
+      "t1": 38.0,
+      "vao": 0.5,
+      "manh": 0.9,
+      "ghi_chu": "Xoắn ốc khổng lồ của Euler",
+      "vi_tri": [
+        0.7,
+        0.45,
+        0.85
+      ]
+    },
+    {
+      "lop": "P3",
+      "t0": 38.2,
+      "t1": 39.4,
+      "vao": 1.0,
+      "manh": 1.0,
+      "ghi_chu": "Quả cầu hình học sau lưng Gauss",
+      "vi_tri": [
+        0.45,
+        0.45,
+        1.0
+      ]
+    },
+    {
+      "lop": "P5",
+      "t0": 39.6,
+      "t1": 42.6,
+      "vao": 0.0,
+      "manh": 1.0,
+      "ghi_chu": "Euler's Identity",
+      "vi_tri": [
+        0.55,
+        0.4,
+        0.85
+      ]
+    },
+    {
+      "lop": "P6",
+      "t0": 42.9,
+      "t1": 44.4,
+      "vao": 0.0,
+      "manh": 1.0,
+      "ghi_chu": "Va chạm tối thượng",
+      "vi_tri": [
+        0.5,
+        0.45,
+        1.0
+      ]
+    }
+  ],
+  "lop_toan_mo_ta": {
+    "P1": {
+      "tep": "P1-gauss-song-phan-phoi.mp4",
+      "dai": 3.4,
+      "ten": "Gaussian Wave — đường cong phân phối chuẩn → mặt cong 3D → đợt sóng"
+    },
+    "P2": {
+      "tep": "P2-euler-mat-phang-phuc.mp4",
+      "dai": 5.0,
+      "ten": "Complex Rotation + Euler Formula — mặt phẳng phức, đường tròn đơn vị, e^(iθ) = cos θ + i sin θ"
+    },
+    "P3": {
+      "tep": "P3-gauss-mien-hinh-hoc.mp4",
+      "dai": 6.0,
+      "ten": "Infinite Geometric Domain — hệ tọa độ, mặt phẳng, khối đa diện đều, quả cầu trắc địa"
+    },
+    "P4": {
+      "tep": "P4-euler-xoan-oc.mp4",
+      "dai": 5.0,
+      "ten": "Infinite Spiral — xoắn ốc Euler (clothoid) và xoắn ốc logarit nhiều lớp"
+    },
+    "P5": {
+      "tep": "P5-euler-dong-nhat.mp4",
+      "dai": 3.4,
+      "ten": "Euler's Identity — e, i, π, 1, 0 rồi e^(iπ) + 1 = 0, hội tụ một điểm"
+    },
+    "P6": {
+      "tep": "P6-va-cham.mp4",
+      "dai": 1.6,
+      "ten": "Va chạm — điểm trắng, sóng xung kích xanh bạc / vàng tím"
+    }
+  },
+  "ghi_chu_vi_tri": "vi_tri = [tâm x, tâm y, tỉ lệ] theo khung hình (0–1). Bản dựng thô và dung-phim.py đặt lớp toán theo đây; chỉnh khi khung hình clip AI khác."
+}

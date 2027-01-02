@@ -1,0 +1,19 @@
+GAUSS VS EULER · bộ prompt (sinh từ nguon/prompts.py — sửa ở đó rồi chạy lại)
+Mỗi khối === … === là một lượt tạo. Ảnh tham chiếu R1–R8 tạo TRƯỚC, rồi đính kèm theo dòng "Đính kèm".
+
+=== 4B · Shot 4 Bàn tay khổng lồ thức tỉnh · 19.2–22.8 s (dùng 3.6 s) ===
+Máy quay: Góc thấp nhìn lên, bàn tay pha lê hình thành (KHÔNG rút ngắn)
+Bắt đầu: CẮT/MỞ — tạo ảnh khung đầu mới
+Đính kèm ảnh tham chiếu: R5, R2, khung cuối 4A
+Độ dài nên tạo: 5 s · tỉ lệ 16:9 · tắt tiếng của công cụ AI
+
+[ẢNH KHUNG ĐẦU — dán vào công cụ tạo ảnh]
+Anime film frame, low-angle shot looking up past Gauss (navy frock coat with silver embroidery, short grey-brown hair, clean-shaven), seen from behind in the lower-left foreground with his right arm raised, toward a vast sky above the sea; faint blue crystal light beginning to gather high in the air. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[PROMPT VIDEO — dán vào công cụ tạo video, kèm ảnh khung đầu]
+A colossal translucent crystal hand assembles in the sky above Gauss, tens of times larger than him: first the wrist crystallises out of the air, then the palm spreads open, then the five fingers grow and extend one by one, each joint snapping into place with interlocking blue-silver facets and glowing blue geometric lines inside. Light refracts across the knuckles; the sea below reflects silver-blue light. Gauss turns his wrist and the giant hand mirrors the motion exactly. The camera slowly tilts up to show its enormous scale. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[NEGATIVE PROMPT]
+low quality, low resolution, blurry faces, inconsistent character design, changing costumes, changing hairstyles, incorrect historical appearance, incorrect character proportions, distorted anatomy, extra fingers, missing fingers, fused fingers, broken hands, duplicated characters, swapped characters, floating feet, foot sliding, robotic movement, unnatural body mechanics, stiff animation, frozen facial expression, excessive camera shake, random zoom, sudden teleportation, flickering textures, morphing, inconsistent lighting, flat 2D geometry, beard, long beard, moustache, young-looking Gauss, young-looking Euler, meaningless symbols, incorrect equations, unreadable text, random text, letters, numbers, subtitles, watermark, TikTok logo, creator username, signature, excessive motion blur, plastic 3D cartoon appearance, photorealistic live-action appearance, childish animation, gore, blood, graphic injury
+
+Mẹo: CẢNH KHÔNG ĐƯỢC RÚT NGẮN. Tạo 8–10 s, giữ 3,6 s đẹp nhất. Đính kèm R5 để bàn tay đúng thiết kế, đếm đủ 5 ngón.

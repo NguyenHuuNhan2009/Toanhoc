@@ -1,0 +1,19 @@
+GAUSS VS EULER · bộ prompt (sinh từ nguon/prompts.py — sửa ở đó rồi chạy lại)
+Mỗi khối === … === là một lượt tạo. Ảnh tham chiếu R1–R8 tạo TRƯỚC, rồi đính kèm theo dòng "Đính kèm".
+
+=== 4C · Shot 4 Bàn tay khổng lồ thức tỉnh · 22.8–24.0 s (dùng 1.2 s) ===
+Máy quay: Qua vai Euler, bàn tay khổng lồ tiến tới, Euler ngẩng nhìn
+Bắt đầu: CẮT/MỞ — tạo ảnh khung đầu mới
+Đính kèm ảnh tham chiếu: R3, R5, R7
+Độ dài nên tạo: 5 s · tỉ lệ 16:9 · tắt tiếng của công cụ AI
+
+[ẢNH KHUNG ĐẦU — dán vào công cụ tạo ảnh]
+Anime film frame, over-the-shoulder shot from behind EULER: an elderly European scholar in his late 60s (never young), silver-white 18th-century wig-style hair reaching the shoulders and tied neatly at the nape with a black ribbon, wise, kind but sharp face with fine wrinkles, clean-shaven, bright confident eyes; dark-brown 18th-century coat with very subtle gold trim, brown waistcoat with small gold buttons, white shirt with a lace jabot, brown breeches, white stockings, buckled shoes; elegant posture (right foreground, back three-quarter view, the black ribbon in his hair visible), looking across the terrace at the giant translucent blue-silver crystal hand hovering in the sky. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[PROMPT VIDEO — dán vào công cụ tạo video, kèm ảnh khung đầu]
+The giant crystal hand advances slowly toward Euler, its shadow sweeping over the stone floor. Euler tilts his head up to look at it, completely calm; his coat flutters in the displaced wind. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[NEGATIVE PROMPT]
+low quality, low resolution, blurry faces, inconsistent character design, changing costumes, changing hairstyles, incorrect historical appearance, incorrect character proportions, distorted anatomy, extra fingers, missing fingers, fused fingers, broken hands, duplicated characters, swapped characters, floating feet, foot sliding, robotic movement, unnatural body mechanics, stiff animation, frozen facial expression, excessive camera shake, random zoom, sudden teleportation, flickering textures, morphing, inconsistent lighting, flat 2D geometry, beard, long beard, moustache, young-looking Gauss, young-looking Euler, meaningless symbols, incorrect equations, unreadable text, random text, letters, numbers, subtitles, watermark, TikTok logo, creator username, signature, excessive motion blur, plastic 3D cartoon appearance, photorealistic live-action appearance, childish animation, gore, blood, graphic injury
+
+Mẹo: Euler vẫn ở bên PHẢI khung.

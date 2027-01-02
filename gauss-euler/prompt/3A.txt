@@ -1,0 +1,19 @@
+GAUSS VS EULER · bộ prompt (sinh từ nguon/prompts.py — sửa ở đó rồi chạy lại)
+Mỗi khối === … === là một lượt tạo. Ảnh tham chiếu R1–R8 tạo TRƯỚC, rồi đính kèm theo dòng "Đính kèm".
+
+=== 3A · Shot 3 Gauss ra đòn trước · 11.0–13.9 s (dùng 2.9 s) ===
+Máy quay: Trung cảnh góc hơi thấp, Gauss bước ra khỏi bóng cây lên sân đá
+Bắt đầu: CẮT/MỞ — tạo ảnh khung đầu mới
+Đính kèm ảnh tham chiếu: R2, R7, R1
+Độ dài nên tạo: 5 s · tỉ lệ 16:9 · tắt tiếng của công cụ AI
+
+[ẢNH KHUNG ĐẦU — dán vào công cụ tạo ảnh]
+Anime film frame, medium shot from a slightly low angle: Gauss (navy frock coat with silver embroidery, short grey-brown hair, clean-shaven) at the edge of the apple tree's shade, about to step onto the bright white stone terrace, columns and turquoise sea behind him, his face calm and focused. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[PROMPT VIDEO — dán vào công cụ tạo video, kèm ảnh khung đầu]
+Gauss takes one deliberate step forward onto the white stone (weight shifts naturally, coat swings and settles), then raises his right hand high above his head. Behind him a field of translucent blue geometry appears: wireframe spheres, cubes, octahedra and icosahedra orbiting his body in an orderly ring. Then he brings his hand down in one sharp, precise motion. His eyes glow pale blue. Slow push-in, low angle. premium Japanese anime feature film, hand-drawn 2D cel animation, crisp clean line art, cel shading with soft painted gradients, detailed hand-painted backgrounds, vivid saturated colours, expressive faces, cinematic composition, 16:9. no text, no letters, no numbers, no equations anywhere in the image.
+
+[NEGATIVE PROMPT]
+low quality, low resolution, blurry faces, inconsistent character design, changing costumes, changing hairstyles, incorrect historical appearance, incorrect character proportions, distorted anatomy, extra fingers, missing fingers, fused fingers, broken hands, duplicated characters, swapped characters, floating feet, foot sliding, robotic movement, unnatural body mechanics, stiff animation, frozen facial expression, excessive camera shake, random zoom, sudden teleportation, flickering textures, morphing, inconsistent lighting, flat 2D geometry, beard, long beard, moustache, young-looking Gauss, young-looking Euler, meaningless symbols, incorrect equations, unreadable text, random text, letters, numbers, subtitles, watermark, TikTok logo, creator username, signature, excessive motion blur, plastic 3D cartoon appearance, photorealistic live-action appearance, childish animation, gore, blood, graphic injury
+
+Mẹo: Lớp P1 (đường cong phân phối chuẩn → mặt Gauss → đợt sóng) phủ từ 12,2 s. Nếu AI đã vẽ trường hình học đẹp, giảm "manh" của P1 xuống 0,6.
