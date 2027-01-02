@@ -1,0 +1,38 @@
+# Render Blueprint cho hệ thống thi thử VSAT (thư mục thi-vsat/).
+# Tạo một dịch vụ web Node.js + một cơ sở dữ liệu PostgreSQL ở Singapore.
+# Hướng dẫn từng bước: thi-vsat/README.md, mục "Triển khai lên Render".
+services:
+  - type: web
+    name: thi-vsat
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: thi-vsat
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: thi-vsat-db
+          property: connectionString
+      # Tài khoản quản trị đầu tiên: Render hỏi giá trị khi tạo Blueprint (không lưu trong mã nguồn)
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: thi-vsat-db
+    plan: free
+    region: singapore
+    databaseName: vsat
+    user: vsat
+    postgresMajorVersion: "16"
+    ipAllowList: []

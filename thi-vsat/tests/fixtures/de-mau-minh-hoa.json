@@ -1,0 +1,354 @@
+{
+  "format": "vsat-cbt/1",
+  "exam": {
+    "title": "Đề mẫu minh hoạ — Thi thử Toán trên máy tính",
+    "subject": "Toán",
+    "examCode": "MH-01",
+    "description": "Đề tự soạn để minh hoạ và kiểm thử hệ thống (không phải đề chính thức). Gồm đủ 4 dạng câu: trắc nghiệm, Đúng/Sai, ghép hợp, trả lời ngắn.",
+    "durationMinutes": 30,
+    "settings": {
+      "instructions": "Đề gồm 13 câu, thang điểm 10.\n- Câu 1–6: chọn một phương án đúng (0,5 điểm/câu).\n- Câu 7–8: chọn Đúng hoặc Sai cho từng ý; điểm theo số ý đúng: 1 ý 0,1; 2 ý 0,25; 3 ý 0,5; 4 ý 1 điểm.\n- Câu 9: ghép hợp, điểm chia đều theo số cặp ghép đúng (1 điểm).\n- Câu 10–13: điền kết quả (1 điểm/câu). Số thập phân dùng dấu phẩy, ví dụ 0,5.",
+      "allowReviewAnswers": true,
+      "allowViewCorrect": true,
+      "allowViewExplanation": true,
+      "allowRetake": true,
+      "maxAttempts": 0,
+      "rounding": {
+        "decimals": 2,
+        "mode": "half_up"
+      }
+    }
+  },
+  "media": {
+    "do-thi": "data:image/png;base64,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"
+  },
+  "questions": [
+    {
+      "number": 1,
+      "section": "Phần I. Trắc nghiệm nhiều phương án",
+      "type": "single_choice",
+      "score": 0.5,
+      "content": "Đạo hàm của hàm số $y = x^3 - 3x^2 + 2$ là",
+      "choices": [
+        {
+          "key": "A",
+          "content": "$y' = 3x^2 - 6x$"
+        },
+        {
+          "key": "B",
+          "content": "$y' = 3x^2 - 3x$"
+        },
+        {
+          "key": "C",
+          "content": "$y' = x^2 - 6x$"
+        },
+        {
+          "key": "D",
+          "content": "$y' = 3x^2 - 6x + 2$"
+        }
+      ],
+      "answer": "A",
+      "explanation": "$y' = 3x^2 - 6x$ (đạo hàm của hằng số bằng 0)."
+    },
+    {
+      "number": 2,
+      "section": "Phần I. Trắc nghiệm nhiều phương án",
+      "type": "single_choice",
+      "score": 0.5,
+      "content": "Tích phân $\\displaystyle\\int_0^1 2x\\,dx$ bằng",
+      "choices": [
+        {
+          "key": "A",
+          "content": "$2$"
+        },
+        {
+          "key": "B",
+          "content": "$1$"
+        },
+        {
+          "key": "C",
+          "content": "$\\dfrac{1}{2}$"
+        },
+        {
+          "key": "D",
+          "content": "$0$"
+        }
+      ],
+      "answer": "B",
+      "explanation": "$\\displaystyle\\int_0^1 2x\\,dx = \\left. x^2 \\right|_0^1 = 1$."
+    },
+    {
+      "number": 3,
+      "section": "Phần I. Trắc nghiệm nhiều phương án",
+      "type": "single_choice",
+      "score": 0.5,
+      "content": "Giá trị của $\\log_2 8$ bằng",
+      "choices": [
+        {
+          "key": "A",
+          "content": "$2$"
+        },
+        {
+          "key": "B",
+          "content": "$4$"
+        },
+        {
+          "key": "C",
+          "content": "$3$"
+        },
+        {
+          "key": "D",
+          "content": "$8$"
+        }
+      ],
+      "answer": "C",
+      "explanation": "$8 = 2^3$ nên $\\log_2 8 = 3$."
+    },
+    {
+      "number": 4,
+      "section": "Phần I. Trắc nghiệm nhiều phương án",
+      "type": "single_choice",
+      "score": 0.5,
+      "content": "Nghiệm của phương trình $2^{x-1} = 4$ là",
+      "choices": [
+        {
+          "key": "A",
+          "content": "$x = 1$"
+        },
+        {
+          "key": "B",
+          "content": "$x = 2$"
+        },
+        {
+          "key": "C",
+          "content": "$x = 4$"
+        },
+        {
+          "key": "D",
+          "content": "$x = 3$"
+        }
+      ],
+      "answer": "D",
+      "explanation": "$2^{x-1} = 2^2 \\Leftrightarrow x - 1 = 2 \\Leftrightarrow x = 3$."
+    },
+    {
+      "number": 5,
+      "section": "Phần I. Trắc nghiệm nhiều phương án",
+      "type": "single_choice",
+      "score": 0.5,
+      "content": "Giới hạn $\\displaystyle\\lim_{x \\to 2} \\frac{x^2 - 4}{x - 2}$ bằng",
+      "choices": [
+        {
+          "key": "A",
+          "content": "$0$"
+        },
+        {
+          "key": "B",
+          "content": "$2$"
+        },
+        {
+          "key": "C",
+          "content": "$4$"
+        },
+        {
+          "key": "D",
+          "content": "Không tồn tại"
+        }
+      ],
+      "answer": "C",
+      "explanation": "$\\dfrac{x^2-4}{x-2} = x + 2 \\to 4$ khi $x \\to 2$."
+    },
+    {
+      "number": 6,
+      "section": "Phần I. Trắc nghiệm nhiều phương án",
+      "type": "single_choice",
+      "score": 0.5,
+      "content": "Cho hàm số $y = f(x)$ có đồ thị như hình bên. Hàm số đạt cực tiểu tại\n\n![Đồ thị hàm số](media:do-thi)",
+      "choices": [
+        {
+          "key": "A",
+          "content": "$x = -1$"
+        },
+        {
+          "key": "B",
+          "content": "$x = 0$"
+        },
+        {
+          "key": "C",
+          "content": "$x = 1$"
+        },
+        {
+          "key": "D",
+          "content": "$x = 2$"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Đồ thị có điểm thấp nhất (đỉnh parabol) tại $(1; -1)$ nên hàm số đạt cực tiểu tại $x = 1$."
+    },
+    {
+      "number": 7,
+      "section": "Phần II. Trắc nghiệm Đúng/Sai",
+      "type": "true_false",
+      "score": 1,
+      "partialCredit": {
+        "mode": "tiers",
+        "tiers": [
+          0,
+          0.1,
+          0.25,
+          0.5,
+          1
+        ]
+      },
+      "content": "Cho hàm số $f(x) = x^3 - 3x$.",
+      "statements": [
+        {
+          "key": "a",
+          "content": "$f'(x) = 3x^2 - 3$."
+        },
+        {
+          "key": "b",
+          "content": "Hàm số đồng biến trên khoảng $(-1; 1)$."
+        },
+        {
+          "key": "c",
+          "content": "Hàm số đạt cực đại tại $x = -1$."
+        },
+        {
+          "key": "d",
+          "content": "Giá trị nhỏ nhất của $f(x)$ trên đoạn $[0; 2]$ bằng $-2$."
+        }
+      ],
+      "answer": {
+        "a": true,
+        "b": false,
+        "c": true,
+        "d": true
+      },
+      "explanation": "$f'(x) = 3x^2 - 3$; $f'(x) < 0$ trên $(-1;1)$ nên hàm số nghịch biến ở đó; $f'$ đổi dấu từ dương sang âm tại $x=-1$ nên đạt cực đại; trên $[0;2]$: $f(0)=0$, $f(1)=-2$, $f(2)=2$ nên giá trị nhỏ nhất là $-2$."
+    },
+    {
+      "number": 8,
+      "section": "Phần II. Trắc nghiệm Đúng/Sai",
+      "type": "true_false",
+      "score": 1,
+      "partialCredit": {
+        "mode": "tiers",
+        "tiers": [
+          0,
+          0.1,
+          0.25,
+          0.5,
+          1
+        ]
+      },
+      "content": "Trong không gian $Oxyz$, cho $\\vec{a} = (1; 2; 2)$ và $\\vec{b} = (2; -1; 0)$.",
+      "statements": [
+        {
+          "key": "a",
+          "content": "$|\\vec{a}| = 3$."
+        },
+        {
+          "key": "b",
+          "content": "$\\vec{a} \\cdot \\vec{b} = 0$."
+        },
+        {
+          "key": "c",
+          "content": "$\\vec{a} + \\vec{b} = (3; 1; 3)$."
+        },
+        {
+          "key": "d",
+          "content": "Hai vectơ $\\vec{a}$ và $\\vec{b}$ cùng phương."
+        }
+      ],
+      "answer": "ĐĐSS",
+      "explanation": "$|\\vec a| = \\sqrt{1+4+4} = 3$; $\\vec a\\cdot\\vec b = 2 - 2 + 0 = 0$; $\\vec a + \\vec b = (3; 1; 2)$; hai vectơ vuông góc nên không cùng phương."
+    },
+    {
+      "number": 9,
+      "section": "Phần III. Ghép hợp",
+      "type": "matching",
+      "score": 1,
+      "partialCredit": {
+        "mode": "proportional"
+      },
+      "content": "Ghép mỗi hàm số ở cột A với đạo hàm của nó ở cột B.",
+      "leftTitle": "Hàm số",
+      "rightTitle": "Đạo hàm",
+      "left": [
+        {
+          "key": "1",
+          "content": "$y = \\sin x$"
+        },
+        {
+          "key": "2",
+          "content": "$y = e^{2x}$"
+        },
+        {
+          "key": "3",
+          "content": "$y = \\ln x$"
+        }
+      ],
+      "right": [
+        {
+          "key": "a",
+          "content": "$y' = \\dfrac{1}{x}$"
+        },
+        {
+          "key": "b",
+          "content": "$y' = \\cos x$"
+        },
+        {
+          "key": "c",
+          "content": "$y' = 2e^{2x}$"
+        },
+        {
+          "key": "d",
+          "content": "$y' = -\\cos x$"
+        }
+      ],
+      "answer": "1-b, 2-c, 3-a",
+      "explanation": "$(\\sin x)' = \\cos x$; $(e^{2x})' = 2e^{2x}$; $(\\ln x)' = \\dfrac1x$."
+    },
+    {
+      "number": 10,
+      "section": "Phần IV. Trả lời ngắn",
+      "type": "short_answer",
+      "score": 1,
+      "content": "Cho cấp số cộng $(u_n)$ có $u_1 = 2$ và công sai $d = 3$. Tính $u_{10}$.",
+      "inputHint": "Nhập một số nguyên.",
+      "answer": "29",
+      "explanation": "$u_{10} = u_1 + 9d = 2 + 27 = 29$."
+    },
+    {
+      "number": 11,
+      "section": "Phần IV. Trả lời ngắn",
+      "type": "short_answer",
+      "score": 1,
+      "content": "Tính diện tích hình phẳng giới hạn bởi đồ thị $y = x^2$, trục hoành và hai đường thẳng $x = 0$, $x = 3$.",
+      "inputHint": "Nhập một số.",
+      "answer": "9",
+      "explanation": "$S = \\displaystyle\\int_0^3 x^2\\,dx = \\left.\\frac{x^3}{3}\\right|_0^3 = 9$."
+    },
+    {
+      "number": 12,
+      "section": "Phần IV. Trả lời ngắn",
+      "type": "short_answer",
+      "score": 1,
+      "content": "Một hộp có 4 viên bi đỏ và 6 viên bi xanh. Lấy ngẫu nhiên 2 viên. Tính xác suất để lấy được 2 viên cùng màu (làm tròn đến hàng phần trăm).",
+      "inputHint": "Làm tròn đến hàng phần trăm, dùng dấu phẩy. Ví dụ: 0,25",
+      "answer": "0,47",
+      "explanation": "$P = \\dfrac{C_4^2 + C_6^2}{C_{10}^2} = \\dfrac{6 + 15}{45} = \\dfrac{7}{15} \\approx 0{,}47$."
+    },
+    {
+      "number": 13,
+      "section": "Phần IV. Trả lời ngắn",
+      "type": "short_answer",
+      "score": 1,
+      "content": "Trong không gian $Oxyz$, tính khoảng cách từ điểm $M(1; 2; 3)$ đến mặt phẳng $(P): 2x - y + 2z - 3 = 0$.",
+      "inputHint": "Nhập một số.",
+      "answer": "1",
+      "explanation": "$d = \\dfrac{|2 - 2 + 6 - 3|}{\\sqrt{4 + 1 + 4}} = \\dfrac{3}{3} = 1$."
+    }
+  ]
+}

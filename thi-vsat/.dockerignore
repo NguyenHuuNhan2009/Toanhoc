@@ -1,0 +1,7 @@
+node_modules
+dist
+data
+tests/fixtures/generated
+*.log
+.env
+.git
